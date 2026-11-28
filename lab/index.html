@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab9"></script>
-<script src="ui/experience-model.js?v=lab9"></script>
+<script src="ui/theme.js?v=lab10"></script>
+<script src="ui/experience-model.js?v=lab10"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,15 +750,15 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab9">
-<link rel="stylesheet" href="ui/journey.css?v=lab9">
-<link rel="stylesheet" href="ui/predictions.css?v=lab9">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab9">
-<link rel="stylesheet" href="ui/smartmoney.css?v=lab9">
-<link rel="stylesheet" href="ui/ticker.css?v=lab9">
-<link rel="stylesheet" href="ui/today.css?v=lab9">
-<link rel="stylesheet" href="ui/book.css?v=lab9">
-<link rel="stylesheet" href="ui/duo.css?v=lab9">
+<link rel="stylesheet" href="ui/experience.css?v=lab10">
+<link rel="stylesheet" href="ui/journey.css?v=lab10">
+<link rel="stylesheet" href="ui/predictions.css?v=lab10">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab10">
+<link rel="stylesheet" href="ui/smartmoney.css?v=lab10">
+<link rel="stylesheet" href="ui/ticker.css?v=lab10">
+<link rel="stylesheet" href="ui/today.css?v=lab10">
+<link rel="stylesheet" href="ui/book.css?v=lab10">
+<link rel="stylesheet" href="ui/duo.css?v=lab10">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -828,10 +828,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab9"></script>
-<script src="ui/apex.js?v=lab9"></script>
-<script src="ui/business.js?v=lab9"></script>
-<script src="ui/apex-paper.js?v=lab9"></script>
+<script src="ui/sd-rules.js?v=lab10"></script>
+<script src="ui/apex.js?v=lab10"></script>
+<script src="ui/business.js?v=lab10"></script>
+<script src="ui/apex-paper.js?v=lab10"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -9143,18 +9143,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab9"></script>
-<script src="ui/today.js?v=lab9"></script>
-<script src="ui/predictions-model.js?v=lab9"></script>
-<script src="ui/predictions.js?v=lab9"></script>
-<script src="ui/smartmoney-model.js?v=lab9"></script>
-<script src="ui/smartmoney.js?v=lab9"></script>
-<script src="ui/experience.js?v=lab9"></script>
-<script src="ui/ticker.js?v=lab9"></script>
-<script src="ui/duo.js?v=lab9"></script>
-<script src="ui/compact.js?v=lab9"></script>
-<script src="ui/journey.js?v=lab9"></script>
-<script src="ui/book.js?v=lab9"></script>
+<script src="ui/today-model.js?v=lab10"></script>
+<script src="ui/today.js?v=lab10"></script>
+<script src="ui/predictions-model.js?v=lab10"></script>
+<script src="ui/predictions.js?v=lab10"></script>
+<script src="ui/smartmoney-model.js?v=lab10"></script>
+<script src="ui/smartmoney.js?v=lab10"></script>
+<script src="ui/experience.js?v=lab10"></script>
+<script src="ui/ticker.js?v=lab10"></script>
+<script src="ui/duo.js?v=lab10"></script>
+<script src="ui/compact.js?v=lab10"></script>
+<script src="ui/journey.js?v=lab10"></script>
+<script src="ui/book.js?v=lab10"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9309,7 +9309,20 @@ load();
 @media (max-width:559px),(max-width:739px) and (min-height:521px){
   #page-ex-today .td-shell .td-layout{grid-template-areas:"hero" "score" "waiting" "monitor" "market" "holdings" "links"}
 }
+/* lab10 · Apex on PC: the order ticket, trades and Confirm sit on the left; leverage and the rules firing sit beside
+   them; Guardrails are two columns. CSS only: same markup, same numbers. Phone and Duo keep ui/duo.css. */
+@media (min-width:1101px){
+  html:not([data-duo-split="on"]) #apex-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  html:not([data-duo-split="on"]) #apex-content>*{grid-column:1/-1;min-width:0}
+  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:first-child{grid-column:1;grid-row:1/span 2}
+  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:nth-child(2){grid-column:1;grid-row:3;margin:8px 0 0}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]{grid-column:1;grid-row:4}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-lev]{grid-column:2;grid-row:1;margin-top:26px}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-rules]{grid-column:2;grid-row:2/span 3}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]:empty{display:none}
+  html:not([data-duo-split="on"]) #plan-content .gr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+}
 </style>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="9" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab9</div></div>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="10" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab10</div></div>
 </body>
 </html>
