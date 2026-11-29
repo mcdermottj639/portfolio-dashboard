@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab12"></script>
-<script src="ui/experience-model.js?v=lab12"></script>
+<script src="ui/theme.js?v=lab13"></script>
+<script src="ui/experience-model.js?v=lab13"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,15 +750,15 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab12">
-<link rel="stylesheet" href="ui/journey.css?v=lab12">
-<link rel="stylesheet" href="ui/predictions.css?v=lab12">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab12">
-<link rel="stylesheet" href="ui/smartmoney.css?v=lab12">
-<link rel="stylesheet" href="ui/ticker.css?v=lab12">
-<link rel="stylesheet" href="ui/today.css?v=lab12">
-<link rel="stylesheet" href="ui/book.css?v=lab12">
-<link rel="stylesheet" href="ui/duo.css?v=lab12">
+<link rel="stylesheet" href="ui/experience.css?v=lab13">
+<link rel="stylesheet" href="ui/journey.css?v=lab13">
+<link rel="stylesheet" href="ui/predictions.css?v=lab13">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab13">
+<link rel="stylesheet" href="ui/smartmoney.css?v=lab13">
+<link rel="stylesheet" href="ui/ticker.css?v=lab13">
+<link rel="stylesheet" href="ui/today.css?v=lab13">
+<link rel="stylesheet" href="ui/book.css?v=lab13">
+<link rel="stylesheet" href="ui/duo.css?v=lab13">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -828,10 +828,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab12"></script>
-<script src="ui/apex.js?v=lab12"></script>
-<script src="ui/business.js?v=lab12"></script>
-<script src="ui/apex-paper.js?v=lab12"></script>
+<script src="ui/sd-rules.js?v=lab13"></script>
+<script src="ui/apex.js?v=lab13"></script>
+<script src="ui/business.js?v=lab13"></script>
+<script src="ui/apex-paper.js?v=lab13"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -9143,18 +9143,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab12"></script>
-<script src="ui/today.js?v=lab12"></script>
-<script src="ui/predictions-model.js?v=lab12"></script>
-<script src="ui/predictions.js?v=lab12"></script>
-<script src="ui/smartmoney-model.js?v=lab12"></script>
-<script src="ui/smartmoney.js?v=lab12"></script>
-<script src="ui/experience.js?v=lab12"></script>
-<script src="ui/ticker.js?v=lab12"></script>
-<script src="ui/duo.js?v=lab12"></script>
-<script src="ui/compact.js?v=lab12"></script>
-<script src="ui/journey.js?v=lab12"></script>
-<script src="ui/book.js?v=lab12"></script>
+<script src="ui/today-model.js?v=lab13"></script>
+<script src="ui/today.js?v=lab13"></script>
+<script src="ui/predictions-model.js?v=lab13"></script>
+<script src="ui/predictions.js?v=lab13"></script>
+<script src="ui/smartmoney-model.js?v=lab13"></script>
+<script src="ui/smartmoney.js?v=lab13"></script>
+<script src="ui/experience.js?v=lab13"></script>
+<script src="ui/ticker.js?v=lab13"></script>
+<script src="ui/duo.js?v=lab13"></script>
+<script src="ui/compact.js?v=lab13"></script>
+<script src="ui/journey.js?v=lab13"></script>
+<script src="ui/book.js?v=lab13"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9366,6 +9366,11 @@ load();
   #apex-content>[data-apex-book]>[data-apex-confirm]{order:1}
   #apex-content[data-lab-onelist]>[data-apex-book]>.ac-tier:first-child{order:0}
 }
+/* lab13 sweep fixes (clipped text only; no number, rule or wording changes) */
+#alloc-content .two-col,#alloc-content-ag .two-col{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#alloc-content .two-col>*,#alloc-content-ag .two-col>*{min-width:0}
+.sd-chips>span{white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:12px}
+@media (max-width:480px){.scn-grid[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <script>
 /* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
@@ -9398,6 +9403,6 @@ load();
   later();
 })();
 </script>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="12" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab12</div></div>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="13" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab13</div></div>
 </body>
 </html>
