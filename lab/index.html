@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab10"></script>
-<script src="ui/experience-model.js?v=lab10"></script>
+<script src="ui/theme.js?v=lab11"></script>
+<script src="ui/experience-model.js?v=lab11"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,15 +750,15 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab10">
-<link rel="stylesheet" href="ui/journey.css?v=lab10">
-<link rel="stylesheet" href="ui/predictions.css?v=lab10">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab10">
-<link rel="stylesheet" href="ui/smartmoney.css?v=lab10">
-<link rel="stylesheet" href="ui/ticker.css?v=lab10">
-<link rel="stylesheet" href="ui/today.css?v=lab10">
-<link rel="stylesheet" href="ui/book.css?v=lab10">
-<link rel="stylesheet" href="ui/duo.css?v=lab10">
+<link rel="stylesheet" href="ui/experience.css?v=lab11">
+<link rel="stylesheet" href="ui/journey.css?v=lab11">
+<link rel="stylesheet" href="ui/predictions.css?v=lab11">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab11">
+<link rel="stylesheet" href="ui/smartmoney.css?v=lab11">
+<link rel="stylesheet" href="ui/ticker.css?v=lab11">
+<link rel="stylesheet" href="ui/today.css?v=lab11">
+<link rel="stylesheet" href="ui/book.css?v=lab11">
+<link rel="stylesheet" href="ui/duo.css?v=lab11">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -828,10 +828,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab10"></script>
-<script src="ui/apex.js?v=lab10"></script>
-<script src="ui/business.js?v=lab10"></script>
-<script src="ui/apex-paper.js?v=lab10"></script>
+<script src="ui/sd-rules.js?v=lab11"></script>
+<script src="ui/apex.js?v=lab11"></script>
+<script src="ui/business.js?v=lab11"></script>
+<script src="ui/apex-paper.js?v=lab11"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -9143,18 +9143,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab10"></script>
-<script src="ui/today.js?v=lab10"></script>
-<script src="ui/predictions-model.js?v=lab10"></script>
-<script src="ui/predictions.js?v=lab10"></script>
-<script src="ui/smartmoney-model.js?v=lab10"></script>
-<script src="ui/smartmoney.js?v=lab10"></script>
-<script src="ui/experience.js?v=lab10"></script>
-<script src="ui/ticker.js?v=lab10"></script>
-<script src="ui/duo.js?v=lab10"></script>
-<script src="ui/compact.js?v=lab10"></script>
-<script src="ui/journey.js?v=lab10"></script>
-<script src="ui/book.js?v=lab10"></script>
+<script src="ui/today-model.js?v=lab11"></script>
+<script src="ui/today.js?v=lab11"></script>
+<script src="ui/predictions-model.js?v=lab11"></script>
+<script src="ui/predictions.js?v=lab11"></script>
+<script src="ui/smartmoney-model.js?v=lab11"></script>
+<script src="ui/smartmoney.js?v=lab11"></script>
+<script src="ui/experience.js?v=lab11"></script>
+<script src="ui/ticker.js?v=lab11"></script>
+<script src="ui/duo.js?v=lab11"></script>
+<script src="ui/compact.js?v=lab11"></script>
+<script src="ui/journey.js?v=lab11"></script>
+<script src="ui/book.js?v=lab11"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9322,7 +9322,57 @@ load();
   html:not([data-duo-split="on"]) #apex-content>[data-apex-book]:empty{display:none}
   html:not([data-duo-split="on"]) #plan-content .gr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
 }
+/* lab11 · Apex: ONE order list. When the morning ticket already lists every recommended trade (same names, same
+   limit / size / target / stop / R/R line on tap), the second "Recommended trades" list is hidden (lab script below
+   checks this; if they ever differ, both lists show). Rule flags and review notes are one line, open on tap.
+   Phone: orders, then Confirm, then leverage and rules. Same numbers and wording. */
+#apex-content[data-lab-onelist] [data-apex-book]>.ac-tier:first-child,
+#apex-content[data-lab-onelist] [data-apex-book] [data-apex-trades]{display:none}
+#apex-content [data-apex-rules] .flag-card{padding:8px 12px;margin-bottom:6px;cursor:pointer}
+#apex-content [data-apex-rules] .flag-card .flag-body{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#apex-content [data-apex-rules] .flag-card.lab-open .flag-body{white-space:normal;overflow:visible}
+#apex-content [data-apex-review]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#apex-content [data-apex-review].lab-open{white-space:normal;overflow:visible}
+@media (max-width:739px){
+  #apex-content>[data-apex-lev]{order:2;margin-top:12px}
+  #apex-content>[data-apex-book]{display:flex;flex-direction:column;margin-top:6px}
+  #apex-content>[data-apex-book]>*{order:2;min-width:0}
+  #apex-content>[data-apex-book]>[data-apex-price-note]{order:0}
+  #apex-content>[data-apex-book]>[data-apex-confirm]{order:1}
+  #apex-content[data-lab-onelist]>[data-apex-book]>.ac-tier:first-child{order:0}
+}
 </style>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="10" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab10</div></div>
+<script>
+/* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
+   one list; and lets the one-line rule flags / review notes open on tap. Reads the rendered page; changes no data. */
+(function(){
+  function norm(t){return String(t||'').replace(/\s+/g,' ').trim();}
+  function mark(){
+    var c=document.getElementById('apex-content'); if(!c) return;
+    var ok=false, t=c.querySelector('#apex-ticket[data-apex-ticket="ready"]');
+    var trades=[].slice.call(c.querySelectorAll('[data-apex-book] [data-apex-trade]'));
+    if(t&&trades.length){
+      var rows=[].slice.call(t.querySelectorAll('[data-apex-ticket-row]'));
+      ok=rows.length===trades.length&&trades.every(function(tr){
+        var sym=tr.getAttribute('data-apex-trade'), row=null;
+        rows.forEach(function(r){ if(r.getAttribute('data-apex-ticket-row')===sym) row=r; });
+        if(!row) return false;
+        var rt=norm(row.textContent), head=tr.querySelector('b'), spans=tr.querySelectorAll('span span');
+        var line=spans.length?norm(spans[spans.length-1].textContent):'';
+        return !!head&&!!line&&rt.indexOf(norm(head.textContent))>=0&&rt.indexOf(line)>=0;
+      });
+    }
+    if(ok!==c.hasAttribute('data-lab-onelist')){ if(ok) c.setAttribute('data-lab-onelist',''); else c.removeAttribute('data-lab-onelist'); }
+  }
+  var q=0; function later(){ if(q) return; q=setTimeout(function(){q=0;try{mark();}catch(e){}},60); }
+  try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest&&e.target.closest('#apex-content [data-apex-rules] .flag-card, #apex-content [data-apex-review]');
+    if(el&&!e.target.closest('a,button')) el.classList.toggle('lab-open');
+  });
+  later();
+})();
+</script>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="11" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab11</div></div>
 </body>
 </html>
