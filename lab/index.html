@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab14"></script>
-<script src="ui/experience-model.js?v=lab14"></script>
+<script src="ui/theme.js?v=lab15"></script>
+<script src="ui/experience-model.js?v=lab15"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,13 +750,13 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab14">
-<link rel="stylesheet" href="ui/journey.css?v=lab14">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab14">
-<link rel="stylesheet" href="ui/ticker.css?v=lab14">
-<link rel="stylesheet" href="ui/today.css?v=lab14">
-<link rel="stylesheet" href="ui/book.css?v=lab14">
-<link rel="stylesheet" href="ui/duo.css?v=lab14">
+<link rel="stylesheet" href="ui/experience.css?v=lab15">
+<link rel="stylesheet" href="ui/journey.css?v=lab15">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab15">
+<link rel="stylesheet" href="ui/ticker.css?v=lab15">
+<link rel="stylesheet" href="ui/today.css?v=lab15">
+<link rel="stylesheet" href="ui/book.css?v=lab15">
+<link rel="stylesheet" href="ui/duo.css?v=lab15">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -824,10 +824,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab14"></script>
-<script src="ui/apex.js?v=lab14"></script>
-<script src="ui/business.js?v=lab14"></script>
-<script src="ui/apex-paper.js?v=lab14"></script>
+<script src="ui/sd-rules.js?v=lab15"></script>
+<script src="ui/apex.js?v=lab15"></script>
+<script src="ui/business.js?v=lab15"></script>
+<script src="ui/apex-paper.js?v=lab15"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -9143,14 +9143,14 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab14"></script>
-<script src="ui/today.js?v=lab14"></script>
-<script src="ui/experience.js?v=lab14"></script>
-<script src="ui/ticker.js?v=lab14"></script>
-<script src="ui/duo.js?v=lab14"></script>
-<script src="ui/compact.js?v=lab14"></script>
-<script src="ui/journey.js?v=lab14"></script>
-<script src="ui/book.js?v=lab14"></script>
+<script src="ui/today-model.js?v=lab15"></script>
+<script src="ui/today.js?v=lab15"></script>
+<script src="ui/experience.js?v=lab15"></script>
+<script src="ui/ticker.js?v=lab15"></script>
+<script src="ui/duo.js?v=lab15"></script>
+<script src="ui/compact.js?v=lab15"></script>
+<script src="ui/journey.js?v=lab15"></script>
+<script src="ui/book.js?v=lab15"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9367,6 +9367,30 @@ load();
 #alloc-content .two-col>*,#alloc-content-ag .two-col>*{min-width:0}
 .sd-chips>span{white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:12px}
 @media (max-width:480px){.scn-grid[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* lab15 — navigation pass, phone only (Jack: "too much scrolling"; the top bars used about 200px before the page began).
+   Layout only: same buttons, same words, same 44px touch targets. Duo open, Book and PC are untouched (max-width 520px). */
+@media (max-width:520px){
+  html.ws-chrome #ex-top{position:relative;padding:2px 0 0!important;gap:0 8px!important;min-height:0}
+  /* Back moves down to the start of the tab row, so the title no longer needs a 44px row of its own. */
+  html.ws-chrome #ex-top>#pj-back:not([hidden]){position:absolute;left:0;top:100%;z-index:2;height:44px;border-radius:10px}
+  html.ws-chrome #ex-top:has(>#pj-back:not([hidden]))~#ex-subnav{padding-left:48px!important}
+  html.ws-chrome #ex-top>div:first-of-type{display:flex;align-items:baseline;gap:8px;flex:1 1 0!important;min-width:0}
+  html.ws-chrome #ex-top{flex-wrap:wrap!important;align-items:center!important}
+  html.ws-chrome #ex-top .ex-brand{font-size:17px!important;flex:none}
+  html.ws-chrome #ex-top #ex-context{flex:1 1 auto;min-width:0}
+  html.ws-chrome #ex-top>.ws-stamps{flex-basis:100%!important;margin:0 0 2px}
+  html.ws-chrome #ex-top .ex-tools select{min-height:36px}
+  html.ws-on .ex-subnav,html.ws-chrome .ex-subnav{margin-bottom:6px!important}
+  /* Analyze: the name picker and Holding / Research / Plan share one row; the scope note opens with "+ Account data". */
+  .pj-analyzing:has(#ex-account-label:not([hidden])) #pj-context>.pj-context-head>strong,:root:has(#ex-account-label:not([hidden])) .pj-analyzing #pj-context>.pj-context-head>strong{display:none}
+  .pj-analyzing #pj-context{padding:6px 10px;gap:0 8px}
+  .pj-analyzing #pj-context>.pj-context-head{flex:0 0 auto}
+  .pj-analyzing #pj-context .pj-context-head select{width:104px}
+  .pj-analyzing #pj-context>.pj-stage{flex:1 1 auto;justify-content:flex-end}
+  .pj-analyzing #pj-context>.pj-notice>span{display:none}
+  .pj-analyzing #pj-context:has(>.pj-source[open])>.pj-notice>span{display:block;flex:1 1 100%}
+}
 </style>
 <script>
 /* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
@@ -9399,6 +9423,6 @@ load();
   later();
 })();
 </script>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="14" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab14</div></div>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="15" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab15</div></div>
 </body>
 </html>
