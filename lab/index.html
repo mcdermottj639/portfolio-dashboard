@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab13"></script>
-<script src="ui/experience-model.js?v=lab13"></script>
+<script src="ui/theme.js?v=lab14"></script>
+<script src="ui/experience-model.js?v=lab14"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,15 +750,13 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab13">
-<link rel="stylesheet" href="ui/journey.css?v=lab13">
-<link rel="stylesheet" href="ui/predictions.css?v=lab13">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab13">
-<link rel="stylesheet" href="ui/smartmoney.css?v=lab13">
-<link rel="stylesheet" href="ui/ticker.css?v=lab13">
-<link rel="stylesheet" href="ui/today.css?v=lab13">
-<link rel="stylesheet" href="ui/book.css?v=lab13">
-<link rel="stylesheet" href="ui/duo.css?v=lab13">
+<link rel="stylesheet" href="ui/experience.css?v=lab14">
+<link rel="stylesheet" href="ui/journey.css?v=lab14">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab14">
+<link rel="stylesheet" href="ui/ticker.css?v=lab14">
+<link rel="stylesheet" href="ui/today.css?v=lab14">
+<link rel="stylesheet" href="ui/book.css?v=lab14">
+<link rel="stylesheet" href="ui/duo.css?v=lab14">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -773,8 +771,6 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
   <button class="tab" id="tab-options" role="tab" aria-current="false" onclick="switchTab('options')"><span class="t-ico" aria-hidden="true">💹</span><span class="t-lab">Options</span></button>
   <button class="tab" id="tab-screens" role="tab" aria-current="false" onclick="switchTab('screens')"><span class="t-ico" aria-hidden="true">🗂</span><span class="t-lab">Screens</span></button>
   <button class="tab" id="tab-analyze" role="tab" aria-current="false" onclick="switchTab('analyze')"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-lab">Analyze</span></button>
-  <button class="tab" id="tab-predictions" role="tab" aria-current="false" onclick="switchTab('predictions')"><span class="t-ico" aria-hidden="true">◈</span><span class="t-lab">Predict</span></button>
-  <button class="tab" id="tab-smartmoney" role="tab" aria-current="false" aria-label="Smart Money" onclick="switchTab('smartmoney')"><span class="t-ico" aria-hidden="true">🏛️</span><span class="t-lab">Smart $</span></button>
 </div>
 <div id="page-portfolio" data-priv="on">
   <div class="acct-seg-wrap" id="acct-seg-wrap">
@@ -828,10 +824,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab13"></script>
-<script src="ui/apex.js?v=lab13"></script>
-<script src="ui/business.js?v=lab13"></script>
-<script src="ui/apex-paper.js?v=lab13"></script>
+<script src="ui/sd-rules.js?v=lab14"></script>
+<script src="ui/apex.js?v=lab14"></script>
+<script src="ui/business.js?v=lab14"></script>
+<script src="ui/apex-paper.js?v=lab14"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -5156,8 +5152,6 @@ function switchTab(tab){
   if(tab==='screens'&&!_screensInit){_screensInit=true;initScreens();}
   if(tab==='screens'){ try{ if(_picksChart)_picksChart.resize(); }catch(e){} }
   if(tab==='apexpaper')apexPaperLoad();
-  if(tab==='predictions')window.PFPredictions?.mount(document.getElementById('predictions-app'));
-  if(tab==='smartmoney')window.PFSmartMoney?.mount(document.getElementById('smartmoney-app'));
 }
 window.switchTab=switchTab;
 
@@ -8151,7 +8145,13 @@ function runAnalysis(sym){
     // 🏛️ Flow chip (v95) — one compact line for who is ACTING on the name (revisions / insider / surprise).
     // Display-only, like the card on the Plan page; renders nothing when the name abstained or has no read.
     (function(){ const f=(window.__DATA&&window.__DATA.flow&&window.__DATA.flow.symbols&&window.__DATA.flow.symbols[a.sym])||null;
-      if(!f||(!f.flow&&!f.revision&&!f.insider))return '';
+      /* lab14: the Smart $ page is cut; its one keeper is this line — Congress trades in THIS stock (STOCK Act reports
+         already in data.flow.polEvents). Context only, zero weight: it never touches the Flow score. */
+      const cg=(function(){ const ev=((window.__DATA&&window.__DATA.flow&&window.__DATA.flow.polEvents)||[]).filter(function(e){return e&&e.sym===a.sym&&(e.side==='buy'||e.side==='sell')&&e.txn;});
+        if(!ev.length)return ''; const b=ev.filter(function(e){return e.side==='buy';}).length, sl=ev.length-b, last=ev.map(function(e){return String(e.txn).slice(0,10);}).sort().pop();
+        const d=new Date(last+'T12:00:00Z'), when=isNaN(d)?last:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+        return '<div data-lab-congress style="font-size:11px;color:#9ca3af;margin-top:4px">🏛️ Congress: '+[b?b+' buy'+(b===1?'':'s'):'',sl?sl+' sell'+(sl===1?'':'s'):''].filter(Boolean).join(' · ')+' · last traded '+when+' · context only</div>'; })();
+      if(!f||(!f.flow&&!f.revision&&!f.insider)){ return cg?'<div class="card" style="border-left:4px solid #9ca3af;padding:11px 14px"><div class="card-title" style="margin-bottom:4px"><span style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px">🏛️ Flow read</span></div>'+cg+'</div>':''; }
       const sc=f.flow&&f.flow.score, col=sc==null?'#9ca3af':sc>=7?'#16a34a':sc>=5.5?'#65a30d':sc>=4?'#a16207':'#dc2626';
       const bits=[];
       if(f.revision&&f.revision.delta!=null) bits.push((f.revision.delta>0?'▲':f.revision.delta<0?'▼':'–')+' analysts '+(f.revision.delta>0?'+':'')+fmt(f.revision.delta,2));
@@ -8161,7 +8161,7 @@ function runAnalysis(sym){
       if(f.award) bits.push('federal awards '+(f.award.growth>=0?'+':'')+Math.round(f.award.growth*100)+'%');
       return '<div class="card" style="border-left:4px solid '+col+';padding:11px 14px"><div class="card-title" data-help="flow read" style="margin-bottom:7px"><span style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px">🏛️ Flow read <span style="text-transform:none;letter-spacing:0;font-weight:400">· who\'s acting</span></span></div>'+
         '<div style="font-size:15px;font-weight:800;color:'+col+'">'+(sc!=null?fmt(sc,1)+'/10':'partial read')+'</div>'+
-        '<div style="font-size:11px;color:#9ca3af;margin-top:2px">'+(bits.join(' · ')||'not enough data to score')+'</div></div>'; })()+
+        '<div style="font-size:11px;color:#9ca3af;margin-top:2px">'+(bits.join(' · ')||'not enough data to score')+'</div>'+cg+'</div>'; })()+
     azRec(a,x)+
     (a.hasTA?'<div class="card"><div class="card-title"><span>🎯 Setup breakdown <span class="card-hint">what makes the '+a.setup+'</span></span></div>'+
       '<div style="text-align:left">'+azBar('Pattern Quality',a.pattern,a.trendUp?'Clean, trending structure':'Choppy / no clear trend')+azBar('Signal Confidence',a.signal,'How well RSI, trend &amp; momentum agree')+azBar('Risk Level',a.risk,(a.risk>=60?'Contained — manageable volatility':'Elevated — volatile, watch closely'))+'</div>'+
@@ -8961,7 +8961,7 @@ window.__onPortReady=function(){ if(_picksInit){ renderPicksTable(); renderPicks
 
 (function(){
   try{ const d=document.getElementById('tab-picks-date'); if(d)d.textContent='· '+ANALYSIS_DATE.replace(', 2026',''); }catch(e){}
-  try{ const _dt=localStorage.getItem('dash_tab'); if(_dt==='picks'||_dt==='markets'||_dt==='predictions'||_dt==='smartmoney')switchTab(_dt); }catch(e){}
+  try{ const _dt=localStorage.getItem('dash_tab'); if(_dt==='picks'||_dt==='markets')switchTab(_dt); }catch(e){}
   // Reopen on the account side you left off on — shared by the Accounts and Plan tabs (v108), so
   // the app has one account context. switchTab brings whichever page you land on into line.
   try{ if(localStorage.getItem('pf_acct')==='agentic')setAccount('agentic'); }catch(e){}
@@ -9143,18 +9143,14 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab13"></script>
-<script src="ui/today.js?v=lab13"></script>
-<script src="ui/predictions-model.js?v=lab13"></script>
-<script src="ui/predictions.js?v=lab13"></script>
-<script src="ui/smartmoney-model.js?v=lab13"></script>
-<script src="ui/smartmoney.js?v=lab13"></script>
-<script src="ui/experience.js?v=lab13"></script>
-<script src="ui/ticker.js?v=lab13"></script>
-<script src="ui/duo.js?v=lab13"></script>
-<script src="ui/compact.js?v=lab13"></script>
-<script src="ui/journey.js?v=lab13"></script>
-<script src="ui/book.js?v=lab13"></script>
+<script src="ui/today-model.js?v=lab14"></script>
+<script src="ui/today.js?v=lab14"></script>
+<script src="ui/experience.js?v=lab14"></script>
+<script src="ui/ticker.js?v=lab14"></script>
+<script src="ui/duo.js?v=lab14"></script>
+<script src="ui/compact.js?v=lab14"></script>
+<script src="ui/journey.js?v=lab14"></script>
+<script src="ui/book.js?v=lab14"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9403,6 +9399,6 @@ load();
   later();
 })();
 </script>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="13" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab13</div></div>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="14" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab14</div></div>
 </body>
 </html>
