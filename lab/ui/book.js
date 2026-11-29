@@ -37,8 +37,11 @@
     var e=E();if(!e)return null;
     if(root.getAttribute('data-duo-split')!=='on'||root.getAttribute('data-duo-layout')!=='book'||!root.hasAttribute('data-duo-ready'))return null;
     if(e.route==='today')return {route:'today',tab:'today',acct:'both'};   // v249: Today = both accounts' command blocks
+    if(e.route==='markets')return {route:'markets',tab:'markets',acct:'main'};   // lab16: Markets left page lists its own sections instead of staying blank
     var tab=TAB[e.route];if(!tab)return null;
-    var area=e.area;if(area!=='apex'&&area!=='agentic')return null;
+    var area=e.area;
+    if(e.route==='analyze'&&area==='research')return {route:'analyze',tab:'research',acct:e.account==='agentic'?'agentic':'main'};   // lab16: Research > Analyze lists the account's holdings
+    if(area!=='apex'&&area!=='agentic')return null;
     return {route:e.route,tab:tab,acct:e.account==='agentic'?'agentic':'main'};
   }
   // The free part of the left pane: below the blocks duo.js pinned there, above the bottom nav (phone) or the screen edge (rail).
@@ -191,6 +194,12 @@
     return sec('On this page','tap to jump','<div class="bk-rows">'+nav+'</div>')+
       (names.length?sec('Names in this research <span class="bk-count">'+names.length+'</span>','tap one to analyze it','<div class="bk-rows">'+names.join('')+'</div>'):'');
   }
+  // lab16: Markets' own section chips (the row under its tabs) listed as tap rows in the otherwise empty left page. A tap clicks the real chip.
+  function marketsNav(){
+    var chips=[].slice.call(document.querySelectorAll('#page-markets .card-nav-chip')),h='';
+    chips.forEach(function(c,i){var t=String(c.textContent||'').replace(/\s+/g,' ').trim();if(t)h+=goRow('data-bk-chip="'+i+'"',esc(t),'','');});
+    return h?sec('On this page','tap to jump','<div class="bk-rows">'+h+'</div>'):'';
+  }
   function queue(){
     var e=E(),h='';
     try{h=e&&typeof e.actionsHTML==='function'?e.actionsHTML():'';}catch(_){h='';}
@@ -204,6 +213,7 @@
   function group(label,body){return body?'<div class="bk-group"><div class="bk-eyebrow">'+label+'</div>'+body+'</div>':'';}
   function build(c){
     if(c.tab==='today')return group('Apex · self-directed ••••0741',apexRisk('main')+perfSec('main'))+group('Agentic · automated ••••3900',agenticStrategy()+perfSec('agentic'));
+    if(c.tab==='markets')return marketsNav();
     var a=c.acct,head=a==='agentic'?agenticStrategy():apexRisk(a);
     if(c.tab==='overview')return head+perfSec(a)+holdings(a,OVERVIEW_ROWS,'overview');
     if(c.tab==='positions')return holdings(a,0,'positions')+head;
@@ -284,7 +294,8 @@
   }
   document.addEventListener('click',function(ev){
     if(!el||!el.contains(ev.target))return;
-    var s=ev.target.closest('[data-bk-sym]'),cd=ev.target.closest('[data-bk-card]');
+    var s=ev.target.closest('[data-bk-sym]'),cd=ev.target.closest('[data-bk-card]'),ch=ev.target.closest('[data-bk-chip]');
+    if(ch){var cs=document.querySelectorAll('#page-markets .card-nav-chip'),cc=cs[+ch.getAttribute('data-bk-chip')];if(cc)cc.click();return;}
     if(s){
       var e=E(),sym=s.getAttribute('data-bk-sym'),acct=s.getAttribute('data-bk-acct')||(e?e.account:'main');
       // From Today (or the other account) the tap opens that account's Positions first, so the selection lands in the right book.

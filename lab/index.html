@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab15"></script>
-<script src="ui/experience-model.js?v=lab15"></script>
+<script src="ui/theme.js?v=lab16"></script>
+<script src="ui/experience-model.js?v=lab16"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,13 +750,13 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab15">
-<link rel="stylesheet" href="ui/journey.css?v=lab15">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab15">
-<link rel="stylesheet" href="ui/ticker.css?v=lab15">
-<link rel="stylesheet" href="ui/today.css?v=lab15">
-<link rel="stylesheet" href="ui/book.css?v=lab15">
-<link rel="stylesheet" href="ui/duo.css?v=lab15">
+<link rel="stylesheet" href="ui/experience.css?v=lab16">
+<link rel="stylesheet" href="ui/journey.css?v=lab16">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab16">
+<link rel="stylesheet" href="ui/ticker.css?v=lab16">
+<link rel="stylesheet" href="ui/today.css?v=lab16">
+<link rel="stylesheet" href="ui/book.css?v=lab16">
+<link rel="stylesheet" href="ui/duo.css?v=lab16">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -824,10 +824,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab15"></script>
-<script src="ui/apex.js?v=lab15"></script>
-<script src="ui/business.js?v=lab15"></script>
-<script src="ui/apex-paper.js?v=lab15"></script>
+<script src="ui/sd-rules.js?v=lab16"></script>
+<script src="ui/apex.js?v=lab16"></script>
+<script src="ui/business.js?v=lab16"></script>
+<script src="ui/apex-paper.js?v=lab16"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -9143,14 +9143,14 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab15"></script>
-<script src="ui/today.js?v=lab15"></script>
-<script src="ui/experience.js?v=lab15"></script>
-<script src="ui/ticker.js?v=lab15"></script>
-<script src="ui/duo.js?v=lab15"></script>
-<script src="ui/compact.js?v=lab15"></script>
-<script src="ui/journey.js?v=lab15"></script>
-<script src="ui/book.js?v=lab15"></script>
+<script src="ui/today-model.js?v=lab16"></script>
+<script src="ui/today.js?v=lab16"></script>
+<script src="ui/experience.js?v=lab16"></script>
+<script src="ui/ticker.js?v=lab16"></script>
+<script src="ui/duo.js?v=lab16"></script>
+<script src="ui/compact.js?v=lab16"></script>
+<script src="ui/journey.js?v=lab16"></script>
+<script src="ui/book.js?v=lab16"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9391,6 +9391,26 @@ load();
   .pj-analyzing #pj-context>.pj-notice>span{display:none}
   .pj-analyzing #pj-context:has(>.pj-source[open])>.pj-notice>span{display:block;flex:1 1 100%}
 }
+/* lab16 (polish + Book). Layout only: no number, rule or wording changes. */
+/* A · Duo open, Standard: the sticky Confirm bar pinned itself over the review notes until you scrolled; it now sits in the flow. */
+@media (min-width:740px) and (max-width:1100px){
+  html:not([data-duo-split="on"]) #apex-content [data-apex-confirm]{position:static;box-shadow:none;padding:0}
+}
+/* B · phone, Agentic Actions: the rules with a live value chip stay in view; the rest fold into one "N more rules" row (lab script). */
+.gr-more>summary>b{font-weight:650}
+.gr-more-b{border-top:1px solid var(--border,#e5e7eb)}
+.gr-more-b>.gr-row:first-child{border-top:0}
+.gr-more>summary{min-height:44px}
+/* C + D · phone */
+@media (max-width:739px){
+  html.pf-today-premium #ex-top{padding:0 0 2px!important}
+  .pf-foldbar:not(.pf-foldbar-inline){margin:0 0 2px}
+  .pf-foldbar:not(.pf-foldbar-inline) .pf-foldall{position:relative;min-height:32px;padding:0 12px}
+  .pf-foldbar:not(.pf-foldbar-inline) .pf-foldall::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px}
+}
+/* E · Book (iPhone Duo open). Scoped to the Book selector. */
+html[data-duo-split="on"][data-duo-layout="book"] #page-picks:has(>#plan-agentic-app:not([style*="none"]))>.pf-foldbar .pf-foldall{top:102px}
+html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id px" "setup setup";gap:8px 12px;align-items:start}
 </style>
 <script>
 /* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
@@ -9422,7 +9442,37 @@ load();
   });
   later();
 })();
+
+/* lab16 — phone only, Agentic Guardrails: rules with no live value chip fold into one "N more rules" row. Moves existing rows; rows keep
+   their own tap-to-expand; wide screens put them back in their original order. Changes no text, number or rule. */
+(function(){
+  var mq=window.matchMedia?window.matchMedia('(max-width:739px)'):null;
+  function fold(){
+    var lists=document.querySelectorAll('#b-agp-rules .gr-list');
+    for(var k=0;k<lists.length;k++){
+      var list=lists[k], more=null, i;
+      for(i=0;i<list.children.length;i++){ if(list.children[i].classList.contains('gr-more')) more=list.children[i]; }
+      if(mq&&mq.matches){
+        if(more) continue;
+        var rows=[].slice.call(list.children).filter(function(r){return r.classList.contains('gr-row');});
+        var plain=rows.filter(function(r){return !r.querySelector(':scope>summary>.gr-chip');});
+        if(!plain.length||plain.length===rows.length) continue;
+        rows.forEach(function(r,n){r.setAttribute('data-lab-i',n);});
+        var d=document.createElement('details'); d.className='gr-row gr-more';
+        d.innerHTML='<summary><b>'+plain.length+' more rules</b><i class="oh-chev"></i></summary><div class="gr-more-b"></div>';
+        var b=d.lastChild; plain.forEach(function(r){b.appendChild(r);}); list.appendChild(d);
+      } else if(more){
+        var all=[].slice.call(more.querySelectorAll('.gr-row')).concat([].slice.call(list.children).filter(function(r){return r.hasAttribute('data-lab-i');}));
+        all.sort(function(a,b){return a.getAttribute('data-lab-i')-b.getAttribute('data-lab-i');});
+        more.remove(); all.forEach(function(r){list.appendChild(r);});
+      }
+    }
+  }
+  var q=0; function later(){ if(q) return; q=setTimeout(function(){q=0;try{fold();}catch(e){}},80); }
+  try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  window.addEventListener('resize',later); later();
+})();
 </script>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="15" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab15</div></div>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="16" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab16</div></div>
 </body>
 </html>
