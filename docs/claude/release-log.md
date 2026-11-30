@@ -22,6 +22,10 @@
 - Jack (12:43 PM ET): "Why's the one missing again" → chose "Start at Nov 30". The Nov 23 cohort's live v2.8 names arrived after the Nov 24 open (eval-1 never adds them late), so "Apex current" would have read missing for the Scoreboard's whole life.
 - `ui/today-model.js` `sbStart`: first cohort whose live names are not `missing`; if its paper picks have not entered, the start is the next session open (rows read "too early"). If every cohort's live names are missing, the old rule stands. Start now Dec 1 open, first scores Dec 8.
 - Files: `ui/today-model.js`, `tests/scoreboard.test.cjs`, v272 / pf-v272. Tests: node suites + producer suites. Not verified: a physical iPhone Duo.
+## Docs — "Portfolio dashboard refresh" live prompt re-pasted by Jack (2026-11-30 3:57 PM ET)
+- The 3:39 PM snapshot commit read "picks not attempted" (first run on #316). Jack chose to edit the task and pasted new instructions: FETCH_LIGHT skips picks only when preflight prints no Daily Picks line; every `PREFLIGHT ALSO` line is required; only a failed portfolio/positions call stops a run; a short final report.
+- `producer/SCHEDULING.md` now carries that text as the LIVE prompt; the unpasted 2026-09-30 proposal is labelled HISTORICAL. Docs only, no code or app change. NOT verified: a run rebuilding Picks under the new prompt.
+
 ## v275 — Daily Picks: zero shows as zero, a bad scan cannot pass, every run records its picks outcome (2026-11-30)
 - Jack (3:12 PM ET) passed on ChatGPT's audit of #311/#315 ("notes to make sure u don't mess this up"). Its three findings were checked in code and are real.
 - App: `loadPicksData` kept the built-in June sample (NFLX/GOOGL/PEP, 10 candidates) whenever the producer's arrays were empty, under the producer's date. A dated result is now shown as-is: 0 candidates, "no picks passed", an empty-state line in the cards.
