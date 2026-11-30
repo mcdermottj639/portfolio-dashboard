@@ -2882,6 +2882,71 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "97f64950150a6d2dd74d",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6885245901639344,
+      "id": "2026-11-30-rebalance-4",
+      "date": "2026-11-30",
+      "kind": "rebalance-4",
+      "targetAsOf": "2026-11-11",
+      "book": 9427.93,
+      "equityAtDecision": 9460.5643803322,
+      "spyAt": 734.48,
+      "rationale": "EXEC_AUTO ticket 2026-11-30-d5xjkv: fourth tranche this session (first ticket 2026-11-30-n7mcd3 done 15:22 UTC, second 2026-11-30-u2r39p done 16:23 UTC, third 2026-11-30-pb72wn done 17:22 UTC); no sells this pass; deployed $106.89 of settled cash into MSFT (17.87% -> 18.22% target, 0.067467 sh @ $490.3105), AAPL (5.88% -> 6.2% target, 0.083679 sh @ $355.165), COST (4.84% -> 5.31% target, 0.040627 sh @ $1085.228). $13.08 left in cash per the plan (eligible buys fully funded to target). Live pre-checks: plan basis book $9,427.93 vs live total_value $9,460.56 pre-trade (+0.35%, within the 5% abort); no PLANNER BUG warning on the plan; buying power $352.86 covered the $106.89 of buys; no orders on •••3900 today for these names before this ticket besides the earlier three tranches (PDT n/a, no same-day sell/buy pair); margin account (•••0741) had no realized loss in the trailing 30 days on MSFT, AAPL, or COST (cross-account wash n/a; AAPL's only hit was a +$0.01 gain on 2026-11-09); none of MSFT/AAPL/COST report earnings within the next 7 days. Turnover $106.89.",
+      "trades": [
+        {
+          "sym": "MSFT",
+          "side": "BUY",
+          "dollars": 33.08,
+          "shares": 0.0675,
+          "priceAt": 490.24,
+          "weightBefore": 17.87,
+          "weightAfter": 18.22,
+          "drivers": [
+            "quality",
+            "momentum",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AAPL",
+          "side": "BUY",
+          "dollars": 29.72,
+          "shares": 0.0841,
+          "priceAt": 353.57,
+          "weightBefore": 5.88,
+          "weightAfter": 6.2,
+          "drivers": [
+            "quality",
+            "momentum"
+          ]
+        },
+        {
+          "sym": "COST",
+          "side": "BUY",
+          "dollars": 44.09,
+          "shares": 0.0408,
+          "priceAt": 1080.53,
+          "weightBefore": 4.84,
+          "weightAfter": 5.31,
+          "drivers": [
+            "momentum"
+          ]
+        }
+      ]
     }
   ]
 }
