@@ -14,6 +14,32 @@
 // Scoring weights match the dashboard: technical 33% · fundamentals 28% · risk/reward 19% · social 20%.
 
 export const SCAN_ID = '17e8f5a7-395f-4f22-bba8-f287d39b6e57';
+// The bounded Daily Picks universe (68 named large caps). Lives here so picks-scan (one preview_scan call)
+// and picks-local (small-batch fallback) screen exactly the same names. Moved from picks-local.mjs 2026-11-30.
+export const UNIVERSE = 'AAPL MSFT GOOGL AMZN META NVDA TSLA NFLX AVGO ORCL CRM ADBE CSCO QCOM TXN INTC AMD IBM MU AMAT DIS CMCSA VZ T COST WMT HD MCD NKE SBUX TGT LOW PG KO PEP PM MDLZ UNH JNJ LLY PFE MRK ABBV AMGN TMO ABT BMY GILD JPM BAC WFC GS MS C AXP V MA BLK SCHW BA CAT GE HON UNP XOM CVX COP LIN'.split(' ');
+export const SCAN_RSI_EXPR = 'rsi(candlePeriod="1d", candleCount=14, session="regular")';
+// One read-only Robinhood preview_scan over UNIVERSE: market cap > $10B and daily RSI(14) < 45, same rules
+// as the local screen. Owner choice 2026-11-30: regular-hours RSI, so the pre-market 8:35 AM run reads the
+// last completed session (as before); a catch-up during market hours sees today's move so far. The result
+// (~6 KB, 21 rows on 2026-11-30) is saved verbatim as raw/scan.json — the same shape run_scan returned.
+export function picksScanArgs(universe = UNIVERSE) {
+  return { filters: [
+    { expression: 'symbol', predicate: 'ANY_OF', values: [...universe] },
+    { filter_type: 'FILTER_TYPE_MARKET_CAP', predicate: 'PREDICATE_GREATER_THAN', values: ['10000000000'] },
+    { expression: SCAN_RSI_EXPR, display_title: 'RSI', predicate: 'PREDICATE_LESS_THAN', values: ['45'] },
+  ] };
+}
+// Provenance for a saved preview_scan result (picks-local results carry their own `screen`).
+export function scanProvenance(scanRaw, now = new Date()) {
+  if (scanRaw?.screen) return scanRaw.screen;
+  const u = unwrapMcp(scanRaw);
+  const r = u?.data?.result ?? u?.result ?? u;
+  const f = Array.isArray(r?.filters_applied) ? r.filters_applied : [];
+  const sym = f.find(x => x.expression === 'symbol' && Array.isArray(x.values));
+  if (!sym) return null;
+  return { source: 'scan-bounded-universe', universeSize: sym.values.length, rsi: 'RSI(14, daily, regular hours)',
+    asOf: now.toISOString(), note: 'Limited universe; one Robinhood preview_scan, not the market-wide saved scan.' };
+}
 export const N_FINALISTS = 12;   // how many to deep-dive (fundamentals + AV)
 export const N_CANDIDATES = 10;  // how many to show in the scoring table
 export const N_PICKS = 3;        // top picks with full thesis

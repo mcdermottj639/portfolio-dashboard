@@ -119,3 +119,25 @@ test('light run names a catch-up scan that did not become picks',()=>{
   assert.ok(!refreshCheck({...base,files:['scan.json','picks.json']},{full:false}).missing.some(m=>/daily-picks/.test(m)));
   assert.ok(!refreshCheck({...base,files:[]},{full:false}).missing.some(m=>/daily-picks/.test(m)),'a light run with no attempt is reported in the commit subject, not here');
 });
+
+test('picks fallback: compact screen rows load like full replies; full replies win', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadInputs } = await import('./refresh-inputs.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'compact-'));
+  writeFileSync(join(dir, 'picks-screen-compact-1.json'), JSON.stringify([
+    { t: 'AAA', last: '50.5', prev: 51, rsi: 38.2, rsiDate: '2026-11-27', cap: 2e10 },
+    { t: 'BBB', last: 10, rsi: 'x', rsiDate: '2026-11-27' },
+    { t: 'CCC', last: 99, rsi: 30, rsiDate: '2026-11-27', cap: 5e10 },
+    { nope: 1 }]));
+  writeFileSync(join(dir, 'quotes-picks-screen-1.json'), JSON.stringify({ results: [{ symbol: 'CCC', last_trade_price: '100', previous_close: '98' }] }));
+  const i = loadInputs(dir, {});
+  assert.equal(Number(i.quotes.AAA.last_trade_price), 50.5);
+  assert.equal(Number(i.quotes.AAA.previous_close), 51);
+  assert.deepEqual(i.rsi.AAA, [{ begins_at: '2026-11-27T00:00:00Z', value: 38.2 }]);
+  assert.equal(Number(i.funds.AAA.market_cap), 2e10);
+  assert.equal(i.rsi.BBB, undefined);            // unreadable RSI is missing, never 0
+  assert.equal(i.funds.BBB, undefined);
+  assert.equal(i.quotes.CCC.last_trade_price, '100'); // full reply wins
+});

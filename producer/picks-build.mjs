@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { scanRows, scanReportedCount, scanIsValid, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS, WATCHLIST_ID, WATCHLIST_NAME } from './picks.mjs';
+import { scanRows, scanReportedCount, scanIsValid, scanProvenance, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS, WATCHLIST_ID, WATCHLIST_NAME } from './picks.mjs';
 import { fetchSocialPages, shapeSocial } from './social.mjs';
 import { decryptEnvelope } from './emit.mjs';
 
@@ -50,7 +50,7 @@ if (!finalists.length && scanReportedCount(scanRaw) > 0) {
 const fundBySym = {};
 if (existsSync(join(RAW, 'picks-fund.json'))) {
   const d = unwrap(readJSON(join(RAW, 'picks-fund.json')));
-  for (const r of (d.data?.results ?? d.results ?? [])) if (r.symbol) fundBySym[r.symbol] = r;
+  for (const r of (Array.isArray(d) ? d : (d.data?.results ?? d.results ?? []))) if (r && r.symbol) fundBySym[r.symbol] = r;
 }
 
 // AV overviews by symbol (optional, hybrid growth metrics)
@@ -99,7 +99,7 @@ try {
 const cooldownList = Object.keys(cooldown);
 
 const picks = buildPicks(finalists, fundBySym, ovBySym, socialMap, cooldown);
-if (scanRaw.screen) picks.screen = scanRaw.screen;
+{ const prov = scanProvenance(scanRaw); if (prov) picks.screen = prov; }
 writeFileSync(join(RAW, 'picks.json'), JSON.stringify(picks, null, 2));
 
 // Sidecar for the Robinhood watchlist sync (FETCH_ALL only — this file's mere presence is the

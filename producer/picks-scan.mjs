@@ -1,0 +1,9 @@
+// Daily Picks step 1 (2026-11-30): prints the ONE read-only Robinhood preview_scan call that screens the
+// bounded 68-name universe (market cap > $10B, daily regular-hours RSI(14) < 45). Save the tool's reply
+// verbatim (it is small, ~6 KB) to producer/raw/scan.json, then run picks-select.mjs.
+//   node producer/picks-scan.mjs
+import { picksScanArgs } from './picks.mjs';
+console.log('Call Robinhood · preview_scan with exactly these arguments (read-only; nothing is saved at the broker):');
+console.log(JSON.stringify(picksScanArgs()));
+console.log('Write the reply as-is to producer/raw/scan.json, then: node producer/picks-select.mjs');
+console.log('If preview_scan errors, fall back to: node producer/picks-local.mjs --plan (compact batch files).');

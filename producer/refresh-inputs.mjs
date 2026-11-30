@@ -30,6 +30,17 @@ export function loadInputs(dir, prior = {}) {
       if (r.symbol && r.interval === 'day' && Array.isArray(ind?.series)) rsi[r.symbol] = ind.series;
     }
   }
+  // Compact screen rows (2026-11-30): {t,last,prev,rsi,rsiDate,cap} per name, so a run saves only the
+  // fields the Daily Picks screen reads instead of retyping full broker replies. Full replies win.
+  for (const file of files.filter(f => /^picks-screen-compact(-\d+)?\.json$/.test(f))) for (const r of rows(read(file))) {
+    const t = typeof r?.t === 'string' ? r.t.toUpperCase() : null; if (!t) continue;
+    const num = v => (v === null || v === undefined || v === '' ? NaN : Number(v));
+    if (!quotes[t] && (num(r.last) > 0 || num(r.prev) > 0))
+      quotes[t] = { symbol: t, last_trade_price: num(r.last) > 0 ? String(r.last) : undefined, previous_close: num(r.prev) > 0 ? String(r.prev) : undefined };
+    if (!rsi[t] && Number.isFinite(num(r.rsi)) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.rsiDate || '')))
+      rsi[t] = [{ begins_at: `${r.rsiDate}T00:00:00Z`, value: num(r.rsi) }];
+    if (!funds[t] && num(r.cap) > 0) funds[t] = { symbol: t, market_cap: String(r.cap) };
+  }
   const positions = ['positions.json', 'agentic-positions.json'].flatMap(f => {
     if (!files.includes(f)) return [];
     const p = read(f); return Array.isArray(p) ? p : p.positions || [];

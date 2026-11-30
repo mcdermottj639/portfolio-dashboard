@@ -10,7 +10,7 @@ import { selectFinalists, scanRows, scanReportedCount, N_FINALISTS } from './pic
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const scanFile = join(__dirname, 'raw', 'scan.json');
-if (!existsSync(scanFile)) { console.error('Missing producer/raw/scan.json — run the scan first (run_scan SCAN_ID).'); process.exit(1); }
+if (!existsSync(scanFile)) { console.error('Missing producer/raw/scan.json — run the scan first (node producer/picks-scan.mjs prints the preview_scan call).'); process.exit(1); }
 
 const raw = JSON.parse(readFileSync(scanFile, 'utf8'));
 const finalists = selectFinalists(raw, N_FINALISTS);
@@ -24,5 +24,6 @@ console.log(`Scan matched ${total} oversold large-caps. Top ${finalists.length} 
 console.log('  ' + finalists.join(' '));
 console.log('\nNext:');
 console.log('  1. get_equity_fundamentals { symbols: [the list above] }  → producer/raw/picks-fund.json');
+console.log('     (compact is fine: {"results":[{symbol,pe_ratio,pb_ratio,sector,high_52_weeks,low_52_weeks,dividend_yield}]} — only these fields are read)');
 console.log('  2. (hybrid) AV COMPANY_OVERVIEW for each  → producer/raw/av-src/overview-<SYM>.json  (skip if AV cap hit)');
 console.log('  3. node producer/picks-build.mjs   → producer/raw/picks.json');

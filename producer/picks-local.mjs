@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { readSnapshot } from './fetchgate.mjs';
 import { loadInputs } from './refresh-inputs.mjs';
 import { etDate, etMinutes } from './market.mjs';
-export const UNIVERSE = 'AAPL MSFT GOOGL AMZN META NVDA TSLA NFLX AVGO ORCL CRM ADBE CSCO QCOM TXN INTC AMD IBM MU AMAT DIS CMCSA VZ T COST WMT HD MCD NKE SBUX TGT LOW PG KO PEP PM MDLZ UNH JNJ LLY PFE MRK ABBV AMGN TMO ABT BMY GILD JPM BAC WFC GS MS C AXP V MA BLK SCHW BA CAT GE HON UNP XOM CVX COP LIN'.split(' ');
+import { UNIVERSE } from './picks.mjs';
+export { UNIVERSE };
 export function rsi(closes) {
   if (closes.length < 30 || closes.some(c => !(c > 0))) return null;
   let gain = 0, loss = 0;
@@ -76,7 +77,7 @@ if(import.meta.url===`file://${process.argv[1]}`) {
       if(kind==='rsi') { for(let i=0;i<syms.length;i+=size) console.log(`rsi: ${syms.slice(i,i+size).join(' ')}`); continue; }
       for(let i=0;i<syms.length;i+=size) console.log(`${kind}: ${syms.slice(i,i+size).join(' ')}`);
     }
-    console.log('Save full tool outputs: picks-screen-fund-N.json / quotes-picks-screen-N.json / hist-day-picks-screen-N.json / picks-screen-rsi-N.json. Historicals: day, last 3 months; reuse existing fresh history.');
+    console.log('Save each quotes/rsi/fundamentals batch as a COMPACT file picks-screen-compact-N.json: an array of {"t":SYMBOL,"last":last_trade_price,"prev":previous_close,"rsi":latest completed-day RSI value,"rsiDate":"YYYY-MM-DD","cap":market_cap} (only the fields you have; numbers copied exactly). Full replies (picks-screen-fund-N / quotes-picks-screen-N / picks-screen-rsi-N) are still accepted. SPY historicals: hist-day-picks-screen-N.json, day, last 3 months.');
     console.log(`RSI batches: get_equity_technical_indicators { type: "rsi", interval: "day", start_time: "${new Date(Date.now()-92*864e5).toISOString().slice(0,10)}", output: "last:2", symbols: [the batch] } → picks-screen-rsi-N.json.`);
     if(missing && !process.argv.includes('--plan')) process.exitCode=1;
   } else {
