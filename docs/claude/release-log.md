@@ -7,6 +7,12 @@
 
 
 
+## v276 — 2026-11-30 · Apex winner card says "trim N of M sh, NOT a full sell"
+- Owner flag (Nov 30): the A3 "review profit milestone" card read as a full sell; all 11 ZS were sold.
+- `ui/apex.js` A3 Winner: title now `SYM +x% — trim N of M sh, NOT a full sell`; body names the 25% (`C.TRIM_FRAC`) qty, the shares kept on stop/target, and "Skip if you already trimmed SYM this run-up". Still review-only (no ticket); no rule or number changed. lab/ untouched.
+- v276 / pf-v276 so the phone drops the cached `apex.js?v=275`. Tests: apex-turnover test 7 and apex-browser "winner" now pin the new wording; full producer + node + validate sets, apex-browser, sd-plan-browser pass locally.
+- Not verified: a physical iPhone Duo.
+
 ## v274 — 2026-11-30 · Portfolio beta: date-aligned
 - Owner flag (Nov 30, 2:39 PM ET): Agentic beta read 0.07; date-matched holdings give ~0.51.
 - Cause: `betaFromHist` paired returns by tail index; the Agentic page merges two separately fetched/spliced history sets, so a one-bar mismatch paired Thu stock moves with Fri SPY moves. Repro on Nov 27 data: aligned 0.51, one-day offset 0.03.
