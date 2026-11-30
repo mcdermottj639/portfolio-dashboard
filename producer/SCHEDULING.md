@@ -131,7 +131,7 @@ Use exactly this as the scheduled prompt:
 > "follow `producer/PRODUCER.md` exactly" picks it up with **no change needed**. If your live trigger
 > uses an older prompt that doesn't, re-paste the prompt above once.
 
-**Prompt vs. catch-up (2026-11-30):** the prompt below says a FETCH_LIGHT run skips "the picks rebuild". That line is superseded whenever preflight prints the Daily Picks catch-up directive; the directive says so in its own text. If the prompt is ever re-pasted, change that phrase to "the picks rebuild (unless preflight prints a Daily Picks catch-up)".
+**Prompt vs. catch-up (2026-11-30):** RESOLVED. Jack pasted the LIVE prompt below at 3:57 PM ET on 2026-11-30: a FETCH_LIGHT run skips the picks rebuild only when preflight prints no Daily Picks line, every `PREFLIGHT ALSO` line is required work, and only a failed portfolio/positions call stops a run.
 
 **Daily Picks catch-up (2026-11-25):** on a FETCH_LIGHT run, if the published Daily Picks date is before
 today (ET) on a market day, `preflight.mjs` prints a one-attempt "Daily Picks catch-up" directive (see
@@ -255,7 +255,27 @@ weekly Routine produces a Mandate-A target on its next fire whether or not its p
 updated. What goes stale in the un-editable prompt is only its step-7 *reporting* wording (it still
 asks for "defensive total vs 15% floor" and "GLDM ≈5%"), which will now simply report zeroes.
 
-<details><summary><strong>Paste-ready prompt — "Portfolio dashboard refresh" (updated 2026-09-30 — options history)</strong></summary>
+<details open><summary><strong>LIVE prompt — "Portfolio dashboard refresh" (pasted by Jack 2026-11-30 3:57 PM ET; his July 28 text + the picks changes)</strong></summary>
+
+```text
+Run the portfolio dashboard producer (repo mcdermottj639/portfolio-dashboard) by following producer/PRODUCER.md exactly.
+
+First run `node producer/preflight.mjs` and obey everything it prints. The first line is the mode: if it prints SKIP, stop immediately and do nothing; if FETCH_ALL, do the full fetch (steps 1-3c); if FETCH_LIGHT, fetch only the EVERY-RUN items — BOTH accounts' portfolio + positions (the main account AND the ••••3900 agentic cash account, account_number 694553900, resolved via get_accounts → write agentic-portfolio.json and agentic-positions.json), plus quotes, VIX, and options — and skip historicals, fundamentals and the Alpha Vantage refresh. On FETCH_LIGHT, skip the Daily Picks rebuild ONLY when preflight prints no Daily Picks line.
+
+Every line preflight prints that starts with "PREFLIGHT ALSO" is required work on THIS run, in both modes, not an optional extra. If one of them is about Daily Picks, do every step it lists (the planner batches, then picks-local.mjs and picks-build.mjs) before run.mjs. Never drop it to save time or calls. Drop it only if a call errors or a result spills to a file, and then name that call in your final report.
+
+Write each raw result into producer/raw/ with the Write tool — never use cp, mv, or shell variables; fetch historicals in batches of 3 symbols or fewer. IMPORTANT: the ••••3900 agentic fetch runs EVERY time (light AND full) — skipping it freezes the Agentic Portfolio card. If a portfolio or positions call fails for either account, stop without building. If any other call fails (Daily Picks, historicals, fundamentals, options), skip that item, name it in your final report, and still run run.mjs.
+
+Then run `node producer/run.mjs "<label>"` (label = current ET time, e.g. "Jul 28 2026, 1:30 PM ET"), which does the build, encryption, validation, and commit + push to main. Do not run those steps by hand. If run.mjs exits non-zero, STOP — do NOT attempt manual git recovery, alternate push, or branch surgery; the next scheduled run republishes. End the session.
+
+Final report, one line each: the preflight mode; each PREFLIGHT ALSO line and whether it was done, failed (which call) or skipped (why); the "Daily Picks outcome" line run.mjs printed; PUBLISHED or the exact failure.
+```
+
+Source: the text Jack pasted into the chat as his live prompt (the 2026-07-28 wording), with the picks changes above. Not read back from the scheduler: a session cannot open this Routine.
+</details>
+
+
+<details><summary><strong>HISTORICAL — proposed prompt of 2026-09-30 (options history + spill-file paragraphs), never pasted; superseded by the LIVE prompt above</strong></summary>
 
 ```text
 Run the portfolio dashboard producer (repo mcdermottj639/portfolio-dashboard) by following producer/PRODUCER.md exactly.
