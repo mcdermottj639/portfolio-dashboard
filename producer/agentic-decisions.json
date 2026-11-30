@@ -2700,6 +2700,71 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "97f64950150a6d2dd74d",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6885245901639344,
+      "id": "2026-11-30-rebalance",
+      "date": "2026-11-30",
+      "kind": "rebalance",
+      "targetAsOf": "2026-11-11",
+      "book": 9487.97,
+      "equityAtDecision": 9453.36,
+      "spyAt": 731.69,
+      "rationale": "EXEC_AUTO ticket 2026-11-30-n7mcd3: no sells this pass; deployed $388.73 of settled cash into MSFT (14.8% -> 18.22% target, 0.276746 sh @ $494.315), AAPL (5.2% -> 6.2% target, 0.109861 sh @ $355.8128), COST (0.0% -> 5.31% target, 0.195733 sh @ $1087.395). $8.18 left in cash (sub-floor top-up, held rather than forcing a dust sale of the VTI parking ledger). Live pre-checks: plan basis book $9,487.97 vs live total_value $9,453.36 pre-trade (-0.37%, within the 5% abort); buying power $1,167.38 covered the $388.73 of buys; no orders on •••3900 today before this ticket (PDT n/a); margin account (•••0741) had no realized loss in the trailing 30 days on MSFT, AAPL, or COST (cross-account wash n/a; AAPL's only hit was a +$0.01 gain on 2026-11-09); none of MSFT/AAPL/COST report earnings within the next 7 days. Turnover $388.73.",
+      "trades": [
+        {
+          "sym": "MSFT",
+          "side": "BUY",
+          "dollars": 136.8,
+          "shares": 0.2772,
+          "priceAt": 493.51,
+          "weightBefore": 14.81,
+          "weightAfter": 18.22,
+          "drivers": [
+            "quality",
+            "momentum",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AAPL",
+          "side": "BUY",
+          "dollars": 39.09,
+          "shares": 0.1092,
+          "priceAt": 357.9101,
+          "weightBefore": 5.22,
+          "weightAfter": 6.2,
+          "drivers": [
+            "quality",
+            "momentum"
+          ]
+        },
+        {
+          "sym": "COST",
+          "side": "BUY",
+          "dollars": 212.84,
+          "shares": 0.1949,
+          "priceAt": 1092.29,
+          "weightBefore": 0,
+          "weightAfter": 5.31,
+          "drivers": [
+            "momentum"
+          ]
+        }
+      ]
     }
   ]
 }

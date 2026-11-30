@@ -1,6 +1,6 @@
 {
-  "id": "2026-11-23-u6q4rm",
-  "created": "2026-11-23",
+  "id": "2026-11-30-n7mcd3",
+  "created": "2026-11-30",
   "targetId": "97f64950150a6d2dd74d",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
@@ -16,20 +16,38 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 119.25,
-  "book": 7779.74,
-  "planHash": "s[]b[AAPL:119]t[]",
+  "turnover": 388.73,
+  "book": 9487.97,
+  "planHash": "s[]b[AAPL:39,COST:213,MSFT:137]t[]",
   "legs": {
     "sells": [],
     "buysNow": [
       {
+        "sym": "MSFT",
+        "kind": "buy",
+        "dollars": 136.8,
+        "shares": 0.2772,
+        "price": 493.51,
+        "pl": null,
+        "note": "14.8% → 18.22% target"
+      },
+      {
         "sym": "AAPL",
         "kind": "buy",
-        "dollars": 119.25,
-        "shares": 0.3425,
-        "price": 348.15,
+        "dollars": 39.09,
+        "shares": 0.1092,
+        "price": 357.9101,
         "pl": null,
-        "note": "4.7% → 6.2% target"
+        "note": "5.2% → 6.2% target"
+      },
+      {
+        "sym": "COST",
+        "kind": "buy",
+        "dollars": 212.84,
+        "shares": 0.1949,
+        "price": 1092.29,
+        "pl": null,
+        "note": "0.0% → 5.31% target"
       }
     ],
     "buysT1": []
@@ -41,40 +59,34 @@
     "term": "short",
     "note": null
   },
-  "deferred": [
-    {
-      "sym": "COST",
-      "reason": "above-entry",
-      "until": null
-    }
-  ],
+  "deferred": [],
   "blockedSells": [],
   "warnings": [
-    "$413.1 of deferred weight (COST) stays in CASH rather than VTI — those deferrals clear on a price move with no known date, and a short round trip through the vehicle costs more in spread than a few days of beta is worth",
-    "1 name(s) deferred (COST) — ~$413.1 of intended weight held pending earnings/re-verify/wash-sale",
-    "$260.15 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
-    "entry zones are 12d old (target asOf 2026-11-11) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up"
+    "buys re-sized $412.27 → $388.73: the $15.36 shortfall was under the $100 parking floor, so no release fired and those dollars are still in VTI — a sub-floor top-up waits rather than forcing a dust sale of the waiting ground",
+    "$8.18 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "entry zones are 19d old (target asOf 2026-11-11) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up",
+    "cash idle 10d (≥5d deadline) — entry bands waived and a 34% tranche ($396.91) deployed this pass; waiting indefinitely is a decision too"
   ],
   "history": [
     {
-      "at": "2026-11-23",
+      "at": "2026-11-30",
       "to": "proposed"
     },
     {
-      "at": "2026-11-23",
+      "at": "2026-11-30",
       "to": "confirmed"
     },
     {
-      "at": "2026-11-23",
+      "at": "2026-11-30",
       "to": "buys-placed"
     },
     {
-      "at": "2026-11-23",
+      "at": "2026-11-30",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-11-23",
-  "buys-placedAt": "2026-11-23",
-  "doneAt": "2026-11-23",
-  "completedAt": "2026-11-23T17:22:24.642Z"
+  "confirmedAt": "2026-11-30",
+  "buys-placedAt": "2026-11-30",
+  "doneAt": "2026-11-30",
+  "completedAt": "2026-11-30T15:22:32.987Z"
 }
