@@ -7,6 +7,13 @@
 
 
 
+## v274 — 2026-11-30 · Portfolio beta: date-aligned
+- Owner flag (Nov 30, 2:39 PM ET): Agentic beta read 0.07; date-matched holdings give ~0.51.
+- Cause: `betaFromHist` paired returns by tail index; the Agentic page merges two separately fetched/spliced history sets, so a one-bar mismatch paired Thu stock moves with Fri SPY moves. Repro on Nov 27 data: aligned 0.51, one-day offset 0.03.
+- Fix: join stock and SPY returns by date; SPY mean/variance over the same matched dates. `index.html` only (lab/ untouched).
+- Tests: node harness on live ••3900 bars (aligned 0.51; stocks one bar short still 0.51); full gate set. `corrGroups` still tail-aligned (not changed).
+- Not verified: a physical iPhone Duo.
+
 ## v273 — Ticker tape scrolls again (2026-11-30)
 - Jack (2:16 PM ET): "Portfolio dashboard ticker is not scrolling. That intentional?" → chose "Bring scroll back". v269 shipped lab19's cleanup item 9 (tape stands still, swipe sideways).
 - `ui/cleanup.css`: the four tape rules of item 9 removed, so `ui/ticker.js`'s own scroll runs again. Live dot stays a plain dot; every other cleanup item unchanged.

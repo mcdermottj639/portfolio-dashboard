@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=273"></script>
-<script src="ui/experience-model.js?v=273"></script>
+<script src="ui/theme.js?v=274"></script>
+<script src="ui/experience-model.js?v=274"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -760,14 +760,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=273">
-<link rel="stylesheet" href="ui/journey.css?v=273">
-<link rel="stylesheet" href="ui/apex-paper.css?v=273">
-<link rel="stylesheet" href="ui/ticker.css?v=273">
-<link rel="stylesheet" href="ui/today.css?v=273">
-<link rel="stylesheet" href="ui/book.css?v=273">
-<link rel="stylesheet" href="ui/duo.css?v=273">
-<link rel="stylesheet" href="ui/living.css?v=273">
+<link rel="stylesheet" href="ui/experience.css?v=274">
+<link rel="stylesheet" href="ui/journey.css?v=274">
+<link rel="stylesheet" href="ui/apex-paper.css?v=274">
+<link rel="stylesheet" href="ui/ticker.css?v=274">
+<link rel="stylesheet" href="ui/today.css?v=274">
+<link rel="stylesheet" href="ui/book.css?v=274">
+<link rel="stylesheet" href="ui/duo.css?v=274">
+<link rel="stylesheet" href="ui/living.css?v=274">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -835,10 +835,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=273"></script>
-<script src="ui/apex.js?v=273"></script>
-<script src="ui/business.js?v=273"></script>
-<script src="ui/apex-paper.js?v=273"></script>
+<script src="ui/sd-rules.js?v=274"></script>
+<script src="ui/apex.js?v=274"></script>
+<script src="ui/business.js?v=274"></script>
+<script src="ui/apex-paper.js?v=274"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -959,7 +959,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v273'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v274'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -1319,11 +1319,19 @@ function rsiFromHist(histMap, syms){
   return map;
 }
 function betaFromHist(histMap, enriched, syms){
+  // Date-keyed join (not tail index): a stock series that ends a day earlier/later than SPY
+  // (separate fetches, a half-spliced live bar) used to pair Thu's stock move with Fri's SPY move
+  // and drag beta toward 0 — Agentic showed 0.07 vs ~0.51 date-aligned on Nov 30 2026.
   const spy=histMap['SPY']; if(!spy||spy.length<10) return {beta:null,coverage:0,perSym:{}};
-  const rets=a=>{const o=[];for(let i=1;i<a.length;i++)o.push(a[i].c/a[i-1].c-1);return o;};
-  const sr=rets(spy); const n0=sr.length; const mx=sr.reduce((s,x)=>s+x,0)/n0; let vx=0; for(const x of sr)vx+=(x-mx)*(x-mx); vx/=n0;
+  const rets=a=>{const o=new Map();for(let i=1;i<a.length;i++){ if(a[i].t&&a[i-1].c>0) o.set(a[i].t,a[i].c/a[i-1].c-1); }return o;};
+  const sr=rets(spy);
   let wsum=0,bsum=0,covered=0; const perSym={}; const eq=enriched.reduce((s,p)=>s+Math.max(p.val,0),0)||1;
-  for(const s of syms){ const ser=histMap[s]; const p=enriched.find(e=>e.symbol===s); if(!ser||ser.length<10||!p||p.val<=0)continue; const r=rets(ser); const n=Math.min(r.length,sr.length); if(n<8)continue; const my=r.slice(-n).reduce((a,x)=>a+x,0)/n; let cov=0; for(let i=0;i<n;i++){ cov+=(sr[sr.length-n+i]-mx)*(r[r.length-n+i]-my); } cov/=n; const b=vx>0?cov/vx:null; if(b!=null){ perSym[s]=b; bsum+=b*p.val; wsum+=p.val; covered+=p.val; } }
+  for(const s of syms){ const ser=histMap[s]; const p=enriched.find(e=>e.symbol===s); if(!ser||ser.length<10||!p||p.val<=0)continue;
+    const xs=[],ys=[]; for(const [t,y] of rets(ser)){ const x=sr.get(t); if(x!=null){ xs.push(x); ys.push(y); } }
+    const n=xs.length; if(n<8)continue;
+    const mx=xs.reduce((a,v)=>a+v,0)/n, my=ys.reduce((a,v)=>a+v,0)/n; let cov=0,vx=0;
+    for(let i=0;i<n;i++){ cov+=(xs[i]-mx)*(ys[i]-my); vx+=(xs[i]-mx)**2; }
+    const b=vx>0?cov/vx:null; if(b!=null){ perSym[s]=b; bsum+=b*p.val; wsum+=p.val; covered+=p.val; } }
   return { beta: wsum>0?bsum/wsum:null, coverage: eq>0?covered/eq*100:0, perSym };
 }
 
@@ -9164,15 +9172,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=273"></script>
-<script src="ui/today.js?v=273"></script>
-<script src="ui/experience.js?v=273"></script>
-<script src="ui/ticker.js?v=273"></script>
-<script src="ui/duo.js?v=273"></script>
-<script src="ui/compact.js?v=273"></script>
-<script src="ui/journey.js?v=273"></script>
-<script src="ui/book.js?v=273"></script>
-<script src="ui/living.js?v=273"></script>
+<script src="ui/today-model.js?v=274"></script>
+<script src="ui/today.js?v=274"></script>
+<script src="ui/experience.js?v=274"></script>
+<script src="ui/ticker.js?v=274"></script>
+<script src="ui/duo.js?v=274"></script>
+<script src="ui/compact.js?v=274"></script>
+<script src="ui/journey.js?v=274"></script>
+<script src="ui/book.js?v=274"></script>
+<script src="ui/living.js?v=274"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9518,7 +9526,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=273">
-<script src="ui/cleanup.js?v=273"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=274">
+<script src="ui/cleanup.js?v=274"></script>
 </body>
 </html>
