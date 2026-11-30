@@ -124,3 +124,9 @@
 | `producer/analyze-calls.json` | **Logged Analyze-tab recommendations, graded later (2026-09-12, owner-requested).** The Analyze page grades its own LABELS in aggregate (`azEdgeStats`, v141) and the Daily Picks card grades the SCREEN (`pickgrade.mjs`, v140), but a specific call the owner actually read was recorded nowhere — so the one thing that could calibrate it (*was the app right THAT time, on THAT name, at THAT price*) was thrown away the moment the card re-rendered. Each entry freezes the call, its levels and their provenance, the indicators behind it, the **measured-edge base rate the app itself printed**, and the portfolio context at read time; `review.questions` are written BEFORE the outcome is known, which is what makes the grade falsifiable rather than a story told backwards. **Append-only:** only `review.status` and `outcome` may ever be written after logging — a grade that edits the call it is grading is worthless. A one-shot Routine at `review.dueDate` fires a fresh session to grade it and push the owner the result. First entry: **IREN @ $43.85, ACCUMULATE, R/R 0.70:1, due 2026-10-24**. |
 | `producer/railway/` · `producer/RAILWAY.md` | Optional credentialed Railway producer (Python `robin_stocks` fetch → existing Node tail). See the runbook. |
 
+
+## Added after the 2026-11-18 move
+
+| File | Owns |
+|---|---|
+| `producer/picks-scan.mjs` | Prints the ONE read-only `preview_scan` call for the Daily Picks screen (68 names in `picks.mjs` `UNIVERSE`, cap > $10B, daily regular-hours RSI(14) < 45; owner choice 2026-11-30). The reply is saved as-is to `raw/scan.json`. |

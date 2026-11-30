@@ -1,6 +1,6 @@
 // Offline unit checks for the picks scoring engine + the pure social shaper — no network.
 // Run: node producer/picks.test.mjs
-import { scanIsValid, scanRows, scanReportedCount, unwrapMcp, selectFinalists, buildPicks, trendGate, DOWNTREND_PENALTY, gradePickClose, recentStopCooldown, COOLDOWN_PENALTY } from './picks.mjs';
+import { picksScanArgs, scanProvenance, UNIVERSE, SCAN_RSI_EXPR, scanIsValid, scanRows, scanReportedCount, unwrapMcp, selectFinalists, buildPicks, trendGate, DOWNTREND_PENALTY, gradePickClose, recentStopCooldown, COOLDOWN_PENALTY } from './picks.mjs';
 import { shapeSocial } from './social.mjs';
 
 let pass = 0, fail = 0;
@@ -213,6 +213,27 @@ const fund = { pe_ratio: '12', pb_ratio: '2', dividend_yield: '1.5', high_52_wee
   eq('MCP error text is not a scan', scanIsValid({ content: [{ type: 'text', text: 'Error: upstream timeout' }] }), false);
   eq('error object is not a scan', scanIsValid({ error: 'forbidden' }), false);
   eq('null is not a scan', scanIsValid(null), false);
+}
+
+// --- preview_scan path (2026-11-30): same 68 names, same thresholds, regular-hours RSI, saved verbatim ---
+{
+  const a = picksScanArgs();
+  eq('scan: 68-name universe', a.filters[0], { expression: 'symbol', predicate: 'ANY_OF', values: UNIVERSE });
+  eq('scan: universe size', UNIVERSE.length, 68);
+  eq('scan: cap > $10B', a.filters[1].values, ['10000000000']);
+  eq('scan: RSI regular hours < 45', [a.filters[2].expression, a.filters[2].predicate, a.filters[2].values], [SCAN_RSI_EXPR, 'PREDICATE_LESS_THAN', ['45']]);
+  eq('scan: RSI is daily 14 regular', SCAN_RSI_EXPR.includes('candlePeriod="1d"') && SCAN_RSI_EXPR.includes('candleCount=14') && SCAN_RSI_EXPR.includes('session="regular"'), true);
+  const preview = { data: { result: { total_items: 2, results: [
+    { ticker: 'GS', instrument_type: 'EQUITY', columns: { '% Change': '0.0247', Last: '833', 'Market cap': '2.34459819483e+11', Name: 'Goldman Sachs', RSI: '37.87', Symbol: 'GS' } },
+    { ticker: 'BAC', instrument_type: 'EQUITY', columns: { '% Change': '-0.0057', Last: '48.79', 'Market cap': '3.38593255924e+11', Name: 'Bank of America', RSI: '43.27', Symbol: 'BAC' } } ],
+    filters_applied: [{ filter_type: 'Symbol', predicate: 'ANY_OF', values: ['GS', 'BAC', 'KO'], expression: 'symbol' }] } } };
+  eq('preview: valid scan', scanIsValid(preview), true);
+  eq('preview: rows parse', scanRows(preview).map(r => [r.ticker, r.price, r.rsi]), [['GS', 833, 37.87], ['BAC', 48.79, 43.27]]);
+  eq('preview: lowest RSI first', selectFinalists(preview, 12), ['GS', 'BAC']);
+  const prov = scanProvenance(preview, new Date('2026-12-01T13:35:00Z'));
+  eq('preview: provenance', [prov.source, prov.universeSize, prov.rsi], ['scan-bounded-universe', 3, 'RSI(14, daily, regular hours)']);
+  eq('provenance: local screen keeps its own', scanProvenance({ screen: { source: 'local-bounded-universe' } }), { source: 'local-bounded-universe' });
+  eq('provenance: market-wide scan has none', scanProvenance(scanFix), null);
 }
 
 console.log(fail ? `\n${fail} FAILED (${pass} passed)` : `all ${pass} checks passed ✅`);

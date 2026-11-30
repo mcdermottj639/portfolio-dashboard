@@ -12,7 +12,17 @@
 > If even the planned recent request spills, report the blocker; do not access protected files.
 > A full-window fetch remains an optional reconciliation path when supported.
 >
-> FETCH_ALL: if the saved scanner spills, use `node producer/picks-local.mjs --plan`.
+> **Daily Picks screen (2026-11-30, owner choice): ONE `preview_scan` call.** `node producer/picks-scan.mjs`
+> prints the exact read-only `Robinhood · preview_scan` arguments: the 68 named large caps (`UNIVERSE` in
+> `picks.mjs`), market cap > $10B, daily regular-hours RSI(14) < 45. Write the reply as-is to
+> `producer/raw/scan.json` (~6 KB; 21 rows on 2026-11-30), run `picks-select.mjs`, fetch fundamentals for the
+> ≤12 finalists into `picks-fund.json` (compact rows with only symbol, pe_ratio, pb_ratio, sector,
+> high_52_weeks, low_52_weeks, dividend_yield are fine), then `picks-build.mjs`. About 3 small calls in all.
+> Regular-hours RSI means the pre-market run reads the last completed session; an intraday catch-up sees
+> today's move so far. The 4:35 PM run on 2026-11-30 skipped the old path (~25 large replies to retype).
+> Fallback only if `preview_scan` errors: `node producer/picks-local.mjs --plan`, saving each batch as a
+> compact `picks-screen-compact-N.json` array of `{t,last,prev,rsi,rsiDate,cap}` (full replies still accepted).
+> HISTORICAL (before 2026-11-30): FETCH_ALL ran the saved market-wide scanner and, when it spilled, used `node producer/picks-local.mjs --plan`.
 > (It spills whenever the oversold set is large: 396 matches / ~73 KB on 2026-11-19. The 68-call
 > history fallback was the likely reason Daily Picks froze at Nov 2; RSI now comes 10 names/call.)
 > (2026-11-30: the planner no longer needs SPY's local history to be current. If most fetched RSI
@@ -38,11 +48,11 @@
 > **Daily Picks CATCH-UP (2026-11-25).** A missed morning rebuild no longer waits for the next market day.
 > On a FETCH_LIGHT run on a market day, if the published Daily Picks date (`data.picks.ts`, the date the
 > app's "Last scan" stamp reads) is before today (ET), preflight prints `PREFLIGHT ALSO (FETCH_LIGHT, Daily
-> Picks catch-up)`: do the same planner + `picks-local.mjs` + `picks-build.mjs` steps as step 3b, once, after
+> Picks catch-up)`: do the same Daily Picks steps (one `preview_scan` → `picks-select` → finalist fundamentals → `picks-build`), once, after
 > the every-run fetches and before `run.mjs`. One attempt per run, and it is required work: drop it only when a call errors or a result spills (name the call), never to save time (2026-11-30).
 > `run.mjs` writes the outcome into the snapshot commit subject: `picks rebuilt <scored>/<picks>` or `picks FAILED`; with no rebuild, `picks current` (already built today), `picks stale since YYYY-MM-DD` or `picks date unreadable`.
-> Publishing still comes first. If picks were built today, or the date is unreadable, preflight prints
-> nothing (unreadable adds a `[preflight] picks catch-up: ... unreadable` note). Weekends and market
+> Publishing still comes first. If picks were built today, preflight prints nothing; an unreadable picks
+> date is treated as stale (one attempt, with a `[preflight] picks catch-up: ... unreadable` note). Weekends and market
 > holidays SKIP before this is considered. The prompt needs no change: it says to obey preflight.
 >
 > After quotes, `node producer/refresh-check.mjs --full` prints the exact top-14 holdings
@@ -491,16 +501,15 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
 3b. **Daily Picks — ONCE PER DAY** (the Picks tab). Like AV, only on the day's first run
    (gate on the same `.fetched` date, or a separate `producer/raw/picks-built` marker). Fully
    Robinhood-driven; AV is optional enrichment for the finalists only.
-   1. Run the saved scanner and save the result (any shape is fine — bare payload or the MCP
-      envelope; `picks.mjs` unwraps it. If `picks-select` prints `PICKS_SCAN_UNREADABLE`, the
-      file is not a scan result: re-save it and re-run, never continue with 0 finalists):
-      `Robinhood · run_scan { scan_id: "17e8f5a7-395f-4f22-bba8-f287d39b6e57" }`
-      → `producer/raw/scan.json`. (The scan = RSI(14) < 45 AND market cap > $10B — oversold
-      large-caps across all sectors, with RSI already a column. Re-create with `create_scan` if
-      the id ever 404s; update `SCAN_ID` in `picks.mjs`.)
+   1. `node producer/picks-scan.mjs` → make the ONE read-only `Robinhood · preview_scan` call it prints
+      (68 named large caps, cap > $10B, daily regular-hours RSI(14) < 45) and Write the reply as-is to
+      `producer/raw/scan.json` (any shape is fine — bare payload or the MCP envelope; `picks.mjs` unwraps it.
+      If `picks-select` prints `PICKS_SCAN_UNREADABLE`, re-save and re-run, never continue with 0 finalists).
+      If preview_scan errors: the `picks-local.mjs --plan` fallback above. HISTORICAL: this step ran the saved
+      market-wide scanner `run_scan { scan_id: "17e8f5a7-…" }`, which spilled (396 matches) and froze Picks.
    2. `node producer/picks-select.mjs` → prints the ~12 most-oversold finalist tickers.
-   3. `Robinhood · get_equity_fundamentals { symbols: [those finalists] }`
-      → `producer/raw/picks-fund.json` (P/E, P/B, sector, 52-wk range, dividend).
+   3. `Robinhood · get_equity_fundamentals { symbols: [those finalists] }` (≤10 per call)
+      → `producer/raw/picks-fund.json` (P/E, P/B, sector, 52-wk range, dividend; compact rows with only those fields are fine).
    4. *(hybrid, optional)* If AV budget remains, call `COMPANY_OVERVIEW` for each finalist and
       save to `producer/raw/av-src/overview-<SYM>.json` (revenue growth + forward P/E). Skip if
       the 25/day cap is hit — scoring degrades gracefully to value-only.

@@ -4,10 +4,14 @@
 // picks-local plan), so the Last scan stamp stayed frozen. The step therefore lives here.
 // 2026-11-24/25: a hard "never skip" made FETCH_ALL runs stop WITHOUT publishing when the full list
 // felt too long, freezing the whole dashboard. Publishing always comes first; Picks is the top extra.
+// 2026-11-30: the 4:35 PM run skipped the catch-up because the batch planner listed ~25 large broker
+// replies to retype. The rebuild is now about 3 small calls: one preview_scan (saved as-is, ~6 KB) and
+// fundamentals for the ≤12 finalists (compact rows accepted). The small-batch planner is the fallback.
+export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and Write the reply as-is to producer/raw/scan.json (about 6 KB). ' +
+  '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund.json (compact rows with only the fields it lists are fine). ' +
+  'Then `node producer/picks-build.mjs`. Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each batch as a compact picks-screen-compact-N.json file, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
 export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks on THIS run whenever you can. ' +
-  'Run the saved scan (PRODUCER.md step 3b); if it spills or is unreadable, run `node producer/picks-local.mjs --plan`, ' +
-  'make every batch it prints (fundamentals/quotes/rsi), repeat until it prints nothing missing, then `node producer/picks-local.mjs`. ' +
-  'Then `node producer/picks-build.mjs` before options-plan and run.mjs. ' +
+  PICKS_STEPS + ' Then options-plan and run.mjs. ' +
   'PUBLISHING COMES FIRST: never end a run without running run.mjs because Picks, historicals, fundamentals, options or Alpha Vantage are unfinished. ' +
   'Once portfolio.json and positions.json (both accounts) are saved, if you run short, skip what is left, run run.mjs with what you have ' +
   '(build-data keeps prior data for anything missing) and name every skipped item in the report.';
@@ -26,10 +30,8 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // says a FETCH_LIGHT run skips "the picks rebuild", so the directive now says in words that it replaces
 // that line for this run, and that these calls are the work, not an extra to drop for speed.
 export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
-  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 20 small broker calls), not an optional extra. ' +
-  'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs: run `node producer/picks-local.mjs --plan`, ' +
-  'make every batch it prints (fundamentals/quotes/rsi/SPY), repeat until it prints nothing missing, then `node producer/picks-local.mjs` ' +
-  'and `node producer/picks-build.mjs` (PRODUCER.md step 3b; the saved scan is fine if it reads). ' +
+  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 3 small broker calls), not an optional extra. ' +
+  'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs. ' + PICKS_STEPS + ' ' +
   'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or a result spills, and then say which call. ' +
   'PUBLISHING COMES FIRST: run.mjs always runs; a failed or unfinished catch-up never blocks it. Name the outcome in the report.';
 

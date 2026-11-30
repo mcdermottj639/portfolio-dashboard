@@ -7,6 +7,13 @@
 
 
 
+## Producer — 2026-11-30 · Daily Picks screen = one preview_scan (same 68 names), compact fallback files (no app change)
+- Owner (Nov 30, ~5:30 PM ET): build option A; the 4:35 PM run skipped the catch-up because the planner listed ~25 large broker replies to retype (Jack's screen recording of the run report).
+- Owner choice: one read-only `preview_scan` over the same 68 names, cap > $10B, daily RSI(14) < 45 with **regular-hours** RSI (pre-market run = last completed session; an intraday catch-up sees today's move). Checked live: 21 rows, ~6 KB, the run_scan shape picks-build already reads.
+- `picks.mjs` (UNIVERSE moved here, `picksScanArgs`, `scanProvenance`), new `picks-scan.mjs`, `preflight-directives.mjs` (both picks directives: ~3 calls), `picks-select.mjs`/`picks-build.mjs` (compact `picks-fund.json` accepted), `refresh-inputs.mjs` + `picks-local.mjs` (compact `picks-screen-compact-N.json` fallback rows).
+- Tests: `picks.test.mjs` (+12), `refresh-recovery.test.mjs` (+1), full producer + node suites.
+- NOT verified: a scheduled run on this path. The live task prompt's parenthetical "(the planner batches, then picks-local.mjs and picks-build.mjs)" is now outdated; the directive lists the steps.
+
 ## Producer — 2026-11-30 · Picks status in every snapshot commit; full ••••3900 number masked (no app change)
 - Owner ask (Nov 30, ~4:20 PM ET): review the picks changes (#314–#317) and fix what the review found.
 - `preflight-directives.mjs`: an unreadable Daily Picks date on a light run now requests the one catch-up attempt (was: a log note only, so picks could stay stuck silently).
