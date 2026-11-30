@@ -2830,6 +2830,58 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "97f64950150a6d2dd74d",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6885245901639344,
+      "id": "2026-11-30-rebalance-3",
+      "date": "2026-11-30",
+      "kind": "rebalance-3",
+      "targetAsOf": "2026-11-11",
+      "book": 9424.82,
+      "equityAtDecision": 9426.52,
+      "spyAt": 733.05,
+      "rationale": "EXEC_AUTO ticket 2026-11-30-pb72wn: third tranche this session (first ticket 2026-11-30-n7mcd3 done 15:22 UTC, second 2026-11-30-u2r39p done 16:23 UTC); no sells this pass; deployed $170.02 of settled cash into MSFT (17.21% -> 18.22% target, 0.136821 sh @ $490.93) and COST (3.76% -> 5.31% target, 0.095162 sh @ $1080.785). $7.76 left in cash (sub-floor top-up, held rather than forcing a dust sale of the VTI parking ledger). Live pre-checks: plan basis book $9,424.82 vs live total_value $9,426.52 pre-trade (+0.018%, within the 5% abort); buying power $522.88 covered the $170.02 of buys; no PLANNER BUG warning on the plan; no orders on •••3900 today for these two names before this ticket; margin account (•••0741) had no realized loss in the trailing 30 days on MSFT or COST (cross-account wash n/a); neither MSFT nor COST reports earnings within the next 7 days. Turnover $170.02.",
+      "trades": [
+        {
+          "sym": "MSFT",
+          "side": "BUY",
+          "dollars": 67.17,
+          "shares": 0.136821,
+          "priceAt": 490.93,
+          "weightBefore": 17.21,
+          "weightAfter": 18.22,
+          "drivers": [
+            "quality",
+            "momentum",
+            "growth"
+          ]
+        },
+        {
+          "sym": "COST",
+          "side": "BUY",
+          "dollars": 102.85,
+          "shares": 0.095162,
+          "priceAt": 1080.785,
+          "weightBefore": 3.76,
+          "weightAfter": 5.31,
+          "drivers": [
+            "momentum"
+          ]
+        }
+      ]
     }
   ]
 }

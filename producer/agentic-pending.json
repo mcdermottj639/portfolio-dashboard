@@ -1,5 +1,5 @@
 {
-  "id": "2026-11-30-u2r39p",
+  "id": "2026-11-30-pb72wn",
   "created": "2026-11-30",
   "targetId": "97f64950150a6d2dd74d",
   "modelVersion": "mandate-a-ai-evidence-v1",
@@ -16,38 +16,29 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 255.77,
-  "book": 9443.58,
-  "planHash": "s[]b[AAPL:26,COST:143,MSFT:87]t[]",
+  "turnover": 170.02,
+  "book": 9424.82,
+  "planHash": "s[]b[COST:103,MSFT:67]t[]",
   "legs": {
     "sells": [],
     "buysNow": [
       {
         "sym": "MSFT",
         "kind": "buy",
-        "dollars": 86.9,
-        "shares": 0.1758,
-        "price": 494.38,
+        "dollars": 67.17,
+        "shares": 0.1367,
+        "price": 491.5,
         "pl": null,
-        "note": "16.4% → 18.22% target"
-      },
-      {
-        "sym": "AAPL",
-        "kind": "buy",
-        "dollars": 26.33,
-        "shares": 0.074,
-        "price": 355.91,
-        "pl": null,
-        "note": "5.6% → 6.2% target"
+        "note": "17.2% → 18.22% target"
       },
       {
         "sym": "COST",
         "kind": "buy",
-        "dollars": 142.54,
-        "shares": 0.1316,
-        "price": 1083.34,
+        "dollars": 102.85,
+        "shares": 0.095,
+        "price": 1082.475,
         "pl": null,
-        "note": "2.3% → 5.31% target"
+        "note": "3.8% → 5.31% target"
       }
     ],
     "buysT1": []
@@ -62,10 +53,9 @@
   "deferred": [],
   "blockedSells": [],
   "warnings": [
-    "buys re-sized $278.96 → $255.77: the $14.22 shortfall was under the $100 parking floor, so no release fired and those dollars are still in VTI — a sub-floor top-up waits rather than forcing a dust sale of the waiting ground",
-    "$8.97 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "$7.76 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
     "entry zones are 19d old (target asOf 2026-11-11) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up",
-    "cash idle 10d (≥5d deadline) — entry bands waived and a 34% tranche ($264.74) deployed this pass; waiting indefinitely is a decision too"
+    "cash idle 10d (≥5d deadline) — entry bands waived and a 34% tranche ($177.78) deployed this pass; waiting indefinitely is a decision too"
   ],
   "history": [
     {
@@ -88,5 +78,5 @@
   "confirmedAt": "2026-11-30",
   "buys-placedAt": "2026-11-30",
   "doneAt": "2026-11-30",
-  "completedAt": "2026-11-30T16:23:15.726Z"
+  "completedAt": "2026-11-30T17:22:28.967Z"
 }
