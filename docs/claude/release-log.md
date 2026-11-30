@@ -7,6 +7,13 @@
 
 
 
+## Producer — 2026-11-30 · Picks status in every snapshot commit; full ••••3900 number masked (no app change)
+- Owner ask (Nov 30, ~4:20 PM ET): review the picks changes (#314–#317) and fix what the review found.
+- `preflight-directives.mjs`: an unreadable Daily Picks date on a light run now requests the one catch-up attempt (was: a log note only, so picks could stay stuck silently).
+- `run.mjs`: a run with no rebuild now writes `picks current`, `picks stale since YYYY-MM-DD` or `picks date unreadable` into the commit subject (was always `picks not attempted`).
+- `producer/SCHEDULING.md`: the full ••••3900 account number (3 places, public repo) masked; the live task prompt itself is unchanged. Git history still holds the old text.
+- Tests: `preflight-directives.test.mjs`, `run.test.mjs`, full producer + node suites. NOT verified: a live scheduled run with this code.
+
 ## v274 — 2026-11-30 · Portfolio beta: date-aligned
 - Owner flag (Nov 30, 2:39 PM ET): Agentic beta read 0.07; date-matched holdings give ~0.51.
 - Cause: `betaFromHist` paired returns by tail index; the Agentic page merges two separately fetched/spliced history sets, so a one-bar mismatch paired Thu stock moves with Fri SPY moves. Repro on Nov 27 data: aligned 0.51, one-day offset 0.03.

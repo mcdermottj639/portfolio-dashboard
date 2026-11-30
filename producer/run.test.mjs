@@ -20,7 +20,7 @@ async function scenario({ pass = passphrase, valid = true } = {}) {
   try {
     const producer = join(root, 'producer'), remote = join(root, 'remote.git');
     mkdirSync(join(producer, 'raw'), { recursive: true });
-    for (const file of ['run.mjs', 'snapshot-publish.mjs', 'snapshot-label.mjs', 'market.mjs', 'emit.mjs', 'validate.mjs', 'key.mjs']) copyFileSync(join(source, file), join(producer, file));
+    for (const file of ['run.mjs', 'snapshot-publish.mjs', 'snapshot-label.mjs', 'market.mjs', 'emit.mjs', 'validate.mjs', 'key.mjs', 'preflight-directives.mjs']) copyFileSync(join(source, file), join(producer, file));
     for (const file of ['portfolio.json', 'positions.json']) writeFileSync(join(producer, 'raw', file), '{}');
     writeFileSync(join(root, '.gitignore'), 'remote.git/\nproducer/raw/\n');
     writeFileSync(join(producer, 'build-data.mjs'), `import { emit } from './emit.mjs'; await emit(${JSON.stringify(valid ? replay : { recorded: {} })});`);
@@ -55,4 +55,5 @@ test('valid encrypted replay with empty holdings/historicals publishes and verif
   const result = await scenario();
   assert.equal(result.status, 0, result.stderr); assert.notEqual(result.before, result.after);
   assert.match(result.stdout, /PUBLISHED [a-f0-9]+/);
+  assert.match(result.stdout, /Daily Picks (outcome: picks rebuilt \d+\/\d+|status: picks (current|stale since \d{4}-\d{2}-\d{2}|date unreadable))/);
 });

@@ -41,8 +41,21 @@ export function picksCatchup({ mode, prior, todayET, tradingDay = true } = {}) {
   if (!tradingDay) return { directive: null, note: null };
   const ts = prior && prior.picks && prior.picks.ts;
   if (typeof ts !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ts) || !Number.isFinite(Date.parse(ts)) || !/^\d{4}-\d{2}-\d{2}$/.test(todayET || '')) {
-    return { directive: null, note: 'picks catch-up: Daily Picks date unreadable in the prior snapshot — no catch-up (fail safe, no retry loop).' };
+    // 2026-11-30: an unreadable date used to stop the catch-up with only a log note, so picks could stay
+    // stuck with nothing visible. The prior snapshot itself decrypted (a light run needs it), so treat a
+    // missing/garbled picks date as stale: still one bounded attempt per run, publishing first.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(todayET || '')) return { directive: null, note: 'picks catch-up: today\'s ET date unreadable — no catch-up.' };
+    return { directive: PICKS_CATCHUP_DIRECTIVE, note: 'picks catch-up: Daily Picks date unreadable in the prior snapshot — treated as stale, one rebuild attempt requested.' };
   }
   if (ts >= todayET) return { directive: null, note: null };   // built today (or UTC-stamped later today): nothing to do
   return { directive: PICKS_CATCHUP_DIRECTIVE, note: `picks catch-up: published Daily Picks are from ${ts}, before ${todayET} ET — one rebuild attempt requested.` };
+}
+
+// Commit-subject note for a run that did not rebuild picks (run.mjs). Pure; picks = the BUILT snapshot's
+// data.picks. Only the scan date leaves the run (no tickers, no account data). Distinguishes "already built
+// today" from "stale" so a reader of the public commit log can tell a normal light run from a stuck one.
+export function picksStatusNote(picks, todayET) {
+  const ts = picks && picks.ts;
+  if (typeof ts !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ts) || !/^\d{4}-\d{2}-\d{2}$/.test(todayET || '')) return 'picks date unreadable';
+  return ts >= todayET ? 'picks current' : `picks stale since ${ts}`;
 }
