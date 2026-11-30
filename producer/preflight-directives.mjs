@@ -21,11 +21,16 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // snapshot content leaves the run. Fail safe: an unreadable marker prints a note and no directive.
 // At most one attempt per run (a single directive); publishing still comes first, so a failed or
 // unfinished catch-up never blocks run.mjs.
-export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today, ' +
-  'so rebuild them ONCE on THIS run, AFTER the every-run fetches and BEFORE run.mjs: run `node producer/picks-local.mjs --plan`, ' +
+// 2026-11-30: the 10:39 AM–2:39 PM light runs each published in about 4 minutes with Picks still on
+// Nov 2, i.e. the catch-up was never attempted. The Routine's own prompt (not editable from a session)
+// says a FETCH_LIGHT run skips "the picks rebuild", so the directive now says in words that it replaces
+// that line for this run, and that these calls are the work, not an extra to drop for speed.
+export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
+  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 10 small broker calls), not an optional extra. ' +
+  'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs: run `node producer/picks-local.mjs --plan`, ' +
   'make every batch it prints (fundamentals/quotes/rsi/SPY), repeat until it prints nothing missing, then `node producer/picks-local.mjs` ' +
   'and `node producer/picks-build.mjs` (PRODUCER.md step 3b; the saved scan is fine if it reads). ' +
-  'ONE attempt only: if it fails, spills or you run short, drop it and move on. ' +
+  'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or a result spills, and then say which call. ' +
   'PUBLISHING COMES FIRST: run.mjs always runs; a failed or unfinished catch-up never blocks it. Name the outcome in the report.';
 
 // Pure decision. Returns { directive: string|null, note: string|null }.
