@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=270"></script>
-<script src="ui/experience-model.js?v=270"></script>
+<script src="ui/theme.js?v=271"></script>
+<script src="ui/experience-model.js?v=271"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -203,18 +203,28 @@ html { overflow-x: clip; }
 .cov-note { font-size:10.5px; color:#9ca3af; margin-top:8px; }
 
 /* Income / tax */
-.inc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
-@media (max-width:760px){ .inc-grid{ grid-template-columns:1fr;} }
+.inc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
 .inc-tile { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:11px 13px; }
 .inc-lbl { font-size:10px; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; font-weight:700; }
-.inc-val { font-size:20px; font-weight:800; color:#065f46; margin-top:3px; }
+.inc-val { font-size:20px; font-weight:800; color:#065f46; margin-top:3px; white-space:nowrap; }
 .inc-sub { font-size:10.5px; color:#16a34a; margin-top:2px; }
 .harvest-tile { background:#fef2f2; border-color:#fecaca; }
 .harvest-tile .inc-lbl{ color:#b91c1c;} .harvest-tile .inc-val{ color:#991b1b;} .harvest-tile .inc-sub{ color:#dc2626;}
 .exdiv-line, .harv-line { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #f3f4f6; font-size:12px; }
 .exdiv-line:last-child, .harv-line:last-child { border-bottom:none; }
 /* Per-account attribution (v98) — which account each figure above comes from. */
-.acct-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:2px 0 12px; }
+.acct-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:2px 0 12px; container-type:inline-size; }
+/* v270: above phone width (≤520px is ui/compact.js pf-stack), narrow cards (Book pages) stack each account as a labelled row instead of a table that runs off the card edge. */
+@media (min-width:521px){ @container (max-width:600px){
+  .acct-tbl{ min-width:0; }
+  .acct-tbl thead{ display:none; }
+  .acct-tbl, .acct-tbl tbody{ display:block; }
+  .acct-tbl tr{ display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:6px 10px; padding:9px 0; border-bottom:1px solid #e5e7eb; }
+  .acct-tbl tr:last-child{ border-bottom:none; }
+  .acct-tbl td, .acct-tbl tr.acct-total td{ display:block; text-align:left !important; padding:0; border:0; }
+  .acct-tbl td:first-child{ grid-column:1/-1; font-weight:700; }
+  .acct-tbl td[data-l]::before{ content:attr(data-l); display:block; font-size:9.5px; text-transform:uppercase; letter-spacing:.4px; color:#6b7280; font-weight:700; }
+} }
 .acct-tbl { width:100%; border-collapse:collapse; font-size:12px; min-width:520px; }
 .acct-tbl th { text-align:right; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#6b7280; font-weight:700; padding:4px 8px; border-bottom:1px solid #e5e7eb; white-space:nowrap; }
 .acct-tbl th:first-child, .acct-tbl td:first-child { text-align:left; }
@@ -750,14 +760,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=270">
-<link rel="stylesheet" href="ui/journey.css?v=270">
-<link rel="stylesheet" href="ui/apex-paper.css?v=270">
-<link rel="stylesheet" href="ui/ticker.css?v=270">
-<link rel="stylesheet" href="ui/today.css?v=270">
-<link rel="stylesheet" href="ui/book.css?v=270">
-<link rel="stylesheet" href="ui/duo.css?v=270">
-<link rel="stylesheet" href="ui/living.css?v=270">
+<link rel="stylesheet" href="ui/experience.css?v=271">
+<link rel="stylesheet" href="ui/journey.css?v=271">
+<link rel="stylesheet" href="ui/apex-paper.css?v=271">
+<link rel="stylesheet" href="ui/ticker.css?v=271">
+<link rel="stylesheet" href="ui/today.css?v=271">
+<link rel="stylesheet" href="ui/book.css?v=271">
+<link rel="stylesheet" href="ui/duo.css?v=271">
+<link rel="stylesheet" href="ui/living.css?v=271">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -825,10 +835,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=270"></script>
-<script src="ui/apex.js?v=270"></script>
-<script src="ui/business.js?v=270"></script>
-<script src="ui/apex-paper.js?v=270"></script>
+<script src="ui/sd-rules.js?v=271"></script>
+<script src="ui/apex.js?v=271"></script>
+<script src="ui/business.js?v=271"></script>
+<script src="ui/apex-paper.js?v=271"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -949,7 +959,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v270'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v271'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -1900,13 +1910,13 @@ function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
       ${mdSince?`<div class="perf-metric"><div class="pm-l">This account since ${mdDateLbl}</div><div class="pm-v ${sc(mdSince.ret)}">${fmtP(mdSince.ret)}</div>${mdSince.spy!=null?`<div class="pm-sub" style="font-size:10.5px;color:var(--nx-muted,#9ca3af);margin-top:2px">SPY ${fmtP(mdSince.spy)} same window</div>`:''}</div>`:''}
       ${agSince?`<div class="perf-metric"><div class="pm-l">Agentic since ${agDateLbl}</div><div class="pm-v ${sc(agSince.ret)}">${fmtP(agSince.ret)}</div>${agSince.spy!=null?`<div class="pm-sub" style="font-size:10.5px;color:var(--nx-muted,#9ca3af);margin-top:2px">SPY ${fmtP(agSince.spy)} same window</div>`:''}</div>`:''}
     </div>
-    <div class="chart-wrap"><canvas id="perf-chart"></canvas></div>
-    <div class="legend-row">
+    <div class="legend-row" style="margin:0 0 8px">
       <span class="legend-item"><span class="legend-dot" style="background:${C.port}"></span>Your holdings*</span>
       <span class="legend-item"><span class="legend-dot" style="background:${C.spy}"></span>SPY</span>
       <span class="legend-item"><span class="legend-dot" style="background:${C.qqq}"></span>QQQ</span>
       ${agModeled?`<span class="legend-item"><span class="legend-dot" style="background:${C.ag}"></span>Agentic${agReal?' (— real · ⋯ modeled)':' (⋯ modeled)'}</span>`:''}
     </div>
+    <div class="chart-wrap"><canvas id="perf-chart"></canvas></div>
     <div class="fund-note">*Price-return of your <b>current</b> holdings held at today's weights from Jan 1 — a like-for-like comparison vs the index, not a time-weighted account return (purchase history isn't available from the broker). <b>It says nothing about your entry prices</b> — a name can be well up on the year and still be a loss for you if you bought it after the run. Covers ${fmt(wsum>0?(wsum/enriched.reduce((s,p)=>s+Math.max(p.val,0),0)*100):0,0)}% of equity. Every line's final point is today's live price, so the daily bars lagging a session can't quietly age this card.${mdSince?` <b>This account since ${mdDateLbl}</b> is the different, harder number: your real account equity, deposit-adjusted and time-weighted, including everything you traded and any leverage you carried — which is why it can differ sharply from the modelled figure. It only runs from ${mdDateLbl} because the broker publishes no account-equity history, so it can't be backfilled.`:''}${agModeled?` <b style="color:${C.ag}">Agentic</b> overlays the agentic account (••••3900): <b>⋯ dotted</b> = modeled (its current holdings priced back to Jan 1); ${agReal?`<b>— solid</b> = real tracked return since ${agDateLbl}, <b>deposit-adjusted</b> (cash you add or withdraw isn't counted as a gain — this is a time-weighted return, not the raw account balance).`:`real tracking begins once a few daily snapshots accumulate.`}`:''}</div>
     ${macroData?`<div class="macro-strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--surface-2)">
       <div><div class="snap-lbl">10yr Treasury</div><div style="font-size:16px;font-weight:700">${macroData.tenYrYield?fmt(macroData.tenYrYield,2)+'%':'—'}</div></div>
@@ -1925,7 +1935,8 @@ function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
   new Chart(ctx,{ type:'line', data:{labels:axis,datasets:ds},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items[0].label, label:c=>` ${c.dataset.label}: ${c.parsed.y>=0?'+':''}${c.parsed.y.toFixed(1)}%`}}},
-      scales:{x:{ticks:{maxTicksLimit:6,font:{size:10},color:C.tick},grid:{display:false}},y:{ticks:{callback:v=>v+'%',font:{size:11},color:C.tick},grid:{color:C.grid}}}
+      scales:{x:{ticks:{maxTicksLimit:6,maxRotation:0,autoSkipPadding:14,font:{size:10},color:C.tick,
+        callback:function(v){ const l=String(this.getLabelForValue(v)), m=/^(\d{4})-(\d{2})-(\d{2})/.exec(l); return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+(+m[3]):l; }},grid:{display:false}},y:{ticks:{callback:v=>v+'%',font:{size:11},color:C.tick},grid:{color:C.grid}}}
     }});
 }
 
@@ -2327,7 +2338,7 @@ function renderIncomeTax(income, harvest, ovMap, opts){
   const money=(v,pos)=>v==null?'<span style="color:#9ca3af">—</span>':`<span class="${v>0?'pos':v<0?'neg':''}">${pos?sign(v):fmtD(v)}</span>`;
   el.innerHTML=`
     <div class="inc-grid">
-      <div class="inc-tile"><div class="inc-lbl">Est. Annual Dividends</div><div class="inc-val">${fmtD(totalDiv)}</div><div class="inc-sub">${divMkt>0?fmt(totalDiv/divMkt*100,2)+'% yield · ':''}${bookLbl}</div></div>
+      <div class="inc-tile"><div class="inc-lbl">Est. Annual Dividends</div><div class="inc-val">${fmtD(totalDiv)}</div><div class="inc-sub">${divMkt>0?fmt(totalDiv/divMkt*100,2)+'% yield on payers · ':''}${bookLbl}</div></div>
       <div class="inc-tile"><div class="inc-lbl">Income / Month (avg)</div><div class="inc-val">${fmtD(totalDiv/12)}</div><div class="inc-sub">across dividend payers${multi?' in both accounts':''}</div></div>
       ${(()=>{ if(!R||roll.total.realized==null)return ''; const t=roll.total.realized, c=t>=0?'#10b981':'#ef4444';
         const parts=multi&&roll.realizedComplete
@@ -2350,13 +2361,13 @@ function renderIncomeTax(income, harvest, ovMap, opts){
       <tbody>
         ${roll.rows.map(r=>`<tr>
           <td>${r.icon} ${r.name} <span class="acct-mask">${r.mask}</span></td>
-          <td>${fmtD(r.val)}${r.cash?`<div style="font-size:10px;color:#9ca3af">${r.cash<0?fmtD(r.cash)+' margin':'+'+fmtD(r.cash)+' cash'}</div>`:''}</td>
-          <td>${money(r.pnl,true)}</td>
-          <td>${money(r.realized,true)}</td>
-          <td>${r.div>0?fmtD(r.div):'<span style="color:#9ca3af">—</span>'}</td>
-          <td>${r.harv<0?`<span class="neg">${fmtD(r.harv)}</span> <span style="color:#9ca3af;font-size:10px">(${r.harvN})</span>`:'<span style="color:#9ca3af">none</span>'}</td>
+          <td data-l="Value">${fmtD(r.val)}${r.cash?`<div style="font-size:10px;color:#9ca3af">${r.cash<0?fmtD(r.cash)+' margin':'+'+fmtD(r.cash)+' cash'}</div>`:''}</td>
+          <td data-l="Unrealized P&amp;L">${money(r.pnl,true)}</td>
+          <td data-l="Realized ${R&&R.year?R.year.replace(/^\d+ /,''):'YTD'}">${money(r.realized,true)}</td>
+          <td data-l="Est. dividends">${r.div>0?fmtD(r.div):'<span style="color:#9ca3af">—</span>'}</td>
+          <td data-l="Harvestable">${r.harv<0?`<span class="neg">${fmtD(r.harv)}</span> <span style="color:#9ca3af;font-size:10px">(${r.harvN})</span>`:'<span style="color:#9ca3af">none</span>'}</td>
         </tr>`).join('')}
-        <tr class="acct-total"><td>Total <span style="font-weight:600;color:#9ca3af;font-size:10px">net of margin</span></td><td>${fmtD(roll.total.val+roll.total.cash)}</td><td>${money(roll.total.pnl,true)}</td><td>${money(roll.total.realized,true)}</td><td>${fmtD(totalDiv)}</td><td>${totalHarv<0?`<span class="neg">${fmtD(totalHarv)}</span>`:'<span style="color:#9ca3af">none</span>'}</td></tr>
+        <tr class="acct-total"><td>Total <span style="font-weight:600;color:#9ca3af;font-size:10px">net of margin</span></td><td data-l="Value">${fmtD(roll.total.val+roll.total.cash)}</td><td data-l="Unrealized P&amp;L">${money(roll.total.pnl,true)}</td><td data-l="Realized">${money(roll.total.realized,true)}</td><td data-l="Est. dividends">${fmtD(totalDiv)}</td><td data-l="Harvestable">${totalHarv<0?`<span class="neg">${fmtD(totalHarv)}</span>`:'<span style="color:#9ca3af">none</span>'}</td></tr>
       </tbody></table></div>`}
     ${(!multi&&!agOnly)?'<div class="cov-note" style="margin-top:-6px">Only the margin book is in this snapshot — the agentic ••••3900 figures appear once its holdings are captured.</div>':''}
     ${(multi&&!roll.realizedComplete)?`<div class="cov-note" style="margin-top:-6px">⚠️ Realized YTD is not yet broker-sourced for every account — the total above covers ${roll.rows.filter(r=>r.realized!=null).map(r=>r.mask).join(' + ')||'the margin book'} only. It refreshes on the next full producer run.</div>`:''}
@@ -9153,15 +9164,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=270"></script>
-<script src="ui/today.js?v=270"></script>
-<script src="ui/experience.js?v=270"></script>
-<script src="ui/ticker.js?v=270"></script>
-<script src="ui/duo.js?v=270"></script>
-<script src="ui/compact.js?v=270"></script>
-<script src="ui/journey.js?v=270"></script>
-<script src="ui/book.js?v=270"></script>
-<script src="ui/living.js?v=270"></script>
+<script src="ui/today-model.js?v=271"></script>
+<script src="ui/today.js?v=271"></script>
+<script src="ui/experience.js?v=271"></script>
+<script src="ui/ticker.js?v=271"></script>
+<script src="ui/duo.js?v=271"></script>
+<script src="ui/compact.js?v=271"></script>
+<script src="ui/journey.js?v=271"></script>
+<script src="ui/book.js?v=271"></script>
+<script src="ui/living.js?v=271"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9507,7 +9518,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=270">
-<script src="ui/cleanup.js?v=270"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=271">
+<script src="ui/cleanup.js?v=271"></script>
 </body>
 </html>
