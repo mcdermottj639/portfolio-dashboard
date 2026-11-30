@@ -61,7 +61,7 @@ try{
  await nav('activity');await page.goBack();await settle();assert.equal(await page.locator('[data-evidence-symbol]:visible details').getAttribute('open'),'');
  for(const width of [320,390,768,1280,1440]){
   await page.setViewportSize({width,height:900});
-  for(const route of ['today','accounts','plan','analyze','decisions','markets','screens','options','activity','smartmoney','predictions']){
+  for(const route of ['today','accounts','plan','analyze','decisions','markets','screens','options','activity']){
    await nav(route);await settle();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route} ${width}: page width`);
    for(const selector of ['#pj-context','#pj-back']){
@@ -368,7 +368,7 @@ try{
     combined:its.filter(x=>x.getAttribute('aria-label')==='Combined day move').length,accts:its.filter(x=>x.matches('[data-ex-route="accounts"]')).length,
     breadth:its.filter(x=>x.getAttribute('aria-label')==='Holdings up and down').length,syms:its.filter(x=>x.hasAttribute('data-tk-sym')).length,
     secs:[...h.querySelectorAll('.tk-sec')].map(x=>x.textContent),stat:t.querySelector('.tk-stat-txt').textContent.trim(),n:its.length};});
-  const HIDE=['today','accounts','holdings','performance','heatmap','risk','income'],SHOW=['options','plan','markets','analyze','smartmoney','predictions','activity','decisions'];
+  const HIDE=['today','accounts','holdings','performance','heatmap','risk','income'],SHOW=['options','plan','markets','analyze','activity','decisions'];
   await page.evaluate(()=>setPrivacy(false));
   let ref=null;const seen={};
   for(const r of [...HIDE,...SHOW]){

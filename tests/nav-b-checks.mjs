@@ -4,14 +4,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-export const ROUTES=['today','accounts','holdings','performance','heatmap','risk','income','options','plan','markets','screens','analyze','technicals','fundamentals','flow','decisions','activity','log','smartmoney','predictions','apexpaper'];
+export const ROUTES=['today','accounts','holdings','performance','heatmap','risk','income','options','plan','markets','screens','analyze','technicals','fundamentals','flow','decisions','activity','log','apexpaper']; /* v269: Smart $ and Predict pages are cut (Jack, Nov 25); an old link to either opens Analyze */
 const SCOPED=['plan','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow'];
 // v244: apexpaper (Apex v2.9 paper research) is Apex-only: it pins the self-directed account whatever pf_acct was.
 const PINNED={apexpaper:'main'};
 export const accountAfter=(route,acct)=>PINNED[route]||acct;
-const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',smartmoney:'research',predictions:'research',options:'more',decisions:'more',log:'more',activity:'more'};
+const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',options:'more',decisions:'more',log:'more',activity:'more'};
 export const expectedArea=(route,acct)=>SCOPED.includes(route)?(acct==='agentic'?'agentic':'apex'):STATIC[route];
-const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze','Smart $','Predict'],more:['Options','Decision evidence','Rebalance log','Activity','Classic view']};
+const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze'],more:['Options','Decision evidence','Rebalance log','Activity','Classic view']};
 // Section routes with no chip: the card they scroll to, and its rail-chip text.
 const RAIL={performance:'Performance',heatmap:'Heatmap',risk:'Risk',income:'Income',technicals:'Technical',fundamentals:'Fundamentals',flow:'Flow'};
 // apexpaper is new in v244 and has no v236 baseline: its entry (2) is only the budget that admits the three taps it takes in v242 (Apex, Overview, the "v2.9 Paper research" row).
@@ -159,7 +159,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
   {
     // The old Signals memory maps into Research; an old Research value that no longer belongs there is ignored.
     let {ctx,p}=await open({seed:{pf_area_research:'plan',pf_signals_last:'predictions',pf_area_portfolio:'options',pf_area_signals:'predictions',pf_area_activity:'log'}});
-    await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'predictions','pf_signals_last lands Research on Predict');
+    await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'analyze','v269: an old Predict memory lands Research on Analyze (the page is cut)');
     await p.locator(area('more')).click();await settle(p);assert.equal((await st(p)).route,'options','More opens Options when nothing new is stored');
     await p.locator(area('apex')).click();await settle(p);assert.equal((await st(p)).route,'plan','Apex opens the plan; old pf_area_portfolio is not an Apex route memory');await ctx.close();
     ({ctx,p}=await open({seed:{pf_area_research:'analyze',pf_signals_last:'predictions'}}));
@@ -304,8 +304,8 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     await p.evaluate(()=>switchTab('portfolio'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['accounts',A],'switchTab(portfolio) opens the selected account');
     await p.evaluate(()=>switchTab('picks'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['plan',A],'switchTab(picks)');
     await p.evaluate(()=>switchTab('options'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['options','more'],'switchTab(options)');
-    await p.evaluate(()=>switchTab('smartmoney'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['smartmoney','research']);
-    await p.evaluate(()=>switchTab('predictions'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['predictions','research']);
+    await p.evaluate(()=>switchTab('smartmoney'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['analyze','research']);
+    await p.evaluate(()=>switchTab('predictions'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['analyze','research']);
     await p.evaluate(()=>{const c=document.querySelector((window.PFExperience.account==='agentic'?'#agentic-app':'#app')+' .card[data-sec="allocation"]');return __pfGoCard(__navTitleOf(c),'portfolio');});
     await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['accounts',A],'Find / My view target lands in the account area');
     // Journey step buttons keep the account of the area.

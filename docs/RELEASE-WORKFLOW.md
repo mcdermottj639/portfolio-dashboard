@@ -42,8 +42,9 @@ One task has one implementation owner. Do not replace existing automation owners
   non-finite numbers, scalar roots, missing required feeds and symlink paths.
   Default scope: data.json plus data/**/*.json. It neither decrypts accounts nor
   approves freshness, factual accuracy, investment rules or trades.
-- Prediction collection retains its existing cadence and sole output path. It
-  validates its snapshot before commit and again after rebase/before push.
+- HISTORICAL (removed in v269, 2026-11-29, owner: "the prediction market stuff can all be removed"): prediction
+  collection kept its own cadence and sole output path and
+  validated its snapshot before commit and again after rebase/before push.
   GITHUB_TOKEN-generated pushes do not trigger ordinary follow-on workflows;
   do not rely on the post-push check to guard that publisher.
 - Existing freshness and deployment watchdogs remain; do not add duplicate
@@ -56,8 +57,8 @@ turn on branch protection, configure Codex Cloud, or enable automatic reviews.
 The current connector exposes no repository-administration write action.
 
 Before requiring PRs/checks for main, migrate/verify every authorized direct
-publisher. Known: predictions.yml publishes data/predictions.json directly;
-external producer snapshots also update main. A blanket PR requirement today
+publisher. Known: external producer snapshots update main directly (predictions.yml,
+which published data/predictions.json, was removed in v269). A blanket PR requirement today
 could break them. Do not give a general coding agent an unrestricted bypass.
 
 Next enforcement rollout: inventory publisher identity + permitted paths +

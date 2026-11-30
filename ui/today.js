@@ -54,14 +54,16 @@
       const parts = /^(Buy|Add|Sell) (\d[\d,.]*)( .+)$/.exec(line.text);
       return parts ? esc(parts[1]) + ' <span data-priv="val">' + esc(parts[2]) + '</span>' + esc(parts[3]) : '<span data-priv="val">' + esc(line.text) + '</span>';
     };
-    const rows = lines.map(line => '<div class="td-trade-row" data-td-trade="' + esc(line.sym) + '"><strong>' + label(line) + '</strong><span class="td-price">' + esc(line.px || 'Price unavailable') + '</span><p class="td-muted">' + esc(line.sub || '') + '</p></div>' + rail(line, book)).join('');
+    // lab6: one compact block per order. The R/R chip repeats the figure already inside line.sub (display only); the sub line shows on one row and opens on tap.
+    const rr = line => { const m = /R\/R\s*([\d.]+)/.exec(line.sub || ''); return m ? '<span class="lab-td-rr">R/R ' + esc(m[1]) + '</span>' : ''; };
+    const rows = lines.map(line => '<div class="td-trade-row lab-td-row" data-td-trade="' + esc(line.sym) + '"><strong>' + label(line) + '</strong><span class="td-price">' + esc(line.px || 'Price unavailable') + '</span>' + rr(line) + '<p class="td-muted" data-lab-sub title="Tap to show the full line">' + esc(line.sub || '') + '</p></div>' + rail(line, book)).join('');
     const priceNote = book.fresh
       ? 'Quotes ' + age(state.options.data?.generatedAt) + '. Claude re-checks every line live.'
       : 'Reprice required · these are estimates from ' + age(state.options.data?.generatedAt) + ' quotes, not current order prices.';
     return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span>' +
       (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No proposed Apex trades in the current plan.</p>') +
-      (reviews.length ? '<details data-td-details="reviews"><summary class="td-link">' + reviews.length + ' review-only item' + (reviews.length === 1 ? '' : 's') + ' · no orders</summary>' + reviews.map(r => '<p class="td-muted"><strong>' + esc(r.sym) + '</strong> · ' + esc(r.why) + '</p>').join('') + '</details>' : '') +
-      '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p>' + jump('plan','Open self-directed plan','main') + '</div>';
+      '<div class="lab-td-foot">' + (reviews.length ? '<details data-td-details="reviews"><summary class="td-link">' + reviews.length + ' review-only · no orders</summary>' + reviews.map(r => '<p class="td-muted"><strong>' + esc(r.sym) + '</strong> · ' + esc(r.why) + '</p>').join('') + '</details>' : '') + jump('plan','Open plan','main') + '</div>' +
+      '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p></div>';
   }
 
   // v264 Scoreboard: SPY, Apex v2.8 live picks, Apex v2.9 PAPER and Agentic from one start date. Display only: it reads
@@ -94,7 +96,7 @@
   }
 
   function attentionRow(item) {
-    return '<div class="td-attention-row"><div><strong>' + esc(item.title) + '</strong><p class="td-muted">' + esc(item.detail) + '</p></div>' + jump(item.route,'Review',item.account) + '</div>';
+    return '<div class="td-attention-row lab-att"><div><strong>' + esc(item.title) + '</strong><p class="td-muted" data-lab-sub title="Tap to show the full line">' + esc(item.detail) + '</p></div>' + jump(item.route,'Review',item.account) + '</div>';
   }
 
   function waiting(brief, ticket) {
@@ -103,7 +105,7 @@
     const count = (state.book && (state.book.lines.length || state.book.reviews.length) ? 1 : 0) + (ticket.group === 'waiting' ? 1 : 0) + alerts.length + earnings.length;
     let html = '<section class="td-waiting td-panel"><div class="td-section-head"><h2>Waiting on you</h2><button type="button" class="td-link" data-td-apex-ticket style="margin-left:auto">🧾 Order ticket <span aria-hidden="true">↗</span></button><span class="td-count" aria-label="' + count + ' items to review">' + count + '</span></div>' + tradeCard(state.book);
     if (ticket.group === 'waiting') html += attentionRow({title:'Agentic · ' + ticket.label,detail:ticket.detail,route:'plan',account:'agentic'});
-    html += earnings.map(e => '<div class="td-attention-row"><div><strong>' + esc(e.symbol) + ' earnings · ' + esc(when(e.days)) + '</strong><p class="td-muted">' + esc(e.date) + ' · Check the research before acting.</p></div><button type="button" class="td-link" data-td-holding="' + esc(e.symbol) + '">Review <span aria-hidden="true">↗</span></button></div>').join('');
+    html += earnings.map(e => '<div class="td-attention-row lab-att"><div><strong>' + esc(e.symbol) + ' earnings · ' + esc(when(e.days)) + '</strong><p class="td-muted" data-lab-sub title="Tap to show the full line">' + esc(e.date) + ' · Check the research before acting.</p></div><button type="button" class="td-link" data-td-holding="' + esc(e.symbol) + '">Review <span aria-hidden="true">↗</span></button></div>').join('');
     html += alerts.slice(0,2).map(attentionRow).join('');
     if (alerts.length > 2) html += '<details data-td-details="attention"><summary class="td-link">' + (alerts.length - 2) + ' more items</summary>' + alerts.slice(2).map(attentionRow).join('') + '</details>';
     return html + '</section>';
@@ -229,13 +231,14 @@
     state.rows = T.holdings(brief);
     state.book = apex(snapshot,data);
     const ticket = T.ticket(brief.pending), leverage = M.number(state.book?.context.st.lev);
-    html += '<div class="td-layout"><section class="td-hero td-panel ex-brief-hero"><span class="td-eyebrow">Combined ' + (brief.brokerageBasis ? 'brokerage' : 'account') + ' equity</span><div class="td-hero-line"><strong id="ex-combined-equity">' + esc(money(brief.equity)) + '</strong><div class="td-hero-change"><strong class="td-' + tone(brief.day) + '" id="ex-combined-move">' + esc(move(brief.day)) + '</strong><span>Stock move today' + (brief.partialDay ? ' · partial quotes' : '') + '</span></div></div><p class="td-muted">Self-directed + Agentic · net of account debt.</p><div class="td-account-grid">' + brief.accounts.map(a => '<section class="td-account" data-brief-account="' + a.account + '"><div class="td-account-head">' + jump('accounts',a.label,a.account) + '</div><strong class="td-account-value">' + esc(money(a.equity)) + '</strong><div class="td-account-meta"><span class="td-' + tone(a.day) + '">' + esc(move(a.day)) + '</span><span>stock move</span></div>' + (a.account === 'main' && leverage !== null ? '<div class="td-account-meta">Leverage <span data-priv="val">' + leverage.toFixed(2) + '×</span></div>' : '') + '</section>').join('') + '</div></section>';
+    html += '<div class="td-layout"><section class="td-hero td-panel ex-brief-hero"><span class="td-eyebrow">Combined ' + (brief.brokerageBasis ? 'brokerage' : 'account') + ' equity · net of debt</span><div class="td-hero-line"><strong id="ex-combined-equity">' + esc(money(brief.equity)) + '</strong><div class="td-hero-change"><strong class="td-' + tone(brief.day) + '" id="ex-combined-move">' + esc(move(brief.day)) + '</strong><span>Stock move today' + (brief.partialDay ? ' · partial quotes' : '') + '</span></div></div><div class="td-account-grid">' + brief.accounts.map(a => '<section class="td-account" data-brief-account="' + a.account + '"><div class="td-account-head">' + jump('accounts',a.label,a.account) + '</div><strong class="td-account-value">' + esc(money(a.equity)) + '</strong><div class="td-account-meta"><span class="td-' + tone(a.day) + '">' + esc(move(a.day)) + '</span><span>stock move</span></div>' + (a.account === 'main' && leverage !== null ? '<div class="td-account-meta lab-lev">Lev <span data-priv="val">' + leverage.toFixed(2) + '×</span></div>' : '') + '</section>').join('') + '</div></section>';
     if (window.__APEX_PAPER === undefined) window.__apexPaperLoad?.();
     html += waiting(brief,ticket) + scoreboardHtml() + monitor(brief,ticket) + holdings(brief) + disclosures(brief,historyHTML);
     const names = {SPY:'S&P 500',QQQ:'Nasdaq 100',IWM:'Small caps'};
     html += '<section class="td-market td-panel" data-priv="off"><div class="td-section-head"><h2>Market backdrop</h2>' + jump('markets','Explore') + '</div><div class="ex-market-grid">' + brief.markets.map(m => '<div><span>' + esc(names[m.symbol]) + ' <small>' + m.symbol + '</small></span><strong class="td-' + tone(m.change) + '">' + esc(pct(m.change)) + '</strong></div>').join('') + '</div><p class="td-muted" style="margin-top:12px">VIX ' + esc(brief.vix.value === null ? 'Unavailable' : brief.vix.value.toFixed(1)) + ' · captured quotes vs. previous close. Published ' + esc(date(brief.generatedAt)) + '.</p></section></div><dialog id="td-holding-sheet" class="td-sheet" aria-labelledby="td-sheet-title" data-priv="on"></dialog></div>';
     host.innerHTML = html;
     bind(host);
+    host.querySelectorAll('[data-lab-sub]').forEach(el => el.addEventListener('click', () => el.classList.toggle('lab-open')));
     host.querySelectorAll('details[data-td-details]').forEach(d => { d.open = opened.includes(d.dataset.tdDetails); });
     window.__privScan?.();
     if (selected && state.rows.some(p => p.symbol === selected)) openSheet(selected);

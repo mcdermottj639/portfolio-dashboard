@@ -111,8 +111,6 @@ export async function runFoldbarChecks({browser,base,sample,stub,apex,writes=[]}
   await oneControl('page-options','one control on Options');
   await nav('apexpaper','main');await settle();
   assert.equal(await page.locator('#page-apexpaper .pf-foldall:visible').count(),0,'v2.9 Paper cards do not fold, so no control');
-  await nav('predictions');await settle();
-  assert.equal(await page.locator('#page-predictions .pf-foldall:visible').count(),0,'Predict has no foldable cards, so no control');
 
   // (e) an empty foldable card shows an empty state when opened (shared toggle path), not a blank band
   await nav('options');await settle();
@@ -135,7 +133,9 @@ export async function runFoldbarChecks({browser,base,sample,stub,apex,writes=[]}
     await b.scrollIntoViewIfNeeded();
     const r=await b.boundingBox();const iw=await page.evaluate(()=>innerWidth);
     assert.ok(r.x>=0&&r.x+r.width<=iw+0.5,`${label} ${route}: control inside the screen (${Math.round(r.x)}..${Math.round(r.x+r.width)} of ${iw})`);
-    assert.ok(r.height>=40,`${label} ${route}: touch target ${r.height}px`);
+    /* v269: on phone the control is 32px tall with an invisible ::after hit area (top/bottom -6px); count it. */
+    const hit=r.height+await b.evaluate(e=>{const a=getComputedStyle(e,'::after');return a.content!=='none'&&a.position==='absolute'?Math.max(0,-(parseFloat(a.top)||0))+Math.max(0,-(parseFloat(a.bottom)||0)):0;});
+    assert.ok(hit>=40,`${label} ${route}: touch target ${hit}px`);
     assert.equal(await b.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,`${label} ${route}: label not clipped`);
     for(let i=0;i<2;i++){await b.click();await settle();
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${label} ${route}: no horizontal overflow after toggle ${i+1}`);}

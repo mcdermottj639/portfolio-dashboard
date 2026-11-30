@@ -4,6 +4,18 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v269 — The practice copy ships: whole-app re-envision (lab1–lab19) is the real app (2026-11-29)
+Jack (Nov 29 2026, 9:33 PM ET): "Ship it to the real app and make sure everything's set for open tomorrow again." Built as a 3-way
+merge of `lab/index.html` (from v267) with v268 (Levels card kept), lab scaffolding stripped (ribbon, ../ paths, service worker on).
+`ui/*` taken from `lab/ui`; `lab-live.*` → `ui/living.*`, `lab-unslop.*` → `ui/cleanup.*`. Per-run detail: `lab/README.md` changelog.
+Removed (Jack, Nov 25: "the prediction market stuff can all be removed"; Smart $ page dropped, one Congress line kept in Analyze):
+`ui/predictions*`, `ui/smartmoney*`, their tests, `producer/predictions-fetch.mjs` + test + fixture, `.github/workflows/predictions.yml`.
+`data/predictions.json` stays frozen (validator lists it). Three fixes on top of the lab, found by the real app's suites: phone Today puts
+orders before the Scoreboard again (Jack Nov 25 "Under Waiting on you"; lab7 had reversed it); the Apex "Review · no order" heading no
+longer hides when there is no order list; balances rows wrap at 320 and in short landscape; the slim account link taps at 44px.
+Tests updated for the cut pages and for line icons replacing emoji. Display only: no rule, number, prompt or schedule changed.
+NOT verified: a physical iPhone Duo; real account data.
+
 ## v268 — Analyze Levels card: real support/resistance, charted and spelled out (2026-11-25)
 Jack (Nov 25 2026, 4:29 PM ET, "I want to see the resistance and support lines"; chose "Chart + spelled-out list"): the Levels &
 Scenarios card's levels came from a 40-close, 2-bar fractal (any 2-day wiggle counted; levels near price were skipped; 52-wk hi/lo added).

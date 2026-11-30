@@ -193,8 +193,9 @@ let iv=await ind();
 assert.equal(iv.on,true,'book Actions: independent page scroller on');assert.equal(iv.id,'page-picks');assert.equal(iv.docLocked,true,'book Actions: the document itself cannot scroll');
 assert.equal(iv.fixedInside,0,'book Actions: nothing fixed lives inside the page scroller (Safari safety condition)');assert.equal(iv.sibling,true,'book Actions: left panel and right page are siblings');
 assert.ok(iv.canScroll&&iv.top>=iv.subB-1,'book Actions: the page scrolls under the tab row '+JSON.stringify(iv));assert.ok(iv.fresh<iv.pin,'book Actions: the freshness strip sits above the pinned header');
-await p.mouse.move(700,420);await p.mouse.wheel(0,600);await settle();iv=await ind();
-assert.ok(iv.y>500&&iv.winY===iv.y&&iv.bookY===0,'book Actions: wheeling the right page moves only the right page; window.scrollY follows it '+JSON.stringify(iv));
+/* v269: Markets now has a left page too, so the left panel can arrive here already scrolled; the check is that the wheel does not move it. */
+const bookY0=iv.bookY;await p.mouse.move(700,420);await p.mouse.wheel(0,600);await settle();iv=await ind();
+assert.ok(iv.y>500&&iv.winY===iv.y&&iv.bookY===bookY0,'book Actions: wheeling the right page moves only the right page; window.scrollY follows it '+JSON.stringify(iv));
 await p.evaluate(()=>window.scrollTo(0,240));await settle();assert.equal((await ind()).y,240,'book Actions: window.scrollTo drives the page scroller (Find / jumps / Back)');
 await p.evaluate(()=>PFDuo.refresh());await settle();assert.equal((await ind()).y,240,'book Actions: a re-pin keeps the place');
 await p.evaluate(()=>PFDuo.setMode('standard'));await settle();iv=await ind();

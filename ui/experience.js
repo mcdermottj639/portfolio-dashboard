@@ -49,8 +49,10 @@
     markets: {area:'research', label:'Markets', tab:'markets'},
     screens: {area:'research', label:'Screens', tab:'screens'},
     analyze: {area:'research', label:'Analyze', tab:'analyze'},
-    smartmoney: {area:'research', label:'Smart $', tab:'smartmoney'},
-    predictions: {area:'research', label:'Predict', tab:'predictions'},
+    // lab14 (Jack, Nov 25: "the prediction market stuff can all be removed"; drop the Smart $ page): both pages are cut.
+    // The route keys stay so a saved route or an old link still resolves; navigate() sends them to Analyze.
+    smartmoney: {area:'research', hidden:true, label:'Smart $', tab:'smartmoney'},
+    predictions: {area:'research', hidden:true, label:'Predict', tab:'predictions'},
     // More = Options + Lab (the existing evidence routes Decision evidence and Rebalance log) + Activity.
     options: {area:'more', label:'Options', tab:'options'},
     decisions: {area:'more', lab:true, label:'Decision evidence', custom:'decisions'},
@@ -270,6 +272,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(btn&&btn.classList.contains('active')!==(account()==='agentic'))pair[1](account());
   }
   function navigate(key, options={}) {
+    if(key==='smartmoney'||key==='predictions')key='analyze'; /* lab14: cut pages land on Analyze */
     if(!known(key))return; document.dispatchEvent(new CustomEvent('pf:before-route',{detail:{from:routeKey,to:key}}));
     if(options.account==='main'||options.account==='agentic')save('pf_acct',options.account);
     origin=key==='analyze'&&(options.origin==='main'||options.origin==='agentic')?options.origin:null;

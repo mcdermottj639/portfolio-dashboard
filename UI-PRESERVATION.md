@@ -435,3 +435,15 @@ scratch branch). Not verified: the physical Duo.
   empty state). An opened card with no content shows "Nothing to show here yet…" instead of a blank band.
 - Tests: `tests/foldbar-checks.mjs` (from journey-browser): one control per page, Collapse/Expand all, safety cards, refresh
   memory, empty state, seven layouts.
+
+## v269 — the practice copy ships (2026-11-29)
+Owner approval: Jack, Nov 29 2026 ("Ship it to the real app"). The lab1–lab19 changelog in `lab/README.md` is the record of each layout change.
+Where this section and an older one disagree, this one is current; the older text is HISTORICAL.
+- **Research** is Markets · Screens · Analyze. Smart $ and Predict are cut (owner, Nov 25); `smartmoney` / `predictions` routes, old links and
+  saved memories open Analyze. One Congress line per stock stays in Analyze's Flow read.
+- **Today, phone:** balances, then Waiting on you, then the Scoreboard (owner, Nov 25: "Under Waiting on you"). "Since you last looked" sits
+  above the balances; the Weekend wrap shows Saturday and Sunday only.
+- **Icons:** emoji used as icons render as line icons (`ui/cleanup.js`); tests match the words, not the emoji. Typographic arrows stay.
+- **Cards:** one level deep; a card inside a card is a plain section, tiles have no border. No animation loops; the ticker tape stands still
+  and scrolls sideways by touch.
+- Unchanged: Apex / Agentic separation, Confirm with Claude, every rule, number, prompt and schedule.
