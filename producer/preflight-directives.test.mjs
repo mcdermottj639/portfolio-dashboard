@@ -51,3 +51,7 @@ test('catch-up: one attempt, publishing first, nothing from the snapshot is prin
   assert.match(src, /if \(mode === 'FETCH_LIGHT'\) \{ if \(catchup\.note\)/);
   assert.match(src, /picksCatchup\(\{ mode: 'FETCH_LIGHT'/);
 });
+
+test('catch-up directive says it replaces the prompt\'s FETCH_LIGHT "skip the picks rebuild" line', () => {
+  for (const t of ['REPLACES the prompt line', 'required work', 'Do not skip it', 'run.mjs always runs']) assert.ok(PICKS_CATCHUP_DIRECTIVE.includes(t), t);
+});

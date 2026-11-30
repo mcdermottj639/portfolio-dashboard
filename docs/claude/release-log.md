@@ -22,6 +22,12 @@
 - Jack (12:43 PM ET): "Why's the one missing again" → chose "Start at Nov 30". The Nov 23 cohort's live v2.8 names arrived after the Nov 24 open (eval-1 never adds them late), so "Apex current" would have read missing for the Scoreboard's whole life.
 - `ui/today-model.js` `sbStart`: first cohort whose live names are not `missing`; if its paper picks have not entered, the start is the next session open (rows read "too early"). If every cohort's live names are missing, the old rule stands. Start now Dec 1 open, first scores Dec 8.
 - Files: `ui/today-model.js`, `tests/scoreboard.test.cjs`, v272 / pf-v272. Tests: node suites + producer suites. Not verified: a physical iPhone Duo.
+## Producer (no app bump) — Daily Picks catch-up directive overrides the prompt's "skip picks" line (2026-11-30, producer only)
+- Jack (2:42 PM ET screenshot): Screens still "Scan 29 days old" after #311. The 12:39, 1:38 and 2:39 PM light runs each published about 4 minutes after firing, so the catch-up (about 20 broker calls) was not attempted at all; #311's planner fix was never exercised.
+- Likely reason (inferred, run logs not readable): the Routine prompt (UI-made, not editable from a session; text in `SCHEDULING.md`) says FETCH_LIGHT skips "the picks rebuild", and the catch-up directive let a run drop it "if you run short".
+- Change: `PICKS_CATCHUP_DIRECTIVE` states it replaces that prompt line for the run, that the rebuild is required work, and that it is dropped only on a call error or spill (named in the report). Publishing-first unchanged.
+- Files: `producer/preflight-directives.mjs`, its test (+1). NOT verified live; clears when Screens shows today's scan date. If this also fails, wording is exhausted: the fix is Jack re-pasting the Routine prompt or a dedicated picks task.
+
 ## Producer (no app bump) — Daily Picks planner cannot stall on a lagging SPY bar (2026-11-30, producer only)
 - Jack (12:18 PM ET, Screens screenshot: "Scan 29 days old", Nov 2) → "Who's fixing this?" → chose "Yes, fix picks". Three runs published today (9:38, 10:39, 11:39 AM) and none rebuilt Picks.
 - Cause found in code (reproduced with synthetic inputs; today's run logs were not readable): `picks-local.mjs` took the reference session from SPY's last local bar only. When SPY's history lagged the broker by a session (partial FETCH_ALL, the Thanksgiving pause), every fetched RSI series failed the date match, so all 68 names printed as `rsi:` again on every plan pass and the rebuild could never finish.
