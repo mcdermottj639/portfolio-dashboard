@@ -5,6 +5,12 @@
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
 
+
+## Producer (no app bump) — LIGHT runs repair SPY's daily history (2026-11-30, producer only)
+- Jack (10:54 AM ET, Today Scoreboard screenshot): "SPY · no history yet" → "Fix if u can". The Scoreboard math is right (checked with synthetic bars); the snapshot's SPY daily series lacks the Nov 23 basis or every close after it. SPY history refreshes only on FETCH_ALL, so a short morning fetch left it short all day (the same series feeds the Mandate-A relative drawdown breaker).
+- `hist-plan.mjs` `spyHistoryGaps` / `spyHistoryDirective`: any completed NYSE session in the last 14 days with no real SPY bar → preflight prints one `PREFLIGHT ALSO` SPY call (14 days, `hist-day-spy-1.json`) on FETCH_LIGHT runs. `preflight.mjs` joins it with the held-name directive. PRODUCER.md step note updated.
+- No app/cache bump (producer only). Tests: `hist-plan.test.mjs` (+6), full producer + node suites. Not verified: a live run filling the gap (the snapshot is encrypted); clears when Jack's Scoreboard shows a SPY number.
+
 ## v271 — Income & Tax and Performance layout fixes (2026-11-30)
 Jack (Nov 30 2026, 10:33 AM ET, screenshot of Apex v269) chose "Fix all 5 now". Layout and wording only; no rule, number or schedule changed.
 - Income & Tax tiles: grid is `auto-fit minmax(150px,1fr)` (2×2 in Book/narrow cards, 4-up wide; no empty gap), `.inc-val` nowrap so "-$" never wraps alone.
