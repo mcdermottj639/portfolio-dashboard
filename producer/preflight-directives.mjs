@@ -26,7 +26,7 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // says a FETCH_LIGHT run skips "the picks rebuild", so the directive now says in words that it replaces
 // that line for this run, and that these calls are the work, not an extra to drop for speed.
 export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
-  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 10 small broker calls), not an optional extra. ' +
+  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 20 small broker calls), not an optional extra. ' +
   'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs: run `node producer/picks-local.mjs --plan`, ' +
   'make every batch it prints (fundamentals/quotes/rsi/SPY), repeat until it prints nothing missing, then `node producer/picks-local.mjs` ' +
   'and `node producer/picks-build.mjs` (PRODUCER.md step 3b; the saved scan is fine if it reads). ' +
