@@ -521,7 +521,17 @@
   const LIVE_STATUS = { included: ['Live names in', 'good'], 'added-late': ['Live names added late', 'info'], pending: ['Live names pending', 'warn'], missing: ['Live names missing', 'bad'] };
   const dayOf = (v) => { const s = str(v); return s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null; };
   const fmtDay = (d) => { if (!d) return null; const t = Date.parse(d + 'T12:00:00Z'); return Number.isFinite(t) ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(t)) : d; };
-  /* Weekday arithmetic for "about when" lines only; market holidays are not modelled, so callers say "about". */
+  /* Session arithmetic for "about when" lines. NYSE full-day closures 2026-2027 match ui/today-model.js SB_HOLIDAYS
+     (v270: the paper page and the Today Scoreboard now give the same mark dates). After 2027 only weekends are skipped. */
+  const NYSE_CLOSED = new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25',
+    '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);
+  function addSessions(day, n) {
+    const t = Date.parse(day + 'T12:00:00Z'); if (!Number.isFinite(t)) return null;
+    const d = new Date(t); let left = n;
+    while (left > 0) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && !NYSE_CLOSED.has(k)) left--; }
+    return d.toISOString().slice(0, 10);
+  }
+  /* Plain weekday arithmetic (kept for callers that want weekdays only). */
   function addWeekdays(day, n) {
     const t = Date.parse(day + 'T12:00:00Z'); if (!Number.isFinite(t)) return null;
     const d = new Date(t); let left = n;
@@ -566,7 +576,7 @@
     });
     const firstDay = days.length ? days[days.length - 1] : null;
     const graded = arms.some((a) => a.horizons.some((x) => x.n));
-    const entry = firstDay ? addWeekdays(firstDay, 1) : null;
+    const entry = firstDay ? addSessions(firstDay, 1) : null;
     const order = Object.keys(GATE), rank = (k) => (order.indexOf(k) < 0 ? order.length : order.indexOf(k));
     const gates = [...new Map(ledger.map((r) => [r.gate.key, r.gate])).values()].sort((a, b) => rank(a.key) - rank(b.key));
     /* The table shows the locked primary horizon (30 days) as soon as any arm has it; before that, the shortest graded
@@ -577,7 +587,7 @@
     return {
       present: !!ev, version: ev ? str(ev.version) : null, note: ev ? str(ev.note) : null, arms, graded, shownH,
       cohortsMax: arms.reduce((m, a) => Math.max(m, a.cohorts || 0), 0),
-      firstMarks: entry && !graded ? { h5: addWeekdays(entry, 5), h30: addWeekdays(entry, 30), past: Date.parse(addWeekdays(entry, 5) + 'T23:00:00Z') < now } : null,
+      firstMarks: entry && !graded ? { h5: addSessions(entry, 5), h30: addSessions(entry, 30), past: Date.parse(addSessions(entry, 5) + 'T23:00:00Z') < now } : null,
       sim: sim ? { version: str(sim.version), holdDays: num(sim.holdDays), note: str(sim.note), paper: simArm('paper'), live: simArm('live') } : null,
       simNote: ev ? str(ev.simulatedNote) : null,
       ledgerPresent: !!sh, ledgerNote: sh ? str(sh.note) : null, ledger, ledgerCohorts: scohorts, byGate, live, history
@@ -595,7 +605,7 @@
     const prog = chip(r.cohortsMax + ' of ' + MIN_COHORTS + ' weeks', r.cohortsMax >= MIN_COHORTS ? 'info' : 'warn');
     let fresh;
     if (!r.present) fresh = '<p class="apx-empty" data-apx-res="waiting">This file was written before results were measured. The next weekday paper run (7:52 AM ET) adds them.</p>';
-    else if (!r.graded) fresh = '<p class="apx-empty" data-apx-res="ungraded">No graded marks yet.' + (r.firstMarks ? ' First 5-day marks about ' + esc(fmtDay(r.firstMarks.h5)) + ', first 30-day marks about ' + esc(fmtDay(r.firstMarks.h30)) + ' (holidays not counted).' : ' The first cohort is frozen on the next Monday run.') + '</p>';
+    else if (!r.graded) fresh = '<p class="apx-empty" data-apx-res="ungraded">No graded marks yet.' + (r.firstMarks ? ' First 5-day marks about ' + esc(fmtDay(r.firstMarks.h5)) + ', first 30-day marks about ' + esc(fmtDay(r.firstMarks.h30)) + ' (market holidays skipped).' : ' The first cohort is frozen on the next Monday run.') + '</p>';
     else fresh = '<p class="apx-muted" data-apx-res="graded">Descriptive only until ' + MIN_COHORTS + ' Monday cohorts per arm. No live rule changes on this evidence.</p>';
     const head = '<thead><tr><th>Arm</th><th>Weeks</th><th>Graded</th><th>Hit</th><th>Net alpha</th></tr></thead>';
     const row = (a, x) => '<tr data-apx-arm="' + esc(a.key) + '"><th>' + esc(a.label) + '</th><td data-label="Weeks">' + esc(fmtInt(a.cohorts)) + '</td><td data-label="Graded">' + esc(fmtInt(x.n)) + '</td><td data-label="Hit">' + esc(hitTxt(x.hit)) + '</td>' + alphaCell(x.avgAlphaNet, 'Net alpha') + '</tr>';
@@ -805,5 +815,5 @@
 
   return { STALE_HOURS, TECH_CAP_PCT, OPEN_ROWS, OPEN_BARS, RUN_H, RUN_M, etParts, etRunMs, missedWeekdayRun, fmtET, status, model, pointer, html, render,
     decision, rowFlags, filterRows, filterActive, normFilter, segCounts, defaultSelection, sectorView, detailHtml, listedRows, fmtW,
-    research, addWeekdays, GATE, PRIMARY_H, MIN_COHORTS };
+    research, addWeekdays, addSessions, GATE, PRIMARY_H, MIN_COHORTS };
 });

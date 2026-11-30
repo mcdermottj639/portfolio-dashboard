@@ -4,6 +4,12 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+
+## v270 — Apex paper page: mark dates skip market holidays (2026-11-30)
+- Jack (10:29 AM ET, screenshot): "Is this paper tracking correct" → "Fix". Checked: Nov 23 live names `missing` is correct per eval-1 (the Nov 23 targets copy landed Nov 25 9:31 AM, after the Nov 24 open; no back-fill). Nov 30 `pending` is correct (copy landed 9:11 AM after the 7:52 run; the Dec 1 7:52 run adds them before the open). Paper "0 of 4" is correct (entry is Dec 1 open).
+- Bug fixed: "First 5-day / 30-day marks about" counted Thanksgiving, Christmas and New Year as sessions (Dec 1 / Jan 5). Now NYSE-holiday aware (Dec 2 / Jan 8), matching the Today Scoreboard (`today-model.js`). `ui/apex-paper.js` `addSessions`; entry day uses it too.
+- Files: `ui/apex-paper.js`, `tests/apex-paper-results.test.cjs`, version v270 / pf-v270 (`index.html`, `sw.js`, `tests/journey.test.cjs`). `lab/` untouched.
+- Tests: producer suites, `node --test tests/*.test.cjs`, validate-data. Not verified: a physical iPhone Duo.
 ## v269 — The practice copy ships: whole-app re-envision (lab1–lab19) is the real app (2026-11-29)
 Jack (Nov 29 2026, 9:33 PM ET): "Ship it to the real app and make sure everything's set for open tomorrow again." Built as a 3-way
 merge of `lab/index.html` (from v267) with v268 (Levels card kept), lab scaffolding stripped (ribbon, ../ paths, service worker on).
