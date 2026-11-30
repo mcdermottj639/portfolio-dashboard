@@ -23,16 +23,26 @@ export function localScreen(inputs, now = new Date(), universe = UNIVERSE) {
     return !b.live && !b.interpolated && done(day) && Number(b.c ?? b.close_price)>0;
   }).sort((a,b)=>String(a.t||a.begins_at).localeCompare(String(b.t||b.begins_at)));
   const spy=completed(inputs.bars.SPY);
-  const ref=String(spy.at(-1)?.t || spy.at(-1)?.begins_at || '').slice(0,10);
+  const spyRef=String(spy.at(-1)?.t || spy.at(-1)?.begins_at || '').slice(0,10);
+  // Last completed session per fetched broker-RSI series. When most of them agree on a session later
+  // than SPY's last local bar, SPY's history is the stale side (a partial FETCH_ALL, a pause): that
+  // session becomes the reference. Before 2026-11-30 a lagging SPY bar made every RSI batch read as
+  // "missing" on every plan pass, so the rebuild could never finish (Daily Picks frozen at Nov 2).
+  const rsiLast = sym => (inputs.rsi?.[sym] || []).filter(p => done(String(p.begins_at||'').slice(0,10)) && Number.isFinite(Number(p.value)))
+    .map(p => String(p.begins_at).slice(0,10)).sort().at(-1) || null;
+  const tally={}; let fetched=0;
+  for(const sym of universe) { const d=rsiLast(sym); if(d) { tally[d]=(tally[d]||0)+1; fetched++; } }
+  const [rsiRef,rsiVotes]=Object.entries(tally).sort((a,b)=>b[1]-a[1] || b[0].localeCompare(a[0]))[0] || [];
+  const ref=rsiRef && rsiVotes*2>=fetched && rsiRef>spyRef ? rsiRef : spyRef;
   const refFresh=ref && Date.parse(today)-Date.parse(ref)<=5*864e5;
   // Broker-computed daily RSI(14) for the last completed session (one call per 10 names) stands in
   // for 3 months of bars per name; local bars still win when they are already fresh.
   const brokerRsi = sym => {
     const pt=(inputs.rsi?.[sym] || []).filter(p => done(String(p.begins_at||'').slice(0,10)) && Number.isFinite(Number(p.value)))
-      .sort((a,b)=>String(a.begins_at).localeCompare(String(b.begins_at))).at(-1);
-    return pt && String(pt.begins_at).slice(0,10)===ref ? Number(pt.value) : null;
+      .find(p => String(p.begins_at).slice(0,10)===ref);
+    return pt ? Number(pt.value) : null;
   };
-  const missing={fundamentals:[],quotes:[],historicals:[],rsi:[]}, results=[];
+  const missing={fundamentals:[],quotes:[],historicals:[],rsi:[]}, results=[], rsiStale=[];
   let fromBroker=0;
   if(!refFresh) missing.historicals.push('SPY');
   for(const sym of universe) {
@@ -43,13 +53,16 @@ export function localScreen(inputs, now = new Date(), universe = UNIVERSE) {
     const barsFresh=refFresh && bs.length>=30 && String(bs.at(-1)?.t||bs.at(-1)?.begins_at).slice(0,10)===ref;
     let value=barsFresh ? rsi(bs.map(b=>Number(b.c ?? b.close_price))) : null;
     if(value===null && refFresh) { value=brokerRsi(sym); if(value!==null) fromBroker++; }
-    if(value===null && refFresh) missing.rsi.push(sym);
+    // Already fetched but no point for the reference session: asking again cannot help, so the name
+    // is left out of this screen and listed, instead of being re-requested forever.
+    if(value===null && !rsiLast(sym)) missing.rsi.push(sym);            // not fetched yet: one batch per 10 names
+    else if(value===null && refFresh) rsiStale.push(sym);
     if(cap>1e10 && price>0 && value!==null && value<45) results.push({ticker:sym,columns:{
       Symbol:sym,Name:sym,Last:price,RSI:value,'Market cap':cap,
       '% Change':Number(q?.previous_close)>0 ? (price/Number(q.previous_close)-1)*100 : null }});
   }
   return { missing, data:{result:{results}}, screen:{source:'local-bounded-universe',
-    universe, universeSize:universe.length, barsThrough:ref, rsiFromBroker:fromBroker, asOf:now.toISOString(),
+    universe, universeSize:universe.length, barsThrough:ref, rsiFromBroker:fromBroker, rsiStale, asOf:now.toISOString(),
     note:'Limited universe; not the market-wide Robinhood saved scan.'} };
 }
 if(import.meta.url===`file://${process.argv[1]}`) {
@@ -70,6 +83,6 @@ if(import.meta.url===`file://${process.argv[1]}`) {
     writeFileSync(join(raw,'scan.json'),JSON.stringify(result));
     const finalists=result.data.result.results.sort((a,b)=>a.columns.RSI-b.columns.RSI).slice(0,12).map(r=>r.ticker);
     writeFileSync(join(raw,'picks-fund.json'),JSON.stringify({data:{results:finalists.map(s=>inputs.funds[s])}}));
-    console.log(`Local screen: ${result.screen.universeSize} names, ${result.data.result.results.length} matches; limited universe, bars through ${result.screen.barsThrough}.`);
+    console.log(`Local screen: ${result.screen.universeSize} names, ${result.data.result.results.length} matches; limited universe, bars through ${result.screen.barsThrough}` + (result.screen.rsiStale.length ? `; no RSI for that session, left out: ${result.screen.rsiStale.join(' ')}.` : '.'));
   }
 }

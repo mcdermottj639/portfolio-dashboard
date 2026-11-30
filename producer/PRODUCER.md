@@ -15,6 +15,10 @@
 > FETCH_ALL: if the saved scanner spills, use `node producer/picks-local.mjs --plan`.
 > (It spills whenever the oversold set is large: 396 matches / ~73 KB on 2026-11-19. The 68-call
 > history fallback was the likely reason Daily Picks froze at Nov 2; RSI now comes 10 names/call.)
+> (2026-11-30: the planner no longer needs SPY's local history to be current. If most fetched RSI
+> series end on a later completed session than SPY's last bar, that session is the reference; a name
+> with no RSI for it is left out and named, never asked for twice. Before this, a lagging SPY bar made
+> every `rsi:` batch print again on every pass, so the rebuild could not finish.)
 > Execute its missing-input batches through the normal broker tools (fundamentals/quotes ≤10
 > symbols; `rsi:` lines = ONE `get_equity_technical_indicators` call per line of ≤10 names with the
 > exact arguments it prints, saved as `picks-screen-rsi-N.json`; `historicals:` = SPY only, 1 symbol

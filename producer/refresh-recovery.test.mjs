@@ -59,11 +59,28 @@ test('local screen takes broker RSI for names without fresh bars (10 per call, n
     funds:{...inputs.funds,BBB:{market_cap:'2e10'},CCC:{market_cap:'2e10'}}};
   const s=localScreen({...base,rsi:{AAA:[pt('2026-09-01',60),pt(ref,30)],BBB:[pt(ref,70)],CCC:[pt('2026-09-20',20)]}},now,['AAA','BBB','CCC']);
   assert.deepEqual(s.data.result.results.map(r=>[r.ticker,r.columns.RSI]),[['AAA',30]]);
-  assert.deepEqual(s.missing.rsi,['CCC']);assert.equal(s.screen.rsiFromBroker,2);
+  assert.deepEqual(s.missing.rsi,[],'a fetched series with no point for the session is not asked for again');
+  assert.deepEqual(s.screen.rsiStale,['CCC']);assert.equal(s.screen.rsiFromBroker,2);
   const live=localScreen({...base,rsi:{AAA:[pt('2026-10-10',10)]}},new Date('2026-10-10T15:00:00Z'),['AAA']);
   assert.deepEqual(live.missing.rsi,['AAA'],'an in-progress session bar never counts');
   const fresh=localScreen({...inputs,rsi:{AAA:[pt(ref,99)]}},now,['AAA']);
   assert.equal(fresh.screen.rsiFromBroker,0,'fresh local bars win');
+});
+test('local screen finishes when SPY history lags the broker RSI session (Daily Picks frozen at Nov 2)',()=>{
+  const pt=(day,value)=>({begins_at:day+'T00:00:00Z',value});
+  const lag=bars.slice(0,-1), spyRef=lag.at(-1).t.slice(0,10), later=bars.at(-1).t.slice(0,10);   // SPY one session behind the broker
+  const names=['AAA','BBB','CCC'];
+  const base={bars:{SPY:lag},quotes:Object.fromEntries(names.map(n=>[n,{last_trade_price:'50'}])),
+    funds:Object.fromEntries(names.map(n=>[n,{market_cap:'2e10'}]))};
+  const first=localScreen(base,now,names);
+  assert.deepEqual(first.missing.rsi,names,'first pass asks for RSI once');
+  const s=localScreen({...base,rsi:{AAA:[pt(spyRef,50),pt(later,30)],BBB:[pt(spyRef,20),pt(later,70)],CCC:[pt(spyRef,40)]}},now,names);
+  assert.deepEqual(s.missing,{fundamentals:[],quotes:[],historicals:[],rsi:[]},'second pass has nothing left to ask for');
+  assert.equal(s.screen.barsThrough,later);assert.deepEqual(s.screen.rsiStale,['CCC']);
+  assert.deepEqual(s.data.result.results.map(r=>[r.ticker,r.columns.RSI]),[['AAA',30]]);
+  const lone=localScreen({...base,rsi:{AAA:[pt(later,30)],BBB:[pt(spyRef,20)],CCC:[pt(spyRef,40)]}},now,names);
+  assert.equal(lone.screen.barsThrough,spyRef,'one name alone never moves the reference session');
+  assert.deepEqual(lone.data.result.results.map(r=>r.ticker).sort(),['BBB','CCC']);
 });
 test('full refresh names skipped fundamentals and live premiums despite valid JSON files',()=>{
   const status=refreshCheck({files:['scan.json','picks.json'],positions:[{symbol:'AAA',quantity:'2'}],quotes:inputs.quotes,funds:{}});

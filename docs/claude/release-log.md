@@ -6,6 +6,13 @@
 
 
 
+## Producer (no app bump) — Daily Picks planner cannot stall on a lagging SPY bar (2026-11-30, producer only)
+- Jack (12:18 PM ET, Screens screenshot: "Scan 29 days old", Nov 2) → "Who's fixing this?" → chose "Yes, fix picks". Three runs published today (9:38, 10:39, 11:39 AM) and none rebuilt Picks.
+- Cause found in code (reproduced with synthetic inputs; today's run logs were not readable): `picks-local.mjs` took the reference session from SPY's last local bar only. When SPY's history lagged the broker by a session (partial FETCH_ALL, the Thanksgiving pause), every fetched RSI series failed the date match, so all 68 names printed as `rsi:` again on every plan pass and the rebuild could never finish.
+- Fix: reference session = the later of SPY's last bar and the session most fetched RSI series end on (≥ half); a fetched series with no point for it is left out and named (`screen.rsiStale`), never re-requested; `rsi:` batches print on the first pass even when SPY is stale. Screen rule (RSI<45, cap>$10B), 68-name universe and scoring unchanged.
+- Files: `producer/picks-local.mjs`, `refresh-recovery.test.mjs` (+1 test, 1 updated), `PRODUCER.md`. Tests: all producer suites, node unit (103 pass), validate-data.
+- NOT verified: a live run rebuilding Picks (snapshot is encrypted); clears when Jack's Screens page shows today's scan date. If a run still skips it, that run's log is the next place to look.
+
 ## Producer (no app bump) — LIGHT runs repair SPY's daily history (2026-11-30, producer only)
 - Jack (10:54 AM ET, Today Scoreboard screenshot): "SPY · no history yet" → "Fix if u can". The Scoreboard math is right (checked with synthetic bars); the snapshot's SPY daily series lacks the Nov 23 basis or every close after it. SPY history refreshes only on FETCH_ALL, so a short morning fetch left it short all day (the same series feeds the Mandate-A relative drawdown breaker).
 - `hist-plan.mjs` `spyHistoryGaps` / `spyHistoryDirective`: any completed NYSE session in the last 14 days with no real SPY bar → preflight prints one `PREFLIGHT ALSO` SPY call (14 days, `hist-day-spy-1.json`) on FETCH_LIGHT runs. `preflight.mjs` joins it with the held-name directive. PRODUCER.md step note updated.
