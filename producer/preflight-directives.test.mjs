@@ -20,7 +20,7 @@ test('preflight prints the picks directive only on FETCH_ALL', () => {
   assert.match(src, /if \(mode === 'FETCH_ALL'\) console\.log\(PICKS_DIRECTIVE\);/);
 });
 
-import { PICKS_CATCHUP_DIRECTIVE, picksCatchup } from './preflight-directives.mjs';
+import { PICKS_CATCHUP_DIRECTIVE, picksCatchup, picksStatusNote } from './preflight-directives.mjs';
 
 const stale = { picks: { ts: '2026-11-24' } };
 test('catch-up: picks built today -> no directive, no note', () => {
@@ -36,11 +36,19 @@ test('catch-up: stale picks on a market day -> directive on FETCH_LIGHT only', (
 test('catch-up: weekend / market holiday -> no directive', () => {
   assert.equal(picksCatchup({ mode: 'FETCH_LIGHT', prior: stale, todayET: '2026-11-28', tradingDay: false }).directive, null);
 });
-test('catch-up: unreadable marker -> no directive, logged note', () => {
+test('catch-up: unreadable picks date -> treated as stale, one attempt requested', () => {
   for (const prior of [null, {}, { picks: {} }, { picks: { ts: 'garbage' } }, { picks: { ts: 20261124 } }]) {
     const r = picksCatchup({ mode: 'FETCH_LIGHT', prior, todayET: '2026-11-25' });
-    assert.equal(r.directive, null); assert.match(r.note, /unreadable.*no catch-up/);
+    assert.equal(r.directive, PICKS_CATCHUP_DIRECTIVE); assert.match(r.note, /unreadable.*treated as stale/);
   }
+  assert.equal(picksCatchup({ mode: 'FETCH_LIGHT', prior: {}, todayET: 'bad' }).directive, null);
+  assert.equal(picksCatchup({ mode: 'FETCH_LIGHT', prior: {}, todayET: '2026-11-28', tradingDay: false }).directive, null);
+});
+test('status note: current / stale / unreadable, date only', () => {
+  assert.equal(picksStatusNote({ ts: '2026-11-25', picks: [{ ticker: 'SECRET' }] }, '2026-11-25'), 'picks current');
+  assert.equal(picksStatusNote({ ts: '2026-11-02' }, '2026-11-25'), 'picks stale since 2026-11-02');
+  for (const p of [null, {}, { ts: 'x' }]) assert.equal(picksStatusNote(p, '2026-11-25'), 'picks date unreadable');
+  for (const n of ['picks current', 'picks stale since 2026-11-02', 'picks date unreadable']) assert.match(n, /^[\w ./-]{1,40}$/);
 });
 test('catch-up: one attempt, publishing first, nothing from the snapshot is printed', () => {
   assert.ok(PICKS_CATCHUP_DIRECTIVE.includes('ONE attempt only'));

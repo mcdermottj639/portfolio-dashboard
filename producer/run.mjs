@@ -19,9 +19,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { isMarketOpen } from './market.mjs';
+import { isMarketOpen, etDate } from './market.mjs';
 import { assertEncryptedSnapshot, publishSnapshot } from './snapshot-publish.mjs';
 import { resolveLabel } from './snapshot-label.mjs';
+import { picksStatusNote } from './preflight-directives.mjs';
+import { decryptEnvelope } from './emit.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -107,6 +109,15 @@ catch (e) { console.error('[run] ABORT — build-data failed:', e.message.split(
 // 5. Validation is a publication gate, not a warning.
 try { node('validate.mjs'); }
 catch { console.error('[run] ABORT — validation failed; no commit or push.'); process.exit(1); }
+
+// 5a. No rebuild on this run: say whether the published picks are today's or stale (commit subject only).
+if (picksOutcome === 'picks not attempted') {
+  try { const env = JSON.parse(readFileSync(join(ROOT, 'data.json'), 'utf8'));
+    const built = env && env.enc ? await decryptEnvelope(env, process.env.PF_PASSPHRASE) : env;
+    picksOutcome = picksStatusNote(built && built.picks, etDate(new Date())); }
+  catch { picksOutcome = 'picks date unreadable'; }
+  log(`Daily Picks status: ${picksOutcome}`);
+}
 
 // 5b. Watchlist reminders — picks-build / options-build emit these sidecars only on FETCH_ALL.
 // run.mjs can't do the syncs itself (MCP writes are agent-only), so just remind the agent of the
