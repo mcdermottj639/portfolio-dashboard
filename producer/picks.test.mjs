@@ -1,6 +1,6 @@
 // Offline unit checks for the picks scoring engine + the pure social shaper — no network.
 // Run: node producer/picks.test.mjs
-import { scanRows, scanReportedCount, unwrapMcp, selectFinalists, buildPicks, trendGate, DOWNTREND_PENALTY, gradePickClose, recentStopCooldown, COOLDOWN_PENALTY } from './picks.mjs';
+import { scanIsValid, scanRows, scanReportedCount, unwrapMcp, selectFinalists, buildPicks, trendGate, DOWNTREND_PENALTY, gradePickClose, recentStopCooldown, COOLDOWN_PENALTY } from './picks.mjs';
 import { shapeSocial } from './social.mjs';
 
 let pass = 0, fail = 0;
@@ -204,6 +204,15 @@ const fund = { pe_ratio: '12', pb_ratio: '2', dividend_yield: '1.5', high_52_wee
   eq('trending head is rank 1 (case-normalized)', s.trending[0].t, 'NVDA');
   eq('shapeSocial(null) → null', shapeSocial(null, ['AAA']), null);
   eq('shapeSocial(empty rows) → null', shapeSocial({ rows: [] }, ['AAA']), null);
+}
+
+{
+  eq('valid scan with zero matches is a real result', scanIsValid({ data: { result: { results: [] } } }), true);
+  eq('local-screen scan shape is valid', scanIsValid({ missing: {}, data: { result: { results: [{ ticker: 'AAA', columns: {} }] } }, screen: {} }), true);
+  eq('saved broker error is not a scan', scanIsValid({ isError: true, content: [{ type: 'text', text: 'rate limited' }] }), false);
+  eq('MCP error text is not a scan', scanIsValid({ content: [{ type: 'text', text: 'Error: upstream timeout' }] }), false);
+  eq('error object is not a scan', scanIsValid({ error: 'forbidden' }), false);
+  eq('null is not a scan', scanIsValid(null), false);
 }
 
 console.log(fail ? `\n${fail} FAILED (${pass} passed)` : `all ${pass} checks passed ✅`);

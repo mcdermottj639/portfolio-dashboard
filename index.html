@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=274"></script>
-<script src="ui/experience-model.js?v=274"></script>
+<script src="ui/theme.js?v=275"></script>
+<script src="ui/experience-model.js?v=275"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -760,14 +760,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=274">
-<link rel="stylesheet" href="ui/journey.css?v=274">
-<link rel="stylesheet" href="ui/apex-paper.css?v=274">
-<link rel="stylesheet" href="ui/ticker.css?v=274">
-<link rel="stylesheet" href="ui/today.css?v=274">
-<link rel="stylesheet" href="ui/book.css?v=274">
-<link rel="stylesheet" href="ui/duo.css?v=274">
-<link rel="stylesheet" href="ui/living.css?v=274">
+<link rel="stylesheet" href="ui/experience.css?v=275">
+<link rel="stylesheet" href="ui/journey.css?v=275">
+<link rel="stylesheet" href="ui/apex-paper.css?v=275">
+<link rel="stylesheet" href="ui/ticker.css?v=275">
+<link rel="stylesheet" href="ui/today.css?v=275">
+<link rel="stylesheet" href="ui/book.css?v=275">
+<link rel="stylesheet" href="ui/duo.css?v=275">
+<link rel="stylesheet" href="ui/living.css?v=275">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -835,10 +835,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=274"></script>
-<script src="ui/apex.js?v=274"></script>
-<script src="ui/business.js?v=274"></script>
-<script src="ui/apex-paper.js?v=274"></script>
+<script src="ui/sd-rules.js?v=275"></script>
+<script src="ui/apex.js?v=275"></script>
+<script src="ui/business.js?v=275"></script>
+<script src="ui/apex-paper.js?v=275"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -959,7 +959,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v274'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v275'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -8267,8 +8267,8 @@ async function loadPicksData(){
     if(d){
       if(d.date)ANALYSIS_DATE=d.date;
       if(d.ts)ANALYSIS_TS=new Date(d.ts+'T00:00:00').getTime();
-      if(Array.isArray(d.candidates)&&d.candidates.length)PICK_CANDIDATES=d.candidates;
-      if(Array.isArray(d.picks)&&d.picks.length)PICK_PICKS=d.picks;
+      if(Array.isArray(d.candidates)&&(d.candidates.length||d.ts))PICK_CANDIDATES=d.candidates; /* v275: a dated scan with zero matches shows zero, never the built-in sample */
+      if(Array.isArray(d.picks)&&(d.picks.length||d.ts))PICK_PICKS=d.picks;
       if(Array.isArray(d.trim))PICK_TRIM=d.trim;
       if(Array.isArray(d.add))PICK_ADD=d.add;
       if(Array.isArray(d.income))PICK_INCOME=d.income;
@@ -8297,7 +8297,7 @@ function screensHeroHtml(){
       <div>
         <div class="ph-label">Daily Large-Cap Scan</div>
         <div class="ph-date">${ANALYSIS_DATE}</div>
-        <div class="ph-stale">Scan <span style="color:${staleColor};font-weight:600">${staleTxt}</span> · ${PICK_CANDIDATES.length} candidates scored · top ${PICK_PICKS.length} picks · prices &amp; RSI refresh live</div>
+        <div class="ph-stale">Scan <span style="color:${staleColor};font-weight:600">${staleTxt}</span> · ${PICK_CANDIDATES.length} candidate${PICK_CANDIDATES.length===1?'':'s'} scored · ${PICK_PICKS.length?('top '+PICK_PICKS.length+' pick'+(PICK_PICKS.length===1?'':'s')):'no picks passed'} · prices &amp; RSI refresh live</div>
       </div>
       <button class="run-btn" onclick="runNewAnalysis()">⚡ Run New Analysis</button>
     </div>
@@ -8567,6 +8567,7 @@ function updatePicksPrices(){
 function renderPicksCards(){
   const grid=document.getElementById('picks-cards'); if(!grid)return;
   const P=window.__PORT;
+  if(!PICK_PICKS.length){ grid.innerHTML='<div class="picks-empty" style="grid-column:1/-1;padding:14px 4px;color:var(--muted,#6b7280);font-size:14px">No stock passed this scan. Nothing to show.</div>'; return; }
   grid.innerHTML=PICK_PICKS.map(function(p){
     const live=_picksLive[p.ticker]&&_picksLive[p.ticker].price;
     const liveRSI=_picksRSI[p.ticker];
@@ -9172,15 +9173,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=274"></script>
-<script src="ui/today.js?v=274"></script>
-<script src="ui/experience.js?v=274"></script>
-<script src="ui/ticker.js?v=274"></script>
-<script src="ui/duo.js?v=274"></script>
-<script src="ui/compact.js?v=274"></script>
-<script src="ui/journey.js?v=274"></script>
-<script src="ui/book.js?v=274"></script>
-<script src="ui/living.js?v=274"></script>
+<script src="ui/today-model.js?v=275"></script>
+<script src="ui/today.js?v=275"></script>
+<script src="ui/experience.js?v=275"></script>
+<script src="ui/ticker.js?v=275"></script>
+<script src="ui/duo.js?v=275"></script>
+<script src="ui/compact.js?v=275"></script>
+<script src="ui/journey.js?v=275"></script>
+<script src="ui/book.js?v=275"></script>
+<script src="ui/living.js?v=275"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9526,7 +9527,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=274">
-<script src="ui/cleanup.js?v=274"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=275">
+<script src="ui/cleanup.js?v=275"></script>
 </body>
 </html>

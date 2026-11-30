@@ -22,6 +22,14 @@
 - Jack (12:43 PM ET): "Why's the one missing again" → chose "Start at Nov 30". The Nov 23 cohort's live v2.8 names arrived after the Nov 24 open (eval-1 never adds them late), so "Apex current" would have read missing for the Scoreboard's whole life.
 - `ui/today-model.js` `sbStart`: first cohort whose live names are not `missing`; if its paper picks have not entered, the start is the next session open (rows read "too early"). If every cohort's live names are missing, the old rule stands. Start now Dec 1 open, first scores Dec 8.
 - Files: `ui/today-model.js`, `tests/scoreboard.test.cjs`, v272 / pf-v272. Tests: node suites + producer suites. Not verified: a physical iPhone Duo.
+## v275 — Daily Picks: zero shows as zero, a bad scan cannot pass, every run records its picks outcome (2026-11-30)
+- Jack (3:12 PM ET) passed on ChatGPT's audit of #311/#315 ("notes to make sure u don't mess this up"). Its three findings were checked in code and are real.
+- App: `loadPicksData` kept the built-in June sample (NFLX/GOOGL/PEP, 10 candidates) whenever the producer's arrays were empty, under the producer's date. A dated result is now shown as-is: 0 candidates, "no picks passed", an empty-state line in the cards.
+- Producer: `scanIsValid` (picks.mjs) — a saved broker error or any shape without a results list makes `picks-build` exit 2 (`PICKS_SCAN_UNREADABLE`) instead of stamping an empty set with today's date; an empty results list is still a valid zero.
+- Evidence: `run.mjs` puts the outcome in the snapshot commit subject (`picks rebuilt <scored>/<picks>` · `picks FAILED` · `picks not attempted`); a light run with a scan but no picks adds `daily-picks: catch-up rebuild failed` to `refreshInputs.missing`.
+- Docs aligned: PRODUCER.md catch-up line (no "run short" exit), SCHEDULING.md note on the prompt's skip-picks phrase. The live Routine prompt itself is unchanged (only Jack can edit it).
+- Files: index.html, sw.js, tests/journey.test.cjs (v275), producer/picks.mjs, picks-build.mjs, run.mjs, snapshot-publish.mjs, refresh-check.mjs + tests. NOT verified: a live rebuild; a physical iPhone Duo.
+
 ## Producer (no app bump) — Daily Picks catch-up directive overrides the prompt's "skip picks" line (2026-11-30, producer only)
 - Jack (2:42 PM ET screenshot): Screens still "Scan 29 days old" after #311. The 12:39, 1:38 and 2:39 PM light runs each published about 4 minutes after firing, so the catch-up (about 20 broker calls) was not attempted at all; #311's planner fix was never exercised.
 - Likely reason (inferred, run logs not readable): the Routine prompt (UI-made, not editable from a session; text in `SCHEDULING.md`) says FETCH_LIGHT skips "the picks rebuild", and the catch-up directive let a run drop it "if you run short".

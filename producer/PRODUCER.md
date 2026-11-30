@@ -39,7 +39,8 @@
 > On a FETCH_LIGHT run on a market day, if the published Daily Picks date (`data.picks.ts`, the date the
 > app's "Last scan" stamp reads) is before today (ET), preflight prints `PREFLIGHT ALSO (FETCH_LIGHT, Daily
 > Picks catch-up)`: do the same planner + `picks-local.mjs` + `picks-build.mjs` steps as step 3b, once, after
-> the every-run fetches and before `run.mjs`. One attempt per run; drop it if it fails or you run short.
+> the every-run fetches and before `run.mjs`. One attempt per run, and it is required work: drop it only when a call errors or a result spills (name the call), never to save time (2026-11-30).
+> `run.mjs` writes the outcome into the snapshot commit subject: `picks rebuilt <scored>/<picks>`, `picks FAILED` or `picks not attempted`.
 > Publishing still comes first. If picks were built today, or the date is unreadable, preflight prints
 > nothing (unreadable adds a `[preflight] picks catch-up: ... unreadable` note). Weekends and market
 > holidays SKIP before this is considered. The prompt needs no change: it says to obey preflight.

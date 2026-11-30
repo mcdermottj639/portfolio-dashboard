@@ -112,3 +112,10 @@ test('loadInputs reads saved RSI indicator calls (picks-screen-rsi-N.json, MCP s
   const got=loadInputs(dir,{});
   assert.deepEqual(Object.keys(got.rsi),['MSFT']);assert.equal(got.rsi.MSFT[0].value,42.9);
 });
+
+test('light run names a catch-up scan that did not become picks',()=>{
+  const base={positions:[],quotes:{},funds:{}};
+  assert.ok(refreshCheck({...base,files:['scan.json']},{full:false}).missing.includes('daily-picks: catch-up rebuild failed'));
+  assert.ok(!refreshCheck({...base,files:['scan.json','picks.json']},{full:false}).missing.some(m=>/daily-picks/.test(m)));
+  assert.ok(!refreshCheck({...base,files:[]},{full:false}).missing.some(m=>/daily-picks/.test(m)),'a light run with no attempt is reported in the commit subject, not here');
+});

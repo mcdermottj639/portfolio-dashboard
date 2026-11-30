@@ -64,6 +64,17 @@ export function scanReportedCount(scanRaw) {
   return Math.max(rows, Number(r?.total_items) || 0);
 }
 
+// A scan input is usable only when it is a real result with a results ARRAY (an empty array is a valid
+// "nothing passed" screen). A saved broker error or any other shape is NOT a zero-match scan: before
+// 2026-11-30 picks-build read one as zero finalists and stamped an empty pick set with today's date.
+export function scanIsValid(scanRaw) {
+  if (scanRaw == null || scanRaw.isError || scanRaw.error) return false;
+  const u = unwrapMcp(scanRaw);
+  if (u == null || typeof u !== 'object' || u.isError || u.error) return false;
+  const r = u?.data?.result ?? u?.result ?? u;
+  return Array.isArray(r?.results);
+}
+
 // Pull the per-row columns out of a run_scan result into flat objects.
 export function scanRows(scanRaw) {
   const u = unwrapMcp(scanRaw);
