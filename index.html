@@ -9442,6 +9442,9 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-account-head{flex:1 0 100%!important}
   html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-account-head .td-link{white-space:normal!important;overflow-wrap:anywhere}
 }
+/* v269: WebKit sets the account name a few px wider than Chromium; the slim balances row then shrank the name and clipped it (373px). The name never shrinks; if the row is too tight its last item wraps. */
+#page-ex-today .td-shell .td-layout .td-hero .td-account{flex-wrap:wrap}
+#page-ex-today .td-shell .td-layout .td-hero .td-account-head{flex-shrink:0}
 </style>
 <script>
 /* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
