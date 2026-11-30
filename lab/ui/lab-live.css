@@ -127,3 +127,22 @@ html.ws-on #page-portfolio > #ll-tracks, html.ws-on #page-picks > #ll-research {
 #page-ex-today .td-shell .ll-link { background: var(--ll-card); color: var(--ll-ink); border: 1px solid var(--ll-rule); }
 #page-ex-today .td-shell #ll-today { margin: 0 0 12px; }
 @media (max-width: 360px) { #page-ex-today .td-shell .ll-wrap h3 { font-size: 22px; } }
+
+/* ── lab18 (Jack, Nov 26 2026 comments: "Wasted space", "All screwed up in book mode"). Layout only. ── */
+/* 1 · Markets and Options: Collapse all rides at the end of the section-chip row instead of taking a row of its own. */
+:is(#page-markets,#page-options)>.card-nav:has(+.pf-foldbar){margin-right:120px}
+:is(#page-markets,#page-options)>.card-nav+.pf-foldbar{position:relative;height:0;min-height:0;margin:0;overflow:visible;z-index:2}
+:is(#page-markets,#page-options)>.card-nav+.pf-foldbar .pf-foldall{position:absolute;right:0;bottom:14px;min-height:40px;height:40px}
+/* 2 · Screens (Duo open, Book, PC): Collapse all sits at the end of the Markets / Screens / Analyze tab row. Phone keeps its slim row. */
+@media (min-width:740px){
+  #page-screens>.pf-foldbar:first-child{position:relative;height:0;min-height:0;margin:0;overflow:visible;z-index:2}
+  #page-screens>.pf-foldbar:first-child .pf-foldall{position:absolute;right:0;top:-54px;min-height:34px;height:34px}
+}
+/* 3 · A set of exactly four tiles is 2 × 2 on a phone or one Duo page, never three and an orphan. */
+@media (max-width:1100px){ .ll-tiles:has(>.ll-tile:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 4 · Apex leverage row: the Band tile holds words, not a number, so it gets text size and never wraps to a tall tile. */
+.snap-val.snap-val-txt{font-size:13px;line-height:1.25;margin-top:6px;overflow-wrap:anywhere}
+/* 5 · Book on a page that is not split (Options): the two card columns meet at the fold, so no paired card is cut by it.
+   88px = the rail plus page padding (what duo.js measures as --duo-x0 on split pages; it is not set on unsplit ones). */
+html[data-duo-layout="book"]:not([data-duo-split="on"]) #options-app{grid-template-columns:calc(var(--fold-left,50%) - var(--duo-x0,88px)) minmax(0,1fr);column-gap:calc(var(--fold-right,50%) - var(--fold-left,50%))}
+[data-apex-lev] .snap-grid>.snap-tile{display:flex;flex-direction:column;justify-content:space-between}

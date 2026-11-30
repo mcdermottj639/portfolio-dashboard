@@ -22,14 +22,14 @@ h1{font-size:20px;margin:2px 0 12px}
 <script>
 /* Newest run first. Each run: build, date, page, the one-line changelog text, and its before/after pairs. */
 var RUNS=[
+ {n:19,date:"2026-11-29",page:"Design cleanup",text:"Flat colours: no fades, glows or soft shadows. Line icons replace the emoji. Cards sit one level deep: a card inside a card is now a plain section, tiles lose their borders. A card's ? / star / arrow stay on the title row. Charts have axis titles with units. The ticker tape stands still (swipe it sideways). Three banner titles are plain labels. No number, rule or calculation changed. Pictures use made-up sample numbers.",
+  pairs:[["Phone · Today","lab19-today-390"],["Phone · Apex Actions","lab19-apex-390"],["Phone · Action Center","lab19-rules-390"],["Phone · Risk","lab19-risk-390"],["Phone · Technical Signals","lab19-signals-390"],["Phone · Markets","lab19-markets-390"],["Phone · Screens","lab19-screens-390"],["Phone · Options ideas","lab19-options-390"]]},
+ {n:18,date:"2026-11-29",page:"Book + wasted space",text:"Markets and Options: Collapse all sits at the end of the chip row, so the cards start one row higher. Screens (Duo open, Book, PC): it sits in the tab row. Apex Actions: the Band tile no longer wraps into a tall tile. Book Options: the two card columns meet at the fold. Pictures were taken with no account data loaded.",
+  pairs:[["Book · Markets","lab18-bookmarkets-951"],["Book · Options","lab18-bookoptions-951"],["Book · Screens","lab18-bookscreens-951"],["Book · Apex Actions","lab18-bookapex-951"]]},
  {n:17,date:"2026-11-29",page:"New: living cards",text:"Four new cards read numbers the app already has: stop-to-target tracks on Positions, Since you last looked at the top of Today, Picked vs turned away on Research, and a five-card Weekend wrap on Today. Pictures use made-up sample numbers.",
   pairs:[["Phone · Stop-to-target tracks","lab17-tracks-390"],["Phone · Since you last looked","lab17-since-390"],["Phone · Picked vs turned away","lab17-picked-390"],["Phone · Weekend wrap","lab17-wrap-390"]]},
  {n:16,date:"2026-11-29",page:"Polish + Book",text:"Duo open: Confirm no longer covers the review notes. Phone: Agentic Guardrails shows the 8 rules with a live value first and folds 11 into one row, Today header is slimmer; Book: Markets and Analyze fill the empty left page, Agentic Collapse all no longer covers The whole plan.",
   pairs:[["Duo open · Apex Confirm","lab16-confirm-960"],["Phone · Guardrails","lab16-guardrails-390"],["Phone · Today","lab16-today-390"],["Book · Markets","lab16-bookmarkets-951"],["Book · Agentic Actions","lab16-bookagentic-951"],["Book · Analyze","lab16-bookanalyze-951"]]},
- {n:15,date:"2026-11-29",page:"Navigation",text:"Phone top bars are shorter: Back sits at the start of the tab row and the page title is one slim line, so Apex orders and Confirm fit the first screen. Analyze's name picker and Holding / Research / Plan share one row. Duo open and PC unchanged.",
-  pairs:[["Phone · Apex","lab15-apex-390"],["Phone · Analyze","lab15-analyze-390"],["Phone · Agentic","lab15-agentic-390"]]},
- {n:14,date:"2026-11-29",page:"Research",text:"Predict and Smart $ are cut: the Research menu is Markets, Screens, Analyze. The one keeper is a Congress line per stock inside Analyze's Flow read (context only, no weight).",
-  pairs:[["Phone · Research menu","lab14-research-390"],["Phone · Analyze Flow read","lab14-analyzeflow-390"]]},
 ];
 var host=document.getElementById('runs');
 RUNS.forEach(function(r){
