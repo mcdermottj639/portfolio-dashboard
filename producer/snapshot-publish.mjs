@@ -24,7 +24,7 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '' }) {
   await assertEncryptedSnapshot(bytes, passphrase);
   if (!/^[a-f0-9]{40,64}$/.test(sourceBlob || '')) throw new Error('Missing source snapshot identity.');
   const git = (args, options = {}) => execFileSync('git', args, {
@@ -50,7 +50,7 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     workGit(['add', 'data.json']);
     // Normal commit preserves configured Git hooks. Inspect the finished commit too:
     // a hook must not silently stage unrelated files or change the encrypted payload.
-    workGit(['commit', '-m', `data: snapshot ${label}`]);
+    workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '')]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]);
     if (paths !== 'data.json') throw new Error('Publish tree contains unexpected changes.');

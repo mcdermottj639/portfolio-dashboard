@@ -86,7 +86,17 @@ if (process.env.FINNHUB_KEY && !flags.has('--no-flow')) tryNode('flow-fetch.mjs'
 else log(process.env.FINNHUB_KEY ? 'flow fetch skipped (--no-flow)' : 'flow signals off (no FINNHUB_KEY)');
 
 // 2–3. Picks + options (each optional, gated on its raw input; non-fatal so the snapshot still ships).
-if (existsSync(join(RAW, 'scan.json'))) tryNode('picks-build.mjs'); else log('no scan.json — skipping picks');
+// The outcome goes into the public commit subject (counts only, no account data), because the snapshot
+// is encrypted and a run's log is not readable afterwards: "picks rebuilt 10/3" = 10 scored, 3 picks.
+let picksOutcome = 'picks not attempted';
+if (existsSync(join(RAW, 'scan.json'))) {
+  picksOutcome = 'picks FAILED';
+  if (tryNode('picks-build.mjs')) {
+    try { const pk = JSON.parse(readFileSync(join(RAW, 'picks.json'), 'utf8'));
+      picksOutcome = `picks rebuilt ${(pk.candidates || []).length}/${(pk.picks || []).length}`; } catch { picksOutcome = 'picks FAILED'; }
+  }
+} else log('no scan.json — skipping picks');
+log(`Daily Picks outcome: ${picksOutcome}`);
 if (existsSync(join(RAW, 'options-orders.json'))) tryNode('options-build.mjs'); else log('no options-orders.json — skipping options');
 
 // 4. Build the (encrypted) data.json — FATAL on failure: abort before any commit.
@@ -110,7 +120,7 @@ if (existsSync(join(RAW, 'option-watchlist.json')))
 if (flags.has('--no-push')) { log('built and validated · --no-push set (not published).'); process.exit(0); }
 try {
   const result = await publishSnapshot({ root: ROOT, bytes: readFileSync(join(ROOT, 'data.json')),
-    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label });
+    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome });
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`
     : `UNCHANGED ${result.commit} — data.json already matches origin/main`);
 } catch (e) {

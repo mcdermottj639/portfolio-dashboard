@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { scanRows, scanReportedCount, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS, WATCHLIST_ID, WATCHLIST_NAME } from './picks.mjs';
+import { scanRows, scanReportedCount, scanIsValid, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS, WATCHLIST_ID, WATCHLIST_NAME } from './picks.mjs';
 import { fetchSocialPages, shapeSocial } from './social.mjs';
 import { decryptEnvelope } from './emit.mjs';
 
@@ -30,6 +30,10 @@ function unwrap(r) {
 const scanFile = join(RAW, 'scan.json');
 if (!existsSync(scanFile)) { console.error('Missing producer/raw/scan.json'); process.exit(1); }
 const scanRaw = readJSON(scanFile);
+if (!scanIsValid(scanRaw)) {
+  console.error('PICKS_SCAN_UNREADABLE: scan.json is an error or has no results list — picks not rebuilt.');
+  process.exit(2);
+}
 
 // finalist rows (with price/rsi/name/mcap) in the same order picks-select printed
 const rowsByTicker = Object.fromEntries(scanRows(scanRaw).map((r) => [r.ticker, r]));

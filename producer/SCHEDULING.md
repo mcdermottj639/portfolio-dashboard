@@ -131,6 +131,8 @@ Use exactly this as the scheduled prompt:
 > "follow `producer/PRODUCER.md` exactly" picks it up with **no change needed**. If your live trigger
 > uses an older prompt that doesn't, re-paste the prompt above once.
 
+**Prompt vs. catch-up (2026-11-30):** the prompt below says a FETCH_LIGHT run skips "the picks rebuild". That line is superseded whenever preflight prints the Daily Picks catch-up directive; the directive says so in its own text. If the prompt is ever re-pasted, change that phrase to "the picks rebuild (unless preflight prints a Daily Picks catch-up)".
+
 **Daily Picks catch-up (2026-11-25):** on a FETCH_LIGHT run, if the published Daily Picks date is before
 today (ET) on a market day, `preflight.mjs` prints a one-attempt "Daily Picks catch-up" directive (see
 `PRODUCER.md`). It rides on the prompt's "obey the preflight directive", so the scheduled-task prompt is

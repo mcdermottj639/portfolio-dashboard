@@ -21,6 +21,7 @@ export function refreshCheck(inputs, { full = true, optionQuotes = null } = {}) 
     const unpriced=inputs.positions.filter(p=>Number(p.quantity)>0 && !inputs.quotes[p.symbol]).map(p=>p.symbol);
     if(unpriced.length) missing.push(`holdings-quotes: ${[...new Set(unpriced)].join(', ')}`);
   }
+  if(!full && files.has('scan.json') && !files.has('picks.json')) missing.push('daily-picks: catch-up rebuild failed');
   if(!Array.isArray(optionQuotes) || !optionQuotes.some(q=>q.optionId && Number(q.mark)>0)) missing.push('option-idea-premiums: no usable live quotes; estimates');
   return { status:missing.length?'partial':'inputs-present', full, missing };
 }
