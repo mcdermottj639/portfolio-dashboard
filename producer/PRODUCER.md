@@ -185,7 +185,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
      source — also EVERY-RUN), the ••••0741 `get_equity_orders` row (the self-directed Rebalance
      Log's source — also EVERY-RUN), the ••••0741 open-orders row (v260, the Apex ticket's "Placed"
      marks — also EVERY-RUN), quotes, VIX, options, and (v252) any `PREFLIGHT ALSO: held names with no usable daily history` call preflight printed — one
-     symbol per call, written to the `hist-day-held-<n>.json` file it names — and **SKIP the FETCH_ALL-only items** (historicals,
+     symbol per call, written to the `hist-day-held-<n>.json` file it names, plus (2026-11-30) any `PREFLIGHT ALSO: SPY daily history is missing …` call (one SPY call, `hist-day-spy-1.json`) — and **SKIP the FETCH_ALL-only items** (historicals,
      fundamentals, the AV daily refresh, and the picks rebuild). `build-data.mjs` carries those
      forward from the prior snapshot automatically. Then go straight to step 4.
 

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { needsResearchRefresh } from './refresh-check.mjs';
 import { decryptEnvelope } from './emit.mjs';
-import { heldHistoryDirective } from './hist-plan.mjs';
+import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
 import { isMarketOpen, isWeekday, isHoliday, closeMinutes, etDate, etMinutes } from './market.mjs';
 import { PICKS_DIRECTIVE, picksCatchup } from './preflight-directives.mjs';
 
@@ -66,7 +66,7 @@ if (priorET !== todayET) decide('FETCH_ALL', 0, `first run of ${todayET} (prior 
 // New fetch schema gets one full repair run; incomplete research gets at most one retry/day.
 if (needsResearchRefresh(prior, now)) decide('FETCH_ALL', 0, 'refresh recovery: initial migration or incomplete research retry (bounded).');
 
-extraDirective = heldHistoryDirective(prior, todayET);
+extraDirective = [heldHistoryDirective(prior, todayET), spyHistoryDirective(prior, todayET)].filter(Boolean).join('\n');
 // Daily Picks catch-up: a FETCH_LIGHT run rebuilds stale picks once (weekend/holiday already SKIPped above).
 catchup = picksCatchup({ mode: 'FETCH_LIGHT', prior, todayET, tradingDay: isWeekday(now) && !isHoliday(now) });
 

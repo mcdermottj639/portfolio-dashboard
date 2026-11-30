@@ -164,6 +164,17 @@ ok('the caps are the ones the runbook quotes', HIST_FULL_CAP === 30 && HIST_MONT
   ok2(!/\d+\s*sh|\$\d/.test(dir), 'the directive carries no quantity or dollar figure');
   eq2(heldHistoryDirective({ main: { positions: [{ symbol: 'IREN', qty: 1 }] }, hist }, '2026-11-18'), '', 'no gap, no directive');
   eq2(heldHistoryDirective(null, '2026-11-18'), '', 'no snapshot, no directive');
+  // 2026-11-30: SPY gaps — completed sessions in the last 14 days, Thanksgiving and weekends excluded, today excluded.
+  const { spyHistoryGaps, spyHistoryDirective } = await import('./hist-plan.mjs');
+  const spyDays = ['2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-27'];
+  const full = { day: { SPY: spyDays.map(bar) } };
+  eq2(spyHistoryGaps(full, '2026-11-30'), [], 'a complete series (Thanksgiving closed) has no gap');
+  eq2(spyHistoryGaps({ day: { SPY: spyDays.slice(0, 5).map(bar) } }, '2026-11-30'), ['2026-11-23','2026-11-24','2026-11-25','2026-11-27'], 'a series ending Nov 20 is short four sessions');
+  eq2(spyHistoryGaps({ day: { SPY: spyDays.filter((d) => d !== '2026-11-23').map(bar) } }, '2026-11-30'), ['2026-11-23'], 'a hole in the middle is a gap');
+  eq2(spyHistoryGaps({ day: { SPY: [...spyDays.map(bar), { t: '2026-11-30T00:00:00Z', c: 1, live: true }] } }, '2026-12-01'), ['2026-11-30'], 'a live bar is not a close');
+  const sd = spyHistoryDirective({ hist: { day: {} } }, '2026-11-30');
+  ok2(sd.includes('symbols:["SPY"]') && sd.includes('2026-11-16T00:00:00Z') && sd.includes('hist-day-spy-1.json'), 'the SPY directive names one call and a hist-day file');
+  eq2(spyHistoryDirective({ hist: full }, '2026-11-30'), '', 'no SPY gap, no directive');
 }
 
 console.log(`\nhist-plan.test: ${pass} passed, ${fail} failed`);
