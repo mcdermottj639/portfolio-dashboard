@@ -245,22 +245,9 @@
   function isWeekend() { var w = new Date().toLocaleDateString('en-US', { timeZone: ET, weekday: 'short' }); return w === 'Sat' || w === 'Sun'; }
   function tile(label, val, sub, cls) { return '<div class="ll-tile"><small>' + esc(label) + '</small><b class="ll-num ' + (cls || '') + '">' + esc(val) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; }
   function wrapCards(c) {
-    var cards = [], D = c.D, T = window.PFTodayModel, P = window.__APEX_PAPER;
+    var cards = [], D = c.D, P = window.__APEX_PAPER;
     if (P === undefined) { try { window.__apexPaperLoad && window.__apexPaperLoad(); } catch (_) {} }
-    /* A · models vs SPY, the Scoreboard's own published numbers */
-    try {
-      if (T && P !== undefined) {
-        var sb = T.scoreboard({ paper: P, today: etDay(), spyBars: D.hist && D.hist.day && D.hist.day.SPY, agentic: D.agentic && D.agentic.equityHistory, accountReturn: typeof window.recordedAccountReturn === 'function' ? window.recordedAccountReturn : null });
-        var rows = sb.byHorizon.start || [], some = rows.some(function (r) { return r.state === 'ok' && r.key !== 'spy'; });
-        if (rows.length && rows.some(function (r) { return r.state !== 'missing'; })) {
-          var spy = rows.filter(function (r) { return r.key === 'spy'; })[0], lead = rows.filter(function (r) { return r.state === 'ok' && r.key !== 'spy'; }).sort(function (a, b) { return b.value - a.value; })[0];
-          cards.push({ title: some ? (lead && spy && spy.state === 'ok' ? lead.name + ' ' + (lead.value >= spy.value ? 'is ahead of' : 'is behind') + ' SPY.' : 'The models, scored.') : 'Too early to score the models.',
-            text: some ? 'Since ' + (sb.startLabel || 'the start') + ', percent only, same start for every row.' : (sb.firstScore ? 'First score ' + sb.firstScore + '.' : 'No score records yet.'),
-            tiles: rows.map(function (r) { return tile(r.name, r.state === 'ok' ? pct(r.value, 1, true) : '—', r.state === 'ok' ? (r.thru ? 'thru ' + r.thru : r.sub) : r.reason, r.state === 'ok' && !r.gray ? tone(r.value) : ''); }).join(''),
-            next: 'The Scoreboard on Today shows every horizon.' });
-        }
-      }
-    } catch (_) {}
+    /* A (models vs SPY) removed Nov 29 2026 (Jack): it repeated the Scoreboard card further down Today. */
     /* B · best and worst Apex holding over five daily closes */
     try {
       var wk = [], bars = D.hist && D.hist.day || {};

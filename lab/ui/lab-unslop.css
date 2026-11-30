@@ -1,0 +1,65 @@
+/* lab19 — design cleanup pass (Jack, Nov 29 2026: "Unslop pass … design cleanup only: no new features, no
+   scope changes, no data or logic changes"). Display only. Loaded last so it wins; numbered by his 10 items. */
+
+/* ── 1 · Flat colours: no fades, glows or soft shadows ─────────────────────────────────────────────────── */
+.pf-tape .tk-stat::after, .pf-tape .tk-view::after { display: none !important; }            /* tape edge fades */
+.hm-sym, .hm-chg, .macro-val, html[data-theme="gold"] .macro-val { text-shadow: none !important; }
+.td-shell { --td-shadow: none !important; }
+.td-panel, .td-links { box-shadow: none !important; }
+:is(#pos-table, #picks-table, .sticky-first) tr > *:first-child,
+html[data-theme="gold"] :is(#pos-table, #picks-table, .sticky-first) tr > *:first-child {
+  box-shadow: none !important; border-right: 1px solid var(--sl-rule, #e5e7eb); }
+#apex-content [data-apex-confirm] { box-shadow: none !important; border-top: 1px solid var(--sl-rule, #e5e7eb); }
+
+/* ── 2 · Icons: line icons in the app's own nav-icon style replace emoji (ui/lab-unslop.js) ────────────── */
+.lu-ic { display: inline-block; width: 1.08em; height: 1.08em; vertical-align: -0.17em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lu-dot { display: inline-block; width: .58em; height: .58em; border-radius: 50%; vertical-align: .08em;
+  background: currentColor; flex: none; }
+.lu-dot.lu-r { background: #dc2626; } .lu-dot.lu-g { background: #16a34a; } .lu-dot.lu-b { background: #2563eb; }
+.lu-dot.lu-o { background: #d97706; } .lu-dot.lu-n { background: #9ca3af; }
+.lu-dot.lu-sq { border-radius: 2px; }
+
+/* ── 3 · A pill that only repeats a word from its own row title is hidden (set by ui/lab-unslop.js) ────── */
+.lu-dup { display: none !important; }
+
+/* ── 6 + 8 · One level of card. A card inside a card becomes a plain section with a rule above it; a tile
+   inside a card loses its border and shadow and sits as a flat cell. Inner radius = outer radius − the
+   padding between them; every card here has more padding than radius, so the inner radius is the 4px floor.
+   html:not(#lu) only lifts these above the theme sheet's own !important tile rules. */
+html:not(#lu) .card .card { border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important;
+  border-top: 1px solid var(--sl-rule, #e5e7eb) !important; }
+html:not(#lu) .card .card:first-child { border-top: 0 !important; padding-top: 0 !important; }
+html:not(#lu) .card :is(.snap, .scn, .macro-tile, .mkt-tile, .sk-card, .opt-income-summary, .cross-note, .inc-tile),
+html:not(#lu) .apx-card .apx-tile, html:not(#lu) .ll-wrap .ll-tile, html:not(#lu) .td-panel .td-trade-card {
+  border: 0 !important; box-shadow: none !important; border-radius: 4px !important; }
+html:not(#lu) .card :is(.snap, .scn, .macro-tile, .mkt-tile, .sk-card), html:not(#lu) .apx-card .apx-tile:not([class*="apx-t-"]) {
+  background: var(--sl-panel-muted, #f8f9f7) !important; }
+.card div[style*="background:var(--surface-2);border-radius"] { border-radius: 4px !important; }
+html:not(#lu) .card :is(.act-item, .box-bear, .box-info, .flag-card) { border-width: 0 0 0 3px !important; border-style: solid !important;
+  border-radius: 4px !important; box-shadow: none !important; }
+
+/* ── 7 · A card's ? / star / arrow stay on the title's row on phone; a Day / Total switch drops below ──── */
+@media (max-width: 520px) {
+  .card-title { flex-wrap: wrap !important; align-items: flex-start !important; }
+  .card-title > span:first-child { flex: 1 1 0 !important; min-width: 55% !important; }
+  .card-title > :is(.help-btn, .pin-btn, .chevron) { flex: none !important; order: 1; margin-left: 6px !important; }
+  .card-title > :not(:first-child):not(.help-btn):not(.pin-btn):not(.chevron) { order: 2; }
+}
+
+/* ── 9 · Nothing loops forever. The tape stands still and is swiped sideways; the live dot is a plain dot.
+   (Loading spinners are left: they stop when the load ends.) ──────────────────────────────────────────── */
+.pf-tape .tk-track { animation: none !important; transform: none !important; }
+.pf-tape .tk-track > .tk-half[aria-hidden="true"] { display: none !important; }
+.pf-tape .tk-view { overflow-x: auto !important; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y !important; overscroll-behavior-x: contain; }
+.pf-tape .tk-view::-webkit-scrollbar { display: none; }
+.pf-tape .tk-stat.is-live .tk-dot { animation: none !important; box-shadow: none !important; }
+
+/* ── 10 · Motion only where data changed: one short flat highlight on a headline number that is different
+   after a refresh (ui/lab-unslop.js adds .lu-chg once). Hover-only fades are off. ───────────────────── */
+.card-title.collapsible:hover { opacity: 1 !important; }
+@keyframes lu-chg { from { background-color: var(--sl-accent-soft, #e7f0e6); } to { background-color: transparent; } }
+.lu-chg { animation: lu-chg .6s ease-out 1; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .lu-chg { animation: none; } }

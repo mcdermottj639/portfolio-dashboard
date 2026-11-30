@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=lab17"></script>
-<script src="ui/experience-model.js?v=lab17"></script>
+<script src="ui/theme.js?v=lab19"></script>
+<script src="ui/experience-model.js?v=lab19"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -750,14 +750,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=lab17">
-<link rel="stylesheet" href="ui/journey.css?v=lab17">
-<link rel="stylesheet" href="ui/apex-paper.css?v=lab17">
-<link rel="stylesheet" href="ui/ticker.css?v=lab17">
-<link rel="stylesheet" href="ui/today.css?v=lab17">
-<link rel="stylesheet" href="ui/book.css?v=lab17">
-<link rel="stylesheet" href="ui/duo.css?v=lab17">
-<link rel="stylesheet" href="ui/lab-live.css?v=lab17">
+<link rel="stylesheet" href="ui/experience.css?v=lab19">
+<link rel="stylesheet" href="ui/journey.css?v=lab19">
+<link rel="stylesheet" href="ui/apex-paper.css?v=lab19">
+<link rel="stylesheet" href="ui/ticker.css?v=lab19">
+<link rel="stylesheet" href="ui/today.css?v=lab19">
+<link rel="stylesheet" href="ui/book.css?v=lab19">
+<link rel="stylesheet" href="ui/duo.css?v=lab19">
+<link rel="stylesheet" href="ui/lab-live.css?v=lab19">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -825,10 +825,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=lab17"></script>
-<script src="ui/apex.js?v=lab17"></script>
-<script src="ui/business.js?v=lab17"></script>
-<script src="ui/apex-paper.js?v=lab17"></script>
+<script src="ui/sd-rules.js?v=lab19"></script>
+<script src="ui/apex.js?v=lab19"></script>
+<script src="ui/business.js?v=lab19"></script>
+<script src="ui/apex-paper.js?v=lab19"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -4613,8 +4613,8 @@ window.renderAgenticLog=renderAgenticLog;
    falling back to a neighbouring section. It briefly lived on the Plan tab, which read well next to
    Track Record (that grades the screen; this grades what was actually done) but split the same card
    across two tabs depending on which account you were looking at. The Plan page keeps a pointer. ═══ */
-const SD_LOG_ROWS=12;  // most recent shown; the rest sit behind the expander so the card can't grow forever
-const SD_LOG_LEGS=8;   // legs shown per day, biggest-dollar first (this book has real 60-leg days)
+const SD_LOG_ROWS=4;   // (Jack, Nov 29 2026: "still extends too much, hide more" — was 12) most recent shown; the rest sit behind the expander so the card can't grow forever
+const SD_LOG_LEGS=5;   // (was 8) legs shown per day, biggest-dollar first (this book has real 60-leg days)
 function renderSdLog(){
   const el=document.getElementById('sd-log-content'); if(!el)return;
   const M=(window.__DATA&&window.__DATA.main)||null;
@@ -4653,7 +4653,10 @@ function renderSdLog(){
   const hdr=`<div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 8px;line-height:1.5">Every day you traded <b>••••0741</b>, graded against what happened next — this account's own track record, the same way the agentic book grades its rebalances. <b>Buy return</b> is dollar-weighted; <b>vs SPY</b> compares buys only. Rotation compares the bought and sold baskets; sold returns remain separate. A day less than 5d old is still <b>open</b>. Monitor/education only.</div>
     <div class="fund-note" style="margin:0 0 8px">${s.resolved||0}/${s.total||0} resolved · <b>${s.ahead||0} ahead</b> / ${s.behind||0} behind${s.avgAlpha!=null?` · avg buy excess <b>${s.avgAlpha>=0?'+':''}${fmt(s.avgAlpha,1)}pp</b> vs SPY`:''}</div>`;
   const foot=`<div class="fund-note" style="margin-top:8px">Built from this account's <b>filled orders</b>, not from a position diff — a fill is a fact with a price and a timestamp. Same-day fills of the same name are one leg, share-weighted; DRIP and recurring-buy fills are excluded (a standing instruction firing isn't an allocation call).${noSpy?` ${noSpy} day${noSpy===1?'':'s'} had no SPY close on record and ${noSpy===1?'is':'are'} unknown against the benchmark.`:''}</div>`;
-  el.innerHTML=(D.gradingVersion===2?'':'<p>Awaiting corrected grading on the next refresh.</p>')+hdr+decMarkStrip(D,'self-directed')+tbl(head)+(rest.length?`<details class="trk-detail"><summary>View ${rest.length} older trading day${rest.length===1?'':'s'}</summary>${tbl(rest)}</details>`:'')+foot;
+  /* Nov 29 2026 (Jack): the stat line and 4 newest days show; older days and the method prose sit behind taps. */
+  const hdrParts=hdr.split('<div class="fund-note"');
+  const statLine=hdrParts.length>1?'<div class="fund-note"'+hdrParts[1]:'';
+  el.innerHTML=(D.gradingVersion===2?'':'<p>Awaiting corrected grading on the next refresh.</p>')+statLine+decMarkStrip(D,'self-directed')+tbl(head)+(rest.length?`<details class="trk-detail"><summary>View ${rest.length} older trading day${rest.length===1?'':'s'}</summary>${tbl(rest)}</details>`:'')+`<details class="sd-more"><summary>ⓘ How this works</summary>${hdrParts[0]}${foot}</details>`;
 }
 window.renderSdLog=renderSdLog;
 
@@ -4907,7 +4910,7 @@ function renderHeatmap(sfx){
   const rows=src.filter(p=>p.val>thr);
   const note=document.getElementById('hm-note'+sfx);
   if(!rows.length){ el.innerHTML=`<div class="tech-empty" style="padding:18px">${agentic?'The agentic account (••••3900) hasn’t been captured yet — it appears after the next scheduled run.':'No positions to map.'}</div>`; if(note)note.textContent=''; return; }
-  const W=el.clientWidth, H=el.clientHeight||340; if(W<10)return; /* hidden tab — skip */
+  const W=el.clientWidth, H=el.clientHeight||340; if(W<10){ _hmWait(el,sfx); return; } /* hidden page: draw as soon as it has a width (Jack, Nov 29 2026: it sat empty and grey until Day / Total P&L was tapped) */
   const CAP=30;
   const sorted=rows.map(p=>({value:p.val, p})).sort((a,b)=>b.value-a.value);
   const items=sorted.slice(0,CAP);
@@ -4926,6 +4929,12 @@ function renderHeatmap(sfx){
   }
   el.innerHTML=html;
 }
+/* The app opens on Today, so the Accounts page is hidden while load() draws it and the treemap has no width to lay out in.
+   Wait for the box to get a width, then draw once. The route / account events are the fallback where ResizeObserver is missing. */
+function _hmWait(el,sfx){ try{ if(el._hmRO||!window.ResizeObserver)return;
+  el._hmRO=new ResizeObserver(function(){ if(el.clientWidth>=10){ try{ el._hmRO.disconnect(); }catch(e){} el._hmRO=null; if(el.isConnected)renderHeatmap(sfx); } });
+  el._hmRO.observe(el); }catch(e){} }
+['pf:route','pf:account'].forEach(function(n){ document.addEventListener(n,function(){ requestAnimationFrame(function(){ Object.keys(_hmS).forEach(function(s){ try{ var e=document.getElementById('heatmap'+s); if(e&&e.clientWidth>=10&&!e.querySelector('.hm-tile'))renderHeatmap(s); }catch(_){} }); }); }); });
 let _hmRz=null;
 window.addEventListener('resize',function(){ clearTimeout(_hmRz); _hmRz=setTimeout(function(){ Object.keys(_hmS).forEach(renderHeatmap); },160); });
 
@@ -6790,7 +6799,7 @@ function optPickIncomeHtml(){
 }
 function renderOptions(app,o,realized){
   _optCharts=[];
-  let h='<div class="picks-hero"><div><div class="ph-label">Options</div><div class="ph-date">Contracts · Ideas · Knowledge</div><div class="ph-stale">Research &amp; education only — not financial advice.</div></div></div>';
+  let h='<div class="picks-hero"><div><div class="ph-label">Options</div><div class="ph-date">Open contracts and trade ideas</div><div class="ph-stale">Research &amp; education only — not financial advice.</div></div></div>';
   const pend=(o&&o.pending)||[], pos=(o&&o.positions)||[];
   /* v236 (Dashboard 2.0 Phase 3a): each card is still BUILT in the original order, by the same builders, into its own string;
      only the order they are placed on the page changes (see the assembly just before the disclaimer). */
@@ -6872,7 +6881,7 @@ function renderAzShell(){
   // Native autocomplete over the analyzable set — typing only surfaces tickers this snapshot can read.
   let dl='', azN=0; try{ const u=azUniverse(); azN=u.length; if(u.length)dl='<datalist id="az-tickers">'+u.map(o=>'<option value="'+o.sym+'">'+(o.label?String(o.label).replace(/"/g,'&quot;').replace(/</g,'&lt;'):o.sym)+'</option>').join('')+'</datalist>'; }catch(e){}
   app.innerHTML=
-    '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">Single-Stock Deep Dive</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
+    '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">One stock</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
     '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<div class="az-count" style="font-size:11.5px;color:#9ca3af;margin-top:7px"><b style="color:var(--text)">'+azN+'</b> tickers analyzable right now · tap the box to see them</div>':'')+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
     '<div id="az-result"></div>';
 }
@@ -8795,7 +8804,7 @@ function initMarkets(){ renderMarketsShell(); fetchMarkets(); }
 function renderMarketsShell(){
   const app=document.getElementById('markets-app'); if(!app)return;
   app.innerHTML=`
-    <div class="picks-hero"><div><div class="ph-label">Market Overview</div><div class="ph-date">The Tape</div><div class="ph-stale" id="mkt-asof">Loading live quotes…</div></div></div>
+    <div class="picks-hero"><div><div class="ph-label">Market Overview</div><div class="ph-date">Market snapshot</div><div class="ph-stale" id="mkt-asof">Loading live quotes…</div></div></div>
     <div class="card"><div class="card-title"><span>📈 Indexes</span></div><div id="mkt-index"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:14px 0"><span class="spin-sm"></span> Fetching quotes…</div></div></div>
     <div class="card"><div class="card-title"><span>🌡️ Risk Gauges <span class="card-hint">(gold · bonds · credit · crypto)</span></span></div><div id="mkt-risk"></div></div>
     <div class="card"><div class="card-title"><span>🗺️ Sector Heatmap <span class="card-hint" id="sec-hint">(today · SPDR sectors)</span></span><span style="margin-left:auto;display:flex;gap:6px"><button class="hm-tg active" id="sec-day" onclick="setSecMode('day')">Day</button><button class="hm-tg" id="sec-rs" onclick="setSecMode('rs')">vs S&amp;P YTD</button></span></div><div id="mkt-sectors"></div></div>
@@ -8874,7 +8883,7 @@ function riskAppetiteBanner(qMap){
   const pos=Math.max(-1,Math.min(1,tilt/2)); const pct=((pos+1)/2*100).toFixed(0);
   return `<div style="background:var(--surface-2);border-radius:10px;padding:10px 12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><span style="font-size:11px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Risk appetite (today)</span><span style="font-weight:800;color:${col}">${lab}</span></div>
-    <div style="position:relative;height:7px;border-radius:4px;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981)"><div style="position:absolute;top:-3px;left:calc(${pct}% - 6px);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid ${col};box-shadow:0 1px 3px rgba(0,0,0,.3)"></div></div>
+    <div style="position:relative;height:7px;border-radius:4px;background:linear-gradient(90deg,#ef4444 0 33.3%,#f59e0b 33.3% 66.6%,#10b981 66.6%)"><div style="position:absolute;top:-3px;left:calc(${pct}% - 6px);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid ${col}"></div></div>
     <div style="font-size:10.5px;color:#9ca3af;margin-top:7px">Tilt from ${parts.join(' · ')} — equities/credit risk-on vs gold/long-bonds risk-off.</div>
   </div>`;
 }
@@ -9144,15 +9153,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=lab17"></script>
-<script src="ui/today.js?v=lab17"></script>
-<script src="ui/experience.js?v=lab17"></script>
-<script src="ui/ticker.js?v=lab17"></script>
-<script src="ui/duo.js?v=lab17"></script>
-<script src="ui/compact.js?v=lab17"></script>
-<script src="ui/journey.js?v=lab17"></script>
-<script src="ui/book.js?v=lab17"></script>
-<script src="ui/lab-live.js?v=lab17"></script>
+<script src="ui/today-model.js?v=lab19"></script>
+<script src="ui/today.js?v=lab19"></script>
+<script src="ui/experience.js?v=lab19"></script>
+<script src="ui/ticker.js?v=lab19"></script>
+<script src="ui/duo.js?v=lab19"></script>
+<script src="ui/compact.js?v=lab19"></script>
+<script src="ui/journey.js?v=lab19"></script>
+<script src="ui/book.js?v=lab19"></script>
+<script src="ui/lab-live.js?v=lab19"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9475,6 +9484,8 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="17" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab17</div></div>
+<link rel="stylesheet" href="ui/lab-unslop.css?v=lab19">
+<script src="ui/lab-unslop.js?v=lab19"></script>
+<div id="lab-ribbon-wrap"><a href="changes.html">What changed</a><div id="lab-ribbon" data-lab="19" style="padding:5px 8px;border-radius:999px;background:#b45309;color:#fff;opacity:.92">PRACTICE COPY · lab19</div></div>
 </body>
 </html>
