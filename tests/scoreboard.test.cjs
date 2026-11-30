@@ -24,10 +24,12 @@ test('four rows in fixed order, v2.9 always labelled paper, percent only',()=>{
 });
 test('published file as it stands opens in the honest too-early state with a computed first-score date',()=>{
   const doc=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/apex-paper-v29.json'),'utf8'));
-  const sb=T.scoreboard({paper:doc,today:'2026-11-25'});
-  assert.equal(sb.start,'2026-11-24');assert.equal(sb.firstScore,'Dec 2');
+  const sb=T.scoreboard({paper:doc,today:'2026-11-30'});
+  // v272: the Nov 23 cohort's live names are missing (copy arrived after the Nov 24 open), so the start moves to
+  // the Nov 30 cohort, entering at the Dec 1 open.
+  assert.equal(sb.start,'2026-12-01');assert.equal(sb.firstScore,'Dec 8');
   assert.equal(rowOf(sb,5,'paper').state,'early');assert.equal(rowOf(sb,5,'paper').reason,'too early');
-  assert.equal(rowOf(sb,5,'live').state,'missing');
+  assert.equal(rowOf(sb,5,'live').state,'early');assert.equal(rowOf(sb,5,'live').reason,'pending');
   assert.equal(rowOf(sb,5,'spy').state,'early');assert.equal(sb.pills[5].text,'Too early');
   for(const r of sb.byHorizon[5])assert.equal(r.value,null,'no invented number');
 });
