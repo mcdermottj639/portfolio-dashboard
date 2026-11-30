@@ -48,13 +48,8 @@ html:not(#lu) .card :is(.act-item, .box-bear, .box-info, .flag-card) { border-wi
   .card-title > :not(:first-child):not(.help-btn):not(.pin-btn):not(.chevron) { order: 2; }
 }
 
-/* ── 9 · Nothing loops forever. The tape stands still and is swiped sideways; the live dot is a plain dot.
-   (Loading spinners are left: they stop when the load ends.) ──────────────────────────────────────────── */
-.pf-tape .tk-track { animation: none !important; transform: none !important; }
-.pf-tape .tk-track > .tk-half[aria-hidden="true"] { display: none !important; }
-.pf-tape .tk-view { overflow-x: auto !important; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y !important; overscroll-behavior-x: contain; }
-.pf-tape .tk-view::-webkit-scrollbar { display: none; }
+/* ── 9 · The live dot is a plain dot. (v273, Jack Nov 30: "Bring scroll back" — the ticker tape scrolls again;
+   the still/swipe rule that stood here from v269 is removed. Loading spinners are left: they stop when the load ends.) ── */
 .pf-tape .tk-stat.is-live .tk-dot { animation: none !important; box-shadow: none !important; }
 
 /* ── 10 · Motion only where data changed: one short flat highlight on a headline number that is different
