@@ -13,6 +13,11 @@
 - `run.mjs`: a run with no rebuild now writes `picks current`, `picks stale since YYYY-MM-DD` or `picks date unreadable` into the commit subject (was always `picks not attempted`).
 - `producer/SCHEDULING.md`: the full ••••3900 account number (3 places, public repo) masked; the live task prompt itself is unchanged. Git history still holds the old text.
 - Tests: `preflight-directives.test.mjs`, `run.test.mjs`, full producer + node suites. NOT verified: a live scheduled run with this code.
+## v276 — 2026-11-30 · Apex winner card says "trim N of M sh, NOT a full sell"
+- Owner flag (Nov 30): the A3 "review profit milestone" card read as a full sell; all 11 ZS were sold.
+- `ui/apex.js` A3 Winner: title now `SYM +x% — trim N of M sh, NOT a full sell`; body names the 25% (`C.TRIM_FRAC`) qty, the shares kept on stop/target, and "Skip if you already trimmed SYM this run-up". Still review-only (no ticket); no rule or number changed. lab/ untouched.
+- v276 / pf-v276 so the phone drops the cached `apex.js?v=275`. Tests: apex-turnover test 7 and apex-browser "winner" now pin the new wording; full producer + node + validate sets, apex-browser, sd-plan-browser pass locally.
+- Not verified: a physical iPhone Duo.
 
 ## v274 — 2026-11-30 · Portfolio beta: date-aligned
 - Owner flag (Nov 30, 2:39 PM ET): Agentic beta read 0.07; date-matched holdings give ~0.51.
