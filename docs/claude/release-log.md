@@ -5,6 +5,15 @@
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
 
+## v271 — Income & Tax and Performance layout fixes (2026-11-30)
+Jack (Nov 30 2026, 10:33 AM ET, screenshot of Apex v269) chose "Fix all 5 now". Layout and wording only; no rule, number or schedule changed.
+- Income & Tax tiles: grid is `auto-fit minmax(150px,1fr)` (2×2 in Book/narrow cards, 4-up wide; no empty gap), `.inc-val` nowrap so "-$" never wraps alone.
+- By Account table: above phone width (≤520px stays `ui/compact.js` pf-stack), a container query (card ≤600px) stacks each account as labelled rows (`data-l`) instead of clipping.
+- Dividend sub-line now says "yield on payers" (the denominator is dividend payers' value, `computeIncome` mktBasis) — not all-account value.
+- Performance chart: legend moved above the canvas; x ticks read "Jan 2" style, no rotation, wider auto-skip.
+- Files: index.html, sw.js (pf-v271), tests/journey.test.cjs. Tests: node unit (103 pass), producer tests, validate-data; synthetic Chrome render at 320/390/466/960/1400 (no sideways scroll, values one line).
+- NOT verified: a physical iPhone Duo; "1 position in the red" matches code (`harvestCandidates`: value ≥ $250 and P&L < 0) but was not checked against live positions.
+
 ## v270 — Apex paper page: mark dates skip market holidays (2026-11-30)
 - Jack (10:29 AM ET, screenshot): "Is this paper tracking correct" → "Fix". Checked: Nov 23 live names `missing` is correct per eval-1 (the Nov 23 targets copy landed Nov 25 9:31 AM, after the Nov 24 open; no back-fill). Nov 30 `pending` is correct (copy landed 9:11 AM after the 7:52 run; the Dec 1 7:52 run adds them before the open). Paper "0 of 4" is correct (entry is Dec 1 open).
 - Bug fixed: "First 5-day / 30-day marks about" counted Thanksgiving, Christmas and New Year as sessions (Dec 1 / Jan 5). Now NYSE-holiday aware (Dec 2 / Jan 8), matching the Today Scoreboard (`today-model.js`). `ui/apex-paper.js` `addSessions`; entry day uses it too.
