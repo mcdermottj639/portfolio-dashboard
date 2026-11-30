@@ -117,10 +117,24 @@
   const pctOf = (end, base) => finite(end) && finite(base) && base > 0 ? (end / base - 1) * 100 : null;
   const horizonNum = h => { const n = Number(String(h ?? '').replace(/d$/i, '')); return Number.isFinite(n) ? n : null; };
 
+  /* v272 (Jack, Nov 30: "Start at Nov 30"): the start is the first Monday cohort whose live v2.8 names were not
+     marked missing, so all four rows can be scored. The Nov 23 cohort's live copy arrived after the Nov 24 open
+     (eval-1: never added late), which left "Apex current" missing for the Scoreboard's whole life. A chosen
+     cohort whose paper picks have not entered yet starts at the next session open (rows read "too early").
+     If every cohort's live names are missing, the old rule stands: the first cohort with an entered pick. */
   function sbStart(paper) {
     const cohorts = list(paper?.cohorts).filter(c => c && typeof c === 'object').slice().sort((a, b) => String(a.asOf).localeCompare(String(b.asOf)));
+    const shadows = list(paper?.shadow?.cohorts);
+    const liveOk = c => { const sh = shadows.find(x => x && x.asOf === c.asOf); return !!sh && String(sh.liveStatus || '') !== 'missing'; };
+    const enteredOf = c => list(c.picks).filter(p => p && p.status === 'entered' && isDay(p.entryDate));
     for (const c of cohorts) {
-      const entered = list(c.picks).filter(p => p && p.status === 'entered' && isDay(p.entryDate));
+      if (!liveOk(c)) continue;
+      const entered = enteredOf(c), day = dayOf(String(c.asOf || ''));
+      if (entered.length) return {cohort: c, entered, entry: entered.map(p => p.entryDate).sort()[0]};
+      if (day) return {cohort: c, entered: [], entry: stepDay(day, 1)};
+    }
+    for (const c of cohorts) {
+      const entered = enteredOf(c);
       if (entered.length) return {cohort: c, entered, entry: entered.map(p => p.entryDate).sort()[0]};
     }
     return null;

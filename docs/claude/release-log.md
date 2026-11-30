@@ -6,6 +6,11 @@
 
 
 
+
+## v272 — Scoreboard starts at the first week with live picks (2026-11-30)
+- Jack (12:43 PM ET): "Why's the one missing again" → chose "Start at Nov 30". The Nov 23 cohort's live v2.8 names arrived after the Nov 24 open (eval-1 never adds them late), so "Apex current" would have read missing for the Scoreboard's whole life.
+- `ui/today-model.js` `sbStart`: first cohort whose live names are not `missing`; if its paper picks have not entered, the start is the next session open (rows read "too early"). If every cohort's live names are missing, the old rule stands. Start now Dec 1 open, first scores Dec 8.
+- Files: `ui/today-model.js`, `tests/scoreboard.test.cjs`, v272 / pf-v272. Tests: node suites + producer suites. Not verified: a physical iPhone Duo.
 ## Producer (no app bump) — Daily Picks planner cannot stall on a lagging SPY bar (2026-11-30, producer only)
 - Jack (12:18 PM ET, Screens screenshot: "Scan 29 days old", Nov 2) → "Who's fixing this?" → chose "Yes, fix picks". Three runs published today (9:38, 10:39, 11:39 AM) and none rebuilt Picks.
 - Cause found in code (reproduced with synthetic inputs; today's run logs were not readable): `picks-local.mjs` took the reference session from SPY's last local bar only. When SPY's history lagged the broker by a session (partial FETCH_ALL, the Thanksgiving pause), every fetched RSI series failed the date match, so all 68 names printed as `rsi:` again on every plan pass and the rebuild could never finish.
