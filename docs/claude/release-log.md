@@ -7,6 +7,10 @@
 
 
 
+## v273 — Ticker tape scrolls again (2026-11-30)
+- Jack (2:16 PM ET): "Portfolio dashboard ticker is not scrolling. That intentional?" → chose "Bring scroll back". v269 shipped lab19's cleanup item 9 (tape stands still, swipe sideways).
+- `ui/cleanup.css`: the four tape rules of item 9 removed, so `ui/ticker.js`'s own scroll runs again. Live dot stays a plain dot; every other cleanup item unchanged.
+- Files: `ui/cleanup.css`, v273 / pf-v273. Not verified: a physical iPhone Duo.
 ## v272 — Scoreboard starts at the first week with live picks (2026-11-30)
 - Jack (12:43 PM ET): "Why's the one missing again" → chose "Start at Nov 30". The Nov 23 cohort's live v2.8 names arrived after the Nov 24 open (eval-1 never adds them late), so "Apex current" would have read missing for the Scoreboard's whole life.
 - `ui/today-model.js` `sbStart`: first cohort whose live names are not `missing`; if its paper picks have not entered, the start is the next session open (rows read "too early"). If every cohort's live names are missing, the old rule stands. Start now Dec 1 open, first scores Dec 8.
