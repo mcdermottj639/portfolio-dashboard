@@ -208,7 +208,7 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
   same change.
 
 ## 11. CURRENT STATE and open items (dated 2026-11-18 — recheck before relying on them)
-- App/cache **v269 / pf-v269** on `main` since 2026-11-29 (recheck `APP_VERSION` / `CACHE_VERSION`): the practice copy
+- App/cache **v270 / pf-v270** on `main` since 2026-11-30 (v269 shipped the practice copy 2026-11-29) (recheck `APP_VERSION` / `CACHE_VERSION`): the practice copy
   (lab1–lab19) shipped as the real app. Predict and Smart $ pages, their UI files, tests, collector and the 15-minute
   `predictions.yml` workflow are removed; `data/predictions.json` stays as a frozen file (the validator still lists it).
   New UI modules: `ui/living.js|css` (four living cards) and `ui/cleanup.js|css` (flat look, line icons, chart axis titles).
