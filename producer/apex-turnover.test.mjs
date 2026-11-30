@@ -57,7 +57,8 @@ test('7: changing quantity or refreshing a winner cannot repeat a mechanical tri
   for (const qty of [100, 75, 56, 25]) {
     const r = run(book([{ symbol: 'X', qty, px: 130, avg: 100 }], 30000), config({ levels: { X: level({ tp1: 200 }) } }));
     assert.equal(r.lines.length, 0);
-    assert.match(r.reviews.find(r => r.sym === 'X').why, /reconciled execution history/);
+    const rv = r.reviews.find(r => r.sym === 'X'), trim = Math.max(1, Math.round(qty * 0.25));
+    assert.match(rv.why, new RegExp(`keep ${qty - trim} sh on your stop/target\\. Skip if you already trimmed X this run-up`));
   }
 });
 test('profit review never suppresses an independent planned target or stop exit', () => {

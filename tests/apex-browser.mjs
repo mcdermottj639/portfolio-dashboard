@@ -56,7 +56,7 @@ try {
   assert.match(r.trades.find(t => t.sym === 'X').text, /Sell 10 X/);
   r = await render('winner');
   assert.ok(!r.trades.some(t => t.sym === 'X'));
-  assert.match(r.text, /reconciled execution history/);
+  assert.match(r.text, /NOT a full sell/); assert.match(r.text, /Skip if you already trimmed X this run-up/);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `no overflow at ${width}`);

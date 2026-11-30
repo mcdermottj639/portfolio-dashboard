@@ -271,8 +271,10 @@
         // A smaller position cannot prove that a milestone has (or has not) filled.
         // Until a durable execution ledger is connected, this is a review, never
         // another 25% ticket on every refresh. Protective exits below remain live.
-        out.push(Object.assign(t('review', `${p.symbol} +${pct(g)} — review profit milestone`,
-          'Check completed and pending trims before acting. No repeat trim is proposed without reconciled execution history.', null, st), { sym: p.symbol }));
+        const trimQty = Math.max(1, Math.round(p.qty * C.TRIM_FRAC));
+        const keepQty = +(p.qty - trimQty).toFixed(6);
+        out.push(Object.assign(t('review', `${p.symbol} +${pct(g)} — trim ${trimQty} of ${+p.qty.toFixed(6)} sh, NOT a full sell`,
+          `Profit rule: sell ${Math.round(C.TRIM_FRAC * 100)}% (${trimQty} sh), keep ${keepQty} sh on your stop/target. Skip if you already trimmed ${p.symbol} this run-up.`, null, st), { sym: p.symbol }));
       } else if (g <= -C.STOP && p.symbol === cfg.core && cfg.coreMax > 0) {
         const extra = Math.max(0, Math.floor(p.qty - cfg.coreMax));
         if (extra > 0) out.push(t('lose', `${p.symbol} ${pct(g)} — ${extra} sh above the core through the stop`, `Core of ${cfg.coreMax} is kept (your call); the shares above it follow the 25% stop. No averaging down.`,
