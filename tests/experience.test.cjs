@@ -62,7 +62,7 @@ assert.match(experience,/areaOf = \(key, acct\)/);assert.match(experience,/accou
 assert.match(experience,/area==='apex'\?'main':area==='agentic'\?'agentic':undefined/,'Apex always selects the self-directed account, Agentic the agentic one');
 const version=html.match(/APP_VERSION='v(\d+)'/)[1];
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes("'pf-v"+version+"'"));
-for(const asset of ['experience.css','experience-model.js','experience.js','sd-rules.js','predictions.css','predictions-model.js','predictions.js','apex-paper.js','apex-paper.css']){
+for(const asset of ['experience.css','experience-model.js','experience.js','sd-rules.js','apex-paper.js','apex-paper.css']){
   assert.ok(html.includes('ui/'+asset+'?v='+version));assert.ok(sw.includes('ui/'+asset+'?v='+version));
 }
 assert.doesNotMatch(experience,/01 \/ What moved|02 \/ Where|03 \/ Your next/);

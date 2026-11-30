@@ -23,8 +23,10 @@ try {
  const ready=()=>page.waitForFunction(()=>window.__SNAP&&window.PFJourney&&document.querySelector('#ex-combined-equity'));
  await page.goto(base);await ready();
  await page.evaluate(()=>PFExperience.navigate('today'));await page.waitForTimeout(150);
+ /* v269: the Weekend wrap card shows on Saturday and Sunday only; hide it so first-screen checks do not depend on the day the suite runs. */
+ await page.addStyleTag({content:'[data-ll="wrap"]{display:none!important}'});await page.waitForTimeout(80);
  const initial=await page.locator('#ex-combined-equity').innerText();
- assert.match(await page.locator('#pf-fresh-left').innerText(),/⚠️.*Sample/,'stale warning stays visible');
+ assert.match(await page.locator('#pf-fresh-left').innerText(),/Sample/,'stale warning stays visible');assert.ok(await page.locator('#pf-fresh-left').evaluate(e=>!!e.querySelector('svg.lu-ic')||/⚠/.test(e.textContent)),'stale warning keeps its warning mark (v269: a line icon replaces the emoji)');
  assert.equal(await page.locator('[data-td-freshness]').textContent(),'1 day old');
  const evidence=[];
  for(const [width,height] of [[373,678],[382,580],[385,571],[320,568],[594,368],[669,867],[951,585]]) {
@@ -49,7 +51,8 @@ try {
     assert.equal(await page.locator('#ex-context').isVisible(),false,'truncated repeated caption is gone');
     assert.equal(await page.locator('#td-theme').isVisible(),false,'appearance remains in the sticky bar');
     for(const selector of ['#pj-back','#ex-classic','.td-account-head .td-link']) {
-     const sizes=await page.locator(selector).evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().height));
+     /* v269: a slim link may reach 44px through an invisible ::after hit area (inset:-6px 0); count it. */
+     const sizes=await page.locator(selector).evaluateAll(nodes=>nodes.map(el=>{const a=getComputedStyle(el,'::after');const ext=a.content!=='none'&&a.position==='absolute'?Math.max(0,-(parseFloat(a.top)||0))+Math.max(0,-(parseFloat(a.bottom)||0)):0;return el.getBoundingClientRect().height+ext;}));
      assert.ok(sizes.every(n=>n>=44),selector+' keeps usable touch targets');
     }
    }

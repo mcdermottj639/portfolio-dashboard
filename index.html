@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=268"></script>
-<script src="ui/experience-model.js?v=268"></script>
+<script src="ui/theme.js?v=269"></script>
+<script src="ui/experience-model.js?v=269"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -319,6 +319,10 @@ html[data-theme="gold"] .cm-tfhelp { border-color: var(--nx-bd); }
 .pf-foldall:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 .pf-foldall-i { font-size: 11px; opacity: .75; }
 html[data-theme="gold"] .pf-foldall { border-color: var(--nx-bd); }
+/* lab4 (Jack, Nov 26 2026): on Analyze the control rides inside the ticker search bar, so its own row is gone and the page slides up */
+.pf-foldbar.pf-foldbar-inline { margin: 0; flex: none; display: flex; align-self: stretch; }
+.pf-foldbar-inline .pf-foldall { min-height: 40px; height: 100%; padding: 0 12px; border-radius: 10px; gap: 4px; }
+.pf-foldbar-inline .pf-foldall-i { font-size: 12px; opacity: .85; }
 .pf-fold-empty { margin: 6px 0 2px; font-size: 12px; color: var(--muted, #6b7280); }
 .cn-all { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 14px;
   background: transparent; color: var(--text); border: 1px solid rgba(0,0,0,0.16); cursor: pointer;
@@ -746,15 +750,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=268">
-<link rel="stylesheet" href="ui/journey.css?v=268">
-<link rel="stylesheet" href="ui/predictions.css?v=268">
-<link rel="stylesheet" href="ui/apex-paper.css?v=268">
-<link rel="stylesheet" href="ui/smartmoney.css?v=268">
-<link rel="stylesheet" href="ui/ticker.css?v=268">
-<link rel="stylesheet" href="ui/today.css?v=268">
-<link rel="stylesheet" href="ui/book.css?v=268">
-<link rel="stylesheet" href="ui/duo.css?v=268">
+<link rel="stylesheet" href="ui/experience.css?v=269">
+<link rel="stylesheet" href="ui/journey.css?v=269">
+<link rel="stylesheet" href="ui/apex-paper.css?v=269">
+<link rel="stylesheet" href="ui/ticker.css?v=269">
+<link rel="stylesheet" href="ui/today.css?v=269">
+<link rel="stylesheet" href="ui/book.css?v=269">
+<link rel="stylesheet" href="ui/duo.css?v=269">
+<link rel="stylesheet" href="ui/living.css?v=269">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -769,8 +772,6 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
   <button class="tab" id="tab-options" role="tab" aria-current="false" onclick="switchTab('options')"><span class="t-ico" aria-hidden="true">💹</span><span class="t-lab">Options</span></button>
   <button class="tab" id="tab-screens" role="tab" aria-current="false" onclick="switchTab('screens')"><span class="t-ico" aria-hidden="true">🗂</span><span class="t-lab">Screens</span></button>
   <button class="tab" id="tab-analyze" role="tab" aria-current="false" onclick="switchTab('analyze')"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-lab">Analyze</span></button>
-  <button class="tab" id="tab-predictions" role="tab" aria-current="false" onclick="switchTab('predictions')"><span class="t-ico" aria-hidden="true">◈</span><span class="t-lab">Predict</span></button>
-  <button class="tab" id="tab-smartmoney" role="tab" aria-current="false" aria-label="Smart Money" onclick="switchTab('smartmoney')"><span class="t-ico" aria-hidden="true">🏛️</span><span class="t-lab">Smart $</span></button>
 </div>
 <div id="page-portfolio" data-priv="on">
   <div class="acct-seg-wrap" id="acct-seg-wrap">
@@ -824,10 +825,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=268"></script>
-<script src="ui/apex.js?v=268"></script>
-<script src="ui/business.js?v=268"></script>
-<script src="ui/apex-paper.js?v=268"></script>
+<script src="ui/sd-rules.js?v=269"></script>
+<script src="ui/apex.js?v=269"></script>
+<script src="ui/business.js?v=269"></script>
+<script src="ui/apex-paper.js?v=269"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -876,7 +877,14 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         function norm(p){ return p==null?p:String(p).trim().replace(/[‐-―−⁃]/g,'-'); }
         var hk=(location.hash.match(/(?:^|[#&])key=([^&]+)/)||[])[1];
         if(hk){ try{hk=decodeURIComponent(hk);}catch(e){} history.replaceState(null,'',location.pathname+location.search); }
+        // Durable passphrase memory: localStorage + an IndexedDB copy + a persistent-storage
+        // request, so in-app viewers that drop localStorage between launches still remember it.
+        function idb(mode,fn){ return new Promise(function(res){ try{ var r=indexedDB.open('pf_keep',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv'); }; r.onsuccess=function(){ try{ var t=r.result.transaction('kv',mode); var q=fn(t.objectStore('kv')); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=function(){ res(null); }; }catch(e){ res(null); } }; r.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }
+        function keepPass(p){ try{localStorage.setItem('pf_pass',p);}catch(e){} idb('readwrite',function(st){ return st.put(p,'pass'); }); try{ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist(); }catch(e){} }
+        function dropPass(){ try{localStorage.removeItem('pf_pass');}catch(e){} idb('readwrite',function(st){ return st.delete('pass'); }); }
+        window.__pfDropPass=dropPass;
         var pass=norm(hk||localStorage.getItem('pf_pass')||null);
+        var passReady = pass!=null ? Promise.resolve() : idb('readonly',function(st){ return st.get('pass'); }).then(function(v){ if(v){ pass=norm(v); try{localStorage.setItem('pf_pass',pass);}catch(e){} } });
         // Custom unlock prompt — a real password input (no auto-capitalize / autocorrect /
         // smart-punctuation), unlike window.prompt which iOS mangles.
         function askPass(showErr){
@@ -886,7 +894,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
             if(!ov){
               ov=document.createElement('div'); ov.id='pf-unlock';
               ov.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);padding:24px';
-              ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><div style="font-size:15px;font-weight:700;color:#1c1c1e">🔒 Dashboard passphrase</div><div style="font-size:12px;color:#6b7280;margin:6px 0 12px">Enter your passphrase to unlock.</div><input id="pf-pass-input" type="password" autocapitalize="off" autocorrect="off" autocomplete="current-password" spellcheck="false" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px" placeholder="passphrase"><div id="pf-pass-err" style="font-size:12px;color:#dc2626;margin-top:8px;display:none">Incorrect — check capitalization and try again.</div><button id="pf-pass-go" style="margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;background:#00c244;color:#fff;font-size:15px;font-weight:700;cursor:pointer">Unlock</button></div>';
+              ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;font-family:-apple-system,BlinkMacSystemFont,sans-serif"><div style="font-size:15px;font-weight:700;color:#1c1c1e">🔒 Dashboard passphrase</div><div style="font-size:12px;color:#6b7280;margin:6px 0 12px">Enter your passphrase to unlock — or tap the key above the keyboard to fill it with Face ID.</div><form id="pf-pass-form" method="post" action="#" onsubmit="return false"><input type="text" name="username" autocomplete="username" value="Portfolio Dashboard" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"><input id="pf-pass-input" name="password" type="password" autocapitalize="off" autocorrect="off" autocomplete="current-password" spellcheck="false" style="width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px" placeholder="passphrase"><div id="pf-pass-err" style="font-size:12px;color:#dc2626;margin-top:8px;display:none">Incorrect — check capitalization and try again.</div><label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#1c1c1e"><input id="pf-pass-keep" type="checkbox" checked style="width:18px;height:18px">Remember on this device</label><button id="pf-pass-go" style="margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;background:#00c244;color:#fff;font-size:15px;font-weight:700;cursor:pointer">Unlock</button></form></div>';
               host.appendChild(ov);
             }
             var inp=ov.querySelector('#pf-pass-input'); var err=ov.querySelector('#pf-pass-err');
@@ -906,11 +914,11 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
           return get.then(function(entered){
             var p=norm(entered);
             if(!p){ pass=null; return attempt(n); }
-            return decryptEnvelope(raw, p).then(function(obj){ try{localStorage.setItem('pf_pass',p);}catch(e){} closeAsk(); return obj; })
-              .catch(function(){ try{localStorage.removeItem('pf_pass');}catch(e){} pass=null; return attempt(n+1); });
+            return decryptEnvelope(raw, p).then(function(obj){ var rm=document.getElementById('pf-pass-keep'); if(!rm||rm.checked)keepPass(p); closeAsk(); return obj; })
+              .catch(function(){ dropPass(); pass=null; return attempt(n+1); });
           });
         }
-        return attempt(0);
+        return passReady.then(function(){ return attempt(0); });
       })
       .catch(function(e){ return Object.assign({error:String(e&&e.message||e)},EMPTY); });
   }
@@ -941,7 +949,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v268'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v269'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -988,7 +996,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       paintBar();
       window.__pfNudge=function(html){ nudge=html; paintBar(); };
       setInterval(paintBar, 5*60000);
-      var rb=document.getElementById('pf-refresh'); if(rb){ rb.onclick=function(){ if(locked){ try{localStorage.removeItem('pf_pass');}catch(e){} } location.reload(); }; rb.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rb.click(); } }; }
+      var rb=document.getElementById('pf-refresh'); if(rb){ rb.onclick=function(){ if(locked){ if(window.__pfDropPass)window.__pfDropPass(); else try{localStorage.removeItem('pf_pass');}catch(e){} } location.reload(); }; rb.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rb.click(); } }; }
       // Resume: re-check age immediately, and after ≥5 min away peek at data.json — if the
       // producer published a newer snapshot while we were backgrounded, reload straight into it
       // (the stored passphrase makes that seamless) instead of waiting for a manual ↻.
@@ -4605,8 +4613,8 @@ window.renderAgenticLog=renderAgenticLog;
    falling back to a neighbouring section. It briefly lived on the Plan tab, which read well next to
    Track Record (that grades the screen; this grades what was actually done) but split the same card
    across two tabs depending on which account you were looking at. The Plan page keeps a pointer. ═══ */
-const SD_LOG_ROWS=12;  // most recent shown; the rest sit behind the expander so the card can't grow forever
-const SD_LOG_LEGS=8;   // legs shown per day, biggest-dollar first (this book has real 60-leg days)
+const SD_LOG_ROWS=4;   // (Jack, Nov 29 2026: "still extends too much, hide more" — was 12) most recent shown; the rest sit behind the expander so the card can't grow forever
+const SD_LOG_LEGS=5;   // (was 8) legs shown per day, biggest-dollar first (this book has real 60-leg days)
 function renderSdLog(){
   const el=document.getElementById('sd-log-content'); if(!el)return;
   const M=(window.__DATA&&window.__DATA.main)||null;
@@ -4645,7 +4653,10 @@ function renderSdLog(){
   const hdr=`<div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 8px;line-height:1.5">Every day you traded <b>••••0741</b>, graded against what happened next — this account's own track record, the same way the agentic book grades its rebalances. <b>Buy return</b> is dollar-weighted; <b>vs SPY</b> compares buys only. Rotation compares the bought and sold baskets; sold returns remain separate. A day less than 5d old is still <b>open</b>. Monitor/education only.</div>
     <div class="fund-note" style="margin:0 0 8px">${s.resolved||0}/${s.total||0} resolved · <b>${s.ahead||0} ahead</b> / ${s.behind||0} behind${s.avgAlpha!=null?` · avg buy excess <b>${s.avgAlpha>=0?'+':''}${fmt(s.avgAlpha,1)}pp</b> vs SPY`:''}</div>`;
   const foot=`<div class="fund-note" style="margin-top:8px">Built from this account's <b>filled orders</b>, not from a position diff — a fill is a fact with a price and a timestamp. Same-day fills of the same name are one leg, share-weighted; DRIP and recurring-buy fills are excluded (a standing instruction firing isn't an allocation call).${noSpy?` ${noSpy} day${noSpy===1?'':'s'} had no SPY close on record and ${noSpy===1?'is':'are'} unknown against the benchmark.`:''}</div>`;
-  el.innerHTML=(D.gradingVersion===2?'':'<p>Awaiting corrected grading on the next refresh.</p>')+hdr+decMarkStrip(D,'self-directed')+tbl(head)+(rest.length?`<details class="trk-detail"><summary>View ${rest.length} older trading day${rest.length===1?'':'s'}</summary>${tbl(rest)}</details>`:'')+foot;
+  /* Nov 29 2026 (Jack): the stat line and 4 newest days show; older days and the method prose sit behind taps. */
+  const hdrParts=hdr.split('<div class="fund-note"');
+  const statLine=hdrParts.length>1?'<div class="fund-note"'+hdrParts[1]:'';
+  el.innerHTML=(D.gradingVersion===2?'':'<p>Awaiting corrected grading on the next refresh.</p>')+statLine+decMarkStrip(D,'self-directed')+tbl(head)+(rest.length?`<details class="trk-detail"><summary>View ${rest.length} older trading day${rest.length===1?'':'s'}</summary>${tbl(rest)}</details>`:'')+`<details class="sd-more"><summary>ⓘ How this works</summary>${hdrParts[0]}${foot}</details>`;
 }
 window.renderSdLog=renderSdLog;
 
@@ -4899,7 +4910,7 @@ function renderHeatmap(sfx){
   const rows=src.filter(p=>p.val>thr);
   const note=document.getElementById('hm-note'+sfx);
   if(!rows.length){ el.innerHTML=`<div class="tech-empty" style="padding:18px">${agentic?'The agentic account (••••3900) hasn’t been captured yet — it appears after the next scheduled run.':'No positions to map.'}</div>`; if(note)note.textContent=''; return; }
-  const W=el.clientWidth, H=el.clientHeight||340; if(W<10)return; /* hidden tab — skip */
+  const W=el.clientWidth, H=el.clientHeight||340; if(W<10){ _hmWait(el,sfx); return; } /* hidden page: draw as soon as it has a width (Jack, Nov 29 2026: it sat empty and grey until Day / Total P&L was tapped) */
   const CAP=30;
   const sorted=rows.map(p=>({value:p.val, p})).sort((a,b)=>b.value-a.value);
   const items=sorted.slice(0,CAP);
@@ -4918,6 +4929,12 @@ function renderHeatmap(sfx){
   }
   el.innerHTML=html;
 }
+/* The app opens on Today, so the Accounts page is hidden while load() draws it and the treemap has no width to lay out in.
+   Wait for the box to get a width, then draw once. The route / account events are the fallback where ResizeObserver is missing. */
+function _hmWait(el,sfx){ try{ if(el._hmRO||!window.ResizeObserver)return;
+  el._hmRO=new ResizeObserver(function(){ if(el.clientWidth>=10){ try{ el._hmRO.disconnect(); }catch(e){} el._hmRO=null; if(el.isConnected)renderHeatmap(sfx); } });
+  el._hmRO.observe(el); }catch(e){} }
+['pf:route','pf:account'].forEach(function(n){ document.addEventListener(n,function(){ requestAnimationFrame(function(){ Object.keys(_hmS).forEach(function(s){ try{ var e=document.getElementById('heatmap'+s); if(e&&e.clientWidth>=10&&!e.querySelector('.hm-tile'))renderHeatmap(s); }catch(_){} }); }); }); });
 let _hmRz=null;
 window.addEventListener('resize',function(){ clearTimeout(_hmRz); _hmRz=setTimeout(function(){ Object.keys(_hmS).forEach(renderHeatmap); },160); });
 
@@ -5145,8 +5162,6 @@ function switchTab(tab){
   if(tab==='screens'&&!_screensInit){_screensInit=true;initScreens();}
   if(tab==='screens'){ try{ if(_picksChart)_picksChart.resize(); }catch(e){} }
   if(tab==='apexpaper')apexPaperLoad();
-  if(tab==='predictions')window.PFPredictions?.mount(document.getElementById('predictions-app'));
-  if(tab==='smartmoney')window.PFSmartMoney?.mount(document.getElementById('smartmoney-app'));
 }
 window.switchTab=switchTab;
 
@@ -5403,10 +5418,11 @@ window.switchTab=switchTab;
      hides (the Apex Confirm card, Action Center…) don't hold the label on "Collapse all". */
   function anyOpen(pageEl){ return pageCards(pageEl).some(function(c){ return !kept(c)&&isOpen(c); }); }
   function syncAllLabel(pageEl){
-    var b=pageEl.querySelector(':scope > .pf-foldbar .pf-foldall'); if(!b)return;
+    var bb=barOf(pageEl), b=bb&&bb.querySelector('.pf-foldall'); if(!b)return;
     var col=anyOpen(pageEl), txt=col?'Collapse all':'Expand all';
     if(b.dataset.mode!==(col?'collapse':'expand')){ b.dataset.mode=col?'collapse':'expand';
-      b.innerHTML='<span class="pf-foldall-i" aria-hidden="true">'+(col?'▴':'▾')+'</span>'+txt;
+      b.innerHTML='<span class="pf-foldall-i" aria-hidden="true">'+(col?'▴':'▾')+'</span>'+(bb.classList.contains('pf-foldbar-inline')?'All':txt);
+      b.title=txt;
       b.setAttribute('aria-label',txt+' cards on this page'); }
   }
   window.__navSyncAll=syncAllLabel;   // the per-card collapse toggles keep the label honest
@@ -5415,7 +5431,7 @@ window.switchTab=switchTab;
      shared __pfFold.set, which saves each card's choice like a header tap. */
   window.__navAll=function(pageId){
     var pageEl=document.getElementById(pageId); if(!pageEl)return;
-    var b=pageEl.querySelector(':scope > .pf-foldbar .pf-foldall');
+    var bb=barOf(pageEl), b=bb&&bb.querySelector('.pf-foldall');
     var collapse=b?b.dataset.mode==='collapse':anyOpen(pageEl);
     pageCards(pageEl).forEach(function(c){
       if(collapse&&kept(c))return;
@@ -5429,14 +5445,20 @@ window.switchTab=switchTab;
      (so v2.9 Paper, Predict and Smart $, whose cards don't fold, get none). In the workspace (Apex / Agentic) the CSS order
      puts it under the account summary, right above the cards. */
   var BAR_PAGES=PAGES.concat(['page-screens']);
+  /* lab4 (Jack, Nov 26 2026): on Analyze the control sits at the end of the ticker search bar instead of its own row above the
+     cards. Every other page keeps the v256 toolbar. */
+  function inlineHost(pageEl){ return pageEl.id==='page-analyze'?pageEl.querySelector('#analyze-app .az-search'):null; }
+  function barOf(pageEl){ return pageEl.querySelector(':scope > .pf-foldbar')||pageEl.querySelector('.az-search > .pf-foldbar'); }
   function buildBar(pageEl){
-    var bar=pageEl.querySelector(':scope > .pf-foldbar'), n=pageCards(pageEl).length;
+    var bar=barOf(pageEl), n=pageCards(pageEl).length, host=inlineHost(pageEl);
     if(n<2&&pageEl.getClientRects().length>0){ if(bar)bar.remove(); return; }
     if(n<2&&!bar)return;
-    if(!bar){ bar=document.createElement('div'); bar.className='pf-foldbar'; bar.setAttribute('role','toolbar'); bar.setAttribute('aria-label','Cards on this page');
+    if(bar&&(host?bar.parentNode!==host:bar.classList.contains('pf-foldbar-inline'))){ bar.remove(); bar=null; }
+    if(!bar){ bar=document.createElement('div'); bar.className='pf-foldbar'+(host?' pf-foldbar-inline':''); bar.setAttribute('role','toolbar'); bar.setAttribute('aria-label','Cards on this page');
       bar.innerHTML='<button class="pf-foldall" type="button" onclick="__navAll(\''+pageEl.id+'\')"></button>';
-      var anchor=pageEl.querySelector(':scope > .myview')||pageEl.querySelector(':scope > .card-nav')||pageEl.querySelector(':scope > .acct-seg-wrap');
-      if(anchor)anchor.after(bar); else pageEl.insertBefore(bar,pageEl.firstChild); }
+      if(host)host.appendChild(bar);
+      else{ var anchor=pageEl.querySelector(':scope > .myview')||pageEl.querySelector(':scope > .card-nav')||pageEl.querySelector(':scope > .acct-seg-wrap');
+        if(anchor)anchor.after(bar); else pageEl.insertBefore(bar,pageEl.firstChild); } }
     syncAllLabel(pageEl);
   }
   function buildAll(){ PAGES.forEach(function(id){ var el=document.getElementById(id); if(el)build(el); });
@@ -6777,7 +6799,7 @@ function optPickIncomeHtml(){
 }
 function renderOptions(app,o,realized){
   _optCharts=[];
-  let h='<div class="picks-hero"><div><div class="ph-label">Options</div><div class="ph-date">Contracts · Ideas · Knowledge</div><div class="ph-stale">Research &amp; education only — not financial advice.</div></div></div>';
+  let h='<div class="picks-hero"><div><div class="ph-label">Options</div><div class="ph-date">Open contracts and trade ideas</div><div class="ph-stale">Research &amp; education only — not financial advice.</div></div></div>';
   const pend=(o&&o.pending)||[], pos=(o&&o.positions)||[];
   /* v236 (Dashboard 2.0 Phase 3a): each card is still BUILT in the original order, by the same builders, into its own string;
      only the order they are placed on the page changes (see the assembly just before the disclaimer). */
@@ -6857,10 +6879,10 @@ function renderAzShell(){
   try{ const syms=[...new Set(BK.enriched.filter(p=>p.val>0).sort((a,b)=>b.val-a.val).map(p=>p.symbol))].slice(0,10);
     if(syms.length)chips='<div data-az-chips-for="'+BK.acct+'" style="font-size:11px;color:#9ca3af;margin:12px 0 6px">Top holdings · '+BK.label+'</div><div class="az-chips">'+syms.map(s=>'<span class="az-chip" onclick="runAnalysis(\''+s+'\')">'+s+'</span>').join('')+'</div>'; }catch(e){}
   // Native autocomplete over the analyzable set — typing only surfaces tickers this snapshot can read.
-  let dl=''; try{ const u=azUniverse(); if(u.length)dl='<datalist id="az-tickers">'+u.map(o=>'<option value="'+o.sym+'">'+(o.label?String(o.label).replace(/"/g,'&quot;').replace(/</g,'&lt;'):o.sym)+'</option>').join('')+'</datalist>'; }catch(e){}
+  let dl='', azN=0; try{ const u=azUniverse(); azN=u.length; if(u.length)dl='<datalist id="az-tickers">'+u.map(o=>'<option value="'+o.sym+'">'+(o.label?String(o.label).replace(/"/g,'&quot;').replace(/</g,'&lt;'):o.sym)+'</option>').join('')+'</datalist>'; }catch(e){}
   app.innerHTML=
-    '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">Single-Stock Deep Dive</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
-    '<div class="card" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
+    '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">One stock</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
+    '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<div class="az-count" style="font-size:11.5px;color:#9ca3af;margin-top:7px"><b style="color:var(--text)">'+azN+'</b> tickers analyzable right now · tap the box to see them</div>':'')+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
     '<div id="az-result"></div>';
 }
 function azGo(){ const i=document.getElementById('az-ticker'); const s=((i&&i.value)||'').trim().toUpperCase().replace(/[^A-Z.\-]/g,''); if(s)runAnalysis(s); }
@@ -8018,6 +8040,69 @@ function azRec(a,x){
   h+='<div style="font-size:10.5px;color:#9ca3af;margin-top:10px">'+(pk?'From today’s Picks screen — research, not financial advice.':'Algorithmic read — research, not financial advice.')+'</div></div>';
   return h;
 }
+/* lab3 — "My models" strip on Analyze: where THIS ticker stands in each model, read-only, from files the app
+   already loads (data/apex-targets.json, data.agentic.target, data/apex-paper-v29.json). Display only: no
+   number is computed, no rule is applied here, and the paper tile is labelled paper (it never drives anything). */
+function labAzEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function labAzWhen(v){ if(!v)return ''; const t=String(v); try{ if(t.length<=10)return new Date(t+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  return new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' ET'; }catch(e){ return t; } }
+function labAzModelsInner(sym){
+  const G='#10b981',A_='#b45309',R='#ef4444',N='#9ca3af', find=(arr,k)=>Array.isArray(arr)?arr.find(o=>o&&o[k||'sym']===sym):null;
+  const tiles=[], stamps=[];
+  // Apex — the Monday research file
+  (function(){ const T=window.__APEX_TGT; let held=false; try{ held=!!((window.__PORT&&window.__PORT.enriched)||[]).find(p=>p.symbol===sym&&p.val>0); }catch(e){}
+    let st,col=N,why='';
+    if(T===undefined||(T===null&&!window.__LAB_TGT_DONE)){ st='Loading…'; }
+    else if(!T){ st='—'; why='Research file not available'; }
+    else{ const t5=find(T.top5), hl=find(T.heldLevels), bt=find(T.blockedByTheme), bc=find(T.blockedByCap), vt=find(T.vetoed);
+      const sc=o=>o&&o.composite!=null?'Score '+o.composite+(o.rr!=null?' · R/R '+o.rr:''):'';
+      if(sym===T.core){ st='Core holding'; col=G; why='Owner-managed'; }
+      else if(T.targets&&T.targets[sym]!=null){ st='On the buy list · '+T.targets[sym]+'%'; col=G; why=sc(t5||hl); }
+      else if(hl&&hl.status==='held-not-target'){ st='Off the buy list · review'; col=A_; why=hl.review||sc(hl); }
+      else if(bt||bc){ st='Blocked by a cap'; col=A_; why=(bt||bc).why||''; }
+      else if(vt){ st='Rejected'; col=R; why=vt.why||''; }
+      else if(t5){ st='Scored, not picked'; col=A_; why=t5.why||sc(t5); }
+      else if(T.themeMap&&T.themeMap[sym]){ st='Scanned · not picked'; }
+      else{ st='Not in this week\'s scan'; }
+      if(T.asOf)stamps.push('Apex scan '+labAzWhen(T.asOf)); }
+    tiles.push(['Apex',held,st,col,why]); })();
+  // Agentic — the research target in the snapshot
+  (function(){ const A=(window.__DATA&&window.__DATA.agentic)||null; let st,col=N,why='',held=false;
+    if(!A){ st='—'; why='Not in this snapshot'; }
+    else{ held=!!(Array.isArray(A.positions)&&A.positions.find(p=>p&&p.symbol===sym&&(+p.value||0)>0));
+      const names=A.target&&Array.isArray(A.target.names)?A.target.names:null, n=names?names.find(o=>o&&o.ticker===sym):null;
+      if(!names){ st='—'; why='No research target in this snapshot'; }
+      else if(n){ st=(n.phaseOut?'Leaving the target':'In the target')+(n.weightPct!=null?' · '+n.weightPct+'%':''); col=n.phaseOut?A_:G; why=n.thesis||n.sector||''; }
+      else{ st='Not in the target'; }
+      if(A.target&&A.target.asOf)stamps.push('Agentic target '+labAzWhen(A.target.asOf)); }
+    tiles.push(['Agentic',held,st,col,why]); })();
+  // v2.9 paper — descriptive only
+  (function(){ const P=window.__APEX_PAPER; let st,col=N,why='';
+    if(P===undefined){ st='Loading…'; }
+    else if(!P){ st='—'; why='Paper file not available'; }
+    else{ const b=P.batch||{}, rk=P.ranked||{}, pk=find(b.picks), bl=find(b.blocked), q=find(rk.qualified), nr=find(rk.near), em=find(rk.emerging), o=q||nr||em;
+      const d=o?[(o.setup?'Setup '+o.setup+(o.setupLabel?' '+o.setupLabel:''):''),(o.composite!=null?'score '+o.composite:''),(o.rr!=null?'R/R '+o.rr:'')].filter(Boolean).join(' · '):'';
+      if(pk){ st='Paper pick'+(pk.weightPct!=null?' · '+pk.weightPct+'%':''); col=G; why=d; }
+      else if(bl){ st='Qualified, blocked'; col=A_; why=bl.reason||d; }
+      else if(q){ st='Qualified'; col=G; why=d; }
+      else if(nr){ st='Near miss'; col=A_; why=d; }
+      else if(em){ st='Emerging'; col=A_; why=d; }
+      else{ st='Not on the ranked lists'; }
+      if(P.asOf)stamps.push('Paper '+labAzWhen(P.asOf)); }
+    tiles.push(['v2.9 paper',false,st,col,why,'not live']); })();
+  return '<div class="lab-azm-grid">'+tiles.map(t=>'<div class="lab-azm" style="border-left-color:'+t[3]+'"><div class="lab-azm-top"><span class="lab-azm-n">'+t[0]+(t[5]?' <i>'+t[5]+'</i>':'')+'</span>'+(t[1]?'<span class="lab-azm-held">Held</span>':'')+'</div>'+
+    '<div class="lab-azm-st" style="color:'+(t[3]==='#9ca3af'?'var(--text)':t[3])+'">'+labAzEsc(t[2])+'</div>'+(t[4]?'<div class="lab-azm-why" title="'+labAzEsc(t[4])+'">'+labAzEsc(t[4])+'</div>':'')+'</div>').join('')+'</div>'+
+    (stamps.length?'<div class="lab-azm-foot">'+labAzEsc(stamps.join(' · '))+'</div>':'');
+}
+function labAzModelsFill(){ const el=document.getElementById('lab-az-models'); if(!el)return; try{ el.innerHTML=labAzModelsInner(el.getAttribute('data-sym')); }catch(e){} }
+function labAzModels(sym){
+  try{
+    if(window.__APEX_TGT===undefined){ window.__APEX_TGT=null; fetch('data/apex-targets.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.targets&&typeof j.targets==='object'){ window.__APEX_TGT=j; try{ renderApexCard(window.__SNAP); }catch(_){} } }).catch(()=>{}).finally(()=>{ window.__LAB_TGT_DONE=1; labAzModelsFill(); }); }
+    else if(window.__APEX_TGT===null&&!window.__LAB_TGT_DONE){ let n=0; const iv=setInterval(()=>{ if(window.__APEX_TGT||++n>20){ clearInterval(iv); window.__LAB_TGT_DONE=1; labAzModelsFill(); } },500); }
+    if(window.__APEX_PAPER===undefined){ try{ apexPaperLoad(); }catch(_){} let n=0; const iv=setInterval(()=>{ if(window.__APEX_PAPER!==undefined||++n>34){ clearInterval(iv); labAzModelsFill(); } },500); }
+    return '<div class="card lab-az-models" id="lab-az-models" data-sym="'+labAzEsc(sym)+'" aria-label="Where '+labAzEsc(sym)+' stands in my models">'+labAzModelsInner(sym)+'</div>';
+  }catch(e){ return ''; }
+}
 function runAnalysis(sym){
   _azLast=sym;
   const el=document.getElementById('az-result'); const inp=document.getElementById('az-ticker'); if(inp)inp.value=sym;
@@ -8053,7 +8138,11 @@ function runAnalysis(sym){
   const mGrid=(rows)=>'<div class="pk-metrics" style="grid-template-columns:repeat(3,1fr)">'+rows.filter(Boolean).map(m=>'<div class="pk-m"><div class="pk-m-l">'+m[0]+'</div><div class="pk-m-v">'+m[1]+'</div></div>').join('')+'</div>';
   const tg=a.tone==='pos'?'▲':a.tone==='neg'?'▼':'■'; // glyph so the call reads without relying on colour
   el.innerHTML=
-    '<div class="card" style="border-left:4px solid '+tc+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:20px;font-weight:800">'+a.sym+ageBadge+'</div><div style="font-size:22px;font-weight:800;color:'+tc+';margin-top:2px"><span aria-hidden="true">'+tg+'</span> '+a.label+'</div><div style="font-size:12px;color:#9ca3af;margin-top:2px">'+a.conf+'% confidence</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800">$'+a.price+'</div>'+(a.dayChg!=null?'<div style="font-size:13px;font-weight:600;color:'+dC+'"><span aria-hidden="true">'+(a.dayChg>=0?'▲':'▼')+'</span> '+(a.dayChg>=0?'+':'')+a.dayChg.toFixed(2)+'% today</div>':'')+'</div></div></div>'+
+    '<div class="card lab-az-head" style="border-left:4px solid '+tc+'"><div class="lab-az-headrow"><div class="lab-az-id"><div style="font-size:20px;font-weight:800">'+a.sym+ageBadge+'</div><div class="lab-az-call" style="color:'+tc+'"><span aria-hidden="true">'+tg+'</span> '+a.label+'</div><div style="font-size:12px;color:#9ca3af;margin-top:2px">'+a.conf+'% confidence</div></div>'+
+      /* lab2: the Setup gauge rides in the header (was a full card of its own lower down) */
+      '<div class="lab-az-setup"><div class="az-gauge lab-az-g" role="img" aria-label="Setup score '+a.setup+' out of 100 — '+setupTxt+'" style="background:conic-gradient('+sc+' '+(a.setup*3.6)+'deg, var(--surface-2) 0)"><div class="az-gauge-in"><div style="font-size:17px;font-weight:800;color:'+sc+'">'+a.setup+'</div></div></div><div><div class="lab-az-setup-l">Setup</div><div class="lab-az-setup-t" style="color:'+sc+'">'+setupTxt+'</div></div></div>'+
+      '<div class="lab-az-px" style="text-align:right"><div style="font-size:20px;font-weight:800">$'+a.price+'</div>'+(a.dayChg!=null?'<div style="font-size:13px;font-weight:600;color:'+dC+'"><span aria-hidden="true">'+(a.dayChg>=0?'▲':'▼')+'</span> '+(a.dayChg>=0?'+':'')+a.dayChg.toFixed(2)+'% today</div>':'')+'</div></div></div>'+
+    labAzModels(a.sym)+
     // 🔭 Chart read — small, subtle verdict pill above the Recommendation (v87). Full detail + the interactive
     // chart live in the analyzer modal (tap 📊 Chart). Keeps the "chart pattern verdict" help popup via data-help.
     (a.hasTA?(function(){ const v=azChartVerdict(a.sym), cmp=azVerdictVsAnalyze(v,a.tone), dirl=(v.dir==='bullish'||v.dir==='bearish');
@@ -8066,7 +8155,13 @@ function runAnalysis(sym){
     // 🏛️ Flow chip (v95) — one compact line for who is ACTING on the name (revisions / insider / surprise).
     // Display-only, like the card on the Plan page; renders nothing when the name abstained or has no read.
     (function(){ const f=(window.__DATA&&window.__DATA.flow&&window.__DATA.flow.symbols&&window.__DATA.flow.symbols[a.sym])||null;
-      if(!f||(!f.flow&&!f.revision&&!f.insider))return '';
+      /* lab14: the Smart $ page is cut; its one keeper is this line — Congress trades in THIS stock (STOCK Act reports
+         already in data.flow.polEvents). Context only, zero weight: it never touches the Flow score. */
+      const cg=(function(){ const ev=((window.__DATA&&window.__DATA.flow&&window.__DATA.flow.polEvents)||[]).filter(function(e){return e&&e.sym===a.sym&&(e.side==='buy'||e.side==='sell')&&e.txn;});
+        if(!ev.length)return ''; const b=ev.filter(function(e){return e.side==='buy';}).length, sl=ev.length-b, last=ev.map(function(e){return String(e.txn).slice(0,10);}).sort().pop();
+        const d=new Date(last+'T12:00:00Z'), when=isNaN(d)?last:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+        return '<div data-lab-congress style="font-size:11px;color:#9ca3af;margin-top:4px">🏛️ Congress: '+[b?b+' buy'+(b===1?'':'s'):'',sl?sl+' sell'+(sl===1?'':'s'):''].filter(Boolean).join(' · ')+' · last traded '+when+' · context only</div>'; })();
+      if(!f||(!f.flow&&!f.revision&&!f.insider)){ return cg?'<div class="card" style="border-left:4px solid #9ca3af;padding:11px 14px"><div class="card-title" style="margin-bottom:4px"><span style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px">🏛️ Flow read</span></div>'+cg+'</div>':''; }
       const sc=f.flow&&f.flow.score, col=sc==null?'#9ca3af':sc>=7?'#16a34a':sc>=5.5?'#65a30d':sc>=4?'#a16207':'#dc2626';
       const bits=[];
       if(f.revision&&f.revision.delta!=null) bits.push((f.revision.delta>0?'▲':f.revision.delta<0?'▼':'–')+' analysts '+(f.revision.delta>0?'+':'')+fmt(f.revision.delta,2));
@@ -8076,12 +8171,12 @@ function runAnalysis(sym){
       if(f.award) bits.push('federal awards '+(f.award.growth>=0?'+':'')+Math.round(f.award.growth*100)+'%');
       return '<div class="card" style="border-left:4px solid '+col+';padding:11px 14px"><div class="card-title" data-help="flow read" style="margin-bottom:7px"><span style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px">🏛️ Flow read <span style="text-transform:none;letter-spacing:0;font-weight:400">· who\'s acting</span></span></div>'+
         '<div style="font-size:15px;font-weight:800;color:'+col+'">'+(sc!=null?fmt(sc,1)+'/10':'partial read')+'</div>'+
-        '<div style="font-size:11px;color:#9ca3af;margin-top:2px">'+(bits.join(' · ')||'not enough data to score')+'</div></div>'; })()+
+        '<div style="font-size:11px;color:#9ca3af;margin-top:2px">'+(bits.join(' · ')||'not enough data to score')+'</div>'+cg+'</div>'; })()+
     azRec(a,x)+
-    '<div class="card" style="text-align:center"><div class="az-gauge" role="img" aria-label="Setup score '+a.setup+' out of 100 — '+setupTxt+'" style="background:conic-gradient('+sc+' '+(a.setup*3.6)+'deg, var(--surface-2) 0)"><div class="az-gauge-in"><div style="font-size:26px;font-weight:800;color:'+sc+'">'+a.setup+'</div><div style="font-size:9px;color:#9ca3af">SETUP</div></div></div><div style="font-size:13px;font-weight:700;margin-top:8px;color:'+sc+'">'+setupTxt+'</div>'+
-      (a.hasTA?'<div style="text-align:left;margin-top:14px">'+azBar('Pattern Quality',a.pattern,a.trendUp?'Clean, trending structure':'Choppy / no clear trend')+azBar('Signal Confidence',a.signal,'How well RSI, trend &amp; momentum agree')+azBar('Risk Level',a.risk,(a.risk>=60?'Contained — manageable volatility':'Elevated — volatile, watch closely'))+'</div>'+
-        '<div style="text-align:left;margin-top:12px;padding:10px 12px;background:var(--surface-2);border-radius:10px;border-left:3px solid '+tc+'"><div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">💡 Why this signal</div><div style="font-size:12px;line-height:1.5;color:var(--text);opacity:.9">'+whyTxt+'</div></div>':'')+'</div>'+
-    (a.stale&&a.hasTA===false&&a.dataAge!=null?'<div class="card" style="border-left:4px solid #f59e0b"><div class="card-title"><span>⏳ Stale History</span></div><div style="font-size:12.5px;line-height:1.6">The daily bars this snapshot holds for <b>'+a.sym+'</b> end on <b>'+(a.lastBar||'an unknown date')+'</b> — <b>'+a.dataAge+' days</b> before the snapshot itself. The price above is live; the bars are not, so every moving average, momentum reading, level and pattern would be measured from a series that stopped moving. Measured over this snapshot’s own history a read that stale points the WRONG WAY 11–15% of the time, so the technical call is <b>withheld rather than shaded</b>. The producer refreshes daily bars on its next full run and this name comes back on its own — nothing is broken and nothing needs doing. Price, '+(a.pick?'today’s Picks call, ':'')+'fundamentals and your position are shown below.</div></div>':!a.hasTA?'<div class="card" style="border-left:4px solid #9ca3af"><div class="card-title"><span>🔒 Limited Snapshot Data</span></div><div style="font-size:12.5px;line-height:1.6">This snapshot doesn’t have enough daily price history for <b>'+a.sym+'</b> to run the full technical read. <b>Locked until the next producer run captures its bars:</b> price &amp; RSI chart, indicators, multi-timeframe, scenarios, historical edge, support/resistance and the options play. Showing price, '+(a.pick?'today’s Picks call ':'')+'recommendation and fundamentals in the meantime — holdings &amp; screened picks get full history on the next run.</div></div>':'')+
+    (a.hasTA?'<div class="card"><div class="card-title"><span>🎯 Setup breakdown <span class="card-hint">what makes the '+a.setup+'</span></span></div>'+
+      '<div style="text-align:left">'+azBar('Pattern Quality',a.pattern,a.trendUp?'Clean, trending structure':'Choppy / no clear trend')+azBar('Signal Confidence',a.signal,'How well RSI, trend &amp; momentum agree')+azBar('Risk Level',a.risk,(a.risk>=60?'Contained — manageable volatility':'Elevated — volatile, watch closely'))+'</div>'+
+        '<div style="text-align:left;margin-top:12px;padding:10px 12px;background:var(--surface-2);border-radius:10px;border-left:3px solid '+tc+'"><div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">💡 Why this signal</div><div style="font-size:12px;line-height:1.5;color:var(--text);opacity:.9">'+whyTxt+'</div></div></div>':'')+
+    (a.stale&&a.hasTA===false&&a.dataAge!=null?'<div class="card" style="border-left:4px solid #f59e0b"><div class="card-title"><span>⏳ Stale History</span></div><div style="font-size:13px;font-weight:700">Bars end '+(a.lastBar||'an unknown date')+' · '+a.dataAge+' days old · technical call withheld</div><details class="lab-more"><summary>Why, and what happens next</summary><div style="font-size:12.5px;line-height:1.6">The daily bars this snapshot holds for <b>'+a.sym+'</b> end on <b>'+(a.lastBar||'an unknown date')+'</b> — <b>'+a.dataAge+' days</b> before the snapshot itself. The price above is live; the bars are not, so every moving average, momentum reading, level and pattern would be measured from a series that stopped moving. Measured over this snapshot’s own history a read that stale points the WRONG WAY 11–15% of the time, so the technical call is <b>withheld rather than shaded</b>. The producer refreshes daily bars on its next full run and this name comes back on its own — nothing is broken and nothing needs doing. Price, '+(a.pick?'today’s Picks call, ':'')+'fundamentals and your position are shown below.</div></details></div>':!a.hasTA?'<div class="card" style="border-left:4px solid #9ca3af"><div class="card-title"><span>🔒 Limited Snapshot Data</span></div><div style="font-size:13px;font-weight:700">Not enough price history yet · technical read locked until the next run</div><details class="lab-more"><summary>What is locked</summary><div style="font-size:12.5px;line-height:1.6">This snapshot doesn’t have enough daily price history for <b>'+a.sym+'</b> to run the full technical read. <b>Locked until the next producer run captures its bars:</b> price &amp; RSI chart, indicators, multi-timeframe, scenarios, historical edge, support/resistance and the options play. Showing price, '+(a.pick?'today’s Picks call ':'')+'recommendation and fundamentals in the meantime — holdings &amp; screened picks get full history on the next run.</div></details></div>':'')+
     (x.held?'<div class="card" data-priv="on" style="border-left:4px solid #6366f1"><div class="card-title"><span>📦 Your Position <span class="badge" data-az-pos-acct="'+(x.acct||'main')+'">'+(x.acct==='agentic'?'Agentic':'Apex')+'</span></span></div>'+mGrid([['Shares','<span data-priv="val">'+fmt(x.held.qty,x.held.qty<10?2:0)+'</span>'],['Avg cost','$'+fmt(x.held.avg)],['Value','<span class="money">'+fmtD(x.held.val)+'</span>'],['Unrl. P&L','<span class="money" style="color:'+(x.held.pnlD>=0?'#10b981':'#ef4444')+'">'+(x.held.pnlD>=0?'+':'')+fmtD(x.held.pnlD)+'</span>'],['Return','<span style="color:'+(x.held.pnlP>=0?'#10b981':'#ef4444')+'">'+(x.held.pnlP>=0?'+':'')+fmt(x.held.pnlP,1)+'%</span>'],['% of book',fmt(x.held.pct,1)+'%']])+'</div>':'')+
     (earn?'<div class="card" style="border-left:4px solid '+(earn.days>=0&&earn.days<=10?'#f59e0b':'#6366f1')+'"><div class="card-title"><span>📅 Earnings</span></div><div style="font-size:12.5px;line-height:1.6">'+(earn.days<0?('Last reported '+(-earn.days)+'d ago ('+earn.date+').'):earn.days===0?('Reports <b>today</b> ('+earn.date+')'+(earn.when&&_whenTxt[earn.when]?' '+_whenTxt[earn.when]:'')+'.'):('Next earnings in <b>'+earn.days+' days</b> — '+earn.date+(earn.when&&_whenTxt[earn.when]?', '+_whenTxt[earn.when]:'')+'.'))+(earn.eps!=null?' Est. EPS $'+earn.eps+'.':'')+(earn.days>=0&&earn.days<=10?' <b style="color:#f59e0b">Elevated IV / gap risk into the print — size accordingly.</b>':'')+'</div></div>':'')+
     (a.hasTA?'<div class="card"><div class="card-title"><span>📊 Indicators</span></div>'+mGrid([['RSI(14)',a.rsi!=null?a.rsi:'—'],['SMA50',x.sma50?'$'+x.sma50.toFixed(2):'—'],['SMA200',x.sma200?'$'+x.sma200.toFixed(2):'—'],['ATR',x.atrPct!=null?x.atrPct.toFixed(1)+'%':'—'],['Volume',x.volRatio!=null?x.volRatio.toFixed(2)+'×':'—'],['Beta',x.beta!=null?x.beta.toFixed(2):'—'],['vs SPY',x.relStr!=null?(x.relStr>=0?'+':'')+x.relStr.toFixed(1)+'%':'—'],['Trend',a.trendUp?'Up':a.trendUp===false?'Down':'Flat'],['MA cross',x.cross?({golden:'🌟 Golden',death:'💀 Death',above:'50&gt;200',below:'50&lt;200'})[x.cross]:'—']])+
@@ -8709,7 +8804,7 @@ function initMarkets(){ renderMarketsShell(); fetchMarkets(); }
 function renderMarketsShell(){
   const app=document.getElementById('markets-app'); if(!app)return;
   app.innerHTML=`
-    <div class="picks-hero"><div><div class="ph-label">Market Overview</div><div class="ph-date">The Tape</div><div class="ph-stale" id="mkt-asof">Loading live quotes…</div></div></div>
+    <div class="picks-hero"><div><div class="ph-label">Market Overview</div><div class="ph-date">Market snapshot</div><div class="ph-stale" id="mkt-asof">Loading live quotes…</div></div></div>
     <div class="card"><div class="card-title"><span>📈 Indexes</span></div><div id="mkt-index"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:14px 0"><span class="spin-sm"></span> Fetching quotes…</div></div></div>
     <div class="card"><div class="card-title"><span>🌡️ Risk Gauges <span class="card-hint">(gold · bonds · credit · crypto)</span></span></div><div id="mkt-risk"></div></div>
     <div class="card"><div class="card-title"><span>🗺️ Sector Heatmap <span class="card-hint" id="sec-hint">(today · SPDR sectors)</span></span><span style="margin-left:auto;display:flex;gap:6px"><button class="hm-tg active" id="sec-day" onclick="setSecMode('day')">Day</button><button class="hm-tg" id="sec-rs" onclick="setSecMode('rs')">vs S&amp;P YTD</button></span></div><div id="mkt-sectors"></div></div>
@@ -8788,7 +8883,7 @@ function riskAppetiteBanner(qMap){
   const pos=Math.max(-1,Math.min(1,tilt/2)); const pct=((pos+1)/2*100).toFixed(0);
   return `<div style="background:var(--surface-2);border-radius:10px;padding:10px 12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><span style="font-size:11px;color:#9ca3af;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Risk appetite (today)</span><span style="font-weight:800;color:${col}">${lab}</span></div>
-    <div style="position:relative;height:7px;border-radius:4px;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981)"><div style="position:absolute;top:-3px;left:calc(${pct}% - 6px);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid ${col};box-shadow:0 1px 3px rgba(0,0,0,.3)"></div></div>
+    <div style="position:relative;height:7px;border-radius:4px;background:linear-gradient(90deg,#ef4444 0 33.3%,#f59e0b 33.3% 66.6%,#10b981 66.6%)"><div style="position:absolute;top:-3px;left:calc(${pct}% - 6px);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid ${col}"></div></div>
     <div style="font-size:10.5px;color:#9ca3af;margin-top:7px">Tilt from ${parts.join(' · ')} — equities/credit risk-on vs gold/long-bonds risk-off.</div>
   </div>`;
 }
@@ -8876,7 +8971,7 @@ window.__onPortReady=function(){ if(_picksInit){ renderPicksTable(); renderPicks
 
 (function(){
   try{ const d=document.getElementById('tab-picks-date'); if(d)d.textContent='· '+ANALYSIS_DATE.replace(', 2026',''); }catch(e){}
-  try{ const _dt=localStorage.getItem('dash_tab'); if(_dt==='picks'||_dt==='markets'||_dt==='predictions'||_dt==='smartmoney')switchTab(_dt); }catch(e){}
+  try{ const _dt=localStorage.getItem('dash_tab'); if(_dt==='picks'||_dt==='markets')switchTab(_dt); }catch(e){}
   // Reopen on the account side you left off on — shared by the Accounts and Plan tabs (v108), so
   // the app has one account context. switchTab brings whichever page you land on into line.
   try{ if(localStorage.getItem('pf_acct')==='agentic')setAccount('agentic'); }catch(e){}
@@ -9058,17 +9153,361 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=268"></script>
-<script src="ui/today.js?v=268"></script>
-<script src="ui/predictions-model.js?v=268"></script>
-<script src="ui/predictions.js?v=268"></script>
-<script src="ui/smartmoney-model.js?v=268"></script>
-<script src="ui/smartmoney.js?v=268"></script>
-<script src="ui/experience.js?v=268"></script>
-<script src="ui/ticker.js?v=268"></script>
-<script src="ui/duo.js?v=268"></script>
-<script src="ui/compact.js?v=268"></script>
-<script src="ui/journey.js?v=268"></script>
-<script src="ui/book.js?v=268"></script>
+<script src="ui/today-model.js?v=269"></script>
+<script src="ui/today.js?v=269"></script>
+<script src="ui/experience.js?v=269"></script>
+<script src="ui/ticker.js?v=269"></script>
+<script src="ui/duo.js?v=269"></script>
+<script src="ui/compact.js?v=269"></script>
+<script src="ui/journey.js?v=269"></script>
+<script src="ui/book.js?v=269"></script>
+<script src="ui/living.js?v=269"></script>
+<style id="lab-css">
+/* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
+/* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
+#page-ex-today .td-shell .td-attention-row.lab-att{padding-top:3px;margin-top:3px;gap:8px;line-height:1.35}
+#page-ex-today .td-shell .td-attention-row.lab-att>:first-child{flex:1 1 auto;min-width:0}
+#page-ex-today .td-shell .td-attention-row.lab-att .td-muted{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#page-ex-today .td-shell .td-attention-row.lab-att .td-muted.lab-open{white-space:normal;overflow:visible}
+#page-ex-today .td-shell .lab-td-foot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 8px;margin-top:8px;border-top:1px solid var(--td-rule);position:relative;min-height:44px}
+#page-ex-today .td-shell .lab-td-foot>details{flex:0 1 auto;min-width:0;margin:0;padding:0;border:0}
+#page-ex-today .td-shell .lab-td-foot>.td-link{position:absolute;right:0;top:0}
+#page-ex-today .td-shell .lab-td-foot>details[open]{flex:1 1 100%}
+#page-ex-today .td-shell .td-trade-row.lab-td-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 0 2px}
+#page-ex-today .td-shell .td-trade-row.lab-td-row:first-child{padding-top:0}
+#page-ex-today .td-shell .td-trade-row.lab-td-row>strong{flex:1 1 auto;font-size:16px;line-height:1.3}
+#page-ex-today .td-shell .td-trade-row.lab-td-row>.td-price{flex:0 1 auto;font-size:14px;text-align:right;margin-left:auto}
+#page-ex-today .td-shell .lab-td-rr{flex:none;font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--td-rule);color:var(--td-muted);white-space:nowrap}
+#page-ex-today .td-shell .td-trade-row.lab-td-row>.td-muted{flex:1 1 100%;min-width:0;margin:0;font-size:11.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#page-ex-today .td-shell .td-trade-row.lab-td-row>.td-muted.lab-open{white-space:normal;overflow:visible}
+#page-ex-today .td-shell .td-trade-list>.td-levels{display:flex;justify-content:space-between;gap:8px;margin-top:2px;font-size:11.5px;line-height:1.4}
+#page-ex-today .td-shell .td-trade-list>.td-levels>span{flex-direction:row;gap:4px;align-items:baseline;justify-content:flex-start;white-space:nowrap}
+#page-ex-today .td-shell .td-trade-list>.td-level-track{margin:6px 4px 10px}
+/* lab3 — Analyze: "My models" strip (where this ticker stands in Apex, Agentic and the v2.9 paper track) */
+.card.lab-az-models{padding:10px 12px}
+.lab-azm-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.lab-azm{min-width:0;padding:7px 10px;border-left:4px solid #9ca3af;border-radius:8px;background:var(--surface-2);display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 8px;align-items:baseline}
+.lab-azm-top{display:flex;flex-direction:column;gap:3px;grid-row:1 / span 2;align-self:start}
+.lab-azm-n{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af}
+.lab-azm-n i{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;opacity:.85;display:block}
+.lab-azm-held{align-self:flex-start;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid currentColor;color:#9ca3af}
+.lab-azm-st{font-size:14px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.lab-azm-why{font-size:11px;color:#9ca3af;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lab-azm-foot{font-size:10px;color:#9ca3af;margin-top:6px;line-height:1.3}
+@media (min-width:740px){
+  .lab-azm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .lab-azm{display:block;padding:9px 12px}
+  .lab-azm-top{flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:3px;min-height:18px}
+  .lab-azm-n i{display:inline}
+}
+@media (min-width:1101px){ html:not([data-duo-split="on"]) #az-result>.card.lab-az-models{column-span:all} }
+/* lab2 — Analyze: verdict on the first screen (layout only; no number, rule or data changes) */
+.lab-az-headrow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id px" "setup setup";gap:8px 12px;align-items:start}
+.lab-az-id{grid-area:id;min-width:0}.lab-az-px{grid-area:px;white-space:nowrap}
+.lab-az-call{font-size:20px;font-weight:800;margin-top:2px;line-height:1.15;overflow-wrap:anywhere}
+.lab-az-setup{grid-area:setup;display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--border,rgba(127,127,127,.2))}
+.az-gauge.lab-az-g{width:52px;height:52px;margin:0;flex:none}.az-gauge.lab-az-g .az-gauge-in{width:38px;height:38px}
+.lab-az-setup-l{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af}
+.lab-az-setup-t{font-size:13px;font-weight:700;line-height:1.25}
+.lab-more{margin-top:6px}.lab-more>summary{cursor:pointer;font-size:12px;color:#9ca3af;min-height:32px;display:flex;align-items:center}
+.lab-more>summary::before{content:"▸";margin-right:6px}.lab-more[open]>summary::before{content:"▾"}
+.lab-more>summary::-webkit-details-marker{display:none}
+@media (min-width:740px){
+  .lab-az-headrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"id setup px";gap:24px;align-items:center}
+  .lab-az-setup{padding-top:0;border-top:0;max-width:240px}
+  .lab-az-call{font-size:22px}
+  /* search box, holdings chips and the pattern scan share one row instead of three */
+  .card.lab-az-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:12px;padding-bottom:12px}
+  .card.lab-az-find>.az-search{flex:1 1 300px;min-width:0}
+  .card.lab-az-find>[data-az-chips-for]{margin:0!important;white-space:nowrap}
+  .card.lab-az-find>.cm-chip{margin-top:0!important}
+}
+@media (min-width:1101px){
+  /* PC full view: cards flow in two balanced columns under the full-width verdict */
+  html:not([data-duo-split="on"]) #az-result{column-count:2;column-gap:14px}
+  html:not([data-duo-split="on"]) #az-result>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+  html:not([data-duo-split="on"]) #az-result>.card:first-child,html:not([data-duo-split="on"]) #az-result>.disclaimer{column-span:all}
+}
+/* lab2 — Analyze chrome: the journey strip packs into rows instead of four stacked lines */
+.pj-analyzing #pj-context{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 12px}
+.pj-analyzing #pj-context>.pj-context-head{flex:1 1 100%}
+.pj-analyzing #pj-context>.pj-stage{flex:0 1 auto;margin:0}
+.pj-analyzing #pj-context>.pj-notice{display:contents}
+.pj-analyzing #pj-context>.pj-notice>button{margin-left:auto;order:1}
+.pj-analyzing #pj-context>.pj-source{order:2;flex:0 1 auto;margin-top:0}
+.pj-analyzing #pj-context>.pj-source[open]{flex:1 1 100%}
+.pj-analyzing #pj-context>.pj-notice>span{order:3;font-size:11px;color:var(--ex-muted)}
+@media (max-width:739px){
+  /* phone: holdings chips and the pattern scan scroll on one line under the search box */
+  .card.lab-az-find{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 8px;overflow-x:auto;padding:12px;scrollbar-width:none;flex-flow:row wrap}
+  .card.lab-az-find>.az-search{flex:1 1 100%}
+  .card.lab-az-find>[data-az-chips-for]{display:none}
+  .card.lab-az-find>.az-chips{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .card.lab-az-find>.az-chips>.az-chip{flex:none;min-height:32px;display:inline-flex;align-items:center}
+  .card.lab-az-find>.cm-chip{margin-top:0!important;flex:none;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lab-ribbon-wrap{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+}
+#lab-ribbon-wrap{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:6px;align-items:center;pointer-events:none;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em}
+#lab-ribbon-wrap a{pointer-events:auto;padding:5px 8px;border-radius:999px;background:#fff;color:#b45309;border:1px solid #b45309;text-decoration:none}
+/* lab7 Today: slim hero (one line + one row per account) and the Scoreboard as a tile strip on the first screen. Layout only. */
+#page-ex-today .td-shell .td-layout .td-hero.ex-brief-hero{padding:10px 14px;container-type:inline-size}
+#page-ex-today .td-shell .td-layout .td-hero .td-eyebrow{font-size:10.5px;line-height:1.3}
+#page-ex-today .td-shell .td-layout .td-hero-line{align-items:center;flex-wrap:nowrap;gap:8px 12px;margin:2px 0 8px}
+#page-ex-today .td-shell .td-layout #ex-combined-equity{font-size:clamp(24px,6.6vw,30px)}
+#page-ex-today .td-shell .td-layout .td-hero-change{text-align:right;padding:0;font-size:10.5px;line-height:1.3}
+#page-ex-today .td-shell .td-layout #ex-combined-move{font-size:16px;margin:0}
+#page-ex-today .td-shell .td-layout .td-account-grid{grid-template-columns:minmax(0,1fr);gap:0!important;padding-top:2px!important}
+#page-ex-today .td-shell .td-layout .td-account{display:flex;align-items:center;gap:0 8px;min-height:32px;container-type:normal}
+#page-ex-today .td-shell .td-layout .td-account + .td-account{padding-left:0!important;border-left:0;border-top:1px solid var(--td-rule)}
+#page-ex-today .td-shell .td-layout .td-account-head{flex:0 1 auto;margin:0;order:1}
+#page-ex-today .td-shell .td-layout .td-account-head .td-link{min-height:32px!important;margin:0;padding-block:0;position:relative}
+#page-ex-today .td-shell .td-layout .td-account-head .td-link::after{content:"";position:absolute;inset:-6px 0}
+#page-ex-today .td-shell .td-layout .td-account .td-account-meta{margin:0;flex-wrap:nowrap;white-space:nowrap;order:4;min-width:62px;justify-content:flex-end;font-size:12px}
+#page-ex-today .td-shell .td-layout .td-account .td-account-meta.lab-lev{order:2;min-width:0;justify-content:flex-start;font-size:11px;gap:3px}
+#page-ex-today .td-shell .td-layout .td-account .td-account-meta:not(.lab-lev) span:last-child{display:none}
+#page-ex-today .td-shell .td-layout .td-account .td-account-value{order:3;margin-left:auto;font-size:16px!important;line-height:1.2}
+#page-ex-today .td-shell .td-layout .td-account-head,#page-ex-today .td-shell .td-layout .td-account-head .td-link{white-space:nowrap;flex-wrap:nowrap}
+@container (min-width:560px){
+  #page-ex-today .td-shell .td-layout .td-hero.ex-brief-hero>.td-eyebrow{float:left;width:42%}
+  #page-ex-today .td-shell .td-layout .td-hero-line{float:left;clear:left;width:42%;margin:2px 0 0;flex-wrap:wrap;justify-content:flex-start}
+  #page-ex-today .td-shell .td-layout .td-hero-change{text-align:left}
+  #page-ex-today .td-shell .td-layout .td-account-grid{margin-left:46%;padding:0 0 0 16px!important;border-top:0;border-left:1px solid var(--td-rule)}
+  #page-ex-today .td-shell .td-layout .td-hero.ex-brief-hero::after{content:"";display:block;clear:both}
+}
+#page-ex-today .td-shell .td-layout .td-score{container-type:inline-size}
+#page-ex-today .td-shell .td-layout .td-score.td-panel{padding-block:12px}
+#page-ex-today .td-shell .td-score .td-section-head{margin-bottom:0}
+#page-ex-today .td-shell .td-score .td-section-head h2{font-size:16px}
+#page-ex-today .td-shell .td-score .td-sb-line{margin:0 0 8px;font-size:11.5px}
+#page-ex-today .td-shell .td-score .td-sb-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+@container (min-width:560px){#page-ex-today .td-shell .td-score .td-sb-rows{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#page-ex-today .td-shell .td-score .td-sb-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name val" "bar bar" "sub sub";align-items:baseline;gap:3px 6px;min-height:0;border-top:0}
+#page-ex-today .td-shell .td-score .td-sb-name{display:contents}
+#page-ex-today .td-shell .td-score .td-sb-name strong{grid-area:name;font-size:12.5px;letter-spacing:-.015em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-ex-today .td-shell .td-score .td-sb-name span{grid-area:sub;font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-ex-today .td-shell .td-score .td-sb-bar{grid-area:bar;height:14px;border-radius:4px}
+#page-ex-today .td-shell .td-score .td-sb-fill{top:3px;bottom:3px}
+#page-ex-today .td-shell .td-score .td-sb-bar em{font-size:10px;line-height:14px}
+#page-ex-today .td-shell .td-score .td-sb-val{grid-area:val;font-size:14px;line-height:1.25}
+#page-ex-today .td-shell .td-score .td-sb-chips{margin-top:10px}
+#page-ex-today .td-shell .td-score .td-sb-chip{min-height:32px;border-radius:10px;position:relative}
+#page-ex-today .td-shell .td-score .td-sb-chip::after{content:"";position:absolute;inset:-6px 0}
+#page-ex-today .td-shell .td-score .td-sb-note{margin-top:4px}
+#page-ex-today .td-shell .td-score .td-sb-note summary{min-height:28px;display:flex;align-items:center}
+@media (max-width:559px),(max-width:739px) and (min-height:521px){
+  #page-ex-today .td-shell .td-layout{grid-template-areas:"hero" "waiting" "score" "monitor" "holdings" "links" "market"}
+}
+/* lab9 · Today: Market backdrop is one slim row right under the Scoreboard (after the orders on phone); the holdings
+   map is shorter; "Out of your hands" follows the orders with no empty block. CSS only: same markup, same numbers. */
+#page-ex-today .td-shell .td-market{padding-top:12px;padding-bottom:12px}
+#page-ex-today .td-shell .td-market .td-section-head{margin-bottom:6px;align-items:center}
+#page-ex-today .td-shell .td-market .ex-market-grid{gap:8px;padding:0}
+#page-ex-today .td-shell .td-market .ex-market-grid>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:7px 10px;min-height:0}
+#page-ex-today .td-shell .td-market .ex-market-grid span{min-width:0}
+#page-ex-today .td-shell .td-market .ex-market-grid small{display:inline;margin:0}
+#page-ex-today .td-shell .td-market .ex-market-grid strong{margin:0;font-size:17px;line-height:1.2}
+#page-ex-today .td-shell .td-market>p.td-muted{margin-top:6px!important;font-size:11px;line-height:1.35}
+#page-ex-today .td-shell .td-map{height:190px}
+@media (min-width:740px){
+  #page-ex-today .td-shell .td-layout{grid-template-areas:"hero waiting" "score waiting" "market waiting" "holdings waiting" "links monitor"}
+  html[data-duo-split="on"] #page-ex-today .td-shell .td-layout:has(>.td-hero[data-duo-pin]){grid-template-areas:"score waiting" "market waiting" "holdings waiting" "links monitor"}
+  #page-ex-today .td-shell .td-map{height:200px}
+}
+@media (max-width:559px),(max-width:739px) and (min-height:521px){
+  /* v269: on phone the orders come before the Scoreboard (Jack, Nov 25: Scoreboard "Under Waiting on you"; ui/TODAY.md first-screen contract). lab7 had put the Scoreboard first. */
+  #page-ex-today .td-shell .td-layout{grid-template-areas:"hero" "waiting" "score" "monitor" "market" "holdings" "links"}
+}
+/* lab10 · Apex on PC: the order ticket, trades and Confirm sit on the left; leverage and the rules firing sit beside
+   them; Guardrails are two columns. CSS only: same markup, same numbers. Phone and Duo keep ui/duo.css. */
+@media (min-width:1101px){
+  html:not([data-duo-split="on"]) #apex-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  html:not([data-duo-split="on"]) #apex-content>*{grid-column:1/-1;min-width:0}
+  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:first-child{grid-column:1;grid-row:1/span 2}
+  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:nth-child(2){grid-column:1;grid-row:3;margin:8px 0 0}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]{grid-column:1;grid-row:4}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-lev]{grid-column:2;grid-row:1;margin-top:26px}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-rules]{grid-column:2;grid-row:2/span 3}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]:empty{display:none}
+  html:not([data-duo-split="on"]) #plan-content .gr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+}
+/* lab12 · Agentic: same treatment as Apex. The page is two balanced columns on Duo open and PC (status, blocked and
+   waiting ground beside the Guardrails) instead of one long column or stretched half-empty cards; the green header is
+   one slim row with "The whole plan" on the right; the four status tiles are one row on PC; card titles keep their
+   buttons on the first line on phone. CSS only: same markup, numbers and wording. Book layout keeps ui/duo.css. */
+#plan-agentic-app>.picks-hero{padding:10px 16px;margin-bottom:10px}
+#plan-agentic-app>.picks-hero>div:first-child{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+#plan-agentic-app>.picks-hero>div:first-child>*{grid-column:1;min-width:0}
+#plan-agentic-app>.picks-hero>div:first-child>div:last-child{grid-column:2;grid-row:1/span 2;margin:0!important}
+#plan-agentic-app>.picks-hero .ph-date{font-size:17px;margin-top:0}
+#plan-agentic-app>.picks-hero .ph-stale{grid-column:1/-1!important;margin-top:2px}
+#plan-agentic-app>.card>.card-title{flex-wrap:nowrap;align-items:flex-start;margin-bottom:10px}
+#plan-agentic-app>.card>.card-title>span:first-child{flex:1 1 0;min-width:0}
+#plan-agentic-app>.card>.card-title .help-btn,#plan-agentic-app>.card>.card-title .pin-btn,#plan-agentic-app>.card>.card-title .chevron{flex:none}
+@media (max-width:519px){
+  #plan-agentic-app>.picks-hero>div:first-child>div:last-child{grid-row:1}
+  #plan-agentic-app>.picks-hero .ph-date{grid-column:1/-1!important;margin-top:2px}
+}
+@media (min-width:740px){
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app{display:block!important;columns:2;column-gap:14px}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.picks-hero{column-span:all}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card{break-inside:avoid;margin-bottom:12px}
+}
+@media (min-width:1101px){
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app #b-agp-status>.pk-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* lab11 · Apex: ONE order list. When the morning ticket already lists every recommended trade (same names, same
+   limit / size / target / stop / R/R line on tap), the second "Recommended trades" list is hidden (lab script below
+   checks this; if they ever differ, both lists show). Rule flags and review notes are one line, open on tap.
+   Phone: orders, then Confirm, then leverage and rules. Same numbers and wording. */
+#apex-content[data-lab-onelist] [data-apex-book]>.ac-tier:first-child:has(~[data-apex-trades]),
+#apex-content[data-lab-onelist] [data-apex-book] [data-apex-trades]{display:none}
+#apex-content [data-apex-rules] .flag-card{padding:8px 12px;margin-bottom:6px;cursor:pointer}
+#apex-content [data-apex-rules] .flag-card .flag-body{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#apex-content [data-apex-rules] .flag-card.lab-open .flag-body{white-space:normal;overflow:visible}
+#apex-content [data-apex-review]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#apex-content [data-apex-review].lab-open{white-space:normal;overflow:visible}
+@media (max-width:739px){
+  #apex-content>[data-apex-lev]{order:2;margin-top:12px}
+  #apex-content>[data-apex-book]{display:flex;flex-direction:column;margin-top:6px}
+  #apex-content>[data-apex-book]>*{order:2;min-width:0}
+  #apex-content>[data-apex-book]>[data-apex-price-note]{order:0}
+  #apex-content>[data-apex-book]>[data-apex-confirm]{order:1}
+  #apex-content[data-lab-onelist]>[data-apex-book]>.ac-tier:first-child{order:0}
+}
+/* lab13 sweep fixes (clipped text only; no number, rule or wording changes) */
+#alloc-content .two-col,#alloc-content-ag .two-col{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#alloc-content .two-col>*,#alloc-content-ag .two-col>*{min-width:0}
+.sd-chips>span{white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:12px}
+@media (max-width:480px){.scn-grid[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* lab15 — navigation pass, phone only (Jack: "too much scrolling"; the top bars used about 200px before the page began).
+   Layout only: same buttons, same words, same 44px touch targets. Duo open, Book and PC are untouched (max-width 520px). */
+@media (max-width:520px){
+  html.ws-chrome #ex-top{position:relative;padding:2px 0 0!important;gap:0 8px!important;min-height:0}
+  /* Back moves down to the start of the tab row, so the title no longer needs a 44px row of its own. */
+  html.ws-chrome #ex-top>#pj-back:not([hidden]){position:absolute;left:0;top:100%;z-index:2;height:44px;border-radius:10px}
+  html.ws-chrome #ex-top:has(>#pj-back:not([hidden]))~#ex-subnav{padding-left:48px!important}
+  html.ws-chrome #ex-top>div:first-of-type{display:flex;align-items:baseline;gap:8px;flex:1 1 0!important;min-width:0}
+  html.ws-chrome #ex-top{flex-wrap:wrap!important;align-items:center!important}
+  html.ws-chrome #ex-top .ex-brand{font-size:17px!important;flex:none}
+  html.ws-chrome #ex-top #ex-context{flex:1 1 auto;min-width:0}
+  html.ws-chrome #ex-top>.ws-stamps{flex-basis:100%!important;margin:0 0 2px}
+  html.ws-chrome #ex-top .ex-tools select{min-height:36px}
+  html.ws-on .ex-subnav,html.ws-chrome .ex-subnav{margin-bottom:6px!important}
+  /* Analyze: the name picker and Holding / Research / Plan share one row; the scope note opens with "+ Account data". */
+  .pj-analyzing:has(#ex-account-label:not([hidden])) #pj-context>.pj-context-head>strong,:root:has(#ex-account-label:not([hidden])) .pj-analyzing #pj-context>.pj-context-head>strong{display:none}
+  .pj-analyzing #pj-context{padding:6px 10px;gap:0 8px}
+  .pj-analyzing #pj-context>.pj-context-head{flex:0 0 auto}
+  .pj-analyzing #pj-context .pj-context-head select{width:104px}
+  .pj-analyzing #pj-context>.pj-stage{flex:1 1 auto;justify-content:flex-end}
+  .pj-analyzing #pj-context>.pj-notice>span{display:none}
+  .pj-analyzing #pj-context:has(>.pj-source[open])>.pj-notice>span{display:block;flex:1 1 100%}
+}
+/* lab16 (polish + Book). Layout only: no number, rule or wording changes. */
+/* A · Duo open, Standard: the sticky Confirm bar pinned itself over the review notes until you scrolled; it now sits in the flow. */
+@media (min-width:740px) and (max-width:1100px){
+  html:not([data-duo-split="on"]) #apex-content [data-apex-confirm]{position:static;box-shadow:none;padding:0}
+}
+/* B · phone, Agentic Actions: the rules with a live value chip stay in view; the rest fold into one "N more rules" row (lab script). */
+.gr-more>summary>b{font-weight:650}
+.gr-more-b{border-top:1px solid var(--border,#e5e7eb)}
+.gr-more-b>.gr-row:first-child{border-top:0}
+.gr-more>summary{min-height:44px}
+/* C + D · phone */
+@media (max-width:739px){
+  html.pf-today-premium #ex-top{padding:0 0 2px!important}
+  .pf-foldbar:not(.pf-foldbar-inline){margin:0 0 2px}
+  .pf-foldbar:not(.pf-foldbar-inline) .pf-foldall{position:relative;min-height:32px;padding:0 12px}
+  .pf-foldbar:not(.pf-foldbar-inline) .pf-foldall::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+}
+/* E · Book (iPhone Duo open). Scoped to the Book selector. */
+html[data-duo-split="on"][data-duo-layout="book"] #page-picks:has(>#plan-agentic-app:not([style*="none"]))>.pf-foldbar .pf-foldall{top:102px}
+html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id px" "setup setup";gap:8px 12px;align-items:start}
+/* v269: folded sideways (678x453): the shorter holdings map's narrow tiles clipped a day-change label by 2px. */
+@media (min-width:600px) and (max-height:520px){.td-map .td-tile:not(.td-tile-small) .td-tile-change{font-size:11px!important;letter-spacing:-.01em}}
+/* v269: at 320px the slim balances row left 64px for "Self-directed ↗" (93px); let it take two lines there. */
+@media (max-width:340px){#page-ex-today .td-shell .td-layout .td-account-head .td-link{white-space:normal!important;line-height:1.15;text-align:left;overflow-wrap:anywhere}}
+/* v269: short landscape (594x368, folded sideways 678x453): the balances card is one narrow column there; let its rows wrap instead of clipping the day move and the account name. */
+@media (min-width:560px) and (max-height:520px){
+  #page-ex-today .td-shell .td-layout .td-hero .td-hero-line{flex-wrap:wrap!important}
+  #page-ex-today .td-shell .td-layout .td-hero .td-account{flex-wrap:wrap!important}
+  #page-ex-today .td-shell .td-layout .td-hero .td-account-head{flex:1 0 100%!important}
+}
+/* v269: Book forced on a phone-width screen (two ~180px pages): the pinned balances card wraps its rows instead of clipping. */
+@media (max-width:560px){
+  html[data-duo-split="on"][data-duo-layout="book"] #ex-top .ex-tools{flex-wrap:wrap!important;min-width:0!important;max-width:100%}
+  html[data-duo-split="on"][data-duo-layout="book"] #ex-top .ex-tools>*{min-width:0;max-width:100%}
+  html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-hero-line{flex-wrap:wrap!important}
+  html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-account{flex-wrap:wrap!important}
+  html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-account-head{flex:1 0 100%!important}
+  html[data-duo-split="on"][data-duo-layout="book"] #page-ex-today .td-shell .td-layout .td-hero .td-account-head .td-link{white-space:normal!important;overflow-wrap:anywhere}
+}
+/* v269: WebKit sets the account name a few px wider than Chromium; the slim balances row then shrank the name and clipped it (373px). The name never shrinks; if the row is too tight its last item wraps. */
+#page-ex-today .td-shell .td-layout .td-hero .td-account{flex-wrap:wrap}
+#page-ex-today .td-shell .td-layout .td-hero .td-account-head{flex-shrink:0}
+</style>
+<script>
+/* lab11 — layout only. Marks the Apex card when the ticket already carries every recommended trade, so CSS can show
+   one list; and lets the one-line rule flags / review notes open on tap. Reads the rendered page; changes no data. */
+(function(){
+  function norm(t){return String(t||'').replace(/\s+/g,' ').trim();}
+  function mark(){
+    var c=document.getElementById('apex-content'); if(!c) return;
+    var ok=false, t=c.querySelector('#apex-ticket[data-apex-ticket="ready"]');
+    var trades=[].slice.call(c.querySelectorAll('[data-apex-book] [data-apex-trade]'));
+    if(t&&trades.length){
+      var rows=[].slice.call(t.querySelectorAll('[data-apex-ticket-row]'));
+      ok=rows.length===trades.length&&trades.every(function(tr){
+        var sym=tr.getAttribute('data-apex-trade'), row=null;
+        rows.forEach(function(r){ if(r.getAttribute('data-apex-ticket-row')===sym) row=r; });
+        if(!row) return false;
+        var rt=norm(row.textContent), head=tr.querySelector('b'), spans=tr.querySelectorAll('span span');
+        var line=spans.length?norm(spans[spans.length-1].textContent):'';
+        return !!head&&!!line&&rt.indexOf(norm(head.textContent))>=0&&rt.indexOf(line)>=0;
+      });
+    }
+    if(ok!==c.hasAttribute('data-lab-onelist')){ if(ok) c.setAttribute('data-lab-onelist',''); else c.removeAttribute('data-lab-onelist'); }
+  }
+  var q=0; function later(){ if(q) return; q=setTimeout(function(){q=0;try{mark();}catch(e){}},60); }
+  try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest&&e.target.closest('#apex-content [data-apex-rules] .flag-card, #apex-content [data-apex-review]');
+    if(el&&!e.target.closest('a,button')) el.classList.toggle('lab-open');
+  });
+  later();
+})();
+
+/* lab16 — phone only, Agentic Guardrails: rules with no live value chip fold into one "N more rules" row. Moves existing rows; rows keep
+   their own tap-to-expand; wide screens put them back in their original order. Changes no text, number or rule. */
+(function(){
+  var mq=window.matchMedia?window.matchMedia('(max-width:739px)'):null;
+  function fold(){
+    var lists=document.querySelectorAll('#b-agp-rules .gr-list');
+    for(var k=0;k<lists.length;k++){
+      var list=lists[k], more=null, i;
+      for(i=0;i<list.children.length;i++){ if(list.children[i].classList.contains('gr-more')) more=list.children[i]; }
+      if(mq&&mq.matches){
+        if(more) continue;
+        var rows=[].slice.call(list.children).filter(function(r){return r.classList.contains('gr-row');});
+        var plain=rows.filter(function(r){return !r.querySelector(':scope>summary>.gr-chip');});
+        if(!plain.length||plain.length===rows.length) continue;
+        rows.forEach(function(r,n){r.setAttribute('data-lab-i',n);});
+        var d=document.createElement('details'); d.className='gr-row gr-more';
+        d.innerHTML='<summary><b>'+plain.length+' more rules</b><i class="oh-chev"></i></summary><div class="gr-more-b"></div>';
+        var b=d.lastChild; plain.forEach(function(r){b.appendChild(r);}); list.appendChild(d);
+      } else if(more){
+        var all=[].slice.call(more.querySelectorAll('.gr-row')).concat([].slice.call(list.children).filter(function(r){return r.hasAttribute('data-lab-i');}));
+        all.sort(function(a,b){return a.getAttribute('data-lab-i')-b.getAttribute('data-lab-i');});
+        more.remove(); all.forEach(function(r){list.appendChild(r);});
+      }
+    }
+  }
+  var q=0; function later(){ if(q) return; q=setTimeout(function(){q=0;try{fold();}catch(e){}},80); }
+  try{ new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  window.addEventListener('resize',later); later();
+})();
+</script>
+<link rel="stylesheet" href="ui/cleanup.css?v=269">
+<script src="ui/cleanup.js?v=269"></script>
 </body>
 </html>

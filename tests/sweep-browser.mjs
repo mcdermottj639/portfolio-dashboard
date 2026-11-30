@@ -14,8 +14,8 @@ const sizes=[{n:'320',w:320,h:568},{n:'390',w:390,h:844},{n:'folded',w:466,h:677
   {n:'book',w:951,h:669,mode:'book'},{n:'open',w:960,h:676,mode:'standard'},{n:'desktop',w:1280,h:800}];
 const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
 // Every route id in ui/experience.js; account-free routes run once, the rest under Apex (main) and Agentic.
-const routes=['today','plan','acctresearch','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow','scenario','apexpaper','markets','screens','analyze','smartmoney','predictions','options','decisions','log','activity'];
-const single=['today','apexpaper','markets','screens','smartmoney','predictions','options'];
+const routes=['today','plan','acctresearch','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow','scenario','apexpaper','markets','screens','analyze','options','decisions','log','activity'];
+const single=['today','apexpaper','markets','screens','options'];
 const results=[],errors=[],writes=[];
 try{
  for(const sz of sizes){

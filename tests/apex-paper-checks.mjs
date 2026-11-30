@@ -121,7 +121,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     await p.locator(area('apex')).click();await settle(p);await p.locator('#ex-subnav [data-ws-tab="research"]').click();await settle(p);   // v253: the pointer is on the Research tab
     const link=p.locator('#picks-app [data-apex-paper-link]');
     assert.equal(await link.count(),1,'one pointer row');
-    assert.match(await link.locator('[data-apx-pointer]').innerText(),/^🧪 v2\.9 paper research: 4 qualified of 1,555 scanned · updated .* ET →$/);
+    assert.match(await link.locator('[data-apx-pointer]').innerText(),/^(?:🧪 )?\s*v2\.9 paper research: 4 qualified of 1,555 scanned · updated .* ET →$/);
     assert.equal(await p.evaluate(()=>{const c=document.getElementById('apex-content').closest('.card'),l=document.querySelector('[data-apex-paper-link]');return c.nextElementSibling===l&&!c.contains(l);}),true,'the row sits directly under the Apex card, outside it');
     const live=await p.evaluate(()=>{
       // renderApexCard hands Apex.rules its inputs and Apex.render the same state/out/cfg; bookLines is recomputed from those.

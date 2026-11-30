@@ -79,16 +79,7 @@ export async function runResearchFoldChecks({browser,base,sample,stub,apex,write
   assert.ok(await page.locator(SC+' #picks-table tbody tr').count()>=3,'scoring rows rendered');
   assert.ok(await page.locator('#picks-chart').isVisible(),'Composite Scores chart stays visible');
   assert.ok(await page.locator('[data-sd-screens-note]').isVisible(),'reference-not-buys note stays visible');
-  // Predict: nothing qualifies, nothing folded by this change; the five tabs and their content are as before
-  await nav('predictions');await settle();
-  assert.equal(await page.locator(PR+' [data-sec]').count(),0,'Predict has no fold keys');
-  for(const tab of ['positions','ideas','watchlist','results','settled']){
-    await page.locator('#pred-tab-'+tab).click();await settle();
-    assert.ok((await page.locator('#pred-content').innerText()).trim().length>40,'Predict '+tab+' tab content visible');
-    assert.equal(await page.locator('#pred-content').isVisible(),true);
-  }
-  await page.locator('#pred-tab-ideas').click();await settle();
-  assert.equal(await page.locator(PR+' details[open]').count(),0,'every Predict reference block is already a closed details');
+  // v269: the Predict page is cut (Jack, Nov 25 2026); its checks went with it.
   assert.equal(await stored(),null,'defaults write nothing to storage');
 
   // (c) choices persist across a re-render and a reload, per account. The loop is agentic-only: the self-directed Plan has no key.
@@ -186,7 +177,6 @@ export async function runResearchFoldChecks({browser,base,sample,stub,apex,write
     await nav('plan','main');await quick();await noOverflow(`plan self-directed ${w}x${h}`);
     await toScreens();await noOverflow(`screens ${w}x${h} folded`);
     await page.evaluate(()=>document.querySelectorAll('#screens-app [data-sec] > .card-title[aria-expanded="false"]').forEach(t=>t.click()));await quick();await noOverflow(`screens ${w}x${h} expanded`);
-    await nav('predictions');await quick();await noOverflow(`predict ${w}x${h}`);
     await fresh('ag');await fresh('sc');
   }
   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:0,left:0}});await page.setViewportSize({width:390,height:844});

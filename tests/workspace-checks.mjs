@@ -24,7 +24,8 @@ const area=a=>`.ex-main [data-ex-area="${a}"]`,tab=t=>`#ex-subnav [data-ws-tab="
 const st=p=>p.evaluate(()=>({route:PFExperience.route,account:PFExperience.account,area:PFExperience.area,j:PFJourney.state}));
 const areas=p=>p.evaluate(()=>[...document.querySelectorAll('.ex-main [data-ex-area]')].filter(b=>b.getAttribute('aria-current')==='page').map(b=>b.dataset.exArea));
 // Top of the first dollar figure in the page body (not the header, ticker or bottom nav).
-const firstMoney=p=>p.evaluate(()=>{for(const e of document.querySelectorAll('body *')){if(e.children.length||e.closest('#ex-top,.ex-main,#pf-tape,#pf-fresh,script,style'))continue;
+/* v269: the stop-to-target tracks card (Jack picked it Nov 29; first card on Apex Positions) is investment content: price against research stop and target per holding. Its top counts as the first investment figure. */
+const firstMoney=p=>p.evaluate(()=>{const tk=document.querySelector('[data-ll="tracks"]');if(tk){const r=tk.getBoundingClientRect();if(r.height>0&&r.top>0&&getComputedStyle(tk).visibility!=='hidden')return Math.round(r.top);}for(const e of document.querySelectorAll('body *')){if(e.children.length||e.closest('#ex-top,.ex-main,#pf-tape,#pf-fresh,script,style'))continue;
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(r.height>0&&cs.visibility!=='hidden'&&/\$\d/.test(e.textContent||'')&&r.top>0)return Math.round(r.top);}return null;});
 const goArea=async(p,a)=>{await p.locator(area(a)).click();await settle(p);};
 
@@ -79,15 +80,15 @@ const goArea=async(p,a)=>{await p.locator(area(a)).click();await settle(p);};
   // ── 3. Freshness stamps: labelled, full date + time + AM/PM, real sources only; stale is flagged ──
   for(const [A,expect] of [['apex',['Research','Last scan']],['agentic',['Research']]]){
     const {ctx,p}=await open();await goArea(p,A);const stamps=await p.locator('#ws-stamps .ws-stamp').evaluateAll(n=>n.map(e=>({text:e.innerText.replace(/\s+/g,' ').trim(),key:e.dataset.stamp,state:e.dataset.state})));
-    assert.deepEqual(stamps.map(x=>x.text.split(/ (?=[A-Z][a-z]{2} \d)/)[0].replace('⚠ ','')),expect,A+': stamp labels (a stamp with no source is omitted)');
-    for(const s of stamps){const t=s.text.replace('⚠ ','');assert.ok(STAMP.test(t)||DATE_ONLY.test(t),`${A}: "${s.text}" is a full date and time with AM/PM (or a recorded day, flagged date only)`);}
+    assert.deepEqual(stamps.map(x=>x.text.split(/ (?=[A-Z][a-z]{2} \d)/)[0].replace(/^⚠?\s*/,'')),expect,A+': stamp labels (a stamp with no source is omitted)');
+    for(const s of stamps){const t=s.text.replace(/^⚠?\s*/,'');assert.ok(STAMP.test(t)||DATE_ONLY.test(t),`${A}: "${s.text}" is a full date and time with AM/PM (or a recorded day, flagged date only)`);}
     assert.equal(stamps.some(s=>/^Account/.test(s.text)),false,A+': no Account stamp (the freshness bar is the one account time)');
     assert.equal(await p.locator('.ws-stamp').first().evaluate(e=>e.getBoundingClientRect().right<=innerWidth+1),true);
     await ctx.close();
   }
   {const old=structuredClone(sample);old.generatedAt=new Date(Date.now()-6*3600e3).toISOString();
    const {ctx,p}=await open({data:old});await goArea(p,'apex');
-   assert.match(await p.locator('#pf-fresh-left').innerText(),/^⚠️/,'stale account snapshot: the one account stamp (freshness bar) warns');
+   assert.ok(await p.locator('#pf-fresh-left').evaluate(e=>!!e.querySelector('svg.lu-ic')||/^⚠/.test(e.textContent)),'stale account snapshot: the one account stamp (freshness bar) warns');
    assert.equal(await p.locator('#ws-stamps .ws-stamp[data-stamp="account"]').count(),0,'no second account stamp');await ctx.close();}
 
   // ── 4. Position card: one card per holding, fields equal the All Positions table, stage line = journey transitions ──

@@ -33,10 +33,10 @@ Both are ACTIVE and agree with this file.
   renumber those without updating the prompts. Other tasks read this file by topic (rules, release
   markers, test commands, open items, `data/apex-targets.json`) — keep those topics here.
 
-- **Practice copy `lab/`** (owner, 2026-11-25): a re-envision of the whole app is being built in `lab/`
-  (served at `/portfolio-dashboard/lab/`), reading the same data. It is not the real app; rules, vision,
-  changelog and the task/model audit log live in `lab/README.md` and `lab/AUDIT.md`. Lab work changes
-  only `lab/**`. Nothing moves from `lab/` into the real app without Jack's approval.
+- **Practice copy `lab/`** (owner, 2026-11-25): the whole-app re-envision was built in `lab/` (served at
+  `/portfolio-dashboard/lab/`) and shipped to the real app as v269 on 2026-11-29 (Jack: "Ship it to the real app").
+  `lab/` stays as the lab19 snapshot; its rules, changelog and the task/model audit log are in `lab/README.md` and
+  `lab/AUDIT.md`. New lab work changes only `lab/**`, and nothing moves from `lab/` into the real app without Jack's approval.
 
 ## 2. Accounts and authorization — ACTIVE RULE (no UI/process change may alter these)
 - Only ••••3900 ("Agentic") is agent-accessible for orders, and only within its mandate and the owner's
@@ -169,7 +169,6 @@ re-reading a 570K-character CLAUDE.md. Work this way:
 | `ui/experience*.js`, navigation | `node --test tests/experience.test.cjs tests/journey.test.cjs`, journey-browser (nav-b, workspace) |
 | Today | `node --test tests/today.test.cjs tests/daily-brief.test.cjs`, `brief-browser`, `today-viewport-browser` |
 | Ticket status wording | `node --test tests/ticket-status.test.cjs`, journey-browser (ticket-status checks) |
-| Predictions / Smart $ | `node --test tests/predictions.test.cjs tests/smartmoney.test.cjs`, `tests/predictions-browser.mjs` |
 | `producer/hist-plan.mjs`, `build-data.mjs`, refresh | `node producer/hist-plan.test.mjs`, `node producer/build-data.test.mjs`, `node producer/refresh-recovery.test.mjs` |
 | Agentic executor / planner | `node producer/agentic-deploy.test.mjs`, `agentic-exec-gate.test.mjs`, `agentic-pending.test.mjs`, `agentic-ledger.test.mjs`; simulate the next scheduled run (`docs/claude/process.md`) |
 | Research target | `node producer/finalize-target.test.mjs`, `finalists.test.mjs`, `momentum-shadow.test.mjs`, `riskweights.test.mjs` |
@@ -209,7 +208,10 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
   same change.
 
 ## 11. CURRENT STATE and open items (dated 2026-11-18 — recheck before relying on them)
-- App/cache **v257 / pf-v257** on `main` (recheck `APP_VERSION` / `CACHE_VERSION`).
+- App/cache **v269 / pf-v269** on `main` since 2026-11-29 (recheck `APP_VERSION` / `CACHE_VERSION`): the practice copy
+  (lab1–lab19) shipped as the real app. Predict and Smart $ pages, their UI files, tests, collector and the 15-minute
+  `predictions.yml` workflow are removed; `data/predictions.json` stays as a frozen file (the validator still lists it).
+  New UI modules: `ui/living.js|css` (four living cards) and `ui/cleanup.js|css` (flat look, line icons, chart axis titles).
 - **UNVERIFIED — DXCM history correction (v252).** The fix to held-name daily history (`hist-plan.mjs`
   bar-sized calls, held-name directive in `preflight.mjs`, union of raw files and `holdings-history`
   warning in `build-data.mjs`) is merged, but ticker-level freshness is **not confirmed**: the snapshot is
