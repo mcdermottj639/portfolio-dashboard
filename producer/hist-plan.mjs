@@ -45,6 +45,7 @@ import { shadowSymbols } from './agentic-observatory.mjs';
 import { readSnapshot } from './fetchgate.mjs';
 import { analyzeUniverse, heldFromRaw, heldFromSnapshot, apexSymbols, targetSymbols, tierOf } from './analyze-universe.mjs';
 import { gradingUniverse, gradingStarts } from './pickgrade.mjs';
+import { isHoliday } from './market.mjs';
 
 // --- dials -------------------------------------------------------------------------------------
 export const HIST_TAIL_DAYS = 10;      // last bar this recent (cal days) ⇒ a tail fetch suffices
@@ -184,6 +185,30 @@ export function heldHistoryDirective(prior, today) {
   return 'PREFLIGHT ALSO: held names with no usable daily history — fetch them on THIS run (FETCH_LIGHT included), ONE symbol per call: ' +
     gaps.map((g, i) => `Robinhood · get_equity_historicals { symbols:["${g.sym}"], interval:"day", start_time:"${g.start}T00:00:00Z" } → Write the VERBATIM result to producer/raw/hist-day-held-${i + 1}.json`).join(' ; ') +
     '. Best-effort: a failure never stops the run.';
+}
+
+// v271 — SPY is the yardstick for the Today Scoreboard and the Mandate-A relative drawdown breaker. Its
+// daily series is refreshed only on FETCH_ALL runs, so a missed or partial morning fetch (or a paused
+// refresh) left it short for the whole day: the Scoreboard read "SPY · no history yet" on Nov 30 2026.
+// A LIGHT run now repairs it with ONE 14-day call whenever any completed session in that window is absent.
+export const SPY_CHECK_DAYS = 14;
+const isSession = (day) => { const d = new Date(day + 'T17:00:00Z'); const w = d.getUTCDay(); return w !== 0 && w !== 6 && !isHoliday(d); };
+/** Completed NYSE sessions in the last SPY_CHECK_DAYS calendar days (today excluded) with no real SPY bar. Pure. */
+export function spyHistoryGaps(hist, today, days = SPY_CHECK_DAYS) {
+  const day = (hist && (hist.day || hist.daily)) || {};
+  const have = new Set((Array.isArray(day.SPY) ? day.SPY : []).filter((b) => b && !b.interpolated && !b.live)
+    .map((b) => String(b.t ?? b.begins_at ?? '').slice(0, 10)));
+  const out = []; const t0 = Date.parse(today + 'T12:00:00Z'); if (!Number.isFinite(t0)) return out;
+  for (let i = days; i >= 1; i--) { const d = new Date(t0 - i * 864e5).toISOString().slice(0, 10); if (isSession(d) && !have.has(d)) out.push(d); }
+  return out;
+}
+export function spyHistoryDirective(prior, today) {
+  let gaps = [];
+  try { gaps = spyHistoryGaps(prior && prior.hist, today); } catch { gaps = []; }
+  if (!gaps.length) return '';
+  const start = new Date(Date.parse(today + 'T12:00:00Z') - SPY_CHECK_DAYS * 864e5).toISOString().slice(0, 10);
+  return `PREFLIGHT ALSO: SPY daily history is missing ${gaps.length} recent session(s) (${gaps.join(', ')}) — fetch on THIS run (FETCH_LIGHT included): ` +
+    `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z" } → Write the VERBATIM result to producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
 }
 
 /** Chunk a symbol list into fetch batches. */

@@ -5,6 +5,11 @@
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
 
+
+## v271 — LIGHT runs repair SPY's daily history (2026-11-30, producer only)
+- Jack (10:54 AM ET, Today Scoreboard screenshot): "SPY · no history yet" → "Fix if u can". The Scoreboard math is right (checked with synthetic bars); the snapshot's SPY daily series lacks the Nov 23 basis or every close after it. SPY history refreshes only on FETCH_ALL, so a short morning fetch left it short all day (the same series feeds the Mandate-A relative drawdown breaker).
+- `hist-plan.mjs` `spyHistoryGaps` / `spyHistoryDirective`: any completed NYSE session in the last 14 days with no real SPY bar → preflight prints one `PREFLIGHT ALSO` SPY call (14 days, `hist-day-spy-1.json`) on FETCH_LIGHT runs. `preflight.mjs` joins it with the held-name directive. PRODUCER.md step note updated.
+- No app/cache bump (producer only). Tests: `hist-plan.test.mjs` (+6), full producer + node suites. Not verified: a live run filling the gap (the snapshot is encrypted); clears when Jack's Scoreboard shows a SPY number.
 ## v270 — Apex paper page: mark dates skip market holidays (2026-11-30)
 - Jack (10:29 AM ET, screenshot): "Is this paper tracking correct" → "Fix". Checked: Nov 23 live names `missing` is correct per eval-1 (the Nov 23 targets copy landed Nov 25 9:31 AM, after the Nov 24 open; no back-fill). Nov 30 `pending` is correct (copy landed 9:11 AM after the 7:52 run; the Dec 1 7:52 run adds them before the open). Paper "0 of 4" is correct (entry is Dec 1 open).
 - Bug fixed: "First 5-day / 30-day marks about" counted Thanksgiving, Christmas and New Year as sessions (Dec 1 / Jan 5). Now NYSE-holiday aware (Dec 2 / Jan 8), matching the Today Scoreboard (`today-model.js`). `ui/apex-paper.js` `addSessions`; entry day uses it too.
