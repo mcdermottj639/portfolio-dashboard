@@ -37,12 +37,14 @@ test('results: four arms in the locked order; before any 30-day mark the 5-day t
   assert.equal(r30.shownH,30,'the 30-day primary horizon wins once any arm has it');
   assert.ok(!A.html(full({evaluation:{...full().evaluation,arms:{...full().evaluation.arms,paper:arm('v2.9 paper picks',1,{30:hz(7)})}}}),NOW).includes('data-apx-early'));
 });
-test('results: graded nowhere yet gives "about" dates from the first Monday, holidays not counted',()=>{
+test('results: graded nowhere yet gives "about" dates from the first Monday, market holidays skipped',()=>{
   const ev={...full().evaluation,arms:{live:arm('L',1),paper:arm('P',1),rejectedLive:arm('RL',1),rejectedPaper:arm('RP',1)}};
   const r=A.research(full({evaluation:ev,skipped:[]}),NOW);
-  assert.equal(r.graded,false); assert.deepEqual([r.firstMarks.h5,r.firstMarks.h30],['2026-12-01','2027-01-05']);
-  assert.match(A.html(full({evaluation:ev,skipped:[]}),NOW),/First 5-day marks about Tue, Dec 1/);
+  assert.equal(r.graded,false); assert.deepEqual([r.firstMarks.h5,r.firstMarks.h30],['2026-12-02','2027-01-08']);
+  assert.match(A.html(full({evaluation:ev,skipped:[]}),NOW),/First 5-day marks about Wed, Dec 2, first 30-day marks about Fri, Jan 8 \(market holidays skipped\)/);
   assert.equal(A.addWeekdays('2026-11-27',1),'2026-11-30','Friday plus one weekday is Monday');
+  assert.equal(A.addSessions('2026-11-25',1),'2026-11-27','Thanksgiving is skipped');
+  assert.equal(A.addSessions('2026-12-31',1),'2027-01-04','New Year skipped');
 });
 test('simulated: separate table when sim-1 exists, an honest wait line when it does not',()=>{
   assert.match(A.html(full(),NOW),/data-apx-sim="off"/);
