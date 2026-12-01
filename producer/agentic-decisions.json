@@ -2947,6 +2947,56 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c49aa389a394f2f6a42d",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "4046546e15d828668046",
+      "evidenceCoverage": 0.7142857142857143,
+      "id": "2026-12-01-rebalance",
+      "date": "2026-12-01",
+      "kind": "rebalance",
+      "targetAsOf": "2026-12-01",
+      "book": 9421.4,
+      "equityAtDecision": 9421.4,
+      "spyAt": 738.19,
+      "rationale": "EXEC_AUTO (turnover $997 <= auto cap, executed unattended by the scheduled executor). Sold KO (not in current target; exit funds the underweight names) and deployed proceeds + cash into UNP and MA to move toward target. GOOGL deferred to 2026-12-02 (wash-sale, loss booked recently in this account). $16.52 left in cash (eligible buys fully funded; rest waits for GOOGL to clear).",
+      "trades": [
+        {
+          "sym": "UNP",
+          "side": "BUY",
+          "dollars": 530.02,
+          "shares": 1.7731,
+          "priceAt": 298.93,
+          "weightBefore": 0,
+          "weightAfter": 9.82,
+          "drivers": [
+            "quality"
+          ]
+        },
+        {
+          "sym": "MA",
+          "side": "BUY",
+          "dollars": 83.77,
+          "shares": 0.1265,
+          "priceAt": 662.3199,
+          "weightBefore": 6.63,
+          "weightAfter": 8.18,
+          "drivers": [
+            "quality"
+          ]
+        }
+      ]
     }
   ]
 }

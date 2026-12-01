@@ -1,7 +1,7 @@
 {
-  "id": "2026-11-30-d5xjkv",
-  "created": "2026-11-30",
-  "targetId": "97f64950150a6d2dd74d",
+  "id": "2026-12-01-uu9d6g",
+  "created": "2026-12-01",
+  "targetId": "c49aa389a394f2f6a42d",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
   "riskVersion": "hard-caps-v3",
@@ -13,79 +13,91 @@
     "valuation": 0.18,
     "flow": 0
   },
-  "universeVersion": "80f4c5d54ce396515cb7",
+  "universeVersion": "4046546e15d828668046",
   "status": "done",
   "autoEligible": true,
-  "turnover": 106.89,
-  "book": 9427.93,
-  "planHash": "s[]b[AAPL:30,COST:44,MSFT:33]t[]",
+  "turnover": 997,
+  "book": 9421.4,
+  "planHash": "s[KO:383]b[MA:84,UNP:530]t[]",
   "legs": {
-    "sells": [],
+    "sells": [
+      {
+        "sym": "KO",
+        "kind": "exit",
+        "dollars": 383.21,
+        "shares": 4.057317,
+        "price": 94.45,
+        "pl": 10.51,
+        "note": "not in the current target — exit funds the underweight names"
+      }
+    ],
     "buysNow": [
       {
-        "sym": "MSFT",
+        "sym": "UNP",
         "kind": "buy",
-        "dollars": 33.08,
-        "shares": 0.0675,
-        "price": 490.24,
+        "dollars": 530.02,
+        "shares": 1.7731,
+        "price": 298.93,
         "pl": null,
-        "note": "17.9% → 18.22% target"
+        "note": "0.0% → 9.82% target"
       },
       {
-        "sym": "AAPL",
+        "sym": "MA",
         "kind": "buy",
-        "dollars": 29.72,
-        "shares": 0.0841,
-        "price": 353.57,
+        "dollars": 83.77,
+        "shares": 0.1265,
+        "price": 662.3199,
         "pl": null,
-        "note": "5.9% → 6.2% target"
-      },
-      {
-        "sym": "COST",
-        "kind": "buy",
-        "dollars": 44.09,
-        "shares": 0.0408,
-        "price": 1080.53,
-        "pl": null,
-        "note": "4.8% → 5.31% target"
+        "note": "6.6% → 8.18% target"
       }
     ],
     "buysT1": []
   },
   "taxSummary": {
-    "realizedGain": 0,
+    "realizedGain": 10.51,
     "realizedLoss": 0,
-    "net": 0,
+    "net": 10.51,
     "term": "short",
     "note": null
   },
-  "deferred": [],
+  "deferred": [
+    {
+      "sym": "GOOGL",
+      "reason": "wash-sale",
+      "until": "2026-12-02"
+    }
+  ],
   "blockedSells": [],
   "warnings": [
-    "$13.08 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
-    "entry zones are 19d old (target asOf 2026-11-11) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up",
-    "cash idle 10d (≥5d deadline) — entry bands waived and a 34% tranche ($119.97) deployed this pass; waiting indefinitely is a decision too"
+    "1 name(s) deferred (GOOGL) — ~$770.67 of intended weight held pending earnings/re-verify/wash-sale",
+    "$16.52 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "cash idle 11d (≥5d deadline) — entry bands waived and the $247.1 remainder swept in; waiting indefinitely is a decision too"
   ],
   "history": [
     {
-      "at": "2026-11-30",
+      "at": "2026-12-01",
       "to": "proposed"
     },
     {
-      "at": "2026-11-30",
+      "at": "2026-12-01",
       "to": "confirmed"
     },
     {
-      "at": "2026-11-30",
+      "at": "2026-12-01",
+      "to": "sells-placed"
+    },
+    {
+      "at": "2026-12-01",
       "to": "buys-placed"
     },
     {
-      "at": "2026-11-30",
+      "at": "2026-12-01",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-11-30",
-  "buys-placedAt": "2026-11-30",
-  "doneAt": "2026-11-30",
-  "completedAt": "2026-11-30T18:23:55.155Z"
+  "confirmedAt": "2026-12-01",
+  "sells-placedAt": "2026-12-01",
+  "buys-placedAt": "2026-12-01",
+  "doneAt": "2026-12-01",
+  "completedAt": "2026-12-01T16:22:53.849Z"
 }
