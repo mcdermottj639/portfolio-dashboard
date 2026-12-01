@@ -223,12 +223,18 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    | `Robinhood · get_equity_positions` | `{ account_number: <account> }` | `producer/raw/positions.json` | EVERY-RUN |
    | `Robinhood · get_portfolio` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-portfolio.json` | EVERY-RUN |
    | `Robinhood · get_equity_positions` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-positions.json` | EVERY-RUN |
-   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the picks grading universe**] }` | `producer/raw/quotes.json` | EVERY-RUN |
+   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the Daily Picks quote list**] }` | `producer/raw/quotes.json` | EVERY-RUN |
    | `Robinhood · get_equity_quotes` | `{ symbols: [each QUOTES batch `hist-plan.mjs` prints] }` | `producer/raw/quotes-bench-<n>.json` | **FETCH_ALL only** |
    | `Robinhood · get_equity_historicals` | `{ symbols: […], interval, start_time }` — **exactly the batches `node producer/hist-plan.mjs` prints** | `producer/raw/hist-day-tail-<n>.json`, `hist-day-pick-<n>.json`, `hist-day-full-<n>.json`, `hist-month-<n>.json` | **FETCH_ALL only** |
 
-   > **The picks grading universe** = `node producer/pickgrade.mjs --symbols` (a comma list, possibly
-   > EMPTY — then add nothing). These are the archived Daily Picks whose outcome is **still being
+   > **The Daily Picks quote list** = `node producer/pickgrade.mjs --symbols` (a comma list, possibly
+   > EMPTY — then add nothing). **v277 (2026-12-01):** it now leads with the CURRENT candidates and top
+   > picks, then the grading universe below. Since #320 the screen is one preview_scan, which records no
+   > quotes, so a name new to the list showed an old carried-forward quote as its "Live price" (Dec 1:
+   > MS $184.30 vs $173.70 pre-market). On a rebuild run `picks-build.mjs` also prints ONE
+   > `get_equity_quotes` call for the NEW list → `producer/raw/quotes-picks.json`. build-data stamps every
+   > quote fetched by the run with `_fetchedAt` = generatedAt; the app calls a pick price live only with
+   > that stamp (else it shows the scan price). The grading universe names are the archived Daily Picks whose outcome is **still being
    > graded**: the Track Record card can only say "hit its target" or "stopped out" for a name whose
    > daily closes we actually kept receiving, and `data.hist.day` goes **stale per symbol** — the
    > rotation only bar-fetches today's holdings/markets/candidates, so a pick's series used to freeze

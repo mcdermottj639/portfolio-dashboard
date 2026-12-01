@@ -7,6 +7,12 @@
 
 
 
+## v277 — 2026-12-01 · Daily Picks "Live price" reads only this run's quotes
+- Owner (Dec 1, ~9:30 AM ET): picks rebuilt 10/3 but Screens showed MS $184.30, GS $906.38, CRM $216.07, ADBE $239.79, PM $197.67 vs pre-market 173.70 / 841.89 / 192.25 / 226.46 / 182.56 (BAC right). Cause: since #320 the screen is one preview_scan (no quotes saved), so new names kept carried-forward quotes.
+- Producer: `pickgrade.mjs --symbols` now lists current candidates + picks + grading universe (EVERY-RUN quotes); `picks-build.mjs` prints one `get_equity_quotes` for the NEW list → `raw/quotes-picks.json` (PICKS_STEPS says so); `build-data.mjs` stamps each quote fetched this run `_fetchedAt` = generatedAt.
+- App: `pickQuoteFresh` / `pickFreshLive` / `pickFreshRSI` (before `fetchPicksLive`): a price is live only with this run's stamp (pre-stamp snapshots: broker `updated_at` ≤ 18 h), else the scan price; RSI only from a series current to SPY's last bar, never from a bar spliced from a stale quote. Table, cards' entry-zone line, Analyze `azPick` and track record share `_picksLive`. Table re-applies live prices after every re-render.
+- Tests: `tests/picks-live.test.cjs`, build-data stamp checks, `pickQuoteUniverse` test. Not verified: a real producer run with the new code; a physical iPhone Duo.
+
 ## Rules — 2026-11-30 · Apex v2.8.3: Apex and Agentic research are independent (no app change)
 - Owner (Nov 30, 9:36 PM ET): "Apex and Agentic should operate as independent investment strategies" — the Nov 30 7:13 AM scan vetoed META and AAPL as "held ≥ $250 in ••3900".
 - Removed from both Apex scan prompts (Mon + Tue–Fri): the ••3900 duplicate-skip and the 30% per-name cap combined with ••3900; combined exposure is information only. Wash-sale checks unchanged. Version bump makes the next run re-research once.

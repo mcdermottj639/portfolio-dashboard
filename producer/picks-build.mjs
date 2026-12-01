@@ -114,6 +114,11 @@ console.log(`picks: ${picks.candidates.length} candidates · top ${picks.picks.l
   picks.picks.map((p) => `${p.ticker}(${p.composite} ${p.signal})`).join(', '));
 console.log(`watchlist: queued sync of ${top.length} → "${WATCHLIST_NAME}" (${top.join(' ')})`);
 console.log(`cooldown: ${cooldownList.length ? 'benched ' + cooldownList.join(' ') + ' (recent stop-outs, ~' + 10 + ' trading days)' : 'none (no recent stop-outs in window)'}`);
+// Fresh quotes for the NEW list (2026-12-01): the every-run quotes call ran before this rebuild, so it
+// covered the previous candidates, and preview_scan saves no quotes. Without this one call a name new
+// to the list showed an old carried-forward quote as its "Live price" (Dec 1: MS, GS, CRM, ADBE, PM).
+const quoteSyms = [...new Set([...picks.candidates.map((c) => c.ticker), ...picks.picks.map((p) => p.ticker)])];
+if (quoteSyms.length) console.log(`QUOTES (required, one call): Robinhood · get_equity_quotes ${JSON.stringify({ symbols: quoteSyms })} → Write the reply as-is to producer/raw/quotes-picks.json, then run.mjs.`);
 console.log(`social: ${socialCovered}/${finalists.length} finalists with ApeWisdom buzz (20% of composite)`);
 console.log(`fundamentals: ${Object.keys(fundBySym).length} RH · ${avCount} AV overview${avCount === 1 ? '' : 's'}` +
   (avCount ? '' : ' (value-only scoring — AV skipped/capped)'));

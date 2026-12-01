@@ -327,6 +327,9 @@ const news = {
 };
 
 const now = new Date(); // sample stamp only
+// v277: quotes carry the run stamp the real producer writes (build-data `_fetchedAt`), so the preview's
+// Daily Picks prices read as live; an unstamped quote would show its scan price instead.
+for (const q of Object.values(quotes)) if (q && typeof q === 'object') q._fetchedAt = now.toISOString();
 const data = {
   schemaVersion: 1,
   generatedAt: now.toISOString(),

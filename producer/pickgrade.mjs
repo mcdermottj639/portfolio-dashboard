@@ -277,8 +277,22 @@ export function addQuoteCloses(day, closeBars, { maxGapDays = QUOTE_BAR_MAX_GAP_
   return n;
 }
 
-/* CLI: print the grading universe for the producer's fetch step (see PRODUCER.md step 2).
-   `node producer/pickgrade.mjs --symbols` → comma list · `--json` → the full graded ledger. */
+/* The EVERY-RUN quote list for Daily Picks (2026-12-01): the current candidates and top picks PLUS the
+   grading universe. Since #320 the screen is one preview_scan, which saves no quotes, so a name new to the
+   list kept whatever quote an old snapshot carried forward and the Screens "Live price" showed it (Dec 1:
+   MS $184.30 vs $173.70 pre-market). Quoting the current list on every run keeps those prices fresh. */
+export function pickQuoteUniverse(picks, { asOf } = {}) {
+  const out = [];
+  const add = (t) => { const s = typeof t === 'string' ? t.trim().toUpperCase() : ''; if (s && !out.includes(s)) out.push(s); };
+  for (const c of (picks && picks.candidates) || []) add(c && c.ticker);
+  for (const p of (picks && picks.picks) || []) add(p && p.ticker);
+  for (const s of gradingUniverse((picks && picks.history) || [], { asOf, grades: picks && picks.grades })) add(s);
+  return out;
+}
+
+/* CLI: print the Daily Picks quote list for the producer's fetch step (see PRODUCER.md step 2).
+   `node producer/pickgrade.mjs --symbols` → comma list (current candidates + picks + grading universe)
+   · `--json` → the full graded ledger. */
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { readFileSync } = await import('node:fs');
   const { decryptEnvelope } = await import('./emit.mjs');
@@ -293,6 +307,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(gradeAll(hist, (data && data.hist && data.hist.day) || {}, { asOf, prior: data && data.picks && data.picks.grades }), null, 2));
   } else {
-    console.log(gradingUniverse(hist, { asOf, grades: data && data.picks && data.picks.grades }).join(','));
+    console.log(pickQuoteUniverse(data && data.picks, { asOf }).join(','));
   }
 }
