@@ -41,6 +41,7 @@
     technicals: {area:'apex', scoped:true, hidden:true, label:'Technicals', tab:'portfolio', section:'technicals'},
     fundamentals: {area:'apex', scoped:true, hidden:true, label:'Fundamentals', tab:'portfolio', section:'fundamentals'},
     flow: {area:'apex', scoped:true, hidden:true, label:'Flow & positioning', tab:'portfolio', section:'flow'},
+    log: {area:'apex', scoped:true, hidden:true, label:'Rebalance log', tab:'portfolio', section:'rebalance-log'},
     // v244: Apex v2.9 PAPER research (display only). Apex-only: `account:'main'` pins the self-directed account, so it
     // never shows under Agentic; `transient` keeps it out of the area's "last route" memory, so tapping Apex always
     // reopens a LIVE page (Plan by default), never the paper one.
@@ -53,10 +54,12 @@
     // The route keys stay so a saved route or an old link still resolves; navigate() sends them to Analyze.
     smartmoney: {area:'research', hidden:true, label:'Smart $', tab:'smartmoney'},
     predictions: {area:'research', hidden:true, label:'Predict', tab:'predictions'},
-    // More = Options + Lab (the existing evidence routes Decision evidence and Rebalance log) + Activity.
+    // More = Options + Lab (Decision evidence) + Activity. v278 (Jack, Dec 1 2026: "Why are rebalance logs in the more part. They should
+    // just be in overview for apex and agentic page"): the Rebalance log is no longer a More chip. Its card already sits on each account's
+    // Overview; the `log` route stays (deep links, Decision evidence's "Open this account's Rebalance Log") and now opens that Overview,
+    // account-scoped, scrolled to the card.
     options: {area:'more', label:'Options', tab:'options'},
     decisions: {area:'more', lab:true, label:'Decision evidence', custom:'decisions'},
-    log: {area:'more', lab:true, label:'Rebalance log', tab:'portfolio', section:'rebalance-log'},
     activity: {area:'more', label:'Activity', custom:'activity'}
   };
   const defaults = {today:'today',apex:'plan',agentic:'plan',research:'markets',more:'options'};
@@ -116,7 +119,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     // Navigation B follow-up: on the account-scoped pages under Apex / Agentic (Plan, Account and its section routes) the account is
     // chosen with the bottom nav, so the old Self-directed / Agentic switch is redundant there. It stays in the DOM (setAccount /
     // setPlanAccount / syncToggles keep .active and aria-selected in step; Classic view shows it) but is `hidden`: out of sight, the
-    // accessibility tree and the tab order. The Rebalance log (More) is not scoped and has no header select, so its switch stays.
+    // accessibility tree and the tab order. (v278: the Rebalance log is an Overview section route now, so it follows the same rule.)
     document.querySelectorAll('.acct-seg-wrap').forEach(w=>{w.hidden=!!(r.scoped&&r.tab);});
     // Accounts and Plan carry their own Self-directed/Agentic switch, and Options is self-directed only,
     // so the header dropdown there was a second control for the same choice (v185).
@@ -127,7 +130,6 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     // lists PAGES only. In-page sections (holdings, heatmap, risk…) are the card rail's job — it is
     // built from the cards actually on screen, so it covers every card and never drifts. The section
     // routes stay in the table for deep links (Today's "Review" buttons, the tape) but get no chip.
-    // Exception: a section route in ANOTHER area (Activity › Rebalance log) is a cross-page link.
     // Navigation B: the chips are the routes of the highlighted area (account-scoped routes follow pf_acct).
     const area=areaOf(routeKey,account());
     // Apex / Agentic rows also carry a Research chip after Account (owner, Nov 17): it is the journey's "2 · Research" step
