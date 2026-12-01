@@ -131,5 +131,44 @@ class DataValidationTests(unittest.TestCase):
             VALIDATOR.selected_files(self.root, ['data.json'])
 
 
+
+class AccountIndependenceTests(unittest.TestCase):
+    """Owner rule 2026-11-30 (rules v2.8.3): Apex and Agentic research are independent."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / 'apex-targets.json'
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def doc(self, version, why, lst='vetoed'):
+        return {'rulesVersion': version, 'targets': [], lst: [{'sym': 'ZZZ', 'why': why, 'source': 'synthetic'}]}
+
+    def check(self, doc):
+        self.path.write_text(json.dumps(doc))
+        VALIDATOR.validate_file(self.path)
+
+    def test_cross_account_veto_rejected_from_v283(self):
+        for version in ('v2.8.3', 'v2.9', 'v3'):
+            for why in ('held >= $250 in 3900', 'Agentic holds it', 'combined cap with 3900', 'duplicates the agentic book'):
+                for lst in ('vetoed', 'dropped', 'removed', 'blockedByCap'):
+                    with self.subTest(version=version, why=why, lst=lst), self.assertRaises(VALIDATOR.DataError):
+                        self.check(self.doc(version, why, lst))
+
+    def test_own_account_rejections_still_allowed(self):
+        for why in ('price under SMA200', 'R/R at entry 1.2 < 1.5', 'theme cap: tech at 40%', 'IREN owner-managed core',
+                    'earnings in 2 trading days'):
+            with self.subTest(why=why):
+                self.check(self.doc('v2.8.3', why))
+
+    def test_older_rules_versions_keep_their_history(self):
+        self.check(self.doc('v2.8.2', 'held >= $250 in 3900'))
+
+    def test_error_names_no_payload(self):
+        with self.assertRaises(VALIDATOR.DataError) as ctx:
+            self.check(self.doc('v2.8.3', 'held >= $250 in 3900 SECRETSYM'))
+        self.assertNotIn('SECRETSYM', str(ctx.exception))
+
 if __name__ == '__main__':
     unittest.main()

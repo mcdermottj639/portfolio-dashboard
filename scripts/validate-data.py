@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 import sys
 from typing import Any
@@ -75,6 +76,41 @@ def validate_file(path: Path) -> None:
         raise DataError('unsupported JSON numeric value or nesting') from None
     if not isinstance(value, (dict, list)):
         raise DataError('root must be an object or array')
+    if path.name == 'apex-targets.json' and isinstance(value, dict):
+        check_account_independence(value)
+
+
+# Owner rule 2026-11-30 (Apex rules v2.8.3): Apex ••0741 and Agentic ••3900 are independent strategies.
+# A holding, cap or target in one account never vetoes, scores, caps or sizes a name in the other's
+# research; combined exposure is information only. Cross-account wash-sale safeguards stay (they are
+# tax rules, not eligibility rules, and never appear as a research rejection). Files written under an
+# older rules version keep their history and are not re-judged.
+INDEPENDENCE_FROM = (2, 8, 3)
+REJECTION_LISTS = ('vetoed', 'dropped', 'removed', 'blockedByCap', 'blockedByTheme')
+_ACCOUNT = re.compile(r'3900|agentic', re.I)
+_CROSS = re.compile(r'\bheld\b|\bhold(s|ing)?\b|\bown(s|ed)?\b|combined|duplicate', re.I)
+
+
+def rules_version(value: Any) -> tuple[int, ...] | None:
+    m = re.fullmatch(r'v?(\d+(?:\.\d+)*)', str(value or '').strip())
+    return tuple(int(x) for x in m.group(1).split('.')) if m else None
+
+
+def check_account_independence(doc: dict[str, Any]) -> None:
+    version = rules_version(doc.get('rulesVersion'))
+    if version is None or version < INDEPENDENCE_FROM:
+        return
+    for name in REJECTION_LISTS:
+        rows = doc.get(name)
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            text = ' '.join(str(row.get(k) or '') for k in ('why', 'reason', 'gate', 'source'))
+            if _ACCOUNT.search(text) and _CROSS.search(text):
+                raise DataError(f'apex-targets: a {name} entry rejects a name because of the other account '
+                                '(cross-account rule removed in rules v2.8.3)')
 
 
 def discover_json(root: Path) -> set[str]:

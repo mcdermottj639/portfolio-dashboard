@@ -16,6 +16,7 @@ model. The separate agentic model and brokerage execution are outside this chang
 | Mechanical +25%/+50% profit milestone | Review only until execution-backed milestone state is available. Position quantity alone cannot establish whether a trim already filled |
 | Owner-managed core | No automated sell, trim or add proposal |
 | Theme cap (v224, rules v2.8) | Tech (themes-v1: AI compute, AI and software, cyber, TSLA, AXON) may be at most 40% of the stock outside the core after the buy. At or over the cap: no tech buy or add; non-tech buys allowed; tech buys sized down to the room. Never a sell, never more leverage. The 45%-of-equity AI-compute cap stays a separate control. v226: a scan label never downgrades a built-in tech name, tech cluster labels normalize to tech, and an unclassified name counts as tech until classified |
+| Account independence (rules v2.8.3, Jack Nov 30 2026) | Apex research never skips, scores down, caps or sizes a name because Agentic ••••3900 holds or targets it (the old "held ≥ $250 in ••••3900" skip and the 30% combined per-name cap are removed). Combined exposure across the two accounts is shown as information only. Cross-account wash-sale safeguards are unchanged. `scripts/validate-data.py` rejects a v2.8.3+ targets file that cites ••••3900 as a rejection reason |
 
 Quote freshness remains separate from research freshness. The existing 75-minute
 quote rule labels older prices as estimates. Every proposed order still requires
