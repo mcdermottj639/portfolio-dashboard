@@ -9,9 +9,9 @@ const SCOPED=['plan','accounts','holdings','performance','heatmap','risk','incom
 // v244: apexpaper (Apex v2.9 paper research) is Apex-only: it pins the self-directed account whatever pf_acct was.
 const PINNED={apexpaper:'main'};
 export const accountAfter=(route,acct)=>PINNED[route]||acct;
-const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',options:'more',decisions:'more',activity:'more'};
+const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',options:'research',decisions:'more',activity:'more'};
 export const expectedArea=(route,acct)=>SCOPED.includes(route)?(acct==='agentic'?'agentic':'apex'):STATIC[route];
-const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze'],more:['Options','Decision evidence','Activity','Classic view']};
+const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze','Options'],more:['Decision evidence','Activity','Classic view']};
 // Section routes with no chip: the card they scroll to, and its rail-chip text.
 const RAIL={performance:'Performance',heatmap:'Heatmap',risk:'Risk',income:'Income',technicals:'Technical',fundamentals:'Fundamentals',flow:'Flow',log:'Rebalance Log'};
 // apexpaper is new in v244 and has no v236 baseline: its entry (2) is only the budget that admits the three taps it takes in v242 (Apex, Overview, the "v2.9 Paper research" row).
@@ -106,7 +106,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
   {
     const PATH=(r,a)=>{const ag=a==='agentic',A=ag?'agentic':'apex',sel=ag?['SELECT']:[];
       const m={today:[],plan:[area(A)],accounts:[area(A),chip('accounts')],holdings:[area(A),chip('holdings')],
-        options:[area('more')],markets:[area('research')],screens:[area('research'),chip('screens')],analyze:[area('research'),chip('analyze')],
+        options:[area('research'),chip('options')],markets:[area('research')],screens:[area('research'),chip('screens')],analyze:[area('research'),chip('analyze')],
         apexpaper:[area('apex'),chip('accounts'),'.ws-row[data-ex-route="apexpaper"]'],smartmoney:[area('research'),chip('smartmoney')],predictions:[area('research'),chip('predictions')],
         decisions:[area('more'),chip('decisions'),...sel],activity:[area('more'),chip('activity'),...sel]};
       for(const k of Object.keys(RAIL))m[k]=[area(A),chip('accounts')];return m[r];};
@@ -160,12 +160,12 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     // The old Signals memory maps into Research; an old Research value that no longer belongs there is ignored.
     let {ctx,p}=await open({seed:{pf_area_research:'plan',pf_signals_last:'predictions',pf_area_portfolio:'options',pf_area_signals:'predictions',pf_area_activity:'log'}});
     await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'analyze','v269: an old Predict memory lands Research on Analyze (the page is cut)');
-    await p.locator(area('more')).click();await settle(p);assert.equal((await st(p)).route,'options','More opens Options when nothing new is stored');
+    await p.locator(area('more')).click();await settle(p);assert.equal((await st(p)).route,'decisions','More opens Decision evidence when nothing new is stored (v279: Options moved to Research)');
     await p.locator(area('apex')).click();await settle(p);assert.equal((await st(p)).route,'plan','Apex opens the plan; old pf_area_portfolio is not an Apex route memory');await ctx.close();
     ({ctx,p}=await open({seed:{pf_area_research:'analyze',pf_signals_last:'predictions'}}));
     await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'analyze','a valid Research memory wins over the Signals memory');await ctx.close();
     ({ctx,p}=await open({seed:{pf_area_apex:'predictions',pf_area_agentic:'options',pf_area_more:'plan',pf_area_research:'constructor'}}));
-    for(const [a,want] of [['apex','plan'],['agentic','plan'],['more','options'],['research','markets']]){await p.locator(area(a)).click();await settle(p);assert.equal((await st(p)).route,want,`garbage memory for ${a} falls back to ${want}`);}
+    for(const [a,want] of [['apex','plan'],['agentic','plan'],['more','decisions'],['research','markets']]){await p.locator(area(a)).click();await settle(p);assert.equal((await st(p)).route,want,`garbage memory for ${a} falls back to ${want}`);}
     await ctx.close();
     // Last-used memory per area, per account side.
     ({ctx,p}=await open());
@@ -235,7 +235,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     await p.locator('#ex-account').selectOption('main');await settle(p);
     assert.deepEqual(await areas(p),['more'],'flipping the account on Decision evidence stays in More');assert.match(await p.locator('#ex-context').innerText(),/^Lab · Self-directed · Decision evidence/);
     assert.equal(await p.locator(chip('log')).count(),0,'v278: no Rebalance log chip in More (it lives on each account Overview)');
-    await p.locator(chip('options')).click();await settle(p);assert.match(await p.locator('#ex-context').innerText(),/^Options · self-directed source/);
+    await p.locator(area('research')).click();await p.locator(chip('options')).click();await settle(p);assert.deepEqual(await areas(p),['research'],'v279: Options is in Research');assert.match(await p.locator('#ex-context').innerText(),/^Options · self-directed source/);
     await ctx.close();
   }
   // v253 Research tab (Apex / Agentic rows): the account's OWN research page (route acctresearch, the plan page's research cards).
@@ -301,7 +301,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     const {ctx,p}=await open({seed:{pf_acct:acct,pf_experience_route:'markets'}});const A=acct==='main'?'apex':'agentic';
     await p.evaluate(()=>switchTab('portfolio'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['accounts',A],'switchTab(portfolio) opens the selected account');
     await p.evaluate(()=>switchTab('picks'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['plan',A],'switchTab(picks)');
-    await p.evaluate(()=>switchTab('options'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['options','more'],'switchTab(options)');
+    await p.evaluate(()=>switchTab('options'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['options','research'],'switchTab(options)');
     await p.evaluate(()=>switchTab('smartmoney'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['analyze','research']);
     await p.evaluate(()=>switchTab('predictions'));await settle(p);assert.deepEqual([(await st(p)).route,...(await areas(p))],['analyze','research']);
     await p.evaluate(()=>{const c=document.querySelector((window.PFExperience.account==='agentic'?'#agentic-app':'#app')+' .card[data-sec="allocation"]');return __pfGoCard(__navTitleOf(c),'portfolio');});

@@ -50,19 +50,20 @@
     markets: {area:'research', label:'Markets', tab:'markets'},
     screens: {area:'research', label:'Screens', tab:'screens'},
     analyze: {area:'research', label:'Analyze', tab:'analyze'},
+    // v279 (Jack, Dec 1 2026: "Put options inside research tab too", then chose the bottom Research area and "Move it out of More").
+    options: {area:'research', label:'Options', tab:'options'},
     // lab14 (Jack, Nov 25: "the prediction market stuff can all be removed"; drop the Smart $ page): both pages are cut.
     // The route keys stay so a saved route or an old link still resolves; navigate() sends them to Analyze.
     smartmoney: {area:'research', hidden:true, label:'Smart $', tab:'smartmoney'},
     predictions: {area:'research', hidden:true, label:'Predict', tab:'predictions'},
-    // More = Options + Lab (Decision evidence) + Activity. v278 (Jack, Dec 1 2026: "Why are rebalance logs in the more part. They should
+    // More = Lab (Decision evidence) + Activity (v279: Options moved to Research). v278 (Jack, Dec 1 2026: "Why are rebalance logs in the more part. They should
     // just be in overview for apex and agentic page"): the Rebalance log is no longer a More chip. Its card already sits on each account's
     // Overview; the `log` route stays (deep links, Decision evidence's "Open this account's Rebalance Log") and now opens that Overview,
     // account-scoped, scrolled to the card.
-    options: {area:'more', label:'Options', tab:'options'},
     decisions: {area:'more', lab:true, label:'Decision evidence', custom:'decisions'},
     activity: {area:'more', label:'Activity', custom:'activity'}
   };
-  const defaults = {today:'today',apex:'plan',agentic:'plan',research:'markets',more:'options'};
+  const defaults = {today:'today',apex:'plan',agentic:'plan',research:'markets',more:'decisions'};
   const accountArea = {main:'apex',agentic:'agentic'};
   // The area a route lives in, for a given account. Only `scoped` routes depend on the account.
   const known = key => typeof key==='string'&&Object.prototype.hasOwnProperty.call(routes,key);
