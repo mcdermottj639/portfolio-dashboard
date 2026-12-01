@@ -195,13 +195,13 @@ ok('v210 screened-out fold: shared reasons become chips, R/R misses keep the fig
     { sym: 'NVDA', why: 'price below SMA200' }, { sym: 'GOOGL', why: 'price below SMA200' }, { sym: 'TSLA', why: 'price below SMA200' },
     { sym: 'REGN', why: 'R/R at entry 1.16 < 1.5 (limit $919.01 → target $991.73, stop $856.28 2xATR)' },
     { sym: 'AMZN', why: 'R/R at entry 0.47 < 1.5 (limit $268.47 → target $275.34, stop $253.96 SMA50)' },
-    { sym: 'PANW', why: '3-mo RS vs SPY not in top 40% (−11.5pp)' }, { sym: 'META', why: 'held ≥$250 in ••3900' }, { sym: 'XYZ' }];
+    { sym: 'PANW', why: '3-mo RS vs SPY not in top 40% (−11.5pp)' }, { sym: 'META', why: 'earnings in 2 trading days' }, { sym: 'XYZ' }];
   A.render(el, A.state(nov5), [], {}, { rows: [{ sym: 'VRT', score: 7.8, px: 150, why: 'x', rr: 2.4 }], vetoed });
   const h = el.innerHTML;
   assert.ok(/8 screened out/.test(h) && /3 below 200-day/.test(h) && /2 R\/R under 1\.5/.test(h) && /3 other/.test(h), 'summary counts');
   vetoed.forEach((v) => assert.ok(h.includes('>' + v.sym + '<') || h.includes('>' + v.sym + ' <b>'), v.sym + ' still listed'));
   assert.ok(/REGN <b>1\.16<\/b>/.test(h) && /limit \$919\.01 → target \$991\.73, stop \$856\.28 2xATR/.test(h), 'R/R figure + levels kept');
-  assert.ok(/<b>PANW<\/b> — 3-mo RS vs SPY not in top 40%/.test(h) && /held ≥\$250/.test(h), 'one-off reasons kept verbatim');
+  assert.ok(/<b>PANW<\/b> — 3-mo RS vs SPY not in top 40%/.test(h) && /earnings in 2 trading days/.test(h), 'one-off reasons kept verbatim');
   assert.ok(!/News veto:/.test(h) && !/undefined|NaN/.test(h));
   A.render(el, A.state(nov5), [], {}, { rows: [{ sym: 'VRT', score: 7.8, px: 150, why: 'x', rr: 2.4 }], vetoed: [] });
   assert.ok(!/screened out/.test(el.innerHTML), 'empty list renders nothing');

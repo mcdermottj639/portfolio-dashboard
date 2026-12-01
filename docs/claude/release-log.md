@@ -7,6 +7,13 @@
 
 
 
+## Rules — 2026-11-30 · Apex v2.8.3: Apex and Agentic research are independent (no app change)
+- Owner (Nov 30, 9:36 PM ET): "Apex and Agentic should operate as independent investment strategies" — the Nov 30 7:13 AM scan vetoed META and AAPL as "held ≥ $250 in ••3900".
+- Removed from both Apex scan prompts (Mon + Tue–Fri): the ••3900 duplicate-skip and the 30% per-name cap combined with ••3900; combined exposure is information only. Wash-sale checks unchanged. Version bump makes the next run re-research once.
+- Guard: `scripts/validate-data.py` rejects a v2.8.3+ apex-targets file whose vetoed/dropped/removed/blocked rows cite the other account; `producer/account-independence.test.mjs` (paper engine + agentic research read nothing from the other account); fixture in `apex.test.mjs` updated.
+- Audit: v2.9 paper engine, agentic research workflow, finalize-target, executor — no cross-account eligibility rule found (executor keeps its cross-account wash check by design).
+- NOT verified: the next live scan's output (first run with v2.8.3: Tue Dec 1, 7:12 AM ET).
+
 ## Producer — 2026-11-30 · Daily Picks screen = one preview_scan (same 68 names), compact fallback files (no app change)
 - Owner (Nov 30, ~5:30 PM ET): build option A; the 4:35 PM run skipped the catch-up because the planner listed ~25 large broker replies to retype (Jack's screen recording of the run report).
 - Owner choice: one read-only `preview_scan` over the same 68 names, cap > $10B, daily RSI(14) < 45 with **regular-hours** RSI (pre-market run = last completed session; an intraday catch-up sees today's move). Checked live: 21 rows, ~6 KB, the run_scan shape picks-build already reads.
