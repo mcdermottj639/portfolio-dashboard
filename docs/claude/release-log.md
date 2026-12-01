@@ -7,6 +7,11 @@
 
 
 
+## v280 — 2026-12-01 · Bottom tab bar sits lower on the phone
+- Owner (Dec 1, 1:57 PM ET, phone screenshot): "Bottom tab bar seems raised too far no?" — ~43pt of empty space under the labels.
+- `ui/experience.css`: phone tab bar bottom padding `env(safe-area-inset-bottom) + 8px` → `max(8px, env(safe-area-inset-bottom) - 14px)` (about 22pt lower on a home-indicator iPhone). Duo rail layouts unchanged.
+- Markers v280 / pf-v280. Not verified: a physical iPhone (browsers report no safe-area inset, so test renders are unchanged).
+
 ## v279 — 2026-12-01 · Options moves from More to the Research area
 - Owner (Dec 1, 12:52 PM ET): "Put options inside research tab too"; chose the bottom Research area and "Move it out of More".
 - `ui/experience.js`: `options` route area research (chips Markets · Screens · Analyze · Options); More = Decision evidence · Activity and now opens Decision evidence.
