@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=276"></script>
-<script src="ui/experience-model.js?v=276"></script>
+<script src="ui/theme.js?v=277"></script>
+<script src="ui/experience-model.js?v=277"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -760,14 +760,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=276">
-<link rel="stylesheet" href="ui/journey.css?v=276">
-<link rel="stylesheet" href="ui/apex-paper.css?v=276">
-<link rel="stylesheet" href="ui/ticker.css?v=276">
-<link rel="stylesheet" href="ui/today.css?v=276">
-<link rel="stylesheet" href="ui/book.css?v=276">
-<link rel="stylesheet" href="ui/duo.css?v=276">
-<link rel="stylesheet" href="ui/living.css?v=276">
+<link rel="stylesheet" href="ui/experience.css?v=277">
+<link rel="stylesheet" href="ui/journey.css?v=277">
+<link rel="stylesheet" href="ui/apex-paper.css?v=277">
+<link rel="stylesheet" href="ui/ticker.css?v=277">
+<link rel="stylesheet" href="ui/today.css?v=277">
+<link rel="stylesheet" href="ui/book.css?v=277">
+<link rel="stylesheet" href="ui/duo.css?v=277">
+<link rel="stylesheet" href="ui/living.css?v=277">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -835,10 +835,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=276"></script>
-<script src="ui/apex.js?v=276"></script>
-<script src="ui/business.js?v=276"></script>
-<script src="ui/apex-paper.js?v=276"></script>
+<script src="ui/sd-rules.js?v=277"></script>
+<script src="ui/apex.js?v=277"></script>
+<script src="ui/business.js?v=277"></script>
+<script src="ui/apex-paper.js?v=277"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -959,7 +959,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v276'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v277'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -8539,7 +8539,7 @@ function renderPicksTable(){
       +'<td><span class="sym">'+c.ticker+'</span>'+ownBadge(c.ticker)+'<div style="font-size:10.5px;color:#9ca3af">'+c.company+'</div></td>'
       +'<td class="tc"><span class="score-pill2" style="background:'+sbg+';color:'+sfg+'">'+c.composite.toFixed(2)+'</span></td>'
       +'<td style="color:#9ca3af;font-size:12px">'+c.rank+'</td>'
-      +'<td class="tr" id="picks-price-'+c.ticker+'"><strong>$'+c.price.toFixed(2)+'</strong><div style="font-size:10px;color:#9ca3af">scan price</div></td>'
+      +'<td class="tr" id="picks-price-'+c.ticker+'">'+(c.price>0?'<strong>$'+c.price.toFixed(2)+'</strong><div style="font-size:10px;color:#9ca3af">scan price</div>':'<strong>—</strong>')+'</td>'
       +'<td class="tr"><span style="font-weight:700;color:'+rsiColor(rsi)+'">'+fmt(rsi,0)+'</span>'+(rsiLive?'<div style="font-size:9px;color:#10b981">live</div>':'')+'</td>'
       +'<td class="tc" style="font-weight:600">'+c.tech+'</td>'
       +'<td class="tr">'+c.fwdPE+' '+fundTag+'</td>'
@@ -8551,16 +8551,17 @@ function renderPicksTable(){
     +'</tr>';
   }
   h+='</tbody></table>';
-  h+='<div class="fund-note">Composite = Tech / RSI + 52wk-range position (33%) · Fundamentals / rev-growth + Fwd P/E (28%) · R/R from entry/target/stop (19%) · <b>Social</b> — retail buzz: mention rank + velocity, crowding-capped (20%). Social is neutral (5) for names with no retail chatter (shown grey); <b>ᵛ</b> = value-only fundamentals (AV growth data unavailable). Live price &amp; RSI refresh on load; other columns are from the '+ANALYSIS_DATE+' scan. ✓ OWN = you already hold it.</div>';
+  h+='<div class="fund-note">Composite = Tech / RSI + 52wk-range position (33%) · Fundamentals / rev-growth + Fwd P/E (28%) · R/R from entry/target/stop (19%) · <b>Social</b> — retail buzz: mention rank + velocity, crowding-capped (20%). Social is neutral (5) for names with no retail chatter (shown grey); <b>ᵛ</b> = value-only fundamentals (AV growth data unavailable). Live price &amp; RSI come from the quotes and daily bars fetched by the run that built this snapshot; a name that run did not quote shows its scan price (no old quote is called live); other columns are from the '+ANALYSIS_DATE+' scan. ✓ OWN = you already hold it.</div>';
   el.innerHTML=h;
+  updatePicksPrices();   // v277: a re-render (sort, filter, RSI landing) used to drop the live prices back to scan
 }
 
 function updatePicksPrices(){
   for(const c of PICK_CANDIDATES){
     const cell=document.getElementById('picks-price-'+c.ticker); if(!cell)continue;
     const lp=_picksLive[c.ticker]&&_picksLive[c.ticker].price; if(!lp)continue;
-    const chg=((lp-c.price)/c.price*100);
-    cell.innerHTML='<strong>$'+fmt(lp)+'</strong><div style="font-size:10px" class="'+(lp>=c.price?'pos':'neg')+'">'+(chg>=0?'+':'')+fmt(chg,1)+'% vs scan</div>';
+    const chg=c.price>0?((lp-c.price)/c.price*100):null;
+    cell.innerHTML='<strong>$'+fmt(lp)+'</strong><div style="font-size:10px" class="'+(chg==null?'':(lp>=c.price?'pos':'neg'))+'">'+(chg==null?'live':(chg>=0?'+':'')+fmt(chg,1)+'% vs scan')+'</div>';
   }
 }
 
@@ -8792,19 +8793,48 @@ function renderPicksTrack(){
   el.innerHTML=metrics+sub+strip+detail;
 }
 
+/* ─── Daily Picks: only a quote from THIS snapshot is "live" (v277, 2026-12-01) ───
+   The page prices picks from the quotes recorded in the snapshot, and the producer carries a quote
+   forward when a run does not fetch it. After #320 a name new to the list kept an old quote, shown as
+   its "Live price" (Dec 1 9:25 AM: MS $184.30 vs $173.70 pre-market). A quote counts as live only when
+   it was fetched by the run that built this snapshot (`_fetchedAt` === generatedAt); snapshots built
+   before that stamp fall back to the broker's own updated_at (within 18 h of the snapshot). Anything
+   else shows the scan price. The table, the cards' entry-zone line, Analyze and the RSI share this. */
+function pickQuoteFresh(sym){
+  const d=window.__DATA||{}; const q=d.quotes&&d.quotes[sym]; if(!q||typeof q!=='object')return false;
+  const gen=d.generatedAt||'';
+  if(q._fetchedAt) return !!gen&&q._fetchedAt===gen;
+  const u=Date.parse(q.updated_at||''), g=Date.parse(gen);
+  return u>0&&g>0&&g-u<=18*3600e3&&u-g<=3600e3;
+}
+function pickFreshLive(map){ const out={}; for(const s of Object.keys(map||{})) if(pickQuoteFresh(s)) out[s]=map[s]; return out; }
+/* RSI from daily bars, only when the series is current: its newest real bar must reach SPY's newest bar in
+   the snapshot (else the newest among these series), and a bar spliced from a stale quote is dropped. */
+function pickFreshRSI(hist, syms){
+  const out={}; const real=ser=>(ser||[]).filter(b=>!b.live);
+  let ref=''; try{ const spy=((window.__DATA||{}).hist||{}).day; const sb=spy&&spy.SPY; if(Array.isArray(sb)&&sb.length) ref=String(sb[sb.length-1].begins_at||sb[sb.length-1].t||'').slice(0,10); }catch(e){}
+  if(!ref) for(const s of syms){ const r=real(hist[s]); if(r.length&&r[r.length-1].t>ref) ref=r[r.length-1].t; }
+  for(const s of syms){
+    const ser=hist[s]; if(!Array.isArray(ser)||!ser.length)continue;
+    const r=real(ser); if(!r.length||!ref||r[r.length-1].t<ref)continue;
+    const bars=pickQuoteFresh(s)?ser:r;
+    Object.assign(out, rsiFromHist({[s]:bars},[s]));
+  }
+  return out;
+}
 async function fetchPicksLive(){
   if(_picksLiveStarted)return; _picksLiveStarted=true;
   const histSyms=[...new Set((PICK_HISTORY||[]).flatMap(h=>(h.picks||[]).map(p=>p.ticker)))];
   const allSyms=[...new Set([...PICK_CANDIDATES.map(c=>c.ticker),...histSyms])];
   try{
     const r=await window.cowork.callMcpTool(RH+'get_equity_quotes',{symbols:allSyms});
-    _picksLive=buildQMap(parse(r));
+    _picksLive=pickFreshLive(buildQMap(parse(r)));
   }catch(e){}
   updatePicksPrices(); renderPicksCards(); renderPicksTrack();
   try{
     const hist=await fetchHist(allSyms);
     _picksHistBars=hist;
-    Object.assign(_picksRSI, rsiFromHist(hist, PICK_CANDIDATES.map(c=>c.ticker)));
+    Object.assign(_picksRSI, pickFreshRSI(hist, PICK_CANDIDATES.map(c=>c.ticker)));
   }catch(e){}
   renderPicksTable(); renderPicksCards(); renderPicksTrack();
   // Picks levels/track-record feed the Action Plan's redeploy — repaint it now that live data landed.
@@ -9173,15 +9203,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=276"></script>
-<script src="ui/today.js?v=276"></script>
-<script src="ui/experience.js?v=276"></script>
-<script src="ui/ticker.js?v=276"></script>
-<script src="ui/duo.js?v=276"></script>
-<script src="ui/compact.js?v=276"></script>
-<script src="ui/journey.js?v=276"></script>
-<script src="ui/book.js?v=276"></script>
-<script src="ui/living.js?v=276"></script>
+<script src="ui/today-model.js?v=277"></script>
+<script src="ui/today.js?v=277"></script>
+<script src="ui/experience.js?v=277"></script>
+<script src="ui/ticker.js?v=277"></script>
+<script src="ui/duo.js?v=277"></script>
+<script src="ui/compact.js?v=277"></script>
+<script src="ui/journey.js?v=277"></script>
+<script src="ui/book.js?v=277"></script>
+<script src="ui/living.js?v=277"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9527,7 +9557,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=276">
-<script src="ui/cleanup.js?v=276"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=277">
+<script src="ui/cleanup.js?v=277"></script>
 </body>
 </html>

@@ -362,6 +362,10 @@ try {
   eq('…and the run is marked partial', out.refreshInputs.status, 'partial');
   eq('fresh quote wins', out.quotes.AAA.last_trade_price, '108');
   eq('missing quote carries forward (no $0)', out.quotes.BBB.last_trade_price, '55');
+  // v277: a quote fetched by this run carries the run stamp; a carried one never does, so the
+  // dashboard can tell a live price from a days-old one (Daily Picks, Dec 1 2026).
+  eq('fresh quote stamped with this run', out.quotes.AAA._fetchedAt, out.generatedAt);
+  eq('carried quote keeps no current-run stamp', out.quotes.BBB._fetchedAt === out.generatedAt, false);
   eq('no-picks run still publishes (log guard)', stdout.includes('no picks'), true);
   eq('social sidecar reused (no live fetch)', stdout.includes('reused picks-build fetch'), true);
   eq('social shaped from sidecar', out.social.tickers.AAA.tracked, true);

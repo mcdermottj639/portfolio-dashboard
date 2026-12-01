@@ -2,7 +2,7 @@
    Every case here maps to a defect the shipped card actually had on the live 2026-09-08 snapshot. */
 import assert from 'node:assert/strict';
 import {
-  closeSeries, pickEpisodes, gradeEpisode, gradeAll, gradeStats, gradingUniverse,
+  closeSeries, pickEpisodes, gradeEpisode, gradeAll, gradeStats, gradingUniverse, pickQuoteUniverse,
   gradingStarts, quoteCloseBars, addQuoteCloses, GRADE_START_SLACK_DAYS,
   EPISODE_GAP_DAYS, GRADE_HORIZON_DAYS, BAR_REACH_DAYS,
 } from './pickgrade.mjs';
@@ -262,6 +262,12 @@ t('v204 addQuoteCloses: extends only a CONTIGUOUS series, never over a hole, and
   assert.deepEqual(closeSeries(day.NFLX).map((b) => b.t), ['2026-11-03', '2026-11-06']);
   assert.deepEqual(closeSeries(day.GAP).map((b) => b.t), ['2026-10-20'], 'a gapped series waits for the pick backfill');
   assert.equal(day.CMCSA, undefined, 'no series is created from a single quote');
+});
+
+t('v277: the every-run quote list covers the CURRENT candidates and picks, not only graded names', () => {
+  const u = pickQuoteUniverse({ candidates: [{ ticker: 'ms' }, { ticker: 'GS' }, { ticker: 'BAC' }], picks: [{ ticker: 'GS' }, { ticker: 'CRM' }], history: [] }, { asOf: '2026-12-01' });
+  assert.deepEqual(u, ['MS', 'GS', 'BAC', 'CRM'], 'upper-cased, de-duplicated, candidates first');
+  assert.deepEqual(pickQuoteUniverse(null, { asOf: '2026-12-01' }), [], 'no snapshot → empty list');
 });
 
 console.log(`pickgrade.test.mjs — ${n} assertions groups passed ✅`);

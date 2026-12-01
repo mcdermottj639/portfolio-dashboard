@@ -9,7 +9,7 @@
 // fundamentals for the ≤12 finalists (compact rows accepted). The small-batch planner is the fallback.
 export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and Write the reply as-is to producer/raw/scan.json (about 6 KB). ' +
   '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund.json (compact rows with only the fields it lists are fine). ' +
-  'Then `node producer/picks-build.mjs`. Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each batch as a compact picks-screen-compact-N.json file, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
+  'Then `node producer/picks-build.mjs`; it prints ONE get_equity_quotes call for the new candidates: make it and Write the reply as-is to producer/raw/quotes-picks.json (without it the Screens page shows those names at their scan price, not live). Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each batch as a compact picks-screen-compact-N.json file, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
 export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks on THIS run whenever you can. ' +
   PICKS_STEPS + ' Then options-plan and run.mjs. ' +
   'PUBLISHING COMES FIRST: never end a run without running run.mjs because Picks, historicals, fundamentals, options or Alpha Vantage are unfinished. ' +
@@ -30,7 +30,7 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // says a FETCH_LIGHT run skips "the picks rebuild", so the directive now says in words that it replaces
 // that line for this run, and that these calls are the work, not an extra to drop for speed.
 export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
-  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 3 small broker calls), not an optional extra. ' +
+  'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 4 small broker calls), not an optional extra. ' +
   'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs. ' + PICKS_STEPS + ' ' +
   'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or a result spills, and then say which call. ' +
   'PUBLISHING COMES FIRST: run.mjs always runs; a failed or unfinished catch-up never blocks it. Name the outcome in the report.';

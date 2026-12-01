@@ -145,6 +145,12 @@ for (const f of filesMatching(/^quotes.*\.json$/)) {
     if (sym) quotes[sym] = q;
   }
 }
+// Freshness stamp (2026-12-01): every quote fetched THIS run carries `_fetchedAt` = this run's
+// generatedAt; a carried-forward quote keeps the stamp of the run that fetched it (or none, if it
+// predates the stamp). The dashboard labels a price "live" only when its stamp equals the snapshot's
+// generatedAt, so a quote carried forward for days is never shown as a live price (Daily Picks, Dec 1).
+const RUN_AT = new Date().toISOString();
+for (const q of Object.values(quotes)) if (q && typeof q === 'object') q._fetchedAt = RUN_AT;
 // Carry forward prior quotes for any symbol missing from this run's fetch (same policy as hist/
 // recorded): a transiently unquotable name keeps its last known price instead of dropping to $0
 // in the positions table and the agentic re-pricer. Freshly-fetched quotes always win.
@@ -354,7 +360,7 @@ if (prior && prior.recorded) {
 const data = {
   refreshInputs: { ...refreshInputStatus, checkedAt: new Date().toISOString() },
   schemaVersion: 1,
-  generatedAt: new Date().toISOString(),
+  generatedAt: RUN_AT,
   generatedAtLabel: label,
   recorded: recordedOut, quotes, hist,
   // Mega-cap leaders bench for the Agentic Portfolio card's target. The consumer reads the bench +
