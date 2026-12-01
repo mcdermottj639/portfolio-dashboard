@@ -57,7 +57,8 @@ assert.equal(require('../ui/journey.js').pageRoute('#view=scenario'),null,'v255:
 for(const id of routeIds)assert.match(require('../ui/journey.js').pageRoute('#view='+id)||'',new RegExp('^'+id+'$'),'journey admits #view='+id);
 for(const route of ['plan','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow'])assert.match(experience,new RegExp('    '+route+": \\{area:'apex', scoped:true"),route+' is account-scoped');
 for(const route of ['markets','screens','analyze','smartmoney','predictions'])assert.match(experience,new RegExp('    '+route+": \\{area:'research'"),route+' is in Research');
-for(const route of ['options','decisions','log','activity'])assert.match(experience,new RegExp('    '+route+": \\{area:'more'"),route+' is in More');
+for(const route of ['options','decisions','activity'])assert.match(experience,new RegExp('    '+route+": \\{area:'more'"),route+' is in More');
+assert.match(experience,/    log: \{area:'apex', scoped:true, hidden:true, label:'Rebalance log', tab:'portfolio', section:'rebalance-log'\}/,'v278: the Rebalance log is an account Overview section, not a More chip');
 assert.match(experience,/areaOf = \(key, acct\)/);assert.match(experience,/accountArea = \{main:'apex',agentic:'agentic'\}/);
 assert.match(experience,/area==='apex'\?'main':area==='agentic'\?'agentic':undefined/,'Apex always selects the self-directed account, Agentic the agentic one');
 const version=html.match(/APP_VERSION='v(\d+)'/)[1];

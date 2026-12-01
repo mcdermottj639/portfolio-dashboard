@@ -7,6 +7,12 @@
 
 
 
+## v278 — 2026-12-01 · Rebalance Log lives on each account's Overview, not More
+- Owner (Dec 1, 12:20 PM ET): "Why are rebalance logs in the more part. They should just be in overview for apex and agentic page".
+- `ui/experience.js`: the `log` route is now an account-scoped Overview section (area apex/agentic, hidden chip, section `rebalance-log`); the More chip is gone. Deep links (Decision evidence, saved `#view=log`) open that account's Overview scrolled to the card.
+- Tests: `tests/experience.test.cjs`, `tests/nav-b-checks.mjs` (log in SCOPED/RAIL; More chips Options · Decision evidence · Activity), version markers v278 / pf-v278.
+- Checked (self-review, synthetic data, Chromium): both accounts at 390×844 and 960×676 land on Overview with the card on screen, no sideways scroll, no page error. Not verified: a physical iPhone Duo.
+
 ## v277 — 2026-12-01 · Daily Picks "Live price" reads only this run's quotes
 - Owner (Dec 1, ~9:30 AM ET): picks rebuilt 10/3 but Screens showed MS $184.30, GS $906.38, CRM $216.07, ADBE $239.79, PM $197.67 vs pre-market 173.70 / 841.89 / 192.25 / 226.46 / 182.56 (BAC right). Cause: since #320 the screen is one preview_scan (no quotes saved), so new names kept carried-forward quotes.
 - Producer: `pickgrade.mjs --symbols` now lists current candidates + picks + grading universe (EVERY-RUN quotes); `picks-build.mjs` prints one `get_equity_quotes` for the NEW list → `raw/quotes-picks.json` (PICKS_STEPS says so); `build-data.mjs` stamps each quote fetched this run `_fetchedAt` = generatedAt.

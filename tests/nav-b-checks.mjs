@@ -5,15 +5,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 export const ROUTES=['today','accounts','holdings','performance','heatmap','risk','income','options','plan','markets','screens','analyze','technicals','fundamentals','flow','decisions','activity','log','apexpaper']; /* v269: Smart $ and Predict pages are cut (Jack, Nov 25); an old link to either opens Analyze */
-const SCOPED=['plan','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow'];
+const SCOPED=['plan','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow','log']; /* v278: log is an Overview section (Jack, Dec 1 2026) */
 // v244: apexpaper (Apex v2.9 paper research) is Apex-only: it pins the self-directed account whatever pf_acct was.
 const PINNED={apexpaper:'main'};
 export const accountAfter=(route,acct)=>PINNED[route]||acct;
-const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',options:'more',decisions:'more',log:'more',activity:'more'};
+const STATIC={apexpaper:'apex',today:'today',markets:'research',screens:'research',analyze:'research',options:'more',decisions:'more',activity:'more'};
 export const expectedArea=(route,acct)=>SCOPED.includes(route)?(acct==='agentic'?'agentic':'apex'):STATIC[route];
-const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze'],more:['Options','Decision evidence','Rebalance log','Activity','Classic view']};
+const CHIPS={today:['Daily brief'],apex:['Overview','Positions','Research','Actions'],agentic:['Overview','Positions','Research','Actions'],research:['Markets','Screens','Analyze'],more:['Options','Decision evidence','Activity','Classic view']};
 // Section routes with no chip: the card they scroll to, and its rail-chip text.
-const RAIL={performance:'Performance',heatmap:'Heatmap',risk:'Risk',income:'Income',technicals:'Technical',fundamentals:'Fundamentals',flow:'Flow'};
+const RAIL={performance:'Performance',heatmap:'Heatmap',risk:'Risk',income:'Income',technicals:'Technical',fundamentals:'Fundamentals',flow:'Flow',log:'Rebalance Log'};
 // apexpaper is new in v244 and has no v236 baseline: its entry (2) is only the budget that admits the three taps it takes in v242 (Apex, Overview, the "v2.9 Paper research" row).
 // Taps from a fresh load (Today, self-directed) on v236 (measured with the same paths on the v236 shell, audit/nav/old.json).
 const OLD_TAPS={main:{today:0,plan:1,accounts:1,holdings:2,performance:2,heatmap:2,risk:2,income:2,technicals:2,fundamentals:2,flow:2,markets:2,screens:2,analyze:2,smartmoney:1,predictions:2,options:2,decisions:2,log:2,activity:1,apexpaper:2},
@@ -108,7 +108,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
       const m={today:[],plan:[area(A)],accounts:[area(A),chip('accounts')],holdings:[area(A),chip('holdings')],
         options:[area('more')],markets:[area('research')],screens:[area('research'),chip('screens')],analyze:[area('research'),chip('analyze')],
         apexpaper:[area('apex'),chip('accounts'),'.ws-row[data-ex-route="apexpaper"]'],smartmoney:[area('research'),chip('smartmoney')],predictions:[area('research'),chip('predictions')],
-        decisions:[area('more'),chip('decisions'),...sel],log:[area('more'),chip('log'),...(ag?['#acct-tg-agentic']:[])],activity:[area('more'),chip('activity'),...sel]};
+        decisions:[area('more'),chip('decisions'),...sel],activity:[area('more'),chip('activity'),...sel]};
       for(const k of Object.keys(RAIL))m[k]=[area(A),chip('accounts')];return m[r];};
     for(const acct of ['main','agentic'])for(const route of ROUTES){
       if(acct==='agentic'&&!(route in OLD_TAPS.agentic))continue;
@@ -120,7 +120,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
       assert.ok(path.length<=OLD_TAPS[acct][route]+1,`${label}: ${path.length} taps vs v236 ${OLD_TAPS[acct][route]} (+1 allowed)`);
       tapTable[acct+':'+route]={before:OLD_TAPS[acct][route],after:path.length,path};
       if(RAIL[route]||route==='holdings'){
-        const sec=route==='holdings'?'holdings':{performance:'performance',heatmap:'heatmap',risk:'risk',income:'income',technicals:'technicals',fundamentals:'fundamentals',flow:'flow'}[route];
+        const sec=route==='holdings'?'holdings':{performance:'performance',heatmap:'heatmap',risk:'risk',income:'income',technicals:'technicals',fundamentals:'fundamentals',flow:'flow',log:'rebalance-log'}[route];
         const box=await p.locator((acct==='main'?'#app':'#agentic-app')+` .card[data-sec="${sec}"]`).first().boundingBox();
         assert.ok(box&&box.height>0,`${label}: card is rendered (v242: sections stay on Overview, the rail chips are gone)`);
         if(route==='holdings'){const pb=await p.locator('.ws-pos').first().boundingBox();assert.ok(pb&&pb.y<844&&pb.y+pb.height>0,`${label}: first position card is on screen`);}
@@ -234,9 +234,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     assert.deepEqual(await areas(p),['more']);assert.match(await p.locator('#ex-context').innerText(),/^Lab · Agentic · Decision evidence/);
     await p.locator('#ex-account').selectOption('main');await settle(p);
     assert.deepEqual(await areas(p),['more'],'flipping the account on Decision evidence stays in More');assert.match(await p.locator('#ex-context').innerText(),/^Lab · Self-directed · Decision evidence/);
-    await p.locator(chip('log')).click();await settle(p);assert.deepEqual(await areas(p),['more']);assert.match(await p.locator('#ex-context').innerText(),/^Lab · /);
-    assert.equal(await p.locator('#acct-tg-agentic').isVisible(),true,'Rebalance log (More, not account-scoped, no header select) keeps its account switch');
-    await p.locator('#acct-tg-agentic').click();await settle(p);assert.deepEqual(await areas(p),['more'],'Rebalance log toggle stays in More');
+    assert.equal(await p.locator(chip('log')).count(),0,'v278: no Rebalance log chip in More (it lives on each account Overview)');
     await p.locator(chip('options')).click();await settle(p);assert.match(await p.locator('#ex-context').innerText(),/^Options · self-directed source/);
     await ctx.close();
   }
