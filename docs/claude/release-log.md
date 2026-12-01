@@ -7,6 +7,11 @@
 
 
 
+## v279 — 2026-12-01 · Options moves from More to the Research area
+- Owner (Dec 1, 12:52 PM ET): "Put options inside research tab too"; chose the bottom Research area and "Move it out of More".
+- `ui/experience.js`: `options` route area research (chips Markets · Screens · Analyze · Options); More = Decision evidence · Activity and now opens Decision evidence.
+- Tests: `tests/experience.test.cjs`, `tests/nav-b-checks.mjs`; markers v279 / pf-v279. Not verified: a physical iPhone Duo.
+
 ## v278 — 2026-12-01 · Rebalance Log lives on each account's Overview, not More
 - Owner (Dec 1, 12:20 PM ET): "Why are rebalance logs in the more part. They should just be in overview for apex and agentic page".
 - `ui/experience.js`: the `log` route is now an account-scoped Overview section (area apex/agentic, hidden chip, section `rebalance-log`); the More chip is gone. Deep links (Decision evidence, saved `#view=log`) open that account's Overview scrolled to the card.

@@ -46,7 +46,7 @@ const experience=fs.readFileSync(path.join(root,'ui/experience.js'),'utf8');
 for(const route of ['technicals','fundamentals','flow']){
   assert.match(experience,new RegExp(route+": \\{area:'apex', scoped:true, hidden:true"),'account area owns '+route);
 }
-assert.match(experience,/const defaults = \{today:'today',apex:'plan',agentic:'plan',research:'markets',more:'options'\}/,'five areas, in order, with their defaults');
+assert.match(experience,/const defaults = \{today:'today',apex:'plan',agentic:'plan',research:'markets',more:'decisions'\}/,'five areas, in order, with their defaults');
 const routeIds=[...experience.matchAll(/^    (\w+): \{area:'(\w+)'/gm)].map(m=>m[1]);
 assert.deepEqual(routeIds.slice().sort(),['accounts','acctresearch','activity','analyze','apexpaper','decisions','flow','fundamentals','heatmap','holdings','income','log','markets','options','performance','plan','predictions','risk','screens','smartmoney','technicals','today'],'the Navigation B route ids are kept (v255 removed What if?, scenario), plus apexpaper (v244) and acctresearch (v253: the account research tab)');
 assert.match(experience,/    acctresearch: \{area:'apex', scoped:true, hidden:true, label:'Research', tab:'picks'\}/,'the account research tab is the plan page, account-scoped');
@@ -57,7 +57,8 @@ assert.equal(require('../ui/journey.js').pageRoute('#view=scenario'),null,'v255:
 for(const id of routeIds)assert.match(require('../ui/journey.js').pageRoute('#view='+id)||'',new RegExp('^'+id+'$'),'journey admits #view='+id);
 for(const route of ['plan','accounts','holdings','performance','heatmap','risk','income','technicals','fundamentals','flow'])assert.match(experience,new RegExp('    '+route+": \\{area:'apex', scoped:true"),route+' is account-scoped');
 for(const route of ['markets','screens','analyze','smartmoney','predictions'])assert.match(experience,new RegExp('    '+route+": \\{area:'research'"),route+' is in Research');
-for(const route of ['options','decisions','activity'])assert.match(experience,new RegExp('    '+route+": \\{area:'more'"),route+' is in More');
+for(const route of ['decisions','activity'])assert.match(experience,new RegExp('    '+route+": \\{area:'more'"),route+' is in More');
+assert.match(experience,/    options: \{area:'research', label:'Options', tab:'options'\}/,'v279: Options lives in Research');
 assert.match(experience,/    log: \{area:'apex', scoped:true, hidden:true, label:'Rebalance log', tab:'portfolio', section:'rebalance-log'\}/,'v278: the Rebalance log is an account Overview section, not a More chip');
 assert.match(experience,/areaOf = \(key, acct\)/);assert.match(experience,/accountArea = \{main:'apex',agentic:'agentic'\}/);
 assert.match(experience,/area==='apex'\?'main':area==='agentic'\?'agentic':undefined/,'Apex always selects the self-directed account, Agentic the agentic one');

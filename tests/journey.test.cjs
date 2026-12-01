@@ -34,10 +34,10 @@ test('selection choices deduplicate but retain a researched, unheld name',()=>{
 test('missing source coverage creates no invented holding',()=>assert.deepEqual(M.choices(null,null,''),[]));
 test('new assets, version and offline shell move together',()=>{
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
- for(const name of ['journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=278'));assert.ok(sw.includes('ui/'+name+'?v=278'));}
- assert.ok(html.includes('ui/duo.css?v=278')&&sw.includes('ui/duo.css?v=278'),'Duo layouts are linked and precached');
- assert.ok(html.includes('ui/duo.js?v=278')&&sw.includes('ui/duo.js?v=278'),'side-status measure script is linked and precached');
- assert.ok(html.includes("APP_VERSION='v278'"));assert.ok(sw.includes("'pf-v278'"));
+ for(const name of ['journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=279'));assert.ok(sw.includes('ui/'+name+'?v=279'));}
+ assert.ok(html.includes('ui/duo.css?v=279')&&sw.includes('ui/duo.css?v=279'),'Duo layouts are linked and precached');
+ assert.ok(html.includes('ui/duo.js?v=279')&&sw.includes('ui/duo.js?v=279'),'side-status measure script is linked and precached');
+ assert.ok(html.includes("APP_VERSION='v279'"));assert.ok(sw.includes("'pf-v279'"));
 });
 test('freshness header shows the full date and time with AM/PM and ET (Jack, Nov 17 2026)',()=>{
  const html=fs.readFileSync('index.html','utf8');
