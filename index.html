@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=280"></script>
-<script src="ui/experience-model.js?v=280"></script>
+<script src="ui/theme.js?v=281"></script>
+<script src="ui/experience-model.js?v=281"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -760,14 +760,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=280">
-<link rel="stylesheet" href="ui/journey.css?v=280">
-<link rel="stylesheet" href="ui/apex-paper.css?v=280">
-<link rel="stylesheet" href="ui/ticker.css?v=280">
-<link rel="stylesheet" href="ui/today.css?v=280">
-<link rel="stylesheet" href="ui/book.css?v=280">
-<link rel="stylesheet" href="ui/duo.css?v=280">
-<link rel="stylesheet" href="ui/living.css?v=280">
+<link rel="stylesheet" href="ui/experience.css?v=281">
+<link rel="stylesheet" href="ui/journey.css?v=281">
+<link rel="stylesheet" href="ui/apex-paper.css?v=281">
+<link rel="stylesheet" href="ui/ticker.css?v=281">
+<link rel="stylesheet" href="ui/today.css?v=281">
+<link rel="stylesheet" href="ui/book.css?v=281">
+<link rel="stylesheet" href="ui/duo.css?v=281">
+<link rel="stylesheet" href="ui/living.css?v=281">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -835,10 +835,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=280"></script>
-<script src="ui/apex.js?v=280"></script>
-<script src="ui/business.js?v=280"></script>
-<script src="ui/apex-paper.js?v=280"></script>
+<script src="ui/sd-rules.js?v=281"></script>
+<script src="ui/apex.js?v=281"></script>
+<script src="ui/business.js?v=281"></script>
+<script src="ui/apex-paper.js?v=281"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -959,7 +959,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v280'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v281'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -6966,7 +6966,7 @@ function azPick(sym){
   return { sym, price, rsi, rank:cand?cand.rank:null,
     company:(full&&full.company)||(cand&&cand.company)||null, sector:(full&&full.sector)||null,
     composite:(cand&&cand.composite!=null)?cand.composite:(full&&full.composite!=null?full.composite:null),
-    signal:(full&&full.signal)||null, confidence:full?full.confidence:null, rr:(full&&full.rr)||(cand&&cand.rr)||null,
+    isFinal:!!full, signal:(full&&full.signal)||null, confidence:full?full.confidence:null, rr:(full&&full.rr)||(cand&&cand.rr)||null,
     timeframe:full?full.timeframe:null, thesis:(full&&full.thesis)||null,
     entry:full?full.entry:null, sl:full?full.sl:null, tp1:full?full.tp1:null, tp2:full?full.tp2:null,
     revGrowth:cand?cand.revGrowth:null, fwdPE:cand?cand.fwdPE:null, flag:cand?cand.flag:null };
@@ -7001,6 +7001,12 @@ function azVix(){ if(_azVix!==undefined)return _azVix; _azVix=null;
   return _azVix; }
 /* Beta of a close series vs a benchmark close series over the last `win` daily returns. Shared by
    the recommendation (systematic-risk fold) and azExtra (Indicators card) so both report one number. */
+/* v281 (audit P0): pair two bar series by TRADING DATE before any return math. Tail-by-index pairing
+   compared unrelated days whenever one series skipped a session (gap-fill bars are dropped by azHist),
+   which can collapse beta/correlation toward 0. Returns closes on the shared dates, oldest first. */
+function _azAlign(a,b){ const m=new Map(); for(const x of (b||[]))if(x&&x.t&&x.c>0)m.set(x.t,x.c);
+  const x=[],y=[]; for(const r of (a||[])){ if(!r||!r.t||!(r.c>0))continue; const v=m.get(r.t); if(v!=null){ x.push(r.c); y.push(v); } }
+  return {x,y}; }
 function _betaSeries(closes, bench, win){ win=win||60;
   if(!closes||!bench||closes.length<21||bench.length<21)return null;
   const n=Math.min(closes.length,bench.length,win); if(n<21)return null;
@@ -7014,13 +7020,15 @@ function _betaSeries(closes, bench, win){ win=win||60;
    the recommendation's correlation-drag dampener and the Analyze "Overlap With Your Book" card. */
 function _bookCorrAll(sym){ _azMemoCheck(); if(sym in _azMemo.bookCorr)return _azMemo.bookCorr[sym];
   let out=null;
-  try{ const P=azBook(); if(P.loaded){ const base=azSeries(sym).map(s=>s.c);
-    if(base.length>=30){ const br=[]; for(let i=1;i<base.length;i++)br.push(base[i]/base[i-1]-1); const cors=[];
-      for(const p of P.enriched){ if(p.symbol===sym||p.val<=0)continue; const oc=azSeries(p.symbol).map(s=>s.c); if(oc.length<30)continue;
-        const n=Math.min(br.length,oc.length-1); if(n<20)continue; const xs=br.slice(-n),ys=[]; for(let i=oc.length-n;i<oc.length;i++)ys.push(oc[i]/oc[i-1]-1);
+  try{ const P=azBook(); if(P.loaded){ const baseSer=azSeries(sym);
+    if(baseSer.length>=30){ const cors=[];
+      for(const p of P.enriched){ if(p.symbol===sym||p.val<=0)continue; const oSer=azSeries(p.symbol); if(oSer.length<30)continue;
+        const al=_azAlign(baseSer,oSer); if(al.x.length<21)continue;   // v281: same trading dates only
+        const xs=[],ys=[]; for(let i=1;i<al.x.length;i++){ xs.push(al.x[i]/al.x[i-1]-1); ys.push(al.y[i]/al.y[i-1]-1); }
+        const n=xs.length;
         const mx=xs.reduce((s,v)=>s+v,0)/n, my=ys.reduce((s,v)=>s+v,0)/n; let cov=0,vx=0,vy=0;
         for(let i=0;i<n;i++){ cov+=(xs[i]-mx)*(ys[i]-my); vx+=(xs[i]-mx)*(xs[i]-mx); vy+=(ys[i]-my)*(ys[i]-my); }
-        const r=(vx>0&&vy>0)?cov/Math.sqrt(vx*vy):null; if(r!=null)cors.push({sym:p.symbol,r:+r.toFixed(2),pct:p.pct}); }
+        const r=(vx>0&&vy>0)?cov/Math.sqrt(vx*vy):null; if(r!=null)cors.push({sym:p.symbol,r:+r.toFixed(2),pct:p.pct,n}); }
       if(cors.length){ cors.sort((p,q)=>q.r-p.r); out=cors; } } }
   }catch(e){}
   _azMemo.bookCorr[sym]=out; return out; }
@@ -7127,7 +7135,7 @@ function azCore(closes,highs,lows,price,spyCloses,opts){
     let slope20=null; if(sma50==null&&n>=25){ const p=_smaN(closes.slice(0,n-5),20); if(p>0)slope20=(sma20/p-1)*100; }
     let tr=0,cnt=0; for(let i=Math.max(1,n-14);i<n;i++){ const t=Math.max(H[i]-L[i],Math.abs(H[i]-closes[i-1]),Math.abs(L[i]-closes[i-1])); if(t>0){tr+=t;cnt++;} }
     atr=cnt?tr/cnt:null;
-    beta=_betaSeries(closes,spyCloses,60);
+    beta=(opts.betaPair&&opts.betaPair.x)?_betaSeries(opts.betaPair.x,opts.betaPair.y,60):_betaSeries(closes,spyCloses,60);
     st=_azStateScore({rsi,sma20,sma50,mom20,price,recHi,recLo,vol,dayChg:opts.dayChg!=null?opts.dayChg:null,slope20});
     const risk=_cl(st.riskT-(beta!=null?_cl((beta-1)*12,-6,16):0),5,95);
     const f=(opts.fund!=null&&isFinite(opts.fund))?opts.fund:null;
@@ -7154,7 +7162,7 @@ function azCore(closes,highs,lows,price,spyCloses,opts){
   // 3-10% below price — holds against the number actually on screen rather than an unrounded one.
   const px=+price.toFixed(2), _atr=(atr!=null&&atr>0)?atr:px*0.02;
   let stop=px-2.0*_atr;
-  if(recLo!=null&&recLo<px)stop=Math.max(stop,recLo*0.99);
+  if(recLo!=null&&recLo<px)stop=Math.min(stop,recLo*0.99);   // v281: WIDER of 2×ATR / swing low, as documented
   stop=Math.round(_cl(stop,px*0.90,px*0.97)*100)/100;
   if(stop<px*0.90)stop=Math.ceil(px*0.90*100)/100; if(stop>px*0.97)stop=Math.floor(px*0.97*100)/100;
   const piv=[];
@@ -7163,11 +7171,11 @@ function azCore(closes,highs,lows,price,spyCloses,opts){
   const hi52=(opts.hi52!=null&&isFinite(opts.hi52)&&opts.hi52>0)?opts.hi52:null;
   const above=piv.concat(recHi!=null?[recHi]:[],hi52!=null?[hi52]:[])
     .filter(v=>isFinite(v)&&v>=px*1.03).sort((a,b)=>a-b);
-  const tp1=+(above.length?above[0]:px*1.06).toFixed(2);
+  const tp1=+(above.length?above[0]:px*1.06).toFixed(2), tp1Basis=above.length?'resistance':'assumed';   // v281: +6% is an assumption, labelled as one
   const tp2=+Math.max(px+2*(tp1-px),(hi52!=null&&hi52>tp1)?hi52:0).toFixed(2);
   const rr=(px-stop)>0?(tp1-px)/(px-stop):null;
   Object.assign(out,{price:px,entryLo:+(px*0.985).toFixed(2),entryHi:px,stop,tp1,tp2,
-    rr:rr!=null?+rr.toFixed(2):null, rrOk:rr!=null?rr>=1.5:null, invalid:+(stop*0.997).toFixed(2)});
+    rr:rr!=null?+rr.toFixed(2):null, rrOk:rr!=null?rr>=1.5:null, invalid:+(stop*0.997).toFixed(2), tp1Basis});
   return out;
 }
 
@@ -7293,7 +7301,7 @@ function analyzeStock(sym){
   // The whole technical read + the trade levels, from the pure core.
   const core=azCore(hasTA?closes:[], hasTA?ser.map(b=>b.h):null, hasTA?ser.map(b=>b.l):null, price,
     hasTA?azHist('SPY').bars.map(b=>b.c):null,
-    {dayChg, fund:fund?fund.score:null, hi52});
+    {dayChg, fund:fund?fund.score:null, hi52, betaPair:hasTA?_azAlign(ser,azHist('SPY').bars):null});
   let {label,tone,conf}=core;
   const ytd=(hasTA&&closes.length&&closes[0]>0)?(price/closes[0]-1)*100:null;
   if(!hasTA){ label=stale&&closes.length?'Stale History':'Limited Data'; tone='neu'; conf=40; }
@@ -7301,8 +7309,11 @@ function analyzeStock(sym){
   let recRsi=core.rsi!=null?Math.round(core.rsi):null, recSetup=core.setup;
   if(pk){
     if(recRsi==null&&pk.rsi!=null)recRsi=Math.round(pk.rsi);
-    if(!hasTA){ tone='pos'; label=pk.signal?pk.signal.replace(/\b\w/g,m=>m.toUpperCase()):'Recommended Buy'; conf=pk.confidence||conf;
+    /* v281 (audit P0): a pick never overrides the staleness gate, and a screen CANDIDATE (not a final
+       pick, no signal) is a watchlist name, never a default "Recommended Buy". */
+    if(!hasTA&&!stale&&pk.isFinal&&pk.signal){ tone='pos'; label=pk.signal.replace(/\b\w/g,m=>m.toUpperCase()); conf=pk.confidence||conf;
       if(pk.composite!=null)recSetup=_cl(Math.round(pk.composite*9),35,92); }
+    else if(!hasTA&&!stale){ label='Watchlist — Screen Candidate'; tone='neu'; }
   }
   // An AGING series still scores, but never as loudly as a fresh one.
   if(hasTA&&quality==='aging')conf=_cl(conf*AZ_AGING_CONF,20,92);
@@ -7336,7 +7347,7 @@ function analyzeStock(sym){
     divYield:ov.DividendYield!=null?parseFloat(ov.DividendYield)*100:null,
     fund, edge, earnRisk, regime, beta:core.beta!=null?+core.beta.toFixed(2):null, corrDrag,
     entryLo:core.entryLo, entryHi:core.entryHi, stop:core.stop, tp1:core.tp1, tp2:core.tp2,
-    rr:core.rr, rrOk:core.rrOk, invalid:core.invalid, pick:pk };
+    rr:core.rr, rrOk:core.rrOk, invalid:core.invalid, tp1Basis:core.tp1Basis||null, pick:pk };
 }
 function azScoreColor(v){ return v>=66?'#10b981':v>=45?'#f59e0b':'#ef4444'; }
 function azBar(lbl,v,desc){ const c=azScoreColor(v); return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600"><span>'+lbl+'</span><span style="color:'+c+'">'+v+'</span></div><div class="az-track"><div class="az-fill" style="width:'+v+'%;background:'+c+'"></div></div><div style="font-size:10.5px;color:#9ca3af;margin-top:2px">'+desc+'</div></div>'; }
@@ -7374,7 +7385,7 @@ function _azExtraRaw(a){
     let atr=0,cnt=0; for(let i=Math.max(1,ser.length-14);i<ser.length;i++){ const tr=Math.max(ser[i].h-ser[i].l,Math.abs(ser[i].h-ser[i-1].c),Math.abs(ser[i].l-ser[i-1].c)); if(tr>0){atr+=tr;cnt++;} } x.atrPct=cnt?(atr/cnt)/a.price*100:null;
     const vols=ser.map(s=>s.v).filter(v=>v>0); if(vols.length>=20){ const avg=vols.slice(-20).reduce((s,v)=>s+v,0)/20; x.volRatio=avg>0?vols[vols.length-1]/avg:null; }
     const spy=azSeries('SPY').map(s=>s.c);
-    if(spy.length>=20){ const b=_betaSeries(closes,spy,60); x.beta=b!=null?+b.toFixed(2):null;
+    if(spy.length>=20){ const _bp=_azAlign(ser,azSeries('SPY')); const b=_betaSeries(_bp.x,_bp.y,60); x.beta=b!=null?+b.toFixed(2):null;
       // Both endpoints must sit on the SAME clock: `a.ytd` divides the LIVE price by the Jan-1 bar,
       // so SPY's numerator is its live quote too (falling back to its last bar). A spliced series
       // already ends there; a series too stale to splice would otherwise be compared to last month's SPY.
@@ -7986,19 +7997,27 @@ function azRec(a,x){
   const pkRR=_azNum(pk&&pk.rr), rrEff=pkRR!=null?pkRR:a.rr;
   const thin=(rrEff!=null&&rrEff<1.5);          // targets don't pay for the risk at this price
   let action, color, note;
-  if(pk){
+  /* v281 (audit): stale data wins over a pick; a candidate is a watchlist name; targets that don't pay
+     for the risk mean WAIT, not ACCUMULATE; a Buy state the app's own replay shows trailing SPY says so. */
+  const edgeBad=!!(a.edge&&!a.edge.thin&&a.edge.alpha20!=null&&a.edge.alpha20<=-1);
+  if(a.stale){ action='AWAIT FRESH DATA'; color='#9ca3af';
+    note='Daily bars end '+(a.dataAge!=null?a.dataAge+' days ago':'well before this snapshot')+' — no call until the next refresh'+(pk?' (it is on today’s screen).':'.'); }
+  else if(pk&&!pk.isFinal){ action='WATCHLIST'; color='#9ca3af';
+    note='⭐ Screen candidate'+(pk.rank?' #'+pk.rank:'')+', not a final pick — watch for an entry signal.'; }
+  else if(pk){
     const s=(pk.signal||'BUY').toUpperCase();
     action = s.indexOf('SELL')>=0?'SELL' : s.indexOf('CAUTIOUS')>=0?'BUY · CAUTIOUS' : s.indexOf('HOLD')>=0?'HOLD' : 'BUY';
-    if(action==='BUY'&&thin)action='ACCUMULATE';
-    color = action.indexOf('SELL')>=0?'#ef4444':(action.indexOf('HOLD')>=0?'#9ca3af':'#10b981');
+    if(action==='BUY'&&thin)action='WAIT FOR BETTER ENTRY';
+    color = action.indexOf('SELL')>=0?'#ef4444':action.indexOf('WAIT')>=0?'#f59e0b':(action.indexOf('HOLD')>=0?'#9ca3af':'#10b981');
     note = (pk.rank?'⭐ Ranked #'+pk.rank+' in today’s screen':'⭐ On today’s screen')+(pk.composite!=null?' · score '+(+pk.composite).toFixed(1)+'/10':'');
   }
-  else if(a.stale){ action='STALE DATA'; color='#9ca3af';
-    note='This name’s daily bars end '+(a.dataAge!=null?a.dataAge+' days ago':'well before this snapshot')+' — no technical call is offered.'; }
   else if(!a.hasTA){ action='DATA-LIMITED'; color='#9ca3af'; note='Not enough price history for a full call yet — shows on the next producer run.'; }
   else if(a.label==='Oversold Bounce'){ action=thin?'WATCH FOR A BOUNCE':'BUY · BOUNCE'; color='#10b981'; note='Washed out but not in a downtrend — a mean-reversion setup, not a trend entry.'; }
   else if(a.label==='Extended — Wait for Pullback'){ action='WAIT FOR PULLBACK'; color='#f59e0b'; note='Trend is intact but the price is stretched — the entry, not the company, is the problem.'; }
-  else if(a.label==='Buy Opportunity'){ action=thin?'ACCUMULATE':'BUY'; color='#10b981'; note='Uptrend with room left to the first resistance.'; }
+  else if(a.label==='Buy Opportunity'&&thin){ action='WAIT FOR BETTER ENTRY'; color='#f59e0b'; note='Uptrend, but the first target doesn’t pay for the stop at this price.'; }
+  else if(a.label==='Buy Opportunity'&&edgeBad){ action='WATCH · SIGNAL UNPROVEN'; color='#f59e0b'; note='Uptrend setup, but this state has trailed SPY by '+Math.abs(a.edge.alpha20).toFixed(1)+' pts over 20 sessions lately.'; }
+  else if(a.label==='Buy Opportunity'){ action='BUY'; color='#10b981'; note='Uptrend with room left to the first resistance.'; }
+  else if(a.label==='Accumulate / Hold'&&thin){ action='WAIT FOR BETTER ENTRY'; color='#f59e0b'; note='Constructive, but the targets don’t pay for the risk here.'; }
   else if(a.label==='Accumulate / Hold'){ action='ACCUMULATE'; color='#10b981'; note='Constructive — favour pullbacks toward the entry zone.'; }
   else if(a.tone==='neg'){ action='AVOID / REDUCE'; color='#ef4444'; note='Downtrend — stand aside or keep size small until it turns.'; }
   else { action='HOLD / WATCH'; color='#9ca3af'; note='No edge either way — wait for a clearer setup.'; }
@@ -8007,10 +8026,11 @@ function azRec(a,x){
   if(pk&&pk.sl)lv.push(['Stop','$'+pk.sl.price+(pk.sl.pct?' ('+pk.sl.pct+')':''),'#ef4444']); else lv.push(['Stop','$'+a.stop+' ('+((a.stop/a.price-1)*100).toFixed(1)+'%)','#ef4444']);
   if(pk&&pk.tp1)lv.push(['Target 1','$'+pk.tp1.price+(pk.tp1.pct?' ('+pk.tp1.pct+')':''),'#10b981']); else lv.push(['Target 1','$'+a.tp1+' ('+(a.tp1>=a.price?'+':'')+((a.tp1/a.price-1)*100).toFixed(1)+'%)','#10b981']);
   if(pk&&pk.tp2)lv.push(['Target 2','$'+pk.tp2.price+(pk.tp2.pct?' ('+pk.tp2.pct+')':''),'#10b981']); else lv.push(['Target 2','$'+a.tp2+' ('+(a.tp2>=a.price?'+':'')+((a.tp2/a.price-1)*100).toFixed(1)+'%)','#10b981']);
-  const meta=[]; const conf=(pk&&pk.confidence!=null)?pk.confidence:a.conf; if(conf!=null)meta.push(conf+'% confidence');
+  const meta=[]; const conf=a.conf; if(conf!=null&&!a.stale)meta.push(conf+'% conviction');   // v281: the ADJUSTED read, never the raw pick number
   if(rrEff!=null)meta.push('R/R '+(+rrEff).toFixed(2)+':1');
   meta.push('horizon '+((pk&&pk.timeframe)||a.horizon||'2–6 weeks'));
-  if(a.fund)meta.push('fundamentals '+a.fund.score+'/100');
+  if(a.fund)meta.push('fundamentals '+a.fund.score+'/100'); else if(a.hasTA)meta.push('no fundamentals — technical-only score');
+  if(a.hasTA&&!(pk&&pk.tp1)&&a.tp1Basis==='assumed')meta.push('target 1 assumed (+6%, no resistance found)');
   if(a.quality==='aging')meta.push('⏳ bars '+a.dataAge+'d old');
   if(a.earnRisk)meta.push('⚠️ earnings in '+a.earnRisk.days+'d');
   if(a.regime)meta.push('🌪 VIX '+a.regime.vix);
@@ -9203,15 +9223,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=280"></script>
-<script src="ui/today.js?v=280"></script>
-<script src="ui/experience.js?v=280"></script>
-<script src="ui/ticker.js?v=280"></script>
-<script src="ui/duo.js?v=280"></script>
-<script src="ui/compact.js?v=280"></script>
-<script src="ui/journey.js?v=280"></script>
-<script src="ui/book.js?v=280"></script>
-<script src="ui/living.js?v=280"></script>
+<script src="ui/today-model.js?v=281"></script>
+<script src="ui/today.js?v=281"></script>
+<script src="ui/experience.js?v=281"></script>
+<script src="ui/ticker.js?v=281"></script>
+<script src="ui/duo.js?v=281"></script>
+<script src="ui/compact.js?v=281"></script>
+<script src="ui/journey.js?v=281"></script>
+<script src="ui/book.js?v=281"></script>
+<script src="ui/living.js?v=281"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9557,7 +9577,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=280">
-<script src="ui/cleanup.js?v=280"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=281">
+<script src="ui/cleanup.js?v=281"></script>
 </body>
 </html>

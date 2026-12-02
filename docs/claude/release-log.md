@@ -15,6 +15,17 @@
 - `CLAUDE.md` §3 CURRENT STATE: Apex scan rules v2.8.4 (missing P/E or growth → dataGap, capped at 4 not 5, never a veto; Alpha Vantage retried once).
 - Tests: `momentum.test.mjs`, `finalize-target.test.mjs` (incl. CLI run). Simulated an 11-day-stale fixture: exit 4 with STALE_BARS.
 
+
+## v281 — 2026-12-01 · Analyze audit fixes (Phase 1 of the Analyze methodology project)
+- Jack, 2026-12-01 10:36 PM ET: "I want all the findings fixed now" (combined Claude + ChatGPT audit, 8 confirmed findings).
+- Beta and book correlation pair returns by trading date (`_azAlign`), not array position.
+- Stale bars never become a Buy: `analyzeStock` and `azRec` check staleness before any pick; card says AWAIT FRESH DATA.
+- A screen candidate (not a final pick) is WATCHLIST, never a default "Recommended Buy" (`azPick.isFinal`).
+- Card shows the adjusted Analyze conviction, not the raw Picks confidence.
+- R/R < 1.5 reads WAIT FOR BETTER ENTRY (was ACCUMULATE); a Buy state whose measured 20-session edge trails SPY by ≥1pt reads WATCH · SIGNAL UNPROVEN.
+- Stop = the WIDER of 2×ATR / swing low, as documented (code took the tighter); 3–10% clamp kept. The +6% fallback target is labelled "assumed"; missing fundamentals are disclosed.
+- IREN-2026-09-11 call graded in `producer/analyze-calls.json` (target first; −19.7% at 20 sessions, −43.2% at review).
+- Tests: new `producer/analyze-audit.test.mjs`; analyze-core 53/53. NOT verified: live NVDA beta (data.json encrypted), physical iPhone Duo.
 ## producer — 2026-12-01 · Agentic research: stale-feed ladder (NVDA was dropped on a data lag)
 - Owner (10:25 PM ET): "This feels like a huge mistake… fix and re run." The Dec 1 ••••3900 target excluded NVDA, AVGO, JPM, XOM and T because Robinhood `get_financials` lagged their newest report (NVDA: newest RH quarter 2026-07-26 = 128 days; AVGO 121 days) and the quality prompt said "set missing" with no fallback; Alpha Vantage was rate-limited that run.
 - `.claude/workflows/agentic-research.js`: `STALE_FEED_LADDER` in the quality and growth prompts — try AV quarterly statements (retry once after a rate limit), then the newest 10-Q / 8-K via RH SEC tools, before `missing`; notes start "STALE FEED:".

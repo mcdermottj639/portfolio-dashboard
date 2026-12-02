@@ -1,88 +1,119 @@
 {
   "asOf": "2026-12-01",
   "account": "AGENTIC",
-  "book": 9431,
+  "book": 9423,
   "driftTriggerPp": 5,
   "names": [
     {
       "ticker": "MSFT",
       "sector": "Technology Services",
-      "weightPct": 18.08,
-      "entry": "470-485 (spot 478.31; sub-480 is fair given the broken trend)",
-      "stop": 435,
-      "target": 555,
-      "thesis": "Quality 9, growth 7, valuation 4.8 with a buy verdict (conf 0.65). Net margin stable near 39.7%, revenue +18.8% YoY, P/E 25.4. Best entry in the cohort (haircut 1.09). Momentum is weak at 4.8, so the slot sits near the prior 18.22% target, not at the cap.",
-      "singleNameCapPct": 23.92,
+      "weightPct": 13.84,
+      "entry": "465-480 (spot 475.46; 200DMA support ~446)",
+      "stop": 430,
+      "target": 560,
+      "thesis": "Quality 9.5 and growth 7.5 with the best entry in the batch (entryQuality 6, haircut 1.06); price -8% vs 50DMA, RSI 38, mean target +34%. Held at roughly the incumbent weight, trimmed slightly for size.",
+      "singleNameCapPct": 23.78,
       "drivers": [
         "quality",
         "growth"
       ]
     },
     {
-      "ticker": "CVX",
-      "sector": "Energy Minerals",
-      "weightPct": 9.82,
-      "entry": "208-217 (spot 214.89; 50-DMA ~215)",
-      "stop": 195,
-      "target": 245,
-      "thesis": "Valuation 6, growth 6.5, quality 6.5, momentum 5.0; hold verdict (conf 0.5). Held incumbent with 3.3% yield, P/E 15.5, flat to its 50-DMA. Cyclical-peak earnings risk is acknowledged and the thesis is not broken. Energy diversifies the tech and financials mix, so it is held at a moderate weight.",
-      "singleNameCapPct": 25
-    },
-    {
-      "ticker": "UNP",
-      "sector": "Transportation",
-      "weightPct": 9.82,
-      "entry": "292-303 (spot 300.61; 50-DMA 289.5 as support)",
-      "stop": 277,
-      "target": 335,
-      "thesis": "Buy verdict (conf 0.55). Quality 7.5, valuation 5.1, growth 6, momentum 4.5. Net margin steady at 27-30% for six quarters, no earnings event in the window, and the NSC merger is a risk but not a broken thesis. It adds a non-tech, non-financial cyclical, and the verified survivor set offers nothing else with a buy verdict to take that weight. Ex-dividend 12-04 takes about 1.42 off the price.",
+      "ticker": "META",
+      "sector": "Technology Services",
+      "weightPct": 11.53,
+      "entry": "635-655 (spot 647.97; 200DMA 627 is the warning level)",
+      "stop": 585,
+      "target": 780,
+      "thesis": "Growth 7.5, quality 8 and valuation 6.3 (P/E 21.6, cheapest of the group) with the best relative entry (6.5, haircut 1.09). Mean target +30%. Increased from 12.26 on merit; the prior target's phase-out is reversed because the thesis is intact, not broken.",
       "singleNameCapPct": 25,
       "drivers": [
-        "quality"
-      ]
-    },
-    {
-      "ticker": "MA",
-      "sector": "Finance",
-      "weightPct": 8.18,
-      "entry": "650-665 (spot 662.74)",
-      "stop": 605,
-      "target": 733,
-      "thesis": "Top composite (6.59): quality 9.5, growth 6.5, momentum 6.5, valuation 4.2; buy (conf 0.68). Revenue +14% with net margin 47%. Capped at 10% because V+MA is limited to 20%. Reward to the mean target is only about 10%, so R/R is thin.",
-      "singleNameCapPct": 25,
-      "drivers": [
-        "quality"
+        "quality",
+        "growth"
       ]
     },
     {
       "ticker": "V",
       "sector": "Finance",
-      "weightPct": 8.18,
-      "entry": "$413.49-$425.49 (entry-quality 4.5/10 vs cohort 4.75 → ceiling held 0.4% under the $427.09 spot; was 418-430 (spot 427.09))",
-      "stop": 390,
-      "target": 470,
-      "thesis": "Quality 9.5, momentum 6.3, growth 6.5, valuation 3.3; hold (conf 0.6). Business intact with net margin about 49%. Trimmed from 11.47 to 10 for the payments cap and entry haircut 0.97. This is a down-weight, not an exit, so no churn.",
-      "entryTightened": {
-        "from": 430,
-        "to": 425.49,
-        "discountPct": 0.4,
-        "entryQuality": 4.5,
-        "bar": 4.75
-      },
+      "weightPct": 8.02,
+      "entry": "415-428 (spot 424.97; 50DMA 400.8 below)",
+      "stop": 395,
+      "target": 475,
+      "thesis": "Quality 9.5 and momentum 8.5 with growth 7; Q4 net income +18% at a 49% margin. Valuation is full (35x), so sized near the incumbent weight, not above it.",
       "singleNameCapPct": 25,
       "drivers": [
-        "quality"
+        "quality",
+        "momentum",
+        "growth"
       ]
     },
     {
-      "ticker": "GOOGL",
-      "sector": "Technology Services",
-      "weightPct": 8.18,
-      "entry": "290-300 (spot 297.64; support 262.73 low)",
-      "stop": 262,
-      "target": 355,
-      "thesis": "Valuation 7.8, quality 8.5, growth 8, but momentum 0.96 (falling knife, hold verdict conf 0.5). Revenue +24.7%, P/E 15.4 flattered by securities gains. Sized at a moderate 10% as a scale-in, not a chase. The cluster stays at 38%, under the 48% cap. It adds the cohort's highest valuation sleeve and the only name that would benefit from a trend reclaim.",
-      "singleNameCapPct": 21.42,
+      "ticker": "MA",
+      "sector": "Finance",
+      "weightPct": 8.02,
+      "entry": "$641.46-$656.46 (entry-quality 4.5/10 vs cohort 5 → ceiling held 0.8% under the $661.42 spot; was 650-665 (spot 661.42; 50DMA 617.5 below))",
+      "stop": 610,
+      "target": 740,
+      "thesis": "Highest composite (7.26): momentum 9 and quality 9.5, growth 7. Entry is extended (haircut 0.97), so no increase beyond 10; V+MA held at the 20% payments cap.",
+      "entryTightened": {
+        "from": 665,
+        "to": 656.46,
+        "discountPct": 0.8,
+        "entryQuality": 4.5,
+        "bar": 5
+      },
+      "singleNameCapPct": 25,
+      "drivers": [
+        "quality",
+        "momentum",
+        "growth"
+      ]
+    },
+    {
+      "ticker": "LLY",
+      "sector": "Health Technology",
+      "weightPct": 7.68,
+      "entry": "1350-1385 (spot 1376.94; 50DMA 1296 below)",
+      "stop": 1230,
+      "target": 1600,
+      "thesis": "Momentum 9, quality 8.5 and growth 7.5 (revenue +38.6% y/y); valuation rich at 45.8x P/E. Vol-scaled to 9% because the 52-week range is wide (about 0.45). Q3 margin dip is a watch item, not a broken thesis.",
+      "singleNameCapPct": 23.14,
+      "drivers": [
+        "momentum",
+        "quality",
+        "growth"
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "sector": "Electronic Technology",
+      "weightPct": 6.46,
+      "entry": "$330.65-$340.65 (entry-quality 3/10 vs cohort 5 → ceiling held 3.0% under the $351.19 spot; was 342-352 (spot 351.19; 50DMA 344))",
+      "stop": 320,
+      "target": 400,
+      "thesis": "Momentum 8 and quality 9 but valuation 3.3 and a poor entry (3, haircut 0.88; price above mean target). Sized down rather than exited, since a short-term taxable sale on a price objection is pure cost.",
+      "entryTightened": {
+        "from": 352,
+        "to": 340.65,
+        "discountPct": 3,
+        "entryQuality": 3,
+        "bar": 5
+      },
+      "singleNameCapPct": 25,
+      "drivers": [
+        "quality",
+        "momentum"
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "sector": "Electronic Technology",
+      "weightPct": 6.25,
+      "entry": "150-158 (spot 156.67; stabilisation above the 124.5 low)",
+      "stop": 140,
+      "target": 200,
+      "thesis": "Quality 10, growth 9.5 and valuation 7.8 (P/E 16) but momentum 1: a falling knife 35% off its high. Held to a small slot because of the extreme range (~0.75) and the broken trend. Counts toward the tech cluster.",
+      "singleNameCapPct": 13.84,
       "drivers": [
         "quality",
         "growth",
@@ -90,101 +121,83 @@
       ]
     },
     {
-      "ticker": "LLY",
-      "sector": "Health Technology",
-      "weightPct": 7.36,
-      "entry": "$1339.1-$1389.1 (entry-quality 4/10 vs cohort 4.75 → ceiling held 1.1% under the $1404.91 spot; was 1360-1410 (spot 1404.91; 50-SMA 1292 is the deep-pullback level, so scale in))",
-      "stop": 1265,
-      "target": 1590,
-      "thesis": "Growth 8, quality 8.5, momentum 6.8, valuation 3.3; hold (conf 0.6). Revenue +39% YoY, gross margin about 84%. Net margin compression is unexplained. Wide 52wk range (0.44 of price) and haircut 0.94 mean a smaller slot, held near the 7.45% incumbent plus a small rise. About 9% is the only defensive-type weight.",
+      "ticker": "KO",
+      "sector": "Consumer Non-Durables",
+      "weightPct": 6.82,
+      "entry": "$89.57-$92.57 (entry-quality 4/10 vs cohort 5 → ceiling held 1.5% under the $93.98 spot; was 91.5-94.5 (spot 93.98; 50DMA 92.8))",
+      "stop": 87,
+      "target": 105,
+      "thesis": "Composite 6.35 on momentum 7.5 and quality 8; a buy verdict. It earns its slot on research, not as ballast. Rich at 28x with about 1:1 consensus reward:risk, so kept near the floor.",
       "entryTightened": {
-        "from": 1410,
-        "to": 1389.1,
-        "discountPct": 1.1,
+        "from": 94.5,
+        "to": 92.57,
+        "discountPct": 1.5,
         "entryQuality": 4,
-        "bar": 4.75
+        "bar": 5
       },
-      "singleNameCapPct": 23.61,
+      "singleNameCapPct": 25,
       "drivers": [
         "quality",
+        "momentum"
+      ]
+    },
+    {
+      "ticker": "NEM",
+      "sector": "Non-Energy Minerals",
+      "weightPct": 6.76,
+      "entry": "102-107 (spot 106.07; 52wk low 88)",
+      "stop": 94,
+      "target": 132,
+      "thesis": "Valuation 7.2 (P/E 12) and quality 8, growth 7; momentum 3 in a downtrend. Weighted modestly (range ~0.44 and gold-price cyclicality). Slot won on composite, not as a gold mandate.",
+      "singleNameCapPct": 23.68,
+      "drivers": [
+        "quality",
+        "valuation",
         "growth"
       ]
     },
     {
       "ticker": "SPY",
-      "sector": "Index (residual)",
-      "weightPct": 7.36,
-      "entry": "725-740 (spot 737.64)",
-      "stop": 640,
-      "target": 830,
-      "thesis": "Residual index core only, within the 5-10% limit. It holds weight that cannot be allocated on conviction after the cluster, payments and per-name caps, and it matches the 8.63% already held, so there is no turnover. It is not ballast.",
+      "sector": "Index",
+      "weightPct": 7.9,
+      "entry": "735-740 (spot ~739)",
+      "stop": 650,
+      "target": 850,
+      "thesis": "Index core as a residual at the 10% maximum, only for weight not allocable on conviction. Core hold with a wide stop, not ballast. Live quote about 739.",
       "singleNameCapPct": 10
     },
     {
-      "ticker": "AAPL",
-      "sector": "Electronic Technology",
-      "weightPct": 4.91,
-      "entry": "$332.81-$344.81 (entry-quality 3.5/10 vs cohort 4.75 → ceiling held 1.9% under the $351.40 spot; was 340-352 (spot 351.40))",
-      "stop": 322,
-      "target": 385,
-      "thesis": "Quality 8.5, momentum 5.9, growth 6, valuation 3.3; hold with supports=false. The mean target 348.5 is below price, so the weight is the 6% floor, matching the 6.16% held. This reduces the position without a taxable sale, and the cohort's worst entry (haircut 0.91) is sized, not vetoed. Held for the 14-day min-hold and its tax cost.",
-      "entryTightened": {
-        "from": 352,
-        "to": 344.81,
-        "discountPct": 1.9,
-        "entryQuality": 3.5,
-        "bar": 4.75
-      },
-      "singleNameCapPct": 25,
-      "drivers": [
-        "quality"
-      ]
+      "ticker": "CVX",
+      "sector": "Energy Minerals",
+      "weightPct": 8.18,
+      "entry": "208-217 (spot 214.89; 50-DMA ~215)",
+      "stop": 195,
+      "target": 245,
+      "phaseOut": true,
+      "thesis": "PHASE-OUT (churn governor) — dropped by the latest research but held one more cycle at its prior weight: exits on the NEXT refresh unless re-included; no new money goes in meanwhile. Was: Valuation 6, growth 6.5, quality 6.5, momentum 5.0; hold verdict (conf 0.5). Held incumbent with 3.3% yield, P/E 15.5, flat to its 50-DMA. Cyclical-peak earnings risk is acknowledged and the thesis is not broken. Energy diversifies the tech and financials mix, so it is held at a moderate weight.",
+      "singleNameCapPct": 24.92
     },
     {
-      "ticker": "META",
-      "sector": "Technology Services",
-      "weightPct": 9.43,
-      "entry": "625-645",
-      "stop": 585,
-      "target": 780,
+      "ticker": "UNP",
+      "sector": "Transportation",
+      "weightPct": 8.54,
+      "entry": "292-303 (spot 300.61; 50-DMA 289.5 as support)",
+      "stop": 277,
+      "target": 335,
       "phaseOut": true,
-      "thesis": "PHASE-OUT (churn governor) — dropped by the latest research but held one more cycle at its prior weight: exits on the NEXT refresh unless re-included; no new money goes in meanwhile. Was: Cheapest of the megacaps (P/E ~22, valuation 6.3) with revenue still +26% and a mean target of $850. Entry is the second-best in the cohort (6.0) because it is in a pullback; the 17.7% drawdown is not a broken thesis. Incumbent held at a slightly larger weight.",
+      "thesis": "PHASE-OUT (churn governor) — dropped by the latest research but held one more cycle at its prior weight: exits on the NEXT refresh unless re-included; no new money goes in meanwhile. Was: Buy verdict (conf 0.55). Quality 7.5, valuation 5.1, growth 6, momentum 4.5. Net margin steady at 27-30% for six quarters, no earnings event in the window, and the NSC merger is a risk but not a broken thesis. It adds a non-tech, non-financial cyclical, and the verified survivor set offers nothing else with a buy verdict to take that weight. Ex-dividend 12-04 takes about 1.42 off the price.",
       "singleNameCapPct": 25,
       "drivers": [
+        "momentum",
         "quality",
         "growth"
-      ]
-    },
-    {
-      "ticker": "COST",
-      "sector": "Retail Trade",
-      "weightPct": 4.34,
-      "entry": "$992.16-$1038.16 (entry-quality 2.5/10 vs cohort 4.25 → ceiling held 2.6% under the $1066.15 spot; was 1020-1066)",
-      "stop": 960,
-      "target": 1150,
-      "phaseOut": true,
-      "thesis": "PHASE-OUT (churn governor) — dropped by the latest research but held one more cycle at its prior weight: exits on the NEXT refresh unless re-included; no new money goes in meanwhile. Was: Strong momentum (7.2), sound business (revenue +11%, stable margin) and composite 5.70, but the worst entry in the cohort (2.5, haircut 0.88) at 51x P/E. Held at the 6% floor with the zone set near spot, not an unreachable pullback level. New name; lowest-conviction slot.",
-      "singleNameCapPct": 25
-    },
-    {
-      "ticker": "PEP",
-      "sector": "Consumer Non-Durables",
-      "weightPct": 4.34,
-      "entry": "138-144",
-      "stop": 132,
-      "target": 158,
-      "phaseOut": true,
-      "thesis": "PHASE-OUT (churn governor) — dropped by the latest research but held one more cycle at its prior weight: exits on the NEXT refresh unless re-included; no new money goes in meanwhile. Was: Valuation-led (7.2): P/E 17.8, 4.1% yield, 16% below its high, revenue +5.6%. Momentum is weak (4.9), so it is the lowest-conviction name and is held at the floor for sector and factor diversification. It enters only on its composite (5.72), not as a defensive floor.",
-      "singleNameCapPct": 25,
-      "drivers": [
-        "valuation"
       ]
     }
   ],
   "defensive": {
-    "direct": 8.68,
-    "lookThrough": 0.9494,
-    "total": 9.6294,
+    "direct": 6.82,
+    "lookThrough": 1.0191,
+    "total": 7.8391,
     "floor": 0,
     "shortfall": 0
   },
@@ -195,13 +208,7 @@
   },
   "dropped": [
     {
-      "ticker": "KO",
-      "reason": "phase-out-complete",
-      "detail": "absent from two consecutive research targets",
-      "since": "2026-12-01"
-    },
-    {
-      "ticker": "NEM",
+      "ticker": "GOOGL",
       "reason": "not-held",
       "since": "2026-12-01"
     },
@@ -213,82 +220,89 @@
       "carried": true
     }
   ],
-  "researchSummary": "Built from the 8 verified survivors plus a 9% SPY residual. The current book is the null hypothesis, so incumbent weights stay near today's levels: MSFT 22 (held 17.77), CVX 12 (held 9.39), SPY 9 (held 8.63), AAPL 6 (held 6.16). The larger moves are cap-driven or fill the gap left by non-survivors: V trims to 10 and MA rises to 10 to respect the V+MA ≤20% payments cap, and GOOGL and UNP are new adds. Megacap-tech cluster total is 38% (MSFT 22 + GOOGL 10 + AAPL 6), under the 48% cap. Payments are 20% (V 10 + MA 10), at the cap. Defensive total is about 9% (LLY only), with no staples, utilities, telecom or REITs chosen, since none of those survivors won a slot. SPY at 9% is a residual inside the 5-10% limit and was not added as ballast. No held name was dropped for a broken thesis. META, COST, PEP, KO and VTI are absent only because they were not in this cycle's verified survivor set. I have no evidence or live prices for them, so I did not invent weights or levels. Their thesis is not shown broken, so the churn governor should retain them one cycle (roughly 30% of book). Treat that as a retention decision by the governor, not a Claude sell call. Because of that retention, the pre-governor book is only 9 names, one short of the 10-12 rule, and the retained incumbents would scale these weights down. Entry quality sizes only: AAPL sits at the 6% floor (haircut 0.91, supports=false, mean target below price), and LLY is held to 9% for wide range and a 0.94 haircut. MSFT gets the largest slot (buy, best haircut 1.09, 14.5% off its high at P/E 25).",
+  "researchSummary": "Book is built as the incumbent book with weights adjusted, not a rebuild. All six held survivors (MSFT, META, V, MA, LLY, AAPL) and SPY stay, and three new names are added (NVDA, KO, NEM) to reach 10 names. No sector has more than 2 names. Megacap-tech cluster = 46% (MSFT 17 + META 14 + AAPL 7.5 + NVDA 7.5), under the 48% cap. Payments V+MA = 20%, at the cap. Defensive total is about 7.5% (KO only; KO won its slot on composite 6.35, not as ballast), and no staples/utilities/telecom/REIT floor was added. SPY is a 10% residual, the maximum. Weights were scaled by entryHaircut and vol: AAPL sized down for a poor entry (haircut 0.88), LLY and NVDA/NEM held modest for wide 52-week ranges (0.45, 0.75 and 0.44), and MSFT trimmed slightly to 17 because the verdict says its size is already large. The risk posture is full equity beta with tracking error accepted, no market-timing cash, and a downside bounded by the cluster caps rather than by ballast. Held names NOT in this allocation: CVX, UNP, PEP, COST and VTI. None of them are in the verified survivor set this cycle, so I had no research on which to size them. I am NOT claiming their theses are broken, because I have no evidence of that; they are simply unverified this cycle. The churn governor will retain each for one extra cycle, so the right move is to re-verify them next run rather than treat this omission as a sell call. If any is re-verified strong, prefer to re-add it at the expense of a new add (NEM, KO or NVDA) rather than a held survivor. The new adds incur no taxable exit because they are funded by the non-survivor retirements. MSFT is trimmed 17.68 to 17, META raised 12.26 to 14 on its best entry (haircut 1.09), and MA and V are held near current at 10 each. SPY quote verified live at about 739.",
   "adjustments": [
-    "combined allocation normalized from 122.14% to 100% before risk caps"
+    "combined allocation normalized from 128.32% to 100% before risk caps",
+    "COST dropped (3.4% < 3.5% floor after caps)",
+    "PEP dropped (3.4% < 3.5% floor after caps)"
   ],
   "construction": {
     "names": 12,
-    "active": 9,
-    "phaseOut": 3,
-    "phaseOutWeightPct": 18.11,
-    "indexPct": 7.36,
+    "active": 10,
+    "phaseOut": 2,
+    "phaseOutWeightPct": 16.72,
+    "indexPct": 7.9,
     "exposure": {
       "megacap-tech": {
-        "direct": 40.6,
-        "lookThrough": 2.76,
-        "total": 43.36
-      },
-      "energy": {
-        "direct": 9.82,
-        "lookThrough": 0.1325,
-        "total": 9.9525
-      },
-      "single:UNP": {
-        "direct": 9.82,
-        "lookThrough": 0,
-        "total": 9.82
+        "direct": 38.08,
+        "lookThrough": 2.9625,
+        "total": 41.0425
       },
       "payments": {
-        "direct": 16.36,
-        "lookThrough": 0.1178,
-        "total": 16.4778
+        "direct": 16.04,
+        "lookThrough": 0.1264,
+        "total": 16.1664
       },
       "pharma": {
-        "direct": 7.36,
-        "lookThrough": 0.2208,
-        "total": 7.5808
+        "direct": 7.68,
+        "lookThrough": 0.237,
+        "total": 7.917
+      },
+      "staples": {
+        "direct": 6.82,
+        "lookThrough": 0.2133,
+        "total": 7.0333
+      },
+      "single:NEM": {
+        "direct": 6.76,
+        "lookThrough": 0,
+        "total": 6.76
       },
       "index": {
-        "direct": 7.36,
+        "direct": 7.9,
         "lookThrough": 0,
-        "total": 7.36
+        "total": 7.9
       },
       "banks": {
         "direct": 0,
-        "lookThrough": 0.2723,
-        "total": 0.2723
+        "lookThrough": 0.2923,
+        "total": 0.2923
       },
-      "staples": {
-        "direct": 8.68,
-        "lookThrough": 0.1987,
-        "total": 8.8787
+      "energy": {
+        "direct": 8.18,
+        "lookThrough": 0.1422,
+        "total": 8.3222
       },
       "utilities": {
         "direct": 0,
-        "lookThrough": 0.1619,
-        "total": 0.1619
+        "lookThrough": 0.1738,
+        "total": 0.1738
       },
       "reits": {
         "direct": 0,
-        "lookThrough": 0.1325,
-        "total": 0.1325
+        "lookThrough": 0.1422,
+        "total": 0.1422
       },
       "telecom": {
         "direct": 0,
-        "lookThrough": 0.103,
-        "total": 0.103
+        "lookThrough": 0.1106,
+        "total": 0.1106
       },
       "health-svc": {
         "direct": 0,
-        "lookThrough": 0.1325,
-        "total": 0.1325
+        "lookThrough": 0.1422,
+        "total": 0.1422
+      },
+      "single:UNP": {
+        "direct": 8.54,
+        "lookThrough": 0,
+        "total": 8.54
       }
     },
     "defensive": {
-      "direct": 8.68,
-      "lookThrough": 0.9494,
-      "total": 9.6294,
+      "direct": 6.82,
+      "lookThrough": 1.0191,
+      "total": 7.8391,
       "floor": 0,
       "shortfall": 0
     },
@@ -302,7 +316,7 @@
       "errors": []
     }
   },
-  "method": "9 active names plus 3 phase-out holdings (18.11% of the final target). Megacap-tech is 40.60% direct and 43.36% including index look-through. Index vehicles total 7.36%. Defensive exposure is 8.68% direct and 9.63% including index look-through. Gold/bullion exposure is 0.00%. Figures describe the final weights after risk adjustment and phase-out retention. Thesis-review levels are monitored; they are not resting stop orders. | risk-adjusted (finalize-target.mjs: hard correlation-cluster + vol-scaled caps) | combined allocation normalized from 122.14% to 100% before risk caps | phase-out retained: META, COST, PEP | entry bands measured against the COHORT MEDIAN entryQuality 4.75",
+  "method": "10 active names plus 2 phase-out holdings (16.72% of the final target). Megacap-tech is 38.08% direct and 41.04% including index look-through. Index vehicles total 7.90%. Defensive exposure is 6.82% direct and 7.84% including index look-through. Gold/bullion exposure is 0.00%. Figures describe the final weights after risk adjustment and phase-out retention. Thesis-review levels are monitored; they are not resting stop orders. | risk-adjusted (finalize-target.mjs: hard correlation-cluster + vol-scaled caps) | combined allocation normalized from 128.32% to 100% before risk caps | COST dropped (3.4% < 3.5% floor after caps) | PEP dropped (3.4% < 3.5% floor after caps) | phase-out retained: CVX, UNP, COST, PEP | entry bands measured against the COHORT MEDIAN entryQuality 5",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
   "riskVersion": "hard-caps-v3",
@@ -314,26 +328,16 @@
     "valuation": 0.18,
     "flow": 0
   },
-  "universeVersion": "4046546e15d828668046",
+  "universeVersion": "80f4c5d54ce396515cb7",
   "research": {
     "version": "evidence-v1",
     "status": "verified-coverage",
-    "coverage": 0.7142857142857143,
-    "eligible": 20,
-    "universe": 28,
+    "coverage": 0.6885245901639344,
+    "eligible": 42,
+    "universe": 61,
     "rows": [
       {
         "ticker": "MA",
-        "supported": [
-          "momentum",
-          "quality",
-          "growth"
-        ],
-        "eligible": true,
-        "reasons": []
-      },
-      {
-        "ticker": "LLY",
         "supported": [
           "momentum",
           "quality",
@@ -353,7 +357,7 @@
         "reasons": []
       },
       {
-        "ticker": "MSFT",
+        "ticker": "LLY",
         "supported": [
           "momentum",
           "quality",
@@ -363,7 +367,7 @@
         "reasons": []
       },
       {
-        "ticker": "GOOGL",
+        "ticker": "NVDA",
         "supported": [
           "momentum",
           "quality",
@@ -393,7 +397,7 @@
         "reasons": []
       },
       {
-        "ticker": "CVX",
+        "ticker": "MSFT",
         "supported": [
           "momentum",
           "quality",
@@ -413,16 +417,6 @@
         "reasons": []
       },
       {
-        "ticker": "NEM",
-        "supported": [
-          "momentum",
-          "quality",
-          "growth"
-        ],
-        "eligible": true,
-        "reasons": []
-      },
-      {
         "ticker": "KO",
         "supported": [
           "momentum",
@@ -433,7 +427,7 @@
         "reasons": []
       },
       {
-        "ticker": "CAT",
+        "ticker": "GOOGL",
         "supported": [
           "momentum",
           "quality",
@@ -443,7 +437,7 @@
         "reasons": []
       },
       {
-        "ticker": "PEP",
+        "ticker": "PG",
         "supported": [
           "momentum",
           "quality",
@@ -453,7 +447,37 @@
         "reasons": []
       },
       {
-        "ticker": "BKNG",
+        "ticker": "NEM",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "WM",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "CVX",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "NEE",
         "supported": [
           "momentum",
           "quality",
@@ -473,6 +497,16 @@
         "reasons": []
       },
       {
+        "ticker": "AVGO",
+        "supported": [
+          "momentum"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves"
+        ]
+      },
+      {
         "ticker": "COST",
         "supported": [
           "momentum",
@@ -483,7 +517,87 @@
         "reasons": []
       },
       {
-        "ticker": "JNJ",
+        "ticker": "GE",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "ABBV",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "LIN",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "MCD",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "SO",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "SHW",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "PEP",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "DUK",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "TMUS",
         "supported": [
           "momentum",
           "quality",
@@ -504,7 +618,137 @@
         "reasons": []
       },
       {
+        "ticker": "CAT",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "BKNG",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "JNJ",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "UPS",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "PLD",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "CI",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "VZ",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
         "ticker": "O",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "SYY",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "AMT",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "FCX",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "SBUX",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "TSLA",
+        "supported": [
+          "momentum",
+          "quality",
+          "growth"
+        ],
+        "eligible": true,
+        "reasons": []
+      },
+      {
+        "ticker": "LEN",
         "supported": [
           "momentum",
           "quality",
@@ -524,35 +768,27 @@
         "reasons": []
       },
       {
-        "ticker": "NVDA",
-        "supported": [
-          "momentum",
-          "growth",
-          "catalyst"
-        ],
-        "eligible": false,
-        "reasons": [
-          "need quality and at least three supported sleeves"
-        ]
-      },
-      {
         "ticker": "JPM",
         "supported": [
-          "momentum"
+          "momentum",
+          "growth"
         ],
         "eligible": false,
         "reasons": [
-          "need quality and at least three supported sleeves"
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
         ]
       },
       {
         "ticker": "XOM",
         "supported": [
-          "momentum"
+          "momentum",
+          "growth"
         ],
         "eligible": false,
         "reasons": [
-          "need quality and at least three supported sleeves"
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
         ]
       },
       {
@@ -566,13 +802,51 @@
         ]
       },
       {
-        "ticker": "AVGO",
+        "ticker": "ELV",
         "supported": [
-          "momentum"
+          "momentum",
+          "growth"
         ],
         "eligible": false,
         "reasons": [
-          "need quality and at least three supported sleeves"
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "FAST",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "VRSK",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "DECK",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
         ]
       },
       {
@@ -586,7 +860,103 @@
         ]
       },
       {
+        "ticker": "ETN",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
         "ticker": "SHEL",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "T",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "ECL",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "VMC",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "CSX",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "GWW",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "CTAS",
+        "supported": [
+          "momentum",
+          "growth"
+        ],
+        "eligible": false,
+        "reasons": [
+          "need quality and at least three supported sleeves",
+          "STALE FEED: quality financials older than 120 days — excluded by data lag, not research"
+        ]
+      },
+      {
+        "ticker": "SCHD",
         "supported": [
           "momentum"
         ],
@@ -596,7 +966,7 @@
         ]
       },
       {
-        "ticker": "T",
+        "ticker": "GLDM",
         "supported": [
           "momentum"
         ],
@@ -607,102 +977,123 @@
       }
     ],
     "errors": [],
+    "staleFeed": [
+      "JPM",
+      "XOM",
+      "ELV",
+      "FAST",
+      "VRSK",
+      "DECK",
+      "ETN",
+      "SHEL",
+      "T",
+      "ECL",
+      "VMC",
+      "CSX",
+      "GWW",
+      "CTAS"
+    ],
     "evidence": {
       "NVDA": {
         "momentum": {
           "ticker": "NVDA",
-          "score": 0.641,
-          "note": "157.92 vs 50-DMA 207.00 / 100-DMA 209.79; 3m RS -35.3pp, 6m ",
+          "score": 1,
+          "note": "Broken: -21% vs 50DMA, -23% vs 200DMA, 3m -28%, RS -24pts",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/NVDA",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 0.64/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 156.67 vs 50DMA 199.39, 200DMA 202.35"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -28.0%, 6m -25.8% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "NVDA",
-          "score": null,
-          "status": "missing",
-          "note": "Newest RH quarter (2026-07-26) is 128 days old, outside the 120-day window. No in-window figure found.",
-          "evidence": []
+          "score": 9.5,
+          "note": "STALE FEED handled: RH newest qtr 2026-07-26 (>120d). Re-based on the AV INCOME_STATEMENT quarter ending 2026-10-31 retrieved by the growth step (net margin 56.4%, vs 62% prior qtr). AV then rate-limited (25/day) for the rest of the run; RH 10-Q/8-K had no readable content. Leverage and FCF not fetched (reduced coverage).",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/NVDA",
+              "asOf": "2026-10-31",
+              "claim": "Quarter ending 2026-10-31: revenue 115.84B, net income 65.29B (net margin 56.4%); prior qtr 96.22B rev"
+            }
+          ]
         },
         "growth": {
           "ticker": "NVDA",
           "score": 9.5,
           "status": "observed",
-          "note": "Accelerating rev (+85% to +106% YoY), up revisions, 7 straight EPS beats.",
+          "note": "STALE FEED handled: RH newest qtr 2026-07-26 (>120d); used AV INCOME_STATEMENT for qtr ending 2026-10-31. Rev +103% YoY, NI +105%; EPS estimates revised up (7 up / 0 down 30d).",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_financials/NVDA",
-              "asOf": "2026-07-26",
-              "claim": "FQ2 FY27 revenue $96.22B vs $46.74B yr ago (+106% YoY); FQ1 $81.6B vs $44.1B (+85%); rate rising"
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/NVDA",
+              "asOf": "2026-10-31",
+              "claim": "Revenue 115.84B vs 57.01B yr-ago (+103%); net income 65.29B vs 31.91B (+105%); prior qtr rev 96.22B vs 46.74B (+106%)"
             },
             {
               "source": "mcp:Alpha-Vantage-EARNINGS_ESTIMATES/NVDA",
-              "asOf": "2026-12-01",
-              "claim": "FY Jan-2028 EPS est avg 16.61 vs 15.91 7d ago and 13.00 90d ago; 7 up/0 down revisions trailing 30d"
-            },
-            {
-              "source": "mcp:Robinhood-get_earnings_results/NVDA",
-              "asOf": "2026-11-17",
-              "claim": "FQ3 FY27 EPS actual 2.68 vs est 2.47 (beat); beat in each of last 7 reported quarters"
+              "asOf": "2026-12-02",
+              "claim": "FY Jan-2027 EPS est avg 9.67 vs 9.31 30d ago and 9.30 90d ago; 2 up/0 down revisions in 30d; FY Jan-2028 est 16.61 vs 13.00 90d ago"
             }
           ]
         },
         "catalyst": {
           "ticker": "NVDA",
-          "score": 6,
-          "status": "observed",
-          "note": "Q3 FY27 EPS beat (2.68 vs 2.47 est), reported 2026-11-17, right at 14-day edge. No news or insider data: AV rate-limited. Reduced coverage.",
-          "evidence": [
-            {
-              "source": "mcp:Robinhood-get_earnings_calendar/NVDA-2027Q3",
-              "asOf": "2026-11-17",
-              "claim": "Reported EPS 2.68 vs estimate 2.47 (verified, after close)"
-            }
-          ]
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst in 14 days found; AV news rate limited.",
+          "evidence": []
         }
       },
       "MSFT": {
         "momentum": {
           "ticker": "MSFT",
-          "score": 4.801,
-          "note": "477.35 vs 50-DMA 519.84 / 100-DMA 486.75; 3m RS +3.9pp, 6m R",
+          "score": 5,
+          "note": "Above 200DMA, below 50DMA by 8%; 3m -7%, 6m RS positive",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/MSFT",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 4.80/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 475.46 vs 50DMA 519.03, 200DMA 446.18"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -7.4%, 6m +5.6% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "MSFT",
-          "score": 9,
+          "score": 9.5,
+          "note": "Stable ~40% net margin across the last two quarters. Leverage and FCF not fetched.",
           "status": "observed",
-          "note": "Net margin near 40% and stable across two quarters. No leverage or FCF data pulled, so score rests on margin and profitability.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/MSFT",
               "asOf": "2026-09-30",
-              "claim": "FQ1 2027 revenue 92.279B, gross profit 62.559B, net income 36.629B, net margin 39.69% (prior qtr 39.74%)"
+              "claim": "FQ1 FY27 revenue $92.279B, net income $36.629B, net margin 39.69% (prior qtr 39.74%)"
             }
           ]
         },
         "growth": {
           "ticker": "MSFT",
-          "score": 7,
+          "score": 7.5,
           "status": "observed",
-          "note": "Growth ~19% and edging up; revisions/surprise not fetched (reduced coverage).",
+          "note": "Rev growth accelerating (17.7% to 18.8%), NI +32%. No revision/surprise data pulled (AV rate-limited); reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/MSFT",
               "asOf": "2026-09-30",
-              "claim": "FQ1 FY27 revenue $92.28B vs $77.67B (+18.8% YoY) vs prior qtr +17.7%; net income $36.6B vs $27.7B (+32%)"
+              "claim": "Rev 92.28B vs 77.67B (+18.8% YoY); NI 36.63B vs 27.75B (+32%); prior qtr rev +17.7% YoY"
             }
           ]
         },
@@ -710,47 +1101,52 @@
           "ticker": "MSFT",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "AMZN": {
         "momentum": {
           "ticker": "AMZN",
-          "score": 3.58,
-          "note": "256.59 vs 50-DMA 255.03 / 100-DMA 255.14; 3m RS -1.4pp, 6m R",
+          "score": 7,
+          "note": "Above both rising MAs, positive RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/AMZN",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.58/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 262.48 vs 50DMA 255.28, 200DMA 246.63"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -1.5%, 6m -3.0%; 4w +9.2%; RS3m +2.5pts"
             }
           ]
         },
         "quality": {
           "ticker": "AMZN",
-          "score": 6.5,
+          "score": 7,
+          "note": "Q3 net margin of 10.2% is the cleaner run-rate. Q2 margin of 31% looks like a one-off gain. Leverage and FCF not fetched.",
           "status": "observed",
-          "note": "Profitable, but the 10.2% net margin is thin. Q2 net income of 62.6B looks inflated by a one-time gain, so margins are not stable.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/AMZN",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 201.944B, gross profit 107.371B, net income 20.685B, net margin 10.24%"
+              "claim": "FQ3 revenue $201.944B, net income $20.685B, net margin 10.24%, gross profit $107.371B"
             }
           ]
         },
         "growth": {
           "ticker": "AMZN",
-          "score": 5,
+          "score": 5.5,
           "status": "observed",
-          "note": "Revenue growth fading from ~20% to ~12%; NI flat YoY; revisions not fetched.",
+          "note": "Rev growth fading (19.6% to 12.1%), NI flat/down YoY. Reduced coverage: no revisions/surprise data.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/AMZN",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $201.9B vs $180.2B (+12.1% YoY) vs Q2 +19.6%; net income $20.7B vs $21.2B (-2%)"
+              "claim": "Rev 201.94B vs 180.17B (+12.1% YoY) vs +19.6% prior qtr; NI 20.69B vs 21.19B (-2.4%)"
             }
           ]
         },
@@ -758,83 +1154,99 @@
           "ticker": "AMZN",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "JPM": {
         "momentum": {
           "ticker": "JPM",
-          "score": 3.237,
-          "note": "324.40 vs 50-DMA 337.35 / 100-DMA 344.54; 3m RS -8.4pp, 6m R",
+          "score": 4.5,
+          "note": "Near 200DMA, below 50DMA, 3m RS negative",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/JPM",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.24/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 324.11 vs 50DMA 333.66, 200DMA 325.39"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -9.4%, 6m +8.3% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "JPM",
           "score": null,
+          "note": "STALE FEED: RH get_financials newest quarter is 2026-03-31 (over 120 days). AV COMPANY_OVERVIEW was rate-limited. RH get_sec_filing_index returned no 10-Q since 2026-09-01.",
           "status": "missing",
-          "note": "Newest RH quarter (2026-03-31) is outside the 120-day window.",
           "evidence": []
         },
         "growth": {
           "ticker": "JPM",
-          "score": null,
-          "status": "missing",
-          "note": "Latest RH financials period 2026-03-31, older than 120 days; no fresher data fetched.",
-          "evidence": []
+          "score": 5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH newest qtr 2026-03-31 (>120d) with corrupt older rows; used AV INCOME_STATEMENT. Modest growth. Reduced coverage: no revisions/surprise data.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/JPM",
+              "asOf": "2026-09-30",
+              "claim": "Rev 76.19B vs 71.90B (+6.0% YoY); NI 15.31B vs 14.39B (+6.3%)"
+            }
+          ]
         },
         "catalyst": {
           "ticker": "JPM",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "LLY": {
         "momentum": {
           "ticker": "LLY",
-          "score": 6.776,
-          "note": "1405.60 vs 50-DMA 1266.92 / 100-DMA 1225.79; 3m RS +12.5pp, ",
+          "score": 9,
+          "note": "Strong uptrend, above rising MAs, large positive RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/LLY",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 6.78/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 1376.94 vs 50DMA 1296.18, 200DMA 1128.52"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +17.2%, 6m +24.6% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "LLY",
           "score": 8.5,
+          "note": "Net margin 26-31% on strong growth. Debt load is meaningful but not fetched.",
           "status": "observed",
-          "note": "Gross margin about 84% and net margin 26%. Net income fell quarter on quarter (7.1B to 6.45B).",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/LLY",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 24.397B, gross profit 20.464B, net income 6.451B, net margin 26.44%"
+              "claim": "FQ3 revenue $24.397B, net income $6.451B, net margin 26.44%, gross profit $20.464B"
             }
           ]
         },
         "growth": {
           "ticker": "LLY",
-          "score": 8,
+          "score": 7.5,
           "status": "observed",
-          "note": "Very strong growth but rate decelerating (48% to 39%); revisions not fetched.",
+          "note": "Very strong but decelerating rev growth (47.7% to 38.6%) and NI growth (25% to 16%). Reduced coverage: no revisions/surprise data.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/LLY",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $24.40B vs $17.60B (+38.6% YoY) vs Q2 +47.7%; net income $6.45B vs $5.58B (+16%)"
+              "claim": "Rev 24.40B vs 17.60B (+38.6% YoY) vs +47.7% prior qtr; NI 6.45B vs 5.58B (+15.6%)"
             }
           ]
         },
@@ -842,47 +1254,52 @@
           "ticker": "LLY",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "UNH": {
         "momentum": {
           "ticker": "UNH",
-          "score": 2.07,
-          "note": "350.42 vs 50-DMA 388.70 / 100-DMA 398.93; 3m RS -10.3pp, 6m ",
+          "score": 2,
+          "note": "Below 50DMA and 200DMA, negative RS, 4w -14%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/UNH",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 2.07/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 350.60 vs 50DMA 385.13, 200DMA 370.56"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -10.8%, 6m -7.8%"
             }
           ]
         },
         "quality": {
           "ticker": "UNH",
-          "score": 4,
+          "score": 4.5,
+          "note": "Thin net margin of 3.7%, down from 4.9% the prior quarter. Profitable but declining.",
           "status": "observed",
-          "note": "Profitable, but net margin is only 3.65% and fell from 4.9% the prior quarter.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/UNH",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 112.694B, net income 4.110B, net margin 3.65% (prior qtr 4.90%)"
+              "claim": "FQ3 revenue $112.694B, net income $4.11B, net margin 3.65% (prior qtr 4.90%)"
             }
           ]
         },
         "growth": {
           "ticker": "UNH",
-          "score": 3.5,
+          "score": 3,
           "status": "observed",
-          "note": "Flat revenue, earnings recovering off depressed base; revisions not fetched.",
+          "note": "Flat revenue; NI recovering from depressed base but down sequentially. Reduced coverage: no revisions/surprise data.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/UNH",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $112.7B vs $113.2B (-0.4% YoY); net income $4.11B vs $2.35B, but down from $6.28B in Q1"
+              "claim": "Rev 112.69B vs 113.16B (-0.4% YoY); NI 4.11B vs 2.35B yr-ago but down from 6.28B two qtrs earlier"
             }
           ]
         },
@@ -890,83 +1307,311 @@
           "ticker": "UNH",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "GE": {
+        "momentum": {
+          "ticker": "GE",
+          "score": 6.5,
+          "note": "Above both MAs but 50DMA below 200DMA; positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 337.01 vs 50DMA 315.33, 200DMA 324.49"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -1.6%, 6m +4.1%; 4w +11.7%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "GE",
+          "score": 7,
+          "note": "Net margin 16-18%, consistently profitable. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/GE",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $14.118B, net income $2.288B, net margin 16.21%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "GE",
+          "score": 6.5,
+          "status": "observed",
+          "note": "Solid rev growth but fading (21.1% to 15.9%), NI growth slowed to 6%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/GE",
+              "asOf": "2026-09-30",
+              "claim": "Rev 14.12B vs 12.18B (+15.9% YoY) vs +21.1% prior qtr; NI 2.29B vs 2.16B (+6.1%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "GE",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "XOM": {
         "momentum": {
           "ticker": "XOM",
-          "score": 4.233,
-          "note": "163.11 vs 50-DMA 169.34 / 100-DMA 162.25; 3m RS +2.0pp, 6m R",
+          "score": 5.5,
+          "note": "Above 200DMA, below 50DMA after 4w -13%; 6m RS positive",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/XOM",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 4.23/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 162.11 vs 50DMA 168.81, 200DMA 157.10"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +3.4%, 6m +11.6% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "XOM",
           "score": null,
+          "note": "STALE FEED: RH get_financials newest quarter is 2026-06-30 (155 days old). AV COMPANY_OVERVIEW was rate-limited. No SEC 10-Q path was checked.",
           "status": "missing",
-          "note": "Newest RH quarter (2026-06-30) is 154 days old, outside the 120-day window.",
           "evidence": []
         },
         "growth": {
           "ticker": "XOM",
-          "score": null,
-          "status": "missing",
-          "note": "Latest RH financials period 2026-06-30, older than 120 days.",
-          "evidence": []
+          "score": 6.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH newest qtr 2026-06-30 (>120d); used AV INCOME_STATEMENT. Growth is commodity-driven/cyclical. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/XOM",
+              "asOf": "2026-09-30",
+              "claim": "Rev 110.50B vs 83.33B (+32.6% YoY); NI 15.41B vs 7.55B (+104%)"
+            }
+          ]
         },
         "catalyst": {
           "ticker": "XOM",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "PG": {
+        "momentum": {
+          "ticker": "PG",
+          "score": 9,
+          "note": "Strong uptrend, above rising MAs, RS +24pts",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 172.02 vs 50DMA 159.93, 200DMA 150.65"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +19.6%, 6m +19.8% vs SPY -3.9%/-2.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "PG",
+          "score": 8,
+          "note": "Net margin 20% in the latest quarter, a stable staple. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/PG",
+              "asOf": "2026-09-30",
+              "claim": "FQ1 FY27 revenue $23.276B, net income $4.731B, net margin 20.33%, gross profit $11.598B"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "PG",
+          "score": 4,
+          "status": "observed",
+          "note": "Low-single-digit growth, rev improving, NI flat. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/PG",
+              "asOf": "2026-09-30",
+              "claim": "Rev 23.28B vs 22.39B (+4.0% YoY) vs +1.5% prior qtr; NI 4.73B vs 4.75B (-0.4%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "PG",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "NEE": {
+        "momentum": {
+          "ticker": "NEE",
+          "score": 6,
+          "note": "Above 50DMA, slightly below 200DMA, positive 3m RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 85.73 vs 50DMA 81.44, 200DMA 87.08"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +4.8%, 6m -1.5%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "NEE",
+          "score": 5.5,
+          "note": "High net margin of 59% includes non-cash items. Utility leverage is heavy and capex-intensive. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/NEE",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $8.1B, net income $4.775B, net margin 58.95%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "NEE",
+          "score": 6.5,
+          "status": "observed",
+          "note": "Rev growth accelerating (4.7% to 9.5%); NI jump likely includes non-operating items. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/NEE",
+              "asOf": "2026-09-30",
+              "claim": "Rev 8.10B vs 7.40B (+9.5% YoY) vs +4.7% prior qtr; NI 4.78B vs 2.44B (+96%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "NEE",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "VZ": {
+        "momentum": {
+          "ticker": "VZ",
+          "score": 4.5,
+          "note": "Basing near 200DMA, mild negative 3m RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 46.80 vs 50DMA 45.55, 200DMA 47.13"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -6.6%, 6m -2.1%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "VZ",
+          "score": 5,
+          "note": "Net margin 15%, but the telecom balance sheet is leveraged. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/VZ",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $34.313B, net income $5.198B, net margin 15.15%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "VZ",
+          "score": 3.5,
+          "status": "observed",
+          "note": "Near-zero revenue growth, though turning positive. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/VZ",
+              "asOf": "2026-09-30",
+              "claim": "Rev 34.31B vs 33.82B (+1.5% YoY) vs -0.7% prior qtr; NI 5.20B vs 4.95B (+5.0%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "VZ",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "O": {
         "momentum": {
           "ticker": "O",
-          "score": 3.382,
-          "note": "59.61 vs 50-DMA 56.66 / 100-DMA 59.86; 3m RS -3.7pp, 6m RS -",
+          "score": 3.5,
+          "note": "Below 200DMA by 4%, 50DMA below 200DMA",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/O",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.38/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 58.78 vs 50DMA 56.91, 200DMA 61.31"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -5.2%, 6m -4.1%"
             }
           ]
         },
         "quality": {
           "ticker": "O",
           "score": 5,
+          "note": "REIT with 27% net margin. REITs are leveraged and ROE is low. Debt not fetched.",
           "status": "observed",
-          "note": "REIT with a 26.7% net margin that is rising. Leverage and FCF were not pulled, and REITs usually carry high debt, so the score is capped.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/O",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 1.622B, net income 432.1M, net margin 26.65% (prior qtr 23.94%)"
+              "claim": "FQ3 revenue $1.622B, net income $432.1M, net margin 26.65%"
             }
           ]
         },
         "growth": {
           "ticker": "O",
-          "score": 5.5,
+          "score": 6,
           "status": "observed",
-          "note": "Steady ~10% revenue growth; revisions not fetched.",
+          "note": "Rev growth edging up (9.7% to 10.3%); NI +37%. RH has no 2026Q1 row, YoY matched by period. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/O",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $1.622B vs $1.471B (+10.3% YoY) vs Q2 +9.7%; net income $432M vs $316M (+37%)"
+              "claim": "Rev 1.622B vs 1.471B (+10.3% YoY); NI 432M vs 316M (+36.8%); 2026-06-30 rev 1.548B vs 1.410B (+9.7%)"
             }
           ]
         },
@@ -974,47 +1619,158 @@
           "ticker": "O",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "LIN": {
+        "momentum": {
+          "ticker": "LIN",
+          "score": 7,
+          "note": "Above both MAs, steady positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 523.75 vs 50DMA 502.39, 200DMA 499.75"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +7.0%, 6m +5.2% vs SPY -3.9%/-2.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "LIN",
+          "score": 8,
+          "note": "Net margin of 18-21%, a stable industrial gas business. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/LIN",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $9.404B, net income $1.692B, net margin 17.99% (prior qtr 20.76%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "LIN",
+          "score": 4.5,
+          "status": "observed",
+          "note": "Steady ~9% rev growth, NI down YoY. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/LIN",
+              "asOf": "2026-09-30",
+              "claim": "Rev 9.40B vs 8.62B (+9.2% YoY, prior qtr +9.3%); NI 1.69B vs 1.93B (-12.3%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "LIN",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "FCX": {
+        "momentum": {
+          "ticker": "FCX",
+          "score": 1.5,
+          "note": "Deep below both MAs, 3m -31%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 52.42 vs 50DMA 63.80, 200DMA 64.55"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -31.4%, 6m -20.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "FCX",
+          "score": 5.5,
+          "note": "Net margin of 15.6% and improving, but cyclical with capex heavy. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/FCX",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $7.546B, net income $1.174B, net margin 15.56%, gross profit $2.547B"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "FCX",
+          "score": 4.5,
+          "status": "observed",
+          "note": "Rev growth turned positive (-7.3% to +8.2%) but NI down YoY. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/FCX",
+              "asOf": "2026-09-30",
+              "claim": "Rev 7.55B vs 6.97B (+8.2% YoY) vs -7.3% prior qtr; NI 1.17B vs 1.25B (-5.9%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "FCX",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "UNP": {
         "momentum": {
           "ticker": "UNP",
-          "score": 4.472,
-          "note": "298.93 vs 50-DMA 288.21 / 100-DMA 291.42; 3m RS -2.8pp, 6m R",
+          "score": 7.5,
+          "note": "Above rising MAs, strong 6m RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/UNP",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 4.47/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 302.67 vs 50DMA 290.06, 200DMA 276.40"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -1.5%, 6m +15.2% vs SPY -3.9%/-2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "UNP",
-          "score": 7.5,
+          "score": 7,
+          "note": "Net margin of 29%, very stable. The railroad carries moderate leverage, not fetched.",
           "status": "observed",
-          "note": "Stable net margin near 29% for a railroad. Leverage not checked.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/UNP",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 7.197B, net income 2.076B, net margin 28.85% (prior qtr 29.04%)"
+              "claim": "FQ3 revenue $7.197B, net income $2.076B, net margin 28.85% (prior qtr 29.04%)"
             }
           ]
         },
         "growth": {
           "ticker": "UNP",
-          "score": 6,
+          "score": 7,
           "status": "observed",
-          "note": "Solid mid-teens growth, accelerating; revisions not fetched.",
+          "note": "Rev growth accelerating (11.5% to 15.3%), NI +16%. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/UNP",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $7.197B vs $6.244B (+15.3% YoY) vs Q2 +11.5%; net income $2.08B vs $1.79B (+16%)"
+              "claim": "Rev 7.20B vs 6.24B (+15.3% YoY) vs +11.5% prior qtr; NI 2.08B vs 1.79B (+16.1%)"
             }
           ]
         },
@@ -1022,90 +1778,323 @@
           "ticker": "UNP",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "SYY": {
+        "momentum": {
+          "ticker": "SYY",
+          "score": 5,
+          "note": "Hugging MAs, modest RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 80.69 vs 50DMA 79.30, 200DMA 80.02"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -1.5%, 6m +6.4%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "SYY",
+          "score": 4.5,
+          "note": "Thin distributor margin of 2.4%, stable but low. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SYY",
+              "asOf": "2026-09-26",
+              "claim": "FQ1 FY27 revenue $21.744B, net income $526M, net margin 2.42%, gross profit $4.051B"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "SYY",
+          "score": 4,
+          "status": "observed",
+          "note": "Low rev growth and fading (4.7% to 2.8%), NI up modestly. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SYY",
+              "asOf": "2026-09-26",
+              "claim": "Rev 21.74B vs 21.15B (+2.8% YoY) vs +4.7% prior qtr; NI 526M vs 476M (+10.5%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "SYY",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "WM": {
+        "momentum": {
+          "ticker": "WM",
+          "score": 8,
+          "note": "Above both MAs, strong RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 242.16 vs 50DMA 227.71, 200DMA 226.69"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +10.2%, 6m +14.5% vs SPY -3.9%/-2.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "WM",
+          "score": 6.5,
+          "note": "Net margin of 12% and stable. Leverage is moderate, not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/WM",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $6.846B, net income $820M, net margin 11.98%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "WM",
+          "score": 6,
+          "status": "observed",
+          "note": "Rev growth accelerating (4.0% to 6.3%), NI +36%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/WM",
+              "asOf": "2026-09-30",
+              "claim": "Rev 6.85B vs 6.44B (+6.3% YoY) vs +4.0% prior qtr; NI 820M vs 603M (+36%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "WM",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "MCD": {
+        "momentum": {
+          "ticker": "MCD",
+          "score": 5,
+          "note": "Rebounding above 50DMA, still below 200DMA",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 271.82 vs 50DMA 255.77, 200DMA 278.89"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +2.6%, 6m -2.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "MCD",
+          "score": 7.5,
+          "note": "Net margin of 35% with a franchise model. Negative book equity and high leverage cap the score. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/MCD",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $7.157B, net income $2.486B, net margin 34.74%, gross profit $6.47B"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "MCD",
+          "score": 4.5,
+          "status": "observed",
+          "note": "Low rev growth and fading (3.7% to 1.1%); NI +9%. RH lacks 2026Q1 row. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/MCD",
+              "asOf": "2026-09-30",
+              "claim": "Rev 7.157B vs 7.078B (+1.1% YoY) vs +3.7% prior qtr; NI 2.486B vs 2.278B (+9.1%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "MCD",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "TSLA": {
+        "momentum": {
+          "ticker": "TSLA",
+          "score": 7,
+          "note": "Above both MAs, 3m +22%, but 6m flat and 50/200 converged",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 424.46 vs 50DMA 379.60, 200DMA 380.97"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +21.7%, 6m -2.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "TSLA",
+          "score": 4,
+          "note": "Net margin of only 2.8% and falling against a PE of 455. Profitable but low quality at this valuation.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/TSLA",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $28.046B, net income $787M, net margin 2.81% (prior qtr 3.95%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "TSLA",
+          "score": 2.5,
+          "status": "observed",
+          "note": "Flat revenue, NI sharply lower. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/TSLA",
+              "asOf": "2026-09-30",
+              "claim": "Rev 28.05B vs 28.10B (-0.2% YoY); NI 787M vs 1.373B (-42.7%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "TSLA",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "SPY": {
         "momentum": {
           "ticker": "SPY",
-          "score": 5.086,
-          "note": "736.68 vs 50-DMA 756.63 / 100-DMA 758.18; 3m RS +0.0pp, 6m R",
+          "score": 5.5,
+          "note": "Benchmark: below 50DMA, slightly above 200DMA",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/SPY",
-              "asOf": "2026-11-30",
-              "claim": "producer/momentum.mjs RS/MA composite 5.09/10 from recorded daily closes through 2026-11-30"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 739.05 vs 50DMA 755.82, 200DMA 733.86"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -3.9%, 6m -2.3%"
             }
           ]
         },
         "quality": {
           "ticker": "SPY",
           "score": null,
+          "note": "Broad-market ETF with no company financials. Quality factor not applicable. RH get_financials returned null.",
           "status": "missing",
-          "note": "ETF. RH get_financials returned no data, so there is nothing to score.",
           "evidence": []
         },
         "growth": {
           "ticker": "SPY",
           "score": null,
           "status": "missing",
-          "note": "ETF; no company financials returned.",
+          "note": "ETF: no company revenue/EPS growth; RH get_financials returned null. Not applicable, not neutral.",
           "evidence": []
         },
         "catalyst": {
           "ticker": "SPY",
           "score": null,
           "status": "missing",
-          "note": "ETF; no single-company catalyst data. Not scored.",
+          "note": "ETF; no earnings; no dated catalyst retrieved.",
           "evidence": []
         }
       },
       "AVGO": {
         "momentum": {
           "ticker": "AVGO",
-          "score": 1.284,
-          "note": "338.57 vs 50-DMA 342.71 / 100-DMA 362.90; 3m RS -10.7pp, 6m ",
+          "score": 3.5,
+          "note": "Below 200DMA, 6m -23%, near 50DMA",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/AVGO",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 1.28/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 341.86 vs 50DMA 338.77, 200DMA 367.21"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -7.3%, 6m -23.5%"
             }
           ]
         },
         "quality": {
           "ticker": "AVGO",
-          "score": null,
-          "status": "missing",
-          "note": "Newest RH quarter ended 2026-08-02, which is 121 days before 2026-12-01. That is one day outside the 120-day window.",
-          "evidence": []
-        },
-        "growth": {
-          "ticker": "AVGO",
-          "score": 9.5,
+          "score": 8,
+          "note": "Net margin of 44% and expanding. Acquisition-driven debt is meaningful and was not fetched.",
           "status": "observed",
-          "note": "Sharply accelerating revenue and earnings; revisions not fetched.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/AVGO",
               "asOf": "2026-08-02",
-              "claim": "FQ3 FY26 revenue $29.59B vs $15.95B (+85.5% YoY) vs prior qtr +47.9%; net income $13.09B vs $4.14B"
+              "claim": "FQ3 FY26 revenue $29.591B, net income $13.088B, net margin 44.23% (prior qtr 41.96%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "AVGO",
+          "score": 8.5,
+          "status": "observed",
+          "note": "Newest available qtr (2026-08-02) is ~122d old, just past the 120d window, but no newer report exists (RH and AV agree; next report due Dec); flag as marginally stale. Rev growth accelerating strongly. Reduced coverage: no revisions.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/AVGO",
+              "asOf": "2026-08-02",
+              "claim": "Rev 29.59B vs 15.95B (+85.5% YoY) vs +47.9% prior qtr; NI 13.09B vs 4.14B (+216%)"
+            },
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/AVGO",
+              "asOf": "2026-07-31",
+              "claim": "Confirms newest quarterly report is the one ending 2026-07-31 (rev 29.59B)"
             }
           ]
         },
         "catalyst": {
           "ticker": "AVGO",
-          "score": 3,
+          "score": 4,
           "status": "observed",
-          "note": "Earnings risk: Q4 FY26 report 2026-12-09 after close, 8 days out. Nudged down for a fresh entry. No news or insider data: AV rate-limited.",
+          "note": "Earnings 2026-12-09 within ~1 week: event risk for fresh entry, nudged down. No news/insider data (AV rate limited).",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_earnings_calendar/AVGO-2026Q4",
               "asOf": "2026-12-09",
-              "claim": "Verified report scheduled 2026-12-09 pm, EPS estimate 3.75, not yet reported"
+              "claim": "Q4 FY26 report scheduled 2026-12-09 pm, EPS est 3.75, verified"
             }
           ]
         }
@@ -1113,40 +2102,45 @@
       "GOOGL": {
         "momentum": {
           "ticker": "GOOGL",
-          "score": 0.956,
-          "note": "297.47 vs 50-DMA 322.30 / 100-DMA 334.74; 3m RS -19.3pp, 6m ",
+          "score": 2.5,
+          "note": "Below both MAs, negative RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/GOOGL",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 0.96/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 299.98 vs 50DMA 314.51, 200DMA 336.01"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -13.4%, 6m -21.1%"
             }
           ]
         },
         "quality": {
           "ticker": "GOOGL",
           "score": 8.5,
+          "note": "Q3 net margin of 20.8% is the clean run-rate. Q2 margin of 94% reflects a one-off gain. Leverage and FCF not fetched.",
           "status": "observed",
-          "note": "Q3 net margin of 20.8% is strong. Q2 net income of 112B was an outlier from a one-time gain, so Q3 is the cleaner read.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/GOOGL",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 127.577B, gross profit 76.158B, net income 26.468B, net margin 20.75%"
+              "claim": "FQ3 revenue $127.577B, net income $26.468B, net margin 20.75%, gross profit $76.158B"
             }
           ]
         },
         "growth": {
           "ticker": "GOOGL",
-          "score": 8,
+          "score": 7.5,
           "status": "observed",
-          "note": "Steady ~25% growth; reported NI distorted by gains; revisions not fetched.",
+          "note": "Rev growth steady ~25%; NI distorted by investment gains. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/GOOGL",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $127.6B vs $102.3B (+24.7% YoY) vs Q2 +24.2%; net income $26.5B vs $35.0B (-24%, prior-period non-operating swings)"
+              "claim": "Rev 127.58B vs 102.35B (+24.7% YoY) vs +24.2% prior qtr; NI 26.47B vs 34.98B (-24%, prior-year/other gains in comps)"
             }
           ]
         },
@@ -1154,34 +2148,39 @@
           "ticker": "GOOGL",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "COST": {
         "momentum": {
           "ticker": "COST",
-          "score": 6.024,
-          "note": "1073.83 vs 50-DMA 986.73 / 100-DMA 963.76; 3m RS +17.9pp, 6m",
+          "score": 8,
+          "note": "Above rising MAs, RS +18pts",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/COST",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 6.02/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 1077.06 vs 50DMA 1009.37, 200DMA 981.84"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +13.9%, 6m +12.6%"
             }
           ]
         },
         "quality": {
           "ticker": "COST",
-          "score": 6.5,
+          "score": 7.5,
+          "note": "Thin but very stable margin of 3.1% with high ROE. Leverage not fetched.",
           "status": "observed",
-          "note": "Thin 3.1% net margin, but very stable. Leverage and ROE not pulled.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/COST",
               "asOf": "2026-08-30",
-              "claim": "FQ4 2026 revenue 95.723B, gross profit 12.192B, net income 2.998B, net margin 3.13%"
+              "claim": "FQ4 FY26 revenue $95.723B, net income $2.998B, net margin 3.13% (prior qtr 3.11%)"
             }
           ]
         },
@@ -1189,25 +2188,25 @@
           "ticker": "COST",
           "score": 6.5,
           "status": "observed",
-          "note": "Consistent ~11% growth; revisions not fetched.",
+          "note": "Steady double-digit growth. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/COST",
               "asOf": "2026-08-30",
-              "claim": "FQ4 FY26 revenue $95.7B vs $86.2B (+11.1% YoY); FQ3 +11.6%; net income $3.00B vs $2.61B (+15%)"
+              "claim": "Rev 95.72B vs 86.16B (+11.1% YoY) vs +11.6% prior qtr; NI 3.00B vs 2.61B (+14.9%)"
             }
           ]
         },
         "catalyst": {
           "ticker": "COST",
-          "score": 3,
+          "score": 4,
           "status": "observed",
-          "note": "Earnings risk: Q1 FY27 report 2026-12-10 after close, 9 days out. Nudged down for a fresh entry. No news or insider data: AV rate-limited.",
+          "note": "Earnings 2026-12-10 within ~1 week: event risk for fresh entry, nudged down. No news/insider data.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_earnings_calendar/COST-2027Q1",
               "asOf": "2026-12-10",
-              "claim": "Verified report scheduled 2026-12-10 pm, EPS estimate 4.91, not yet reported"
+              "claim": "Q1 FY27 report scheduled 2026-12-10 pm, EPS est 4.91, verified"
             }
           ]
         }
@@ -1215,40 +2214,45 @@
       "V": {
         "momentum": {
           "ticker": "V",
-          "score": 6.318,
-          "note": "426.72 vs 50-DMA 394.64 / 100-DMA 379.93; 3m RS +9.5pp, 6m R",
+          "score": 8.5,
+          "note": "Strong uptrend, 6m +30%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/V",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 6.32/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 424.97 vs 50DMA 400.79, 200DMA 352.08"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +11.4%, 6m +30.2%"
             }
           ]
         },
         "quality": {
           "ticker": "V",
           "score": 9.5,
+          "note": "Net margin of 49% and stable. Low leverage assumed but not fetched.",
           "status": "observed",
-          "note": "Net margin near 49%, stable and rising slightly.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/V",
               "asOf": "2026-09-30",
-              "claim": "FQ4 2026 revenue 12.139B, net income 6.002B, net margin 49.44% (prior qtr 48.38%)"
+              "claim": "FQ4 FY26 revenue $12.139B, net income $6.002B, net margin 49.44%"
             }
           ]
         },
         "growth": {
           "ticker": "V",
-          "score": 6.5,
+          "score": 7,
           "status": "observed",
-          "note": "Low-teens growth, slight fade; revisions not fetched.",
+          "note": "Double-digit rev growth, slight fade (14.4% to 13.2%), NI accelerating. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/V",
               "asOf": "2026-09-30",
-              "claim": "FQ4 revenue $12.14B vs $10.72B (+13.2% YoY) vs prior qtr +14.4%; net income $6.00B vs $5.09B (+18%)"
+              "claim": "Rev 12.14B vs 10.72B (+13.2% YoY) vs +14.4% prior qtr; NI 6.00B vs 5.09B (+17.9%)"
             }
           ]
         },
@@ -1256,34 +2260,39 @@
           "ticker": "V",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "JNJ": {
         "momentum": {
           "ticker": "JNJ",
-          "score": 5.11,
-          "note": "270.91 vs 50-DMA 267.43 / 100-DMA 265.07; 3m RS +3.5pp, 6m R",
+          "score": 6.5,
+          "note": "Above 200DMA, just below 50DMA, strong 6m RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/JNJ",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 5.11/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 265.81 vs 50DMA 267.98, 200DMA 251.79"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -0.8%, 6m +18.0%"
             }
           ]
         },
         "quality": {
           "ticker": "JNJ",
-          "score": 5.5,
+          "score": 6.5,
+          "note": "Q3 net income of $210M (0.8% margin) is far below Q2's 21.9% and looks like a one-time charge. Capped for the volatility.",
           "status": "observed",
-          "note": "Q3 net income fell to 0.21B (0.83% margin), likely a one-time charge, after a 21.9% margin in Q2. Earnings are volatile.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/JNJ",
               "asOf": "2026-09-27",
-              "claim": "FQ3 2026 revenue 25.399B, gross profit 17.302B, net income 210M, net margin 0.83% (prior qtr 21.86%)"
+              "claim": "FQ3 revenue $25.399B, net income $210M, net margin 0.83%, gross profit $17.302B (prior qtr net margin 21.86%)"
             }
           ]
         },
@@ -1291,12 +2300,12 @@
           "ticker": "JNJ",
           "score": 4.5,
           "status": "observed",
-          "note": "Mid-single-digit growth; Q3 net income collapsed (one-off); revisions not fetched.",
+          "note": "Mid-single-digit rev growth; latest-qtr NI collapsed (likely one-time charge, not verified). Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/JNJ",
               "asOf": "2026-09-27",
-              "claim": "Q3 revenue $25.40B vs $23.99B (+5.9% YoY) vs Q2 +6.6%; net income $0.21B vs $5.15B"
+              "claim": "Rev 25.40B vs 23.99B (+5.9% YoY); NI 210M vs 5.15B vs 5.53B prior qtr"
             }
           ]
         },
@@ -1304,47 +2313,99 @@
           "ticker": "JNJ",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "ELV": {
+        "momentum": {
+          "ticker": "ELV",
+          "score": 3,
+          "note": "Below 50DMA by 9%, at 200DMA, 4w -10%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 376.65 vs 50DMA 412.79, 200DMA 378.98"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -4.5%, 6m -4.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "ELV",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "ELV",
+          "score": 3.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Rev ~1% growth, earnings choppy. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/ELV",
+              "asOf": "2026-09-30",
+              "claim": "Rev 51.43B vs 50.71B (+1.4% YoY); NI 1.365B vs 1.189B (+14.8%) but down from 1.764B in 2026-03-31"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "ELV",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "CAT": {
         "momentum": {
           "ticker": "CAT",
-          "score": 0,
-          "note": "572.10 vs 50-DMA 714.21 / 100-DMA 785.20; 3m RS -32.6pp, 6m ",
+          "score": 0.5,
+          "note": "Broken downtrend: -26% vs 200DMA, 6m -33%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/CAT",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 0.00/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 590.01 vs 50DMA 685.48, 200DMA 798.16"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -26.3%, 6m -32.6%"
             }
           ]
         },
         "quality": {
           "ticker": "CAT",
-          "score": 7,
+          "score": 7.5,
+          "note": "Net margin of 16-17% with strong ROE. Cyclical, with captive finance debt. Debt not fetched.",
           "status": "observed",
-          "note": "Net margin 15.9%, down from 17.5% the prior quarter. Industrial leverage not checked.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/CAT",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 20.682B, net income 3.286B, net margin 15.89% (prior qtr 17.49%)"
+              "claim": "FQ3 revenue $20.682B, net income $3.286B, net margin 15.89%, gross profit $7.35B"
             }
           ]
         },
         "growth": {
           "ticker": "CAT",
-          "score": 7.5,
+          "score": 7,
           "status": "observed",
-          "note": "Double-digit revenue and strong EPS growth; revisions not fetched.",
+          "note": "Strong rev growth but fading (24% to 17%), NI +43%. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/CAT",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $20.68B vs $17.64B (+17.3% YoY); net income $3.29B vs $2.30B (+43%)"
+              "claim": "Rev 20.68B vs 17.64B (+17.3% YoY) vs +24.0% prior qtr; NI 3.29B vs 2.30B (+42.9%)"
             }
           ]
         },
@@ -1352,34 +2413,39 @@
           "ticker": "CAT",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "CVX": {
         "momentum": {
           "ticker": "CVX",
-          "score": 5.045,
-          "note": "214.77 vs 50-DMA 215.38 / 100-DMA 205.06; 3m RS +7.0pp, 6m R",
+          "score": 6,
+          "note": "Above 200DMA, just below 50DMA; strong 6m RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/CVX",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 5.05/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 213.61 vs 50DMA 215.30, 200DMA 197.44"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +5.8%, 6m +17.1%"
             }
           ]
         },
         "quality": {
           "ticker": "CVX",
           "score": 6.5,
+          "note": "Net margin of 14.6%, down from 17.2% as oil prices moved. Leverage low, not fetched.",
           "status": "observed",
-          "note": "Profitable, with a 14.6% net margin that fell from 17.2%. Cyclical.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/CVX",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 67.798B, net income 9.924B, net margin 14.64% (prior qtr 17.23%)"
+              "claim": "FQ3 revenue $67.798B, net income $9.924B, net margin 14.64% (prior qtr 17.23%)"
             }
           ]
         },
@@ -1387,12 +2453,12 @@
           "ticker": "CVX",
           "score": 6.5,
           "status": "observed",
-          "note": "Large YoY jump likely commodity/M&A-driven, sequentially fading; revisions not fetched.",
+          "note": "Big commodity/deal-driven growth, fading vs prior qtr. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/CVX",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $67.8B vs $49.7B (+36% YoY); net income $9.92B vs $3.54B but down from $12.07B in Q2"
+              "claim": "Rev 67.80B vs 49.73B (+36.3% YoY) vs +56.3% prior qtr; NI 9.92B vs 3.54B (+180%)"
             }
           ]
         },
@@ -1400,47 +2466,52 @@
           "ticker": "CVX",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "KO": {
         "momentum": {
           "ticker": "KO",
-          "score": 5.828,
-          "note": "94.45 vs 50-DMA 91.81 / 100-DMA 89.18; 3m RS +9.9pp, 6m RS +",
+          "score": 7.5,
+          "note": "Above rising MAs, 6m RS +21pts",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/KO",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 5.83/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 93.98 vs 50DMA 92.83, 200DMA 84.44"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +4.8%, 6m +18.9%"
             }
           ]
         },
         "quality": {
           "ticker": "KO",
-          "score": 7.5,
+          "score": 8,
+          "note": "Net margin of 30% and stable. Leverage not fetched.",
           "status": "observed",
-          "note": "Net margin of about 30% and stable, with strong gross margin of about 63%. Leverage not checked.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/KO",
               "asOf": "2026-10-02",
-              "claim": "FQ3 2026 revenue 13.38B, gross profit 8.45B, net income 4.009B, net margin 29.96%"
+              "claim": "FQ3 revenue $13.38B, net income $4.009B, net margin 29.96%, gross profit $8.45B"
             }
           ]
         },
         "growth": {
           "ticker": "KO",
-          "score": 5,
+          "score": 6,
           "status": "observed",
-          "note": "Mid-single-digit growth, stable; revisions not fetched.",
+          "note": "Mid-high single-digit growth, NI growth fading. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/KO",
               "asOf": "2026-10-02",
-              "claim": "Q3 revenue $13.38B vs $12.46B (+7.4% YoY) vs Q2 +6.7%; net income $4.01B vs $3.70B (+8.5%)"
+              "claim": "Rev 13.38B vs 12.46B (+7.4% YoY) vs +6.7% prior qtr; NI 4.01B vs 3.70B (+8.5%) vs +16% prior qtr"
             }
           ]
         },
@@ -1448,47 +2519,264 @@
           "ticker": "KO",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "DUK": {
+        "momentum": {
+          "ticker": "DUK",
+          "score": 7,
+          "note": "Above both MAs, positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 130.44 vs 50DMA 123.19, 200DMA 125.23"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +8.5%, 6m +6.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "DUK",
+          "score": 5,
+          "note": "Net margin of 17%, but utility leverage is heavy. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/DUK",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $9.101B, net income $1.565B, net margin 17.2%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "DUK",
+          "score": 5.5,
+          "status": "observed",
+          "note": "Rev growth accelerated (0.7% to 8.6%), NI +10%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/DUK",
+              "asOf": "2026-09-30",
+              "claim": "Rev 9.10B vs 8.38B (+8.6% YoY) vs +0.7% prior qtr; NI 1.565B vs 1.421B (+10.1%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "DUK",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "TMUS": {
+        "momentum": {
+          "ticker": "TMUS",
+          "score": 3.5,
+          "note": "Rebound above 50DMA but 5% under 200DMA, 6m -9%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 170.31 vs 50DMA 161.57, 200DMA 183.91"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -6.1%, 6m -9.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "TMUS",
+          "score": 6,
+          "note": "Net margin of 14.7% and steady. The telecom balance sheet is leveraged, not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/TMUS",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $23.584B, net income $3.455B, net margin 14.65%"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "TMUS",
+          "score": 6,
+          "status": "observed",
+          "note": "Steady ~7% rev growth, NI +27%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/TMUS",
+              "asOf": "2026-09-30",
+              "claim": "Rev 23.58B vs 21.96B (+7.4% YoY); NI 3.46B vs 2.71B (+27.3%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "TMUS",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "AMT": {
+        "momentum": {
+          "ticker": "AMT",
+          "score": 5.5,
+          "note": "Basing around MAs, mild positive 3m RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 182.17 vs 50DMA 180.57, 200DMA 178.29"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +3.4%, 6m -2.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "AMT",
+          "score": 5,
+          "note": "Net margin of 28% but very high leverage as a REIT. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/AMT",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $2.785B, net income $780.8M, net margin 28.03% (prior qtr 32.28%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "AMT",
+          "score": 3.5,
+          "status": "observed",
+          "note": "Slow and fading rev growth, NI down. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/AMT",
+              "asOf": "2026-09-30",
+              "claim": "Rev 2.785B vs 2.717B (+2.5% YoY) vs +4.6% prior qtr; NI 781M vs 913M (-14.5%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "AMT",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "SHW": {
+        "momentum": {
+          "ticker": "SHW",
+          "score": 7,
+          "note": "Above both MAs, 6m RS +19pts",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 355.83 vs 50DMA 337.72, 200DMA 332.11"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +3.2%, 6m +17.1%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "SHW",
+          "score": 6.5,
+          "note": "Net margin of 12%, stable. Leverage is moderate and not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SHW",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $6.86B, net income $821M, net margin 11.97%, gross profit $3.277B"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "SHW",
+          "score": 5,
+          "status": "observed",
+          "note": "Rev +7.9% steady, NI flat. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SHW",
+              "asOf": "2026-09-30",
+              "claim": "Rev 6.86B vs 6.36B (+7.9% YoY); NI 821M vs 833M (-1.4%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "SHW",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "NEM": {
         "momentum": {
           "ticker": "NEM",
-          "score": 1.894,
-          "note": "106.10 vs 50-DMA 115.72 / 100-DMA 112.75; 3m RS -23.7pp, 6m ",
+          "score": 3,
+          "note": "Below both MAs, 3m -17%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/NEM",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 1.89/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 106.07 vs 50DMA 113.32, 200DMA 111.38"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -17.1%, 6m -3.4%"
             }
           ]
         },
         "quality": {
           "ticker": "NEM",
-          "score": 7.5,
+          "score": 8,
+          "note": "Net margin of 39% and rising. Low leverage assumed but not fetched. Gold-price cyclical.",
           "status": "observed",
-          "note": "Net margin 38.9% and rising. Gold-price cyclicality limits the score.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/NEM",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 6.363B, net income 2.475B, net margin 38.90% (prior qtr 35.99%)"
+              "claim": "FQ3 revenue $6.363B, net income $2.475B, net margin 38.9% (prior qtr 35.99%)"
             }
           ]
         },
         "growth": {
           "ticker": "NEM",
-          "score": 6.5,
+          "score": 7,
           "status": "observed",
-          "note": "~15% revenue growth, strong NI; revisions not fetched.",
+          "note": "Rev +15% steady, NI +35% (gold price driven). Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/NEM",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $6.36B vs $5.52B (+15.2% YoY) vs Q2 +15.1%; net income $2.48B vs $1.83B (+35%)"
+              "claim": "Rev 6.36B vs 5.52B (+15.2% YoY); NI 2.48B vs 1.83B (+35.1%)"
             }
           ]
         },
@@ -1496,83 +2784,340 @@
           "ticker": "NEM",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "UPS": {
+        "momentum": {
+          "ticker": "UPS",
+          "score": 7,
+          "note": "Above both MAs, positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 115.30 vs 50DMA 102.99, 200DMA 104.51"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +9.5%, 6m +8.1%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "UPS",
+          "score": 5,
+          "note": "Net margin of 5.1%, volatile versus 2.65% prior quarter. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/UPS",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $22.853B, net income $1.163B, net margin 5.09% (prior qtr 2.65%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "UPS",
+          "score": 4,
+          "status": "observed",
+          "note": "Mid-single-digit rev growth, NI down. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/UPS",
+              "asOf": "2026-09-30",
+              "claim": "Rev 22.85B vs 21.42B (+6.7% YoY); NI 1.163B vs 1.311B (-11.3%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "UPS",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "FAST": {
+        "momentum": {
+          "ticker": "FAST",
+          "score": 7.5,
+          "note": "Above rising MAs, 6m +21%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 53.49 vs 50DMA 52.09, 200DMA 48.09"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +7.5%, 6m +21.0%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "FAST",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "FAST",
+          "score": 7,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Rev growth accelerating through the year. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/FAST",
+              "asOf": "2026-09-30",
+              "claim": "Rev 2.463B vs 2.133B (+15.5% YoY); NI 401.6M vs 335.5M (+19.7%); rev rose each qtr from 2.027B (2025-12-31)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "FAST",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "VRSK": {
+        "momentum": {
+          "ticker": "VRSK",
+          "score": 7,
+          "note": "Above rising MAs, positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 201.60 vs 50DMA 189.80, 200DMA 186.55"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +5.1%, 6m +15.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "VRSK",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "VRSK",
+          "score": 4,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Mid-single-digit growth, NI slightly down. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/VRSK",
+              "asOf": "2026-09-30",
+              "claim": "Rev 809.0M vs 768.3M (+5.3% YoY); NI 219.2M vs 225.5M (-2.8%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "VRSK",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "SBUX": {
+        "momentum": {
+          "ticker": "SBUX",
+          "score": 6.5,
+          "note": "Above both MAs, positive RS but MAs flat",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 109.47 vs 50DMA 101.27, 200DMA 101.09"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +1.5%, 6m +10.4%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "SBUX",
+          "score": 4.5,
+          "note": "Net margin fell to 7.4% from 11.2%. Negative book equity and heavy leverage. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SBUX",
+              "asOf": "2026-09-27",
+              "claim": "FQ4 FY26 revenue $9.141B, net income $677.2M, net margin 7.41% (prior qtr 11.21%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "SBUX",
+          "score": 3.5,
+          "status": "observed",
+          "note": "Revenue shrinking; NI recovering from a very depressed base. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SBUX",
+              "asOf": "2026-09-27",
+              "claim": "Rev 9.14B vs 9.57B (-4.5% YoY) vs -1.4% prior qtr; NI 677M vs 133M"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "SBUX",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "DECK": {
+        "momentum": {
+          "ticker": "DECK",
+          "score": 1.5,
+          "note": "Near lows, below both MAs, 6m -28%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 81.66 vs 50DMA 83.12, 200DMA 96.84"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -7.0%, 6m -28.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "DECK",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "DECK",
+          "score": 4.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Low rev growth, NI +17%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/DECK",
+              "asOf": "2026-09-30",
+              "claim": "Rev 1.481B vs 1.431B (+3.5% YoY); NI 313.1M vs 268.2M (+16.8%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "DECK",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "VTI": {
         "momentum": {
           "ticker": "VTI",
-          "score": 3.357,
-          "note": "363.22 vs 50-DMA 373.64 / 100-DMA 374.06; 3m RS -5.4pp, 6m R",
+          "score": 5.5,
+          "note": "Market-like: below 50DMA, slightly above 200DMA",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/VTI",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.36/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 364.42 vs 50DMA 371.51, 200DMA 361.72"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -3.9%, 6m -2.2%"
             }
           ]
         },
         "quality": {
           "ticker": "VTI",
           "score": null,
+          "note": "Broad-market ETF with no company financials. Quality factor not applicable. RH get_financials returned null.",
           "status": "missing",
-          "note": "ETF. RH get_financials returned no data, so there is nothing to score.",
           "evidence": []
         },
         "growth": {
           "ticker": "VTI",
           "score": null,
           "status": "missing",
-          "note": "ETF; no company financials returned.",
+          "note": "ETF: no company revenue/EPS growth; RH get_financials returned null. Not applicable, not neutral.",
           "evidence": []
         },
         "catalyst": {
           "ticker": "VTI",
           "score": null,
           "status": "missing",
-          "note": "ETF; no single-company catalyst data. Not scored.",
+          "note": "ETF; no dated catalyst retrieved.",
           "evidence": []
         }
       },
       "AAPL": {
         "momentum": {
           "ticker": "AAPL",
-          "score": 5.886,
-          "note": "350.80 vs 50-DMA 341.81 / 100-DMA 329.89; 3m RS +14.8pp, 6m ",
+          "score": 8,
+          "note": "Above rising MAs, RS +14pts, near 52w high",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/AAPL",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 5.89/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 351.19 vs 50DMA 344.13, 200DMA 305.77"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +9.8%, 6m +12.5%"
             }
           ]
         },
         "quality": {
           "ticker": "AAPL",
-          "score": 8.5,
+          "score": 9,
+          "note": "Net margin of 27% and stable, with very high ROE. Net debt is modest and was not fetched.",
           "status": "observed",
-          "note": "Net margin near 27% and stable.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/AAPL",
               "asOf": "2026-09-26",
-              "claim": "FQ4 2026 revenue 114.477B, gross profit 54.82B, net income 30.711B, net margin 26.83%"
+              "claim": "FQ4 FY26 revenue $114.477B, net income $30.711B, net margin 26.83%, gross profit $54.82B"
             }
           ]
         },
         "growth": {
           "ticker": "AAPL",
-          "score": 6,
+          "score": 6.5,
           "status": "observed",
-          "note": "Low-teens growth, decelerating from 16%; revisions not fetched.",
+          "note": "Double-digit rev growth but fading (16.4% to 11.7%). Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/AAPL",
               "asOf": "2026-09-26",
-              "claim": "FQ4 revenue $114.5B vs $102.5B (+11.7% YoY) vs FQ3 +16.4%; net income $30.7B vs $27.5B (+11.8%)"
+              "claim": "Rev 114.48B vs 102.47B (+11.7% YoY) vs +16.4% prior qtr; NI 30.71B vs 27.47B (+11.8%)"
             }
           ]
         },
@@ -1580,34 +3125,39 @@
           "ticker": "AAPL",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "META": {
         "momentum": {
           "ticker": "META",
-          "score": 3.77,
-          "note": "646.52 vs 50-DMA 676.65 / 100-DMA 638.78; 3m RS +4.8pp, 6m R",
+          "score": 6,
+          "note": "Above 200DMA, below 50DMA; 3m RS +16pts",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/META",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.77/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 647.97 vs 50DMA 668.55, 200DMA 627.22"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +12.1%, 6m +2.4%"
             }
           ]
         },
         "quality": {
           "ticker": "META",
-          "score": 7.5,
+          "score": 8,
+          "note": "Q3 net margin of 15.3% is down from 26.1% on higher costs. Still strongly profitable. Leverage not fetched.",
           "status": "observed",
-          "note": "Gross margin of about 79%. Net margin fell to 15.3% from 26.1% the prior quarter, so earnings are less stable.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/META",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 64.601B, gross profit 51.232B, net income 9.86B, net margin 15.26% (prior qtr 26.07%)"
+              "claim": "FQ3 revenue $64.601B, net income $9.86B, net margin 15.26% (prior qtr 26.07%), gross profit $51.232B"
             }
           ]
         },
@@ -1615,12 +3165,12 @@
           "ticker": "META",
           "score": 7.5,
           "status": "observed",
-          "note": "Mid-20s growth, slight fade; NI volatile; revisions not fetched.",
+          "note": "Rev +26% (slight fade from 28%); NI comparison distorted by prior-year tax charge. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/META",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $64.6B vs $51.2B (+26.1% YoY) vs Q2 +28.0%; net income $9.86B vs $2.71B but down from $15.85B in Q2"
+              "claim": "Rev 64.60B vs 51.24B (+26.1% YoY) vs +28.0% prior qtr; NI 9.86B vs 2.71B"
             }
           ]
         },
@@ -1628,60 +3178,65 @@
           "ticker": "META",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "WMT": {
         "momentum": {
           "ticker": "WMT",
-          "score": 6.109,
-          "note": "127.40 vs 50-DMA 116.65 / 100-DMA 113.49; 3m RS +24.6pp, 6m ",
+          "score": 8,
+          "note": "Above both MAs, 3m +23.5%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/WMT",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 6.11/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 127.35 vs 50DMA 119.47, 200DMA 119.01"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +23.5%, 6m +10.0%"
             }
           ]
         },
         "quality": {
           "ticker": "WMT",
-          "score": 5.5,
+          "score": 6,
+          "note": "Net margin of 2.6% and thin. Stable retail with a PE of 49.7, so the quality score is limited. Leverage not fetched.",
           "status": "observed",
-          "note": "Profitable, but net margin is only 2.6% and fell from 3.4%.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/WMT",
               "asOf": "2026-10-31",
-              "claim": "FQ3 2027 revenue 188.835B, net income 4.945B, net margin 2.62% (prior qtr 3.39%)"
+              "claim": "FQ3 FY27 revenue $188.835B, net income $4.945B, net margin 2.62% (prior qtr 3.39%)"
             }
           ]
         },
         "growth": {
           "ticker": "WMT",
-          "score": 3.5,
+          "score": 4,
           "status": "observed",
-          "note": "Low-single-digit growth, NI down YoY; revisions not fetched.",
+          "note": "Mid-single-digit rev growth, NI declining. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/WMT",
               "asOf": "2026-10-31",
-              "claim": "FQ3 FY27 revenue $188.8B vs $179.5B (+5.2% YoY) vs Q2 +5.9%; net income $4.95B vs $6.14B (-19.5%)"
+              "claim": "Rev 188.84B vs 179.50B (+5.2% YoY); NI 4.95B vs 6.14B (-19.5%)"
             }
           ]
         },
         "catalyst": {
           "ticker": "WMT",
-          "score": 5,
+          "score": 6,
           "status": "observed",
-          "note": "Q3 FY27 EPS roughly in line (0.65 vs 0.64), reported 2026-11-19. No news or insider data: AV rate-limited. Reduced coverage.",
+          "note": "Q3 FY27 EPS 0.65 vs 0.64 est (small beat), reported 2026-11-19; no upcoming earnings in window. AV news/insider unavailable (rate limit), reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_earnings_calendar/WMT-2027Q3",
               "asOf": "2026-11-19",
-              "claim": "Reported EPS 0.65 vs estimate 0.64 (verified, before open)"
+              "claim": "EPS actual 0.65 vs estimate 0.64, reported am, verified"
             }
           ]
         }
@@ -1689,40 +3244,45 @@
       "MA": {
         "momentum": {
           "ticker": "MA",
-          "score": 6.47,
-          "note": "662.32 vs 50-DMA 607.07 / 100-DMA 584.67; 3m RS +8.7pp, 6m R",
+          "score": 9,
+          "note": "Strong sustained uptrend, 6m +34%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/MA",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 6.47/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 661.42 vs 50DMA 617.54, 200DMA 547.96"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +11.1%, 6m +33.9%"
             }
           ]
         },
         "quality": {
           "ticker": "MA",
           "score": 9.5,
+          "note": "Net margin of 47% and very stable. Very high ROE assumed but not fetched.",
           "status": "observed",
-          "note": "Net margin about 47% and very stable.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/MA",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 9.807B, net income 4.628B, net margin 47.19% (prior qtr 47.30%)"
+              "claim": "FQ3 revenue $9.807B, net income $4.628B, net margin 47.19%"
             }
           ]
         },
         "growth": {
           "ticker": "MA",
-          "score": 6.5,
+          "score": 7,
           "status": "observed",
-          "note": "Steady ~14% growth; revisions not fetched.",
+          "note": "Steady ~14% rev growth, NI +18%. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/MA",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $9.81B vs $8.60B (+14.0% YoY) vs Q2 +14.1%; net income $4.63B vs $3.93B (+17.8%)"
+              "claim": "Rev 9.81B vs 8.60B (+14.0% YoY) vs +14.1% prior qtr; NI 4.63B vs 3.93B (+17.9%)"
             }
           ]
         },
@@ -1730,83 +3290,252 @@
           "ticker": "MA",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "ABBV": {
+        "momentum": {
+          "ticker": "ABBV",
+          "score": 8,
+          "note": "Above rising MAs, 6m +31%; 50DMA only just exceeded",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 284.83 vs 50DMA 282.55, 200DMA 244.49"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +11.5%, 6m +30.8%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "ABBV",
+          "score": 6.5,
+          "note": "Net margin of 24% and rising, but heavy debt and negative equity. Debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/ABBV",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $17.404B, net income $4.218B, net margin 24.24% (prior qtr 21.27%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "ABBV",
+          "score": 6.5,
+          "status": "observed",
+          "note": "Rev ~10% steady; NI growth inflated by prior-year charges. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/ABBV",
+              "asOf": "2026-09-30",
+              "claim": "Rev 17.40B vs 15.78B (+10.3% YoY); NI 4.22B vs 186M (prior-year depressed base)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "ABBV",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "CI": {
+        "momentum": {
+          "ticker": "CI",
+          "score": 2.5,
+          "note": "Below both MAs, 4w -10%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 267.48 vs 50DMA 286.98, 200DMA 282.47"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -4.1%, 6m -3.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "CI",
+          "score": 5.5,
+          "note": "Net margin of 2% and thin, though profitable and a low PE. Leverage not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/CI",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $73.683B, net income $1.442B, net margin 1.96% (prior qtr 2.32%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "CI",
+          "score": 4,
+          "status": "observed",
+          "note": "Mid-single-digit rev growth, NI down. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/CI",
+              "asOf": "2026-09-30",
+              "claim": "Rev 73.68B vs 69.75B (+5.6% YoY); NI 1.44B vs 1.97B (-26.9%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "CI",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "ETN": {
+        "momentum": {
+          "ticker": "ETN",
+          "score": 2.5,
+          "note": "Below both MAs, 50DMA under 200DMA",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 351.36 vs 50DMA 382.90, 200DMA 395.38"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -12.8%, 6m -12.3%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "ETN",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. The RH SEC index lists a 10-Q filed 2026-11-03, but it has no readable content and facts came back empty.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "ETN",
+          "score": 6.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Strong rev growth, NI only +7%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/ETN",
+              "asOf": "2026-09-30",
+              "claim": "Rev 8.947B vs 6.988B (+28.0% YoY); NI 1.078B vs 1.010B (+6.7%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "ETN",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "SHEL": {
         "momentum": {
           "ticker": "SHEL",
-          "score": 4.774,
-          "note": "95.79 vs 50-DMA 99.71 / 100-DMA 94.41; 3m RS +5.1pp, 6m RS +",
+          "score": 6,
+          "note": "Above 200DMA, below 50DMA after 4w -10%; strong 6m RS",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/SHEL",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 4.77/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 97.46 vs 50DMA 99.56, 200DMA 90.58"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +7.2%, 6m +15.9%"
             }
           ]
         },
         "quality": {
           "ticker": "SHEL",
           "score": null,
+          "note": "STALE FEED: RH get_financials returned null (foreign filer). AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
           "status": "missing",
-          "note": "RH get_financials returned no data for SHEL (a foreign filer), so there is nothing to score.",
           "evidence": []
         },
         "growth": {
           "ticker": "SHEL",
-          "score": null,
-          "status": "missing",
-          "note": "RH get_financials returned no data for SHEL.",
-          "evidence": []
+          "score": 6.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Commodity-driven growth. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/SHEL",
+              "asOf": "2026-09-30",
+              "claim": "Rev 92.80B vs 68.15B (+36.2% YoY); NI 12.05B vs 5.32B (+126%)"
+            }
+          ]
         },
         "catalyst": {
           "ticker": "SHEL",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "PEP": {
         "momentum": {
           "ticker": "PEP",
-          "score": 3.806,
-          "note": "140.90 vs 50-DMA 134.12 / 100-DMA 136.80; 3m RS +1.6pp, 6m R",
+          "score": 4.5,
+          "note": "Above 50DMA, below 200DMA, flat 6m",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/PEP",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 3.81/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 141.28 vs 50DMA 135.25, 200DMA 144.52"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +0.1%, 6m -2.0%"
             }
           ]
         },
         "quality": {
           "ticker": "PEP",
-          "score": 6,
+          "score": 6.5,
+          "note": "Net margin of 12% and stable. Leverage is moderate and not fetched.",
           "status": "observed",
-          "note": "Net margin around 12% and stable. Food and beverage leverage is typically high and was not checked.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/PEP",
               "asOf": "2026-09-05",
-              "claim": "FQ3 2026 revenue 25.274B, gross profit 13.754B, net income 3.048B, net margin 12.06%"
+              "claim": "FQ3 revenue $25.274B, net income $3.048B, net margin 12.06%, gross profit $13.754B"
             }
           ]
         },
         "growth": {
           "ticker": "PEP",
-          "score": 4.5,
+          "score": 5,
           "status": "observed",
-          "note": "Mid-single-digit revenue growth; revisions not fetched.",
+          "note": "Mid-single-digit rev growth, NI +17%. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/PEP",
               "asOf": "2026-09-05",
-              "claim": "Q3 revenue $25.27B vs $23.94B (+5.6% YoY) vs Q2 +6.4%; net income $3.05B vs $2.60B (+17%)"
+              "claim": "Rev 25.27B vs 23.94B (+5.6% YoY); NI 3.05B vs 2.60B (+17.1%)"
             }
           ]
         },
@@ -1814,83 +3543,446 @@
           "ticker": "PEP",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "SO": {
+        "momentum": {
+          "ticker": "SO",
+          "score": 6,
+          "note": "Above both MAs, modest positive RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 94.08 vs 50DMA 90.24, 200DMA 92.87"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +6.6%, 6m +2.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "SO",
+          "score": 5.5,
+          "note": "Net margin of 23% and volatile with seasonality. Utility leverage is heavy and debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SO",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $8.843B, net income $2.046B, net margin 23.14% (prior qtr 16.83%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "SO",
+          "score": 6,
+          "status": "observed",
+          "note": "Rev growth accelerated (0.1% to 13.0%), NI +20%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/SO",
+              "asOf": "2026-09-30",
+              "claim": "Rev 8.84B vs 7.82B (+13.0% YoY) vs +0.1% prior qtr; NI 2.05B vs 1.71B (+19.6%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "SO",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
         }
       },
       "T": {
         "momentum": {
           "ticker": "T",
-          "score": 3.849,
-          "note": "22.73 vs 50-DMA 23.02 / 100-DMA 23.61; 3m RS -4.7pp, 6m RS -",
+          "score": 3.5,
+          "note": "At 50DMA, 8% below 200DMA, 3m -12.5%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/T",
-              "asOf": "2026-11-30",
-              "claim": "producer/momentum.mjs RS/MA composite 3.85/10 from recorded daily closes through 2026-11-30"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 22.77 vs 50DMA 22.86, 200DMA 24.63"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -12.5%, 6m -8.2%"
             }
           ]
         },
         "quality": {
           "ticker": "T",
           "score": null,
+          "note": "STALE FEED: RH get_financials newest quarter is 2026-06-30 (155 days old). AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
           "status": "missing",
-          "note": "Newest RH quarter (2026-06-30) is 154 days old, outside the 120-day window.",
           "evidence": []
         },
         "growth": {
           "ticker": "T",
-          "score": null,
-          "status": "missing",
-          "note": "Latest RH financials period 2026-06-30, older than 120 days.",
-          "evidence": []
+          "score": 4,
+          "status": "observed",
+          "note": "STALE FEED handled: RH newest qtr 2026-06-30 (>120d); used AV INCOME_STATEMENT. Mid-single-digit rev growth; NI comp distorted by prior-year gain. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/T",
+              "asOf": "2026-09-30",
+              "claim": "Rev 32.32B vs 30.71B (+5.3% YoY); NI 891M vs 9.31B (prior-year one-time gain)"
+            }
+          ]
         },
         "catalyst": {
           "ticker": "T",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
           "evidence": []
+        }
+      },
+      "PLD": {
+        "momentum": {
+          "ticker": "PLD",
+          "score": 3.5,
+          "note": "At 50DMA, 7% below 200DMA, negative RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 128.10 vs 50DMA 128.52, 200DMA 137.31"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -9.0%, 6m -10.7%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "PLD",
+          "score": 6,
+          "note": "Net margin of 34%, down from 44%. REIT leverage is moderate and debt not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/PLD",
+              "asOf": "2026-09-30",
+              "claim": "FQ3 revenue $2.388B, net income $817.1M, net margin 34.22% (prior qtr 43.79%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "PLD",
+          "score": 5,
+          "status": "observed",
+          "note": "Rev growth fading (11% to 7.9%), NI +7%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/PLD",
+              "asOf": "2026-09-30",
+              "claim": "Rev 2.388B vs 2.214B (+7.9% YoY) vs +11.0% prior qtr; NI 817M vs 764M (+6.9%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "PLD",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "ECL": {
+        "momentum": {
+          "ticker": "ECL",
+          "score": 7.5,
+          "note": "Above rising MAs, 6m +20%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 307.72 vs 50DMA 293.35, 200DMA 278.04"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +7.3%, 6m +20.2%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "ECL",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "ECL",
+          "score": 5.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Double-digit rev growth, NI slightly down. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/ECL",
+              "asOf": "2026-09-30",
+              "claim": "Rev 4.695B vs 4.165B (+12.7% YoY); NI 551.3M vs 585.0M (-5.8%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "ECL",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "VMC": {
+        "momentum": {
+          "ticker": "VMC",
+          "score": 6,
+          "note": "Above both MAs, modest RS, 50DMA below 200DMA",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 287.32 vs 50DMA 266.11, 200DMA 277.59"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +4.7%, 6m +1.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "VMC",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "VMC",
+          "score": 3,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Revenue and NI down YoY. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/VMC",
+              "asOf": "2026-09-30",
+              "claim": "Rev 2.185B vs 2.292B (-4.7% YoY); NI 362.3M vs 374.9M (-3.4%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "VMC",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "CSX": {
+        "momentum": {
+          "ticker": "CSX",
+          "score": 7,
+          "note": "Above rising MAs, 6m +15%, near 52w high",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 52.04 vs 50DMA 49.53, 200DMA 46.92"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +1.5%, 6m +15.0%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "CSX",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. The RH SEC index lists a 10-Q filed 2026-10-21, but it has no readable content and facts came back empty.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "CSX",
+          "score": 7,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Rev growth accelerating, NI +52%. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/CSX",
+              "asOf": "2026-09-30",
+              "claim": "Rev 4.017B vs 3.587B (+12.0% YoY); NI 1.052B vs 694M (+51.6%); rev up each qtr from 3.482B (2026-03-31)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "CSX",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "GWW": {
+        "momentum": {
+          "ticker": "GWW",
+          "score": 8,
+          "note": "Above rising MAs, RS +14pts 3m",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 1439.66 vs 50DMA 1362.39, 200DMA 1271.06"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +10.2%, 6m +16.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "GWW",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "GWW",
+          "score": 7,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Double-digit rev growth, NI rebound vs weak comp. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/GWW",
+              "asOf": "2026-09-30",
+              "claim": "Rev 5.181B vs 4.657B (+11.3% YoY); NI 587M vs 294M; rev up each qtr from 4.425B (2025-12-31)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "GWW",
+          "score": null,
+          "status": "missing",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "CTAS": {
+        "momentum": {
+          "ticker": "CTAS",
+          "score": 8.5,
+          "note": "Strong uptrend, 6m +31%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 224.15 vs 50DMA 214.38, 200DMA 193.51"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +9.8%, 6m +30.9%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "CTAS",
+          "score": null,
+          "note": "STALE FEED: RH get_financials returned null. AV COMPANY_OVERVIEW was rate-limited. Not checked via SEC filings.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "CTAS",
+          "score": 6.5,
+          "status": "observed",
+          "note": "STALE FEED handled: RH returned null; used AV INCOME_STATEMENT. Steady ~11% growth. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Alpha-Vantage-INCOME_STATEMENT/CTAS",
+              "asOf": "2026-08-31",
+              "claim": "Rev 3.014B vs 2.718B (+10.9% YoY); NI 551.7M vs 491.1M (+12.3%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "CTAS",
+          "score": 5,
+          "status": "observed",
+          "note": "Earnings 2026-12-17 (tentative), just beyond 2 weeks; mild flag only. No news/insider data.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_earnings_calendar/CTAS-2027Q2",
+              "asOf": "2026-12-17",
+              "claim": "Q2 FY27 report expected 2026-12-17 am, EPS est 1.36, date unverified/tentative"
+            }
+          ]
         }
       },
       "BKNG": {
         "momentum": {
           "ticker": "BKNG",
-          "score": 1.298,
-          "note": "149.85 vs 50-DMA 159.91 / 100-DMA 176.85; 3m RS -27.6pp, 6m ",
+          "score": 1.5,
+          "note": "Below both MAs, near 52w low, 3m -27%",
           "status": "observed",
           "evidence": [
             {
-              "source": "mcp:Robinhood-get_equity_historicals/BKNG",
-              "asOf": "2026-11-20",
-              "claim": "producer/momentum.mjs RS/MA composite 1.30/10 from recorded daily closes through 2026-11-20"
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 150.78 vs 50DMA 157.24, 200DMA 173.02"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -26.7%, 6m -9.9%"
             }
           ]
         },
         "quality": {
           "ticker": "BKNG",
           "score": 8,
+          "note": "Net margin of 30.6% and rising. Strong cash generation assumed but not fetched. Leverage is moderate.",
           "status": "observed",
-          "note": "Net margin 30.6% and rising on strong revenue growth.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/BKNG",
               "asOf": "2026-09-30",
-              "claim": "FQ3 2026 revenue 8.893B, net income 2.717B, net margin 30.55% (prior qtr 26.52%)"
+              "claim": "FQ3 revenue $8.893B, net income $2.717B, net margin 30.55% (prior qtr 26.52%)"
             }
           ]
         },
         "growth": {
           "ticker": "BKNG",
-          "score": 3.5,
+          "score": 4.5,
           "status": "observed",
-          "note": "Latest quarter revenue and NI down YoY, growth fading; revisions not fetched.",
+          "note": "Rev now slightly negative YoY, fading from +8.1%. Reduced coverage.",
           "evidence": [
             {
               "source": "mcp:Robinhood-get_financials/BKNG",
               "asOf": "2026-09-30",
-              "claim": "Q3 revenue $8.89B vs $9.01B (-1.3% YoY) vs Q2 +8.2%; net income $2.72B vs $2.75B (-1%)"
+              "claim": "Rev 8.893B vs 9.008B (-1.3% YoY) vs +8.1% prior qtr; NI 2.717B vs 2.748B (-1.1%)"
             }
           ]
         },
@@ -1898,7 +3990,148 @@
           "ticker": "BKNG",
           "score": null,
           "status": "missing",
-          "note": "No catalyst, news or insider evidence within 14 days. No earnings in window; AV rate-limited.",
+          "note": "No dated catalyst within 14 days retrieved.",
+          "evidence": []
+        }
+      },
+      "LEN": {
+        "momentum": {
+          "ticker": "LEN",
+          "score": 2.5,
+          "note": "Below both MAs, negative RS",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 80.26 vs 50DMA 82.36, 200DMA 88.13"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -7.0%, 6m -10.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "LEN",
+          "score": 5.5,
+          "note": "Net margin of 3.5% and falling in a cyclical homebuilder. Balance sheet is conservative, but debt was not fetched.",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/LEN",
+              "asOf": "2026-08-31",
+              "claim": "FQ3 revenue $8.046B, net income $283.9M, net margin 3.53% (prior qtr 3.84%)"
+            }
+          ]
+        },
+        "growth": {
+          "ticker": "LEN",
+          "score": 1.5,
+          "status": "observed",
+          "note": "Shrinking revenue and earnings, declining further. Reduced coverage.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_financials/LEN",
+              "asOf": "2026-08-31",
+              "claim": "Rev 8.046B vs 8.810B (-8.7% YoY) vs -5.2% prior qtr; NI 284M vs 591M (-52%)"
+            }
+          ]
+        },
+        "catalyst": {
+          "ticker": "LEN",
+          "score": 4,
+          "status": "observed",
+          "note": "Earnings ~2026-12-15 (tentative, unverified date) about 2 weeks out: flagged as risk. No news/insider data.",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_earnings_calendar/LEN-2026Q4",
+              "asOf": "2026-12-15",
+              "claim": "Q4 report expected 2026-12-15 pm, EPS est 1.44, date unverified/tentative"
+            }
+          ]
+        }
+      },
+      "SCHD": {
+        "momentum": {
+          "ticker": "SCHD",
+          "score": 6,
+          "note": "Above both MAs, positive RS, 4w -1%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 35.33 vs 50DMA 34.49, 200DMA 32.90"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m +1.2%, 6m +8.7%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "SCHD",
+          "score": null,
+          "note": "Dividend ETF with no company financials. Quality factor not applicable. RH get_financials returned null.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "SCHD",
+          "score": null,
+          "status": "missing",
+          "note": "ETF: no company revenue/EPS growth; RH get_financials returned null. Not applicable, not neutral.",
+          "evidence": []
+        },
+        "catalyst": {
+          "ticker": "SCHD",
+          "score": null,
+          "status": "missing",
+          "note": "ETF; no dated catalyst retrieved.",
+          "evidence": []
+        }
+      },
+      "GLDM": {
+        "momentum": {
+          "ticker": "GLDM",
+          "score": 1,
+          "note": "Downtrend: -10% vs 50DMA, -18% vs 200DMA, 6m -21%",
+          "status": "observed",
+          "evidence": [
+            {
+              "source": "mcp:Robinhood-get_equity_technical_indicators/sma",
+              "asOf": "2026-12-01",
+              "claim": "px 71.39 vs 50DMA 79.22, 200DMA 86.66"
+            },
+            {
+              "source": "mcp:Robinhood-get_equity_historicals/week",
+              "asOf": "2026-12-01",
+              "claim": "3m -19.1%, 6m -20.6%"
+            }
+          ]
+        },
+        "quality": {
+          "ticker": "GLDM",
+          "score": null,
+          "note": "Gold-backed ETF with no earnings, ROE or leverage. Quality factor not applicable. RH get_financials returned null.",
+          "status": "missing",
+          "evidence": []
+        },
+        "growth": {
+          "ticker": "GLDM",
+          "score": null,
+          "status": "missing",
+          "note": "Commodity ETF: no revenue/EPS; RH get_financials not applicable. Not applicable, not neutral.",
+          "evidence": []
+        },
+        "catalyst": {
+          "ticker": "GLDM",
+          "score": null,
+          "status": "missing",
+          "note": "ETF; no dated catalyst retrieved.",
           "evidence": []
         }
       }
@@ -1908,22 +4141,22 @@
   "riskSettings": {
     "indexMaxPct": 10,
     "singleNameCaps": {
-      "MSFT": 23.92,
-      "CVX": 25,
-      "UNP": 25,
-      "MA": 25,
-      "V": 25,
-      "GOOGL": 21.42,
-      "LLY": 23.61,
-      "SPY": 10,
-      "AAPL": 25,
+      "MSFT": 23.78,
       "META": 25,
-      "COST": 25,
-      "PEP": 25
+      "V": 25,
+      "MA": 25,
+      "LLY": 23.14,
+      "AAPL": 25,
+      "NVDA": 13.84,
+      "KO": 25,
+      "NEM": 23.68,
+      "SPY": 10,
+      "CVX": 24.92,
+      "UNP": 25
     },
     "lookThroughEnforced": false
   },
-  "targetId": "c49aa389a394f2f6a42d",
+  "targetId": "1e16413c936a0772b096",
   "momentumShadow": {
     "version": 1,
     "cohorts": [
