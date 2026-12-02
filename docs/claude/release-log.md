@@ -11,6 +11,7 @@
 - Owner (~10:44 AM ET): apply Apple HIG specs (typography + accessibility pages) to Portfolio as the pilot; no Apple Developer membership.
 - 192 font-size declarations at 8–10.5px raised to 11px (index.html + ui/*.css; lab/ untouched). Invisible 44px hit areas for .help-btn (19px), A–Z chips, workspace header buttons, journey notice buttons, ex-subnav buttons; visuals unchanged.
 - New regression test `tests/apple-minimums.test.cjs` (no live font-size < 11px). v281 → v282 markers.
+- Paper page: `.apx-htable` headers drop tracking and wrap at ≤360px so 11px headers fit at 320px.
 - Tests: node --test tests/*.test.cjs, producer tests, validate-data, today-viewport-browser, holdings-duo-browser; sweep 320/390/466/678/960 × light/dark: no sideways drift, 0 visible text < 11px.
 - NOT verified: a physical iPhone Duo; contrast (4.5:1) not audited yet; Sports Hub/Caddie HQ/other apps not done.
 

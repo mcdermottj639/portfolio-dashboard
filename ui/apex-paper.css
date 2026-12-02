@@ -299,3 +299,6 @@
   .apx-hist .apx-htable .apx-chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 }
 
+
+/* v282: 11px minimum header text must still fit at 320px — drop tracking and let long headers wrap */
+@media (max-width:360px){.apx-hist .apx-htable thead th{letter-spacing:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}}
