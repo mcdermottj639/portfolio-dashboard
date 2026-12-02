@@ -152,4 +152,33 @@ test('a lagging financials feed is labelled STALE FEED, never passed off as rese
   assert.deepEqual(r.staleFeed,['NVDA']);
   assert.ok(!r.rows[1].reasons.some(x=>/STALE FEED/.test(x)));
 });
+// Stale-feed retry pass (2026-12-01): a name the first QUALITY pass leaves missing gets one focused retry,
+// and an observed retry result is used; a name the retry still can't source stays missing.
+{
+  const root=dirname(fileURLToPath(import.meta.url));
+  const ev=[{source:'mcp:Robinhood-get_equity_quotes/X',asOf:'2026-09-02',claim:'synthetic quote for test'}];
+  const symbols=['NVDA','MSFT','JPM','XOM','SPY'];
+  const universe=symbols.map((t,i)=>({t,sec:'Sector '+i,px:100,hi:110,lo:90,pe:20,evidence:ev}));
+  const picks=universe.map(u=>({ticker:u.t,sector:u.sec,weightPct:20,dollars:100,entryZone:'95-105',stop:90,target:120,thesis:'Synthetic test',rr:'2:1'}));
+  const source=readFileSync(join(root,'../.claude/workflows/agentic-research.js'),'utf8').replace('export const meta','const meta');
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('args','agent','parallel','phase','log',source);
+  const seen=[];
+  const obs=(ticker)=>({ticker,score:8,status:'observed',note:'Synthetic test',evidence:ev});
+  const miss=(ticker)=>({ticker,score:null,status:'missing',note:'STALE FEED: synthetic',evidence:[]});
+  const agent=async (prompt,opts)=>{
+    seen.push(opts.label);
+    if(opts.label==='source-inputs') return {rows:universe};
+    if(opts.label==='synthesize') return {summary:'Synthetic proposal',picks};
+    if(opts.label.startsWith('verify:')) return {verdicts:opts.label.slice(7).split('+').map(ticker=>({ticker,businessOk:true,recommendation:'buy',confidence:8,supports:true,entryQuality:6,biggestRisk:'test',entryRisk:'test',evidence:ev}))};
+    if(opts.label==='quality') return {scores:symbols.map(t=>['JPM','XOM'].includes(t)?miss(t):obs(t))};
+    if(opts.label==='quality-retry'){ assert.match(prompt,/JPM, XOM/); assert.doesNotMatch(prompt,/SPY/); return {scores:[obs('JPM'),miss('XOM')]}; }
+    return {scores:symbols.map(obs)};
+  };
+  const raw=await run({universe:universe.map(({evidence,...u})=>u),book:1000},agent,fs=>Promise.all(fs.map(f=>f())),()=>{},()=>{});
+  assert.ok(seen.includes('quality-retry')); assert.ok(!seen.includes('growth-retry'));
+  assert.equal(raw.research.evidence.JPM.quality.status,'observed');
+  assert.equal(raw.research.evidence.XOM.quality.status,'missing');
+  tests++;console.log('ok stale-feed retry pass fills what fresher sources can, leaves the rest missing');
+}
 console.log(`${tests} correctness regressions passed`);
