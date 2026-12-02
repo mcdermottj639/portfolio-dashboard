@@ -20,7 +20,7 @@ html[data-theme="dark"] .ll, html[data-theme="gold"] .ll {
 .ll-muted { color: var(--ll-muted); }
 .ll-up { color: var(--ll-up); } .ll-dn { color: var(--ll-down); }
 .ll-num { font-variant-numeric: tabular-nums; }
-.ll-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--ll-pill); color: var(--ll-amber); border: 1px solid var(--ll-rule); white-space: nowrap; }
+.ll-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--ll-pill); color: var(--ll-amber); border: 1px solid var(--ll-rule); white-space: nowrap; }
 .ll-note { margin-top: 10px; font-size: 12px; color: var(--ll-muted); }
 .ll-note summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .ll-note p { margin: 0 0 6px; }
@@ -61,7 +61,7 @@ html[data-theme="dark"] .ll, html[data-theme="gold"] .ll {
 /* 3 · picked vs turned away */
 .ll-gates, .ll-gatehead { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
 .ll-gatehead { margin: 2px 0 4px; }
-.ll-gatehead span { font-size: 10px; color: var(--ll-muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ll-gatehead span { font-size: 11px; color: var(--ll-muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ll-pick { padding: 8px 0; }
 .ll-pick + .ll-pick { border-top: 1px solid var(--ll-rule); }
 .ll-pick > div:first-child { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 4px; }

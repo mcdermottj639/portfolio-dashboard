@@ -39,7 +39,7 @@ html.pf-has-tape .acct-seg-wrap { top: calc(env(safe-area-inset-top) + var(--tk-
   flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px 0 10px;
   background-color: #0a120f; position: relative; z-index: 2; cursor: pointer;
   border-right: 1px solid rgba(255, 255, 255, .08);
-  font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: #9fb3a8;
+  font-size: 11px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: #9fb3a8;
 }
 .pf-tape .tk-stat::after { /* soft fade where the scrolling track slides under the pill */
   content: ""; position: absolute; top: 0; bottom: 0; right: -22px; width: 22px; pointer-events: none;
@@ -75,7 +75,7 @@ html.pf-has-tape .acct-seg-wrap { top: calc(env(safe-area-inset-top) + var(--tk-
 
 .pf-tape .tk-half { display: flex; align-items: center; height: 100%; flex: none; padding-left: 14px; }
 .pf-tape .tk-sec { display: inline-flex; align-items: center; height: 18px; margin: 0 10px 0 6px; padding: 0 7px;
-  border-radius: 4px; font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  border-radius: 4px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
   color: #0b1410; background: #6ee7b7; flex: none; }
 .pf-tape .tk-sec.s-book { background: #e8efe9; }
 .pf-tape .tk-sec.s-hold { background: #a7f3d0; }
@@ -95,8 +95,8 @@ html.pf-has-tape .acct-seg-wrap { top: calc(env(safe-area-inset-top) + var(--tk-
 .pf-tape .tk-chg.up { color: #34d399; }
 .pf-tape .tk-chg.dn { color: #f87171; }
 .pf-tape .tk-chg.flat, .pf-tape .tk-muted { color: #8a9a91; }
-.pf-tape .tk-tri { font-size: 8px; line-height: 1; }
-.pf-tape .tk-pill { font-size: 9.5px; font-weight: 800; letter-spacing: .6px; padding: 3px 6px; border-radius: 4px;
+.pf-tape .tk-tri { font-size: 11px; line-height: 1; }
+.pf-tape .tk-pill { font-size: 11px; font-weight: 800; letter-spacing: .6px; padding: 3px 6px; border-radius: 4px;
   text-transform: uppercase; background: rgba(255, 255, 255, .09); color: #d7e0db; }
 .pf-tape .tk-pill.g { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
 .pf-tape .tk-pill.a { background: rgba(251, 191, 36, .16); color: #fcd34d; }
@@ -106,7 +106,7 @@ html.pf-has-tape .acct-seg-wrap { top: calc(env(safe-area-inset-top) + var(--tk-
 
 @media (max-width: 650px) {
   .pf-tape { font-size: 12px; }
-  .pf-tape .tk-stat { padding: 0 9px 0 9px; letter-spacing: .8px; font-size: 10px; }
+  .pf-tape .tk-stat { padding: 0 9px 0 9px; letter-spacing: .8px; font-size: 11px; }
   .pf-tape .tk-it { padding: 0 11px; }
 }
 @media print { .pf-tape { display: none; } html.pf-has-tape body { padding-top: 0 !important; } }

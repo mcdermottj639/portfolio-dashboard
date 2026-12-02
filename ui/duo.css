@@ -27,7 +27,7 @@
   html.pf-today-premium #page-ex-today .td-shell #ex-combined-equity{font-size:clamp(26px,7vw,34px)}
   html.pf-today-premium #page-ex-today .td-shell #ex-combined-move{font-size:18px}
   html.pf-today-premium #page-ex-today .td-shell .td-hero-change{font-size:11px;flex:1 1 110px}
-  html.pf-today-premium #page-ex-today .td-shell .td-eyebrow{font-size:10.5px}
+  html.pf-today-premium #page-ex-today .td-shell .td-eyebrow{font-size:11px}
   html.pf-today-premium #page-ex-today .td-shell .td-hero>.td-muted{font-size:11px}
   html.pf-today-premium #page-ex-today .td-shell .td-account-grid{gap:10px;padding-top:6px;margin-top:6px}
   html.pf-today-premium #page-ex-today .td-shell .td-account+.td-account{padding-left:10px}
@@ -103,7 +103,7 @@
     flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;
     padding:10px 6px 10px calc(env(safe-area-inset-left) + 6px);border-top:0;border-right:1px solid var(--ex-border)}
   html.experience-on.pf-has-tape .ex-main{top:calc(var(--tk-pad, 0px) + var(--tk-h, 0px))}
-  html.experience-on .ex-main button{flex:0 0 auto;width:64px;min-width:0;min-height:58px;padding:6px 2px;font-size:10.5px;border-radius:10px}
+  html.experience-on .ex-main button{flex:0 0 auto;width:64px;min-width:0;min-height:58px;padding:6px 2px;font-size:11px;border-radius:10px}
   html.experience-on .ex-main button[aria-current="page"]{box-shadow:none;background:var(--ex-soft)}
   /* v220: 901-1100px used to keep the 184px desktop sidebar (the open Duo measures ~960px wide, not ~890). */
   html.experience-on .ex-main button{flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
@@ -200,10 +200,10 @@ html.pf-side-status .acct-seg-wrap{padding-right:var(--duo-r,0px)!important;back
 @media (max-width:739px), (max-height:720px) {
   #page-portfolio .header{padding:10px 16px;margin-bottom:10px}
   #page-portfolio .header>div{align-items:center!important;gap:10px}
-  #page-portfolio .header .h-label{font-size:10px}
+  #page-portfolio .header .h-label{font-size:11px}
   #page-portfolio .header .h-value{font-size:clamp(22px,5vw,28px);line-height:1.15;white-space:nowrap}
   .picks-hero{padding:10px 16px;margin-bottom:10px;gap:8px}
-  .picks-hero .ph-label{font-size:10px}
+  .picks-hero .ph-label{font-size:11px}
   .picks-hero .ph-date{font-size:17px;margin-top:0}
   .picks-hero .ph-stale{font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .picks-hero>div{min-width:0}
@@ -278,7 +278,7 @@ html.pf-side-status .acct-seg-wrap{padding-right:var(--duo-r,0px)!important;back
     flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:8px 4px;
     border-top:0;border-right:1px solid var(--ex-border)}
   html.experience-on.pf-has-tape .ex-main{top:calc(var(--tk-pad, 0px) + var(--tk-h, 0px))}
-  html.experience-on .ex-main button{flex:0 0 auto;width:62px;min-width:0;min-height:52px;padding:5px 2px;font-size:10.5px;
+  html.experience-on .ex-main button{flex:0 0 auto;width:62px;min-width:0;min-height:52px;padding:5px 2px;font-size:11px;
     flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:10px}
   html.experience-on .ex-main button[aria-current="page"]{box-shadow:none;background:var(--ex-soft)}
   html.experience-on .ex-main svg{width:20px;height:20px}
@@ -317,11 +317,11 @@ html[data-theme="gold"] .card [style*=";color:#075985"],html[data-theme="gold"] 
    tile, and the percent is dropped when the tile is too narrow to show it whole. */
 @container td-holding (max-width: 46px) {
   #page-ex-today .td-shell .td-tile .td-tile-content{padding:5px 2px;border-radius:10px}
-  #page-ex-today .td-shell .td-tile .td-ticker{font-size:10.5px;letter-spacing:-.04em}
-  #page-ex-today .td-shell .td-tile .td-tile-change{font-size:9.5px;letter-spacing:-.03em;padding-top:2px}
+  #page-ex-today .td-shell .td-tile .td-ticker{font-size:11px;letter-spacing:-.04em}
+  #page-ex-today .td-shell .td-tile .td-tile-change{font-size:11px;letter-spacing:-.03em;padding-top:2px}
 }
 @container td-holding (max-width: 34px) {
-  #page-ex-today .td-shell .td-tile .td-ticker{font-size:9px}
+  #page-ex-today .td-shell .td-tile .td-ticker{font-size:11px}
   #page-ex-today .td-shell .td-tile .td-tile-change{display:none}
 }
 
@@ -387,7 +387,7 @@ html[data-duo-split="on"].pf-today-premium #page-ex-today .td-shell .td-hero[dat
 html[data-duo-split="on"].pf-today-premium #page-ex-today .td-shell .td-hero[data-duo-pin] .td-account .td-account-value{font-size:clamp(14px,11cqi,20px)}
 html[data-duo-split="on"] #page-ex-today .td-hero[data-duo-pin] .td-account-meta{margin-top:1px}
 html[data-duo-split="on"].pf-today-premium #page-ex-today .td-shell .td-hero[data-duo-pin] #ex-combined-move{font-size:16px;line-height:1.1}
-html[data-duo-split="on"].pf-today-premium #page-ex-today .td-shell .td-hero[data-duo-pin] .td-hero-change{font-size:10.5px;line-height:1.2;padding-bottom:0}
+html[data-duo-split="on"].pf-today-premium #page-ex-today .td-shell .td-hero[data-duo-pin] .td-hero-change{font-size:11px;line-height:1.2;padding-bottom:0}
 
 /* 9d · Open-width grids: a pinned block leaves its grid cell, so Today's two-pane grid drops the empty "hero" area; in Book the
    scrolling part is only about half the screen, so the open two-up pairings fall back to one column there. */
