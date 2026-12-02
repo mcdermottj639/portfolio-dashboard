@@ -42,3 +42,22 @@ export function assessResearch(raw, asOf) {
     staleFeed: rows.filter(r => r.reasons.some(x => x.startsWith('STALE FEED'))).map(r => r.ticker),
     evidence, note: 'Traceable sources and coverage; not independent fact verification.' };
 }
+
+// FIX A (2026-12-01, owner-approved): hold gap-ridden research. A lagging financials feed can exclude many
+// names at once (NVDA/AVGO/JPM/XOM/T on Dec 1); promoting a target built on that silently drops good
+// names. When the stale-feed names cover more than STALE_FEED_MAX_PCT of the non-fund universe, or any
+// currently held / prior-target name is among them, the target is NOT promoted (the committed one stays).
+export const STALE_FEED_MAX_PCT = 15;
+export const FUND_TICKERS = new Set(['SPY', 'VTI', 'VOO', 'IVV', 'QQQ', 'SCHD', 'GLDM', 'GLD', 'IAU', 'VIG', 'NOBL', 'USMV', 'SPLV', 'DVY', 'SPHD']);
+export function staleFeedGate(research, { held = null, prior = null, maxPct = STALE_FEED_MAX_PCT } = {}) {
+  const up = (s) => String(s).toUpperCase();
+  const universe = (research?.rows || []).map((r) => up(r.ticker)).filter((t) => !FUND_TICKERS.has(t));
+  const stale = [...new Set((research?.staleFeed || []).map(up))].filter((t) => !FUND_TICKERS.has(t));
+  const pct = universe.length ? (stale.length / universe.length) * 100 : 0;
+  const keep = new Set([...(held || []).map(up), ...((prior?.names || []).map((n) => up(n.ticker)))]);
+  const protectedHit = stale.filter((t) => keep.has(t));
+  const blocked = stale.length > 0 && (pct > maxPct || protectedHit.length > 0);
+  const pctTxt = pct.toFixed(1);
+  return { blocked, stale, protectedHit, pct: Number(pctTxt), universe: universe.length,
+    message: blocked ? `RESEARCH_INCOMPLETE: stale feed for ${stale.join(', ')} (${pctTxt}% of universe) — target not promoted` : null };
+}

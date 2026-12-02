@@ -1,4 +1,4 @@
-import { assessResearch } from './agentic-evidence.mjs';
+import { assessResearch, staleFeedGate } from './agentic-evidence.mjs';
 // producer/finalize-target.mjs — turn the agentic-research workflow's raw allocation into the committed
 // producer/agentic-target.json, ENFORCING the deterministic risk caps (riskweights.mjs) on top of the
 // model's conviction weights. The workflow proposes; this disposes — so correlation-cluster and vol-scaled
@@ -418,6 +418,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const heldArg = flag('held');
   const research = assessResearch(raw, flag('asOf', etDate()));
+  // FIX A: hold gap-ridden research BEFORE anything is built or written. The committed target is read
+  // directly (not via --no-prior) so its names are protected either way.
+  let committedForGate = prior;
+  try { const cf = join(__dirname, 'agentic-target.json'); if (existsSync(cf)) committedForGate = JSON.parse(readFileSync(cf, 'utf8')); } catch { /* keep prior */ }
+  const gate = staleFeedGate(research, { held: heldArg ? heldArg.split(',').map((s) => s.trim()).filter(Boolean) : null, prior: committedForGate });
+  if (gate.blocked) { console.error(gate.message); process.exit(3); }
   if (args.includes('--write') && research.errors.length) throw new Error('RESEARCH_INCOMPLETE: ' + research.errors.join('; '));
   const { target, notes, clusters, defensive, diversifier, phaseOuts, dropped, entryBands } = finalizeTarget(allocation, {
     book: flag('book') != null ? +flag('book') : (allocation.book || null),

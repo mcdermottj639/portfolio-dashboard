@@ -7,6 +7,13 @@
 
 
 
+## producer — 2026-12-01 · Agentic data gates: hold gap-ridden research, no stale momentum bars
+- Owner (10:55 PM ET) approved two fixes after the Dec 1 run: momentum scored off `data.json` bars ending 2026-11-20 (11 days old) that still passed the 14d evidence check, and a stale financials feed excluded several names at once.
+- `producer/momentum.mjs`: freshness is now NYSE trading days (via `market.mjs` holidays) against the latest completed session, measured from the RUN date, not `data.generatedAt`. More than 3 sessions behind = status `missing`, note "STALE PRICES:". More than 15% of symbols (or SPY) stale = exit 4 `STALE_BARS: newest bar <date> for <n>/<m> symbols — fetch live historicals` (the task's momentum-agent fallback runs). The 10d/35d haircut no longer binds in practice.
+- `producer/agentic-evidence.mjs` `staleFeedGate` + `producer/finalize-target.mjs`: stale-feed names over 15% of the non-fund universe, or any held / prior-target name stale, = exit 3 `RESEARCH_INCOMPLETE: stale feed for <tickers> (<pct>% of universe) — target not promoted`; committed target untouched.
+- No investment standard, window, cap or weight changed. Docs: `producer/AGENTIC.md`, `producer/SCHEDULING.md`. No index.html/sw.js change, no version bump.
+- Tests: `momentum.test.mjs`, `finalize-target.test.mjs` (incl. CLI run). Simulated an 11-day-stale fixture: exit 4 with STALE_BARS.
+
 ## producer — 2026-12-01 · Agentic research: stale-feed ladder (NVDA was dropped on a data lag)
 - Owner (10:25 PM ET): "This feels like a huge mistake… fix and re run." The Dec 1 ••••3900 target excluded NVDA, AVGO, JPM, XOM and T because Robinhood `get_financials` lagged their newest report (NVDA: newest RH quarter 2026-07-26 = 128 days; AVGO 121 days) and the quality prompt said "set missing" with no fallback; Alpha Vantage was rate-limited that run.
 - `.claude/workflows/agentic-research.js`: `STALE_FEED_LADDER` in the quality and growth prompts — try AV quarterly statements (retry once after a rate limit), then the newest 10-Q / 8-K via RH SEC tools, before `missing`; notes start "STALE FEED:".

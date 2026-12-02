@@ -392,5 +392,39 @@ ok('without a prior target the shape is unchanged (no dropped key)',
   ok('a genuine injection still writes the note', /added structurally/.test(injected.target.method));
 }
 
+// --- FIX A: stale-feed gate (2026-12-01) — hold gap-ridden research ---------------------------------
+{
+  const { staleFeedGate } = await import('./agentic-evidence.mjs');
+  const rows = (n) => Array.from({ length: n }, (_, i) => ({ ticker: 'T' + i })).concat([{ ticker: 'SPY' }, { ticker: 'GLDM' }]);
+  const g1 = staleFeedGate({ rows: rows(20), staleFeed: ['T1', 'T2', 'T3'] });
+  ok('3/20 non-fund names (15.0%) stale is NOT over the line', g1.blocked === false && g1.pct === 15);
+  const g2 = staleFeedGate({ rows: rows(20), staleFeed: ['T1', 'T2', 'T3', 'T4'] });
+  ok('4/20 (20%) blocks with the exact RESEARCH_INCOMPLETE line',
+    g2.blocked && g2.message === 'RESEARCH_INCOMPLETE: stale feed for T1, T2, T3, T4 (20.0% of universe) — target not promoted');
+  ok('funds (SPY/GLDM) count in neither numerator nor denominator',
+    staleFeedGate({ rows: rows(20), staleFeed: ['SPY', 'GLDM'] }).blocked === false && staleFeedGate({ rows: rows(20), staleFeed: ['T1'] }).universe === 20);
+  const g3 = staleFeedGate({ rows: rows(40), staleFeed: ['T5'] }, { held: ['t5'] });
+  ok('a single stale name blocks when it is currently held', g3.blocked && g3.protectedHit.join() === 'T5');
+  const g4 = staleFeedGate({ rows: rows(40), staleFeed: ['T6'] }, { prior: { names: [{ ticker: 'T6' }] } });
+  ok('…or when it is in the prior committed target', g4.blocked);
+  ok('a small stale list with nothing held/prior passes', staleFeedGate({ rows: rows(40), staleFeed: ['T7'] }, { held: ['T1'], prior: { names: [{ ticker: 'T2' }] } }).blocked === false);
+  ok('no stale feed never blocks', staleFeedGate({ rows: rows(5), staleFeed: [] }).blocked === false);
+
+  // End-to-end through the CLI: exits non-zero, prints the line, leaves the committed target untouched.
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync: wf, readFileSync: rf, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join: pj, dirname: dn } = await import('node:path');
+  const { fileURLToPath: fu } = await import('node:url');
+  const here = dn(fu(import.meta.url)), tgt = pj(here, 'agentic-target.json'), before = rf(tgt, 'utf8');
+  const ev = (t) => ({ quality: { status: 'missing', note: 'STALE FEED: financials older than 120 days' }, growth: { status: 'missing', note: 'STALE FEED: financials older than 120 days' } });
+  const ranking = Array.from({ length: 5 }, (_, i) => ({ t: 'Z' + i, px: 10, hi: 12, lo: 8 }));
+  const raw = { researchVersion: 'evidence-v1', ranking, research: { evidence: Object.fromEntries(ranking.map((r) => [r.t, ev(r.t)])) }, allocation: { picks: [] } };
+  const f = pj(mkdtempSync(pj(tmpdir(), 'ft-')), 'raw.json'); wf(f, JSON.stringify(raw));
+  const r = spawnSync('node', [pj(here, 'finalize-target.mjs'), f, '--write', '--asOf', '2026-12-01'], { encoding: 'utf8' });
+  ok('CLI exits non-zero with RESEARCH_INCOMPLETE on a gap-ridden run', r.status !== 0 && /RESEARCH_INCOMPLETE: stale feed for Z0, Z1, Z2, Z3, Z4 \(100\.0% of universe\) — target not promoted/.test(r.stderr));
+  ok('…and the committed target is byte-for-byte unchanged', rf(tgt, 'utf8') === before);
+}
+
 console.log(`\nfinalize-target.test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
