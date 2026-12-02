@@ -110,6 +110,15 @@ each finalist) → synthesis into a sector-diversified, conviction-weighted, cap
   run and attaches it as **`data.agentic.target`**; the **Agentic Portfolio card** (`renderAgenticCard`)
   renders drift against it (falling back to a live heuristic only if the file is absent).
 - Shape: `{ asOf, method, book, driftTriggerPp, names:[{ticker,sector,weightPct,entry,stop,target,thesis}] }`.
+- **Data gates before promotion (2026-12-01, owner-approved).** (1) `finalize-target.mjs` refuses to build or write
+  when `research.staleFeed` covers more than 15% of the non-fund universe (SPY/VTI/VOO/IVV/SCHD/GLDM-type funds are
+  excluded from both counts), or when any held (`--held`) or prior-target name is among them: exit 3 with
+  `RESEARCH_INCOMPLETE: stale feed for <tickers> (<pct>% of universe) — target not promoted`; the committed
+  target stays as it was (`staleFeedGate`, `agentic-evidence.mjs`). (2) `momentum.mjs` measures each symbol's newest
+  bar against the latest completed NYSE session in trading days; more than 3 behind = no observed score
+  (`STALE PRICES:` note, status `missing`). If more than 15% of requested symbols (or SPY) are stale it exits 4 with
+  `STALE_BARS: newest bar <date> for <n>/<m> symbols — fetch live historicals`, so the task's momentum-agent
+  fallback (live Robinhood historicals) runs. Thresholds are data-quality gates; no investment standard changed.
 
 ## Cadence (who updates what, when)
 | Item | Cadence | Mechanism |

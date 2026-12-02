@@ -7,6 +7,15 @@
 
 
 
+## producer — 2026-12-01 · Agentic data gates: hold gap-ridden research, no stale momentum bars
+- Owner (10:55 PM ET) approved two fixes after the Dec 1 run: momentum scored off `data.json` bars ending 2026-11-20 (11 days old) that still passed the 14d evidence check, and a stale financials feed excluded several names at once.
+- `producer/momentum.mjs`: freshness is now NYSE trading days (via `market.mjs` holidays) against the latest completed session, measured from the RUN date, not `data.generatedAt`. More than 3 sessions behind = status `missing`, note "STALE PRICES:". More than 15% of symbols (or SPY) stale = exit 4 `STALE_BARS: newest bar <date> for <n>/<m> symbols — fetch live historicals` (the task's momentum-agent fallback runs). The 10d/35d haircut no longer binds in practice.
+- `producer/agentic-evidence.mjs` `staleFeedGate` + `producer/finalize-target.mjs`: stale-feed names over 15% of the non-fund universe, or any held / prior-target name stale, = exit 3 `RESEARCH_INCOMPLETE: stale feed for <tickers> (<pct>% of universe) — target not promoted`; committed target untouched.
+- No investment standard, window, cap or weight changed. Docs: `producer/AGENTIC.md`, `producer/SCHEDULING.md`. No index.html/sw.js change, no version bump.
+- `CLAUDE.md` §3 CURRENT STATE: Apex scan rules v2.8.4 (missing P/E or growth → dataGap, capped at 4 not 5, never a veto; Alpha Vantage retried once).
+- Tests: `momentum.test.mjs`, `finalize-target.test.mjs` (incl. CLI run). Simulated an 11-day-stale fixture: exit 4 with STALE_BARS.
+
+
 ## v281 — 2026-12-01 · Analyze audit fixes (Phase 1 of the Analyze methodology project)
 - Jack, 2026-12-01 10:36 PM ET: "I want all the findings fixed now" (combined Claude + ChatGPT audit, 8 confirmed findings).
 - Beta and book correlation pair returns by trading date (`_azAlign`), not array position.

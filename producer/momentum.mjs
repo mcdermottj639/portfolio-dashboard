@@ -28,10 +28,19 @@
 // AGING_DAYS a name ABSTAINS (score null, status 'missing') rather than scoring; 11-35 days scores but
 // carries AGING_CONF, so a stale name can never outrank a fresh one at equal merit.
 
+import { isHoliday } from './market.mjs';
+
 export const FRESH_DAYS = 10;     // within this, full confidence
 export const AGING_DAYS = 35;     // past this, abstain entirely
 export const AGING_CONF = 0.75;   // 11-35 days: scored, but haircut
-export const MIN_BARS   = 100;    // need enough history for a 100-DMA to mean anything
+export const MIN_BARS   = 100;
+// FIX B (2026-12-01): freshness is measured in NYSE TRADING days against the latest completed session, not
+// calendar days against a snapshot stamp. On Dec 1 bars ending 2026-11-20 (11 days old) scored as 'observed'
+// and passed the 14d evidence check, which keys on the last bar's date. Past this many sessions a symbol
+// gets no observed score; the FRESH_DAYS/AGING haircut below only applies inside this window (in practice it
+// no longer binds — it stays reachable through the maxBehind override the tests use).
+export const MAX_SESSIONS_BEHIND = 3;
+export const STALE_SYMBOL_MAX_PCT = 15;    // need enough history for a 100-DMA to mean anything
 
 const lin = (v, lo, hi) => v == null || !isFinite(v) ? null
   : Math.max(0, Math.min(10, ((v - lo) / (hi - lo)) * 10));
@@ -64,13 +73,28 @@ export function closes(bars) {
   return out;
 }
 
+const isSession = (day) => { const d = new Date(day + 'T17:00:00Z'); const w = d.getUTCDay(); return w !== 0 && w !== 6 && !isHoliday(d); };
+const addDay = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+/** Latest session that is certainly complete as of `asOf` (YYYY-MM-DD): the last session strictly before it. */
+export function latestCompletedSession(asOf) {
+  let d = addDay(asOf, -1);
+  for (let i = 0; i < 15 && !isSession(d); i++) d = addDay(d, -1);
+  return d;
+}
+/** NYSE sessions in (lastBar, ref]; 0 when the bar is at or past ref. */
+export function sessionsBehind(lastBar, ref) {
+  let n = 0;
+  for (let d = addDay(lastBar, 1); d <= ref && n < 400; d = addDay(d, 1)) if (isSession(d)) n++;
+  return n;
+}
+
 const ageDays = (asOf, last) => (asOf && last)
   ? Math.round((Date.parse(asOf + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000)
   : null;
 
 // One symbol -> the SLEEVE_SCHEMA row shape the workflow already consumes, so this drops in as
 // args.momentum with no downstream change. `evidence` is real provenance: the snapshot, dated.
-export function momentumFor(sym, bars, spyCloses, px, asOf) {
+export function momentumFor(sym, bars, spyCloses, px, asOf, opts = {}) {
   const mk = (score, note, extra) => ({
     ticker: sym, score, note,
     status: (typeof score === 'number') ? 'observed' : 'missing',
@@ -92,6 +116,13 @@ export function momentumFor(sym, bars, spyCloses, px, asOf) {
   const b = closes(bars);
   if (b.length < MIN_BARS) return mk(null, `only ${b.length} usable daily bars (need ${MIN_BARS})`, {});
   const last = b[b.length - 1].t, age = ageDays(asOf, last);
+  const maxBehind = opts.maxBehind ?? MAX_SESSIONS_BEHIND;
+  if (asOf && last) {
+    const ref = latestCompletedSession(asOf), behind = sessionsBehind(last, ref);
+    if (behind > maxBehind) {
+      return mk(null, `STALE PRICES: newest bar ${last} is ${behind} trading days behind the latest completed session (${ref}) — abstaining (stale bars stop at their own high; fetch live historicals)`, {});
+    }
+  }
   if (age == null || age > AGING_DAYS) {
     return mk(null, `price history is ${age == null ? 'undated' : age + ' days'} stale — abstaining (a stale series stops at its own high)`, {});
   }
@@ -138,6 +169,20 @@ export function momentumScores({ symbols, histDay, quotes, asOf, benchSymbol = '
   return { scores: (symbols || []).map(s => momentumFor(s, (histDay || {})[s], spy, pxOf(s), asOf)) };
 }
 
+/** Which requested symbols have bars that are too old (see MAX_SESSIONS_BEHIND), and is the SPY benchmark one of them. */
+export function staleBars({ symbols, histDay, asOf, benchSymbol = 'SPY', maxBehind = MAX_SESSIONS_BEHIND }) {
+  const ref = latestCompletedSession(asOf);
+  const behindOf = (s) => { const b = closes((histDay || {})[s]); return b.length ? { sym: s, last: b[b.length - 1].t, behind: sessionsBehind(b[b.length - 1].t, ref) } : null; };
+  const stale = (symbols || []).map(behindOf).filter((x) => x && x.behind > maxBehind);
+  const spy = behindOf(benchSymbol);
+  const spyStale = !!spy && spy.behind > maxBehind;
+  const total = (symbols || []).length;
+  const newest = stale.concat(spyStale ? [spy] : []).map((x) => x.last).sort().pop() || null;
+  const blocked = spyStale || (total > 0 && (stale.length / total) * 100 > STALE_SYMBOL_MAX_PCT);
+  return { blocked, stale, spyStale, newest, total, ref,
+    message: blocked ? `STALE_BARS: newest bar ${newest} for ${stale.length}/${total} symbols${spyStale ? ' (SPY itself stale)' : ''} — fetch live historicals` : null };
+}
+
 // CLI (2026-09-24) — what the weekly research Routine runs for its step 3b, so the prompt names a
 // command instead of carrying hand-edited JS:
 //   node producer/momentum.mjs --symbols AAPL,MSFT,... [--out producer/raw/momentum.json]
@@ -158,7 +203,19 @@ if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFile
     const { decryptEnvelope } = await import('./emit.mjs');
     d = await decryptEnvelope(d, process.env.PF_PASSPHRASE);
   }
-  const res = momentumScores({ symbols, histDay: (d.hist || {}).day, quotes: d.quotes, asOf: String(d.generatedAt || '').slice(0, 10) });
+  // Measure against the RUN date (ET), never the snapshot's own stamp: a stale data.json stamped long ago
+  // would otherwise make its own old bars look current. --asof is for tests/simulation only.
+  const { etDate } = await import('./market.mjs');
+  const runDate = opt('--asof') || etDate();
+  const histDay = (d.hist || {}).day;
+  const sb = staleBars({ symbols, histDay, asOf: runDate });
+  if (sb.blocked) {
+    const out0 = opt('--out');
+    if (out0) { try { (await import('node:fs')).unlinkSync(out0); } catch { /* none to remove */ } }   // never leave a stale file for the task to pass on
+    console.error(sb.message);
+    process.exit(4);
+  }
+  const res = momentumScores({ symbols, histDay, quotes: d.quotes, asOf: runDate });
   const scored = res.scores.filter(s => s && s.score != null).length;
   const out = opt('--out');
   if (out) {

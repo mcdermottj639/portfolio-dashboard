@@ -1,6 +1,6 @@
 // producer/momentum.test.mjs — pins the rubric AND the staleness gate.
 import assert from 'node:assert';
-import { momentumFor, momentumScores, closes, sma, ret,
+import { momentumFor, momentumScores, closes, sma, ret, staleBars, latestCompletedSession, sessionsBehind, MAX_SESSIONS_BEHIND,
          FRESH_DAYS, AGING_DAYS, AGING_CONF, MIN_BARS } from './momentum.mjs';
 
 const day = (i) => new Date(Date.UTC(2026, 0, 1) + i * 86400000).toISOString().slice(0, 10);
@@ -54,12 +54,45 @@ let pass = 0; const ok = (m) => { pass++; console.log('  ok -', m); };
 // ---- aging haircut binds on one side only ------------------------------------------------------
 {
   const spy = flat(200, 500).map(b => Number(b.close_price));
-  const mk = (endAgo) => { const b = series(200, 10, 0.004, endAgo); return momentumFor('X', b, spy, Number(b.at(-1).close_price), ASOF); };
+  const mk = (endAgo) => { const b = series(200, 10, 0.004, endAgo); return momentumFor('X', b, spy, Number(b.at(-1).close_price), ASOF, { maxBehind: Infinity }); };
   const fresh = mk(FRESH_DAYS - 1), aging = mk(FRESH_DAYS + 5);
   assert.ok(fresh.score > aging.score, 'an aging series cannot outrank a fresh one at equal merit');
   assert.ok(Math.abs(aging.score - fresh.score * AGING_CONF) < 0.25, 'the haircut is AGING_CONF, not an arbitrary penalty');
   assert.strictEqual(mk(AGING_DAYS + 1).score, null, 'past AGING_DAYS it abstains entirely');
   ok(`aging haircut x${AGING_CONF} binds between ${FRESH_DAYS} and ${AGING_DAYS} days, abstains past it`);
+}
+
+// ---- FIX B: trading-day freshness (2026-12-01) ---------------------------------------------------
+// Dec 1: bars ending 2026-11-20 (11 days old) scored 'observed' and passed the 14d evidence check.
+{
+  assert.strictEqual(latestCompletedSession('2026-12-01'), '2026-11-30');
+  assert.strictEqual(sessionsBehind('2026-11-20', '2026-11-30'), 5, 'Nov 23,24,25,27,30 (Nov 26 Thanksgiving is closed)');
+  assert.strictEqual(sessionsBehind('2026-11-27', '2026-11-30'), 1);
+  const mkBars = (end) => { const out = []; let d = new Date(end + 'T00:00:00Z'); let p = 100;
+    for (let i = 0; i < 200; i++) { out.unshift({ t: d.toISOString().slice(0, 10), c: +(p).toFixed(2) }); d = new Date(d - 86400000); p *= 0.998; } return out; };
+  const spy = mkBars('2026-11-30').map((b) => b.c);
+  const stale = momentumFor('NVDA', mkBars('2026-11-20'), spy, 120, '2026-12-01');
+  assert.strictEqual(stale.score, null); assert.strictEqual(stale.status, 'missing');
+  assert.match(stale.note, /^STALE PRICES:/); assert.deepStrictEqual(stale.evidence, []);
+  const fresh = momentumFor('NVDA', mkBars('2026-11-30'), spy, 120, '2026-12-01');
+  assert.strictEqual(fresh.status, 'observed');
+  assert.strictEqual(sessionsBehind('2026-11-24', '2026-11-30'), 3);
+  assert.strictEqual(momentumFor('NVDA', mkBars('2026-11-24'), spy, 120, '2026-12-01').status, 'observed', 'exactly 3 sessions behind is still allowed');
+  assert.strictEqual(momentumFor('NVDA', mkBars('2026-11-23'), spy, 120, '2026-12-01').status, 'missing', '4 sessions behind abstains');
+  ok('an 11-day-old bar abstains with a STALE PRICES note; a current bar still scores');
+
+  const hd = (endBy) => { const h = { SPY: mkBars('2026-11-30') }; for (const [k, e] of Object.entries(endBy)) h[k] = mkBars(e); return h; };
+  const syms = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH'];
+  const allFresh = Object.fromEntries(syms.map((s) => [s, '2026-11-30']));
+  assert.strictEqual(staleBars({ symbols: syms, histDay: hd(allFresh), asOf: '2026-12-01' }).blocked, false);
+  const one = staleBars({ symbols: syms, histDay: hd({ ...allFresh, AAA: '2026-11-20' }), asOf: '2026-12-01' });
+  assert.strictEqual(one.blocked, false, '1/8 = 12.5% stale is under the 15% line (that name is marked missing instead)');
+  const two = staleBars({ symbols: syms, histDay: hd({ ...allFresh, AAA: '2026-11-20', BBB: '2026-11-20' }), asOf: '2026-12-01' });
+  assert.strictEqual(two.blocked, true);
+  assert.strictEqual(two.message, 'STALE_BARS: newest bar 2026-11-20 for 2/8 symbols — fetch live historicals');
+  const spyOld = staleBars({ symbols: syms, histDay: { ...hd(allFresh), SPY: mkBars('2026-11-20') }, asOf: '2026-12-01' });
+  assert.strictEqual(spyOld.blocked, true, 'a stale SPY benchmark blocks regardless of the share');
+  ok('>15% stale symbols, or a stale SPY, blocks with the STALE_BARS line; <=15% only marks the names missing');
 }
 
 // ---- absent != zero ----------------------------------------------------------------------------
