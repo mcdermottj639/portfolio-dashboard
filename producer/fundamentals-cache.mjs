@@ -9,6 +9,10 @@ export const REFRESH_WINDOW_DAYS = 100;    // refresh BEFORE the 120d window clo
 export const SUPERSEDE_GAP_DAYS = 75;      // a report > 75d after a quarter's end covers a LATER quarter
 export const DEFAULT_BUDGET = 18;          // of 25 AV calls/day; headroom for producer + Apex scan
 export const KEEP_QUARTERS = 5;
+export const FMP_BUDGET = 200;             // of the free plan's 250 calls/day
+export const FMP_DENIED_RETRY_DAYS = 30;   // free plan: a denied symbol is not retried for 30 days
+export const FMP_ENDPOINTS = ['income-statement', 'cashflow-statement', 'balance-sheet-statement'];
+// SOURCE ORDER (owner 2026-12-02): cache -> FMP (free, <=200/day) -> Alpha Vantage (free, <=18/day) -> SEC 8-K.
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export const isIso = (s) => typeof s === 'string' && ISO.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
@@ -31,8 +35,14 @@ export function needsRefresh(ticker, cache, { asOf, rhNewestQuarter = null, last
 }
 
 const FUNCS = ['INCOME_STATEMENT', 'BALANCE_SHEET', 'CASH_FLOW'];
+export function isFmpDenied(ticker, cache, asOf) {
+  const d = cache && cache[up(ticker)] && cache[up(ticker)].fmpDenied;
+  return isIso(d) && asOf ? daysBetween(d, asOf) <= FMP_DENIED_RETRY_DAYS : false;
+}
 // Ordered fill plan. info = { TICKER: { rhNewestQuarter, lastReported } }.
-export function planFill(universe, cache, info = {}, { budget = DEFAULT_BUDGET, asOf, held = [], prior = [] } = {}) {
+// fmp[] = tickers to pull from FMP (not recently denied), <= fmpBudget calls (income first for all, then cash flow, then balance sheet).
+// plan[] = Alpha Vantage calls, ONLY for names FMP denied (free plan), <= budget; overflow[] = SEC 8-K fallback candidates.
+export function planFill(universe, cache, info = {}, { budget = DEFAULT_BUDGET, fmpBudget = FMP_BUDGET, asOf, held = [], prior = [] } = {}) {
   const heldSet = new Set(held.map(up)), priorSet = new Set(prior.map(up));
   const seen = new Set();
   const cands = [];
@@ -43,20 +53,32 @@ export function planFill(universe, cache, info = {}, { budget = DEFAULT_BUDGET, 
     const c = newestQuarter(cache, t);
     const newest = [c && c.periodEnd, i.rhNewestQuarter].filter(isIso).sort().pop() || '0000-00-00';
     const top = heldSet.has(t) || priorSet.has(t);
-    cands.push({ ticker: t, top, newest, reason: top ? (heldSet.has(t) ? 'held' : 'prior-target') : 'stale' });
+    cands.push({ ticker: t, top, newest, denied: isFmpDenied(t, cache, asOf), reason: top ? (heldSet.has(t) ? 'held' : 'prior-target') : 'stale' });
   }
   cands.sort((a, b) => (b.top - a.top) || (a.newest < b.newest ? -1 : a.newest > b.newest ? 1 : a.ticker.localeCompare(b.ticker)));
+  const nd = (x) => (x.newest === '0000-00-00' ? null : x.newest);
+  // FMP phase
+  const fmpC = cands.filter((c) => !c.denied);
+  const fmp = []; let fused = 0;
+  for (const ep of FMP_ENDPOINTS) for (const c of fmpC) {
+    if (fused >= fmpBudget) break;
+    let e = fmp.find((x) => x.ticker === c.ticker);
+    if (!e) { if (ep !== FMP_ENDPOINTS[0]) continue; e = { ticker: c.ticker, reason: c.reason, newest: nd(c), endpoints: [] }; fmp.push(e); }
+    e.endpoints.push(ep); fused++;
+  }
+  // Alpha Vantage phase: only FMP-denied names
+  const avC = cands.filter((c) => c.denied);
   const plan = []; let used = 0; const overflow = [];
-  for (const c of cands) {
-    if (used < budget) { plan.push({ ticker: c.ticker, reason: c.reason, newest: c.newest === '0000-00-00' ? null : c.newest, functions: [FUNCS[0]] }); used++; }
+  for (const c of avC) {
+    if (used < budget) { plan.push({ ticker: c.ticker, reason: c.reason, newest: nd(c), functions: [FUNCS[0]] }); used++; }
     else overflow.push(c.ticker);
   }
-  // Leftover budget: BALANCE_SHEET then CASH_FLOW (quality leverage/FCF) for top-priority names only.
+  // Leftover AV budget: BALANCE_SHEET then CASH_FLOW (quality leverage/FCF) for top-priority names only.
   for (const fn of FUNCS.slice(1)) for (const p of plan) {
     if (used >= budget) break;
     if (p.reason !== 'stale') { p.functions.push(fn); used++; }
   }
-  return { asOf, budget, callsPlanned: used, plan, overflow };
+  return { asOf, fmpBudget, fmpCallsPlanned: fused, fmp, budget, callsPlanned: used, plan, overflow };
 }
 
 const fmt = (n) => (Math.abs(n) >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : String(n));
@@ -112,6 +134,25 @@ export function parseAlphaVantage(ticker, json, fn) {
     else if (f === 'BALANCE_SHEET') {
       const d = num(r.shortLongTermDebtTotal); Object.assign(q, { totalDebt: d !== undefined ? d : num(r.longTermDebt), totalEquity: num(r.totalShareholderEquity) });
     } else Object.assign(q, { operatingCashFlow: num(r.operatingCashflow), capex: num(r.capitalExpenditures) });
+    return q;
+  });
+}
+
+export function markFmpDenied(cache, ticker, date) {
+  const t = up(ticker); const cur = (cache && cache[t]) || { quarters: [] };
+  return { ...(cache || {}), [t]: { ...cur, quarters: cur.quarters || [], fmpDenied: date } };
+}
+export const isFmpDeniedText = (x) => /access denied|higher plan|upgrade your plan|not available (on|under) (this|your) (plan|subscription)/i.test(typeof x === 'string' ? x : JSON.stringify(x || '').slice(0, 600));
+// Parse an FMP statements response (array of rows; income-statement / cashflow-statement / balance-sheet-statement).
+export function parseFmp(ticker, rows, endpoint) {
+  const t = up(ticker); const fetchedAt = new Date().toISOString().slice(0, 10);
+  if (!Array.isArray(rows)) return [];
+  return rows.map((r) => {
+    const q = { periodEnd: r.date, source: `mcp:FMP-statements/${endpoint}/${t}`, fetchedAt };
+    if (r.filingDate) q.filingDate = r.filingDate;
+    if (endpoint === 'income-statement') Object.assign(q, { revenue: num(r.revenue), grossProfit: num(r.grossProfit), netIncome: num(r.netIncome) });
+    else if (endpoint === 'cashflow-statement') { const c = num(r.capitalExpenditure); Object.assign(q, { operatingCashFlow: num(r.operatingCashFlow), capex: Number.isFinite(c) ? Math.abs(c) : c }); }
+    else Object.assign(q, { totalDebt: num(r.totalDebt), totalEquity: num(r.totalStockholdersEquity) });
     return q;
   });
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { needsRefresh, planFill, evidenceFromCache, mergeQuarter, parseAlphaVantage, validateQuarter, daysBetween } from './fundamentals-cache.mjs';
+import { needsRefresh, planFill, evidenceFromCache, mergeQuarter, parseAlphaVantage, parseFmp, markFmpDenied, isFmpDenied, validateQuarter, daysBetween } from './fundamentals-cache.mjs';
 import { ingest } from './fundamentals-fill.mjs';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('ok', name); };
 const AS = '2026-12-02';
@@ -19,18 +19,23 @@ test('needsRefresh: nothing known, stale, fresh, and post-report trigger', () =>
   assert.equal(needsRefresh('AAA', { AAA: { quarters: [q('2026-09-30')] } }, { asOf: AS, lastReported: '2026-11-17' }), false);
   assert.equal(needsRefresh('AAA', { AAA: { quarters: [q('2026-09-30')] } }, { asOf: AS, lastReported: '2026-12-20' }), false); // future report ignored
 });
-test('planFill: held/prior first, oldest data next, budget caps AV calls, extras only for top names', () => {
+test('planFill: FMP first (held/prior then oldest, <=200 calls), AV only for FMP-denied names (budget 18), SEC overflow', () => {
   const cache = { OLD: { quarters: [q('2026-01-31')] }, OLDER: { quarters: [q('2025-12-31')] }, HELD: { quarters: [q('2026-03-31')] }, FRESH: { quarters: [q('2026-10-31')] } };
-  const r = planFill(['OLD', 'OLDER', 'HELD', 'FRESH', 'NEW', 'old'], cache, {}, { asOf: AS, held: ['HELD'], prior: ['NEW'], budget: 6 });
-  assert.deepEqual(r.plan.map((p) => p.ticker), ['NEW', 'HELD', 'OLDER', 'OLD']);
-  assert.ok(!r.plan.some((p) => p.ticker === 'FRESH'));
-  assert.equal(r.callsPlanned, 6);
-  assert.deepEqual(r.plan.find((p) => p.ticker === 'NEW').functions, ['INCOME_STATEMENT', 'BALANCE_SHEET']);
-  assert.deepEqual(r.plan.find((p) => p.ticker === 'HELD').functions, ['INCOME_STATEMENT', 'BALANCE_SHEET']);
-  assert.deepEqual(r.plan.find((p) => p.ticker === 'OLD').functions, ['INCOME_STATEMENT']);
-  const tight = planFill(['A', 'B', 'C', 'D'], {}, {}, { asOf: AS, held: ['C'], budget: 2 });
+  const r = planFill(['OLD', 'OLDER', 'HELD', 'FRESH', 'NEW', 'old'], cache, {}, { asOf: AS, held: ['HELD'], prior: ['NEW'], fmpBudget: 200 });
+  assert.deepEqual(r.fmp.map((p) => p.ticker), ['NEW', 'HELD', 'OLDER', 'OLD']);
+  assert.deepEqual(r.fmp[0].endpoints, ['income-statement', 'cashflow-statement', 'balance-sheet-statement']);
+  assert.equal(r.fmpCallsPlanned, 12); assert.deepEqual(r.plan, []); assert.equal(r.callsPlanned, 0);
+  const cap = planFill(['A', 'B', 'C', 'D'], {}, {}, { asOf: AS, held: ['C'], fmpBudget: 5 });   // income for all (4) then cash flow for the top name
+  assert.equal(cap.fmpCallsPlanned, 5); assert.deepEqual(cap.fmp.find((p) => p.ticker === 'C').endpoints, ['income-statement', 'cashflow-statement']); assert.equal(cap.fmp[0].ticker, 'C');
+  // FMP-denied names (within 30 days) go to Alpha Vantage, not FMP; denial expires after 30 days
+  let dc = markFmpDenied({}, 'avgo', '2026-12-01'); dc = markFmpDenied(dc, 'ETN', '2026-10-01');
+  assert.equal(isFmpDenied('AVGO', dc, AS), true); assert.equal(isFmpDenied('ETN', dc, AS), false);
+  const d = planFill(['AVGO', 'ETN', 'NVDA'], dc, {}, { asOf: AS, held: ['AVGO'] });
+  assert.deepEqual(d.fmp.map((p) => p.ticker).sort(), ['ETN', 'NVDA']);
+  assert.deepEqual(d.plan.map((p) => p.ticker), ['AVGO']); assert.deepEqual(d.plan[0].functions, ['INCOME_STATEMENT', 'BALANCE_SHEET', 'CASH_FLOW']);
+  const tight = planFill(['A', 'B', 'C', 'D'], Object.fromEntries(['A', 'B', 'C', 'D'].map((t) => [t, { quarters: [], fmpDenied: '2026-12-01' }])), {}, { asOf: AS, held: ['C'], budget: 2 });
   assert.deepEqual(tight.plan.map((p) => p.ticker), ['C', 'A']); assert.deepEqual(tight.overflow, ['B', 'D']); assert.equal(tight.callsPlanned, 2);
-  assert.equal(planFill(['A'], {}, {}, { asOf: AS }).budget, 18);
+  assert.equal(planFill(['A'], {}, {}, { asOf: AS }).budget, 18); assert.equal(planFill(['A'], {}, {}, { asOf: AS }).fmpBudget, 200);
 });
 test('evidenceFromCache: 120-day boundary, future periodEnd, missing', () => {
   const at = (d) => ({ X: { quarters: [q(d)] } });
@@ -81,6 +86,33 @@ test('ingest: AV income+balance+cash merge, SEC row, rejects future/NaN, ignores
     assert.ok(!r.cache.BAD && !r.cache.LIM);
     assert.equal(r.rejected.length, 3); // future, NaN, and the 'None' revenue quarter of NVDA
     assert.ok(r.rejected.some((x) => /future/.test(x)) && r.rejected.some((x) => /not finite/.test(x)));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+const FMP_INC = [{ date: '2026-10-25', filingDate: '2026-11-17', revenue: 57006000000, grossProfit: 41849000000, netIncome: 31910000000 }, { date: '2026-07-27', revenue: 46743000000, netIncome: 26422000000 }];
+const FMP_CF = [{ date: '2026-10-25', operatingCashFlow: 23750000000, capitalExpenditure: -1895000000, freeCashFlow: 21855000000 }];
+const FMP_BS = [{ date: '2026-10-25', totalDebt: 8468000000, totalStockholdersEquity: 118897000000 }];
+test('parseFmp: income, cash flow (capex abs), balance sheet; source cites the endpoint', () => {
+  const i = parseFmp('nvda', FMP_INC, 'income-statement'); assert.equal(i.length, 2);
+  assert.deepEqual([i[0].periodEnd, i[0].revenue, i[0].netIncome, i[0].filingDate, i[0].source], ['2026-10-25', 57006000000, 31910000000, '2026-11-17', 'mcp:FMP-statements/income-statement/NVDA']);
+  const c = parseFmp('NVDA', FMP_CF, 'cashflow-statement')[0]; assert.equal(c.capex, 1895000000); assert.equal(c.operatingCashFlow, 23750000000);
+  const b = parseFmp('NVDA', FMP_BS, 'balance-sheet-statement')[0]; assert.equal(b.totalDebt, 8468000000); assert.equal(b.totalEquity, 118897000000);
+  assert.deepEqual(parseFmp('NVDA', 'ACCESS DENIED', 'income-statement'), []);
+});
+test('ingest FMP: merges three endpoints keeping the income source, records fmpDenied, skips orphans, rejects future', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fund-'));
+  try {
+    const w = (f, o) => writeFileSync(join(dir, f), typeof o === 'string' ? o : JSON.stringify(o));
+    w('NVDA.fmp-balance-sheet-statement.json', FMP_BS); w('NVDA.fmp-income-statement.json', FMP_INC); w('NVDA.fmp-cashflow-statement.json', FMP_CF);
+    w('AVGO.fmp-income-statement.json', 'ACCESS DENIED: this endpoint requires a higher plan');
+    w('ETN.fmp-income-statement.json', { error: 'x' });
+    w('FUT.fmp-income-statement.json', [{ date: '2027-02-01', revenue: 1, netIncome: 1 }]);
+    const r = ingest(dir, {}, AS);
+    const nq = r.cache.NVDA.quarters; assert.equal(nq.length, 2);
+    assert.equal(nq[0].source, 'mcp:FMP-statements/income-statement/NVDA'); assert.equal(nq[0].totalEquity, 118897000000); assert.equal(nq[0].capex, 1895000000);
+    assert.equal(r.cache.AVGO.fmpDenied, AS); assert.deepEqual(r.cache.AVGO.quarters, []); assert.equal(r.fmpDenied, 1);
+    assert.ok(!r.cache.FUT); assert.ok(r.rejected.some((x) => /FUT.*future/.test(x)) && r.rejected.some((x) => /ETN.*unreadable/.test(x)));
+    assert.equal(evidenceFromCache('NVDA', r.cache, AS).source, 'mcp:FMP-statements/income-statement/NVDA');
+    assert.equal(needsRefresh('AVGO', r.cache, { asOf: AS }), true); // denied != covered
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 console.log(`${n} fundamentals-cache tests passed`);
