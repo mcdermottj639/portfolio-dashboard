@@ -130,3 +130,6 @@
 | File | Owns |
 |---|---|
 | `producer/picks-scan.mjs` | Prints the ONE read-only `preview_scan` call for the Daily Picks screen (68 names in `picks.mjs` `UNIVERSE`, cap > $10B, daily regular-hours RSI(14) < 45; owner choice 2026-11-30). The reply is saved as-is to `raw/scan.json`. |
+
+## Added after the 2026-11-18 move
+- `producer/fundamentals-cache.mjs` / `fundamentals-fill.mjs` | **Fundamentals cache for the free Alpha Vantage key (2026-12-02).** Pure helpers (`needsRefresh`, `planFill` budget 18/25 AV calls with held/prior names first, `evidenceFromCache` 120-day window, `mergeQuarter`, `parseAlphaVantage`, `validateQuarter`) + CLI (`--plan`, `--ingest <raw dir>`) over `producer/fundamentals-cache.json` (public statements only). The research workflow reads it via `args.fundamentals`; it is inlined there because the sandbox cannot import.

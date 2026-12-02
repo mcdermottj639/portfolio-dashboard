@@ -471,6 +471,12 @@ after the shadow has enough cohorts. A shadow failure logs a warning and never b
    research still wanted; the ~$19 of tax saved on a $75 loss does not pay for that. See the
    planner's TLH + cross-account wash rules above.
 
+## Fundamentals cache (free Alpha Vantage key) — 2026-12-02, owner "Stay free: ration + cache"
+- Alpha Vantage is the free key: **25 requests/day, 5/min**. Robinhood `get_financials` / the SEC index lag earnings by weeks (Dec 2: 16 of 57 names had no in-window quality data).
+- `producer/fundamentals-cache.json` holds public quarterly statements only (revenue, net income, cash flow, debt, equity; each row carries its `source` and `periodEnd`). Never account data.
+- A daily "Fundamentals fill · Agentic" task runs `producer/fundamentals-fill.mjs --plan` (held/prior-target names first, then oldest data; default budget 18 of 25 AV calls, 1 per INCOME_STATEMENT, BALANCE_SHEET/CASH_FLOW only for held/prior names while budget remains), fetches, then `--ingest`. Names AV cannot serve fall back to the earnings 8-K via `get_sec_filing`.
+- The research workflow takes `args.fundamentals` (the cache). A name with a cached quarter **inside the same 120-day window** is passed to the QUALITY and GROWTH sleeves as "CACHED FILINGS" (cite source + periodEnd as asOf) and is excluded from the stale-feed retry, so it costs no AV call. No in-window cache entry means the old ladder runs unchanged. No window, cap, rubric or standard changes.
+
 ## Weekly job — wired into the existing producer (no separate trigger)
 Rather than a new scheduled trigger, the weekly refresh is **step 7 of the producer** (`PRODUCER.md`),
 which runs on the existing durable triggers. It's **best-effort, post-publish, weekly-gated** — it can
