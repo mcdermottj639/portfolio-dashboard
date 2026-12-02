@@ -140,4 +140,16 @@ test('scheduled research rejects incomplete evidence without touching canonical 
   } finally {rmSync(tmp,{recursive:true,force:true});}
   tests++;console.log('ok full scheduled workflow, promotion and resumed-ticket rejection simulation');
 }
+test('a lagging financials feed is labelled STALE FEED, never passed off as research (NVDA 2026-12-01)',()=>{
+  const ev=(d,n=7)=>({status:'observed',score:n,evidence:[{source:'mcp:Robinhood-x/NVDA',asOf:d,claim:'recorded figure for test'}]});
+  const raw={ranking:[{t:'NVDA'},{t:'XYZ'}],research:{evidence:{
+    NVDA:{momentum:ev('2026-11-28',1),growth:ev('2026-10-31',9),catalyst:ev('2026-11-25',6),
+      quality:{status:'missing',score:null,evidence:[],note:'Newest RH quarter (2026-07-26) is 128 days old, outside the 120-day window.'}},
+    XYZ:{momentum:ev('2026-11-28'),growth:ev('2026-10-31'),catalyst:ev('2026-11-25'),
+      quality:{status:'missing',score:null,evidence:[],note:'Unprofitable; no score.'}}}}};
+  const r=assessResearch(raw,'2026-12-01');
+  assert.ok(r.rows[0].reasons.some(x=>/^STALE FEED: quality/.test(x)));
+  assert.deepEqual(r.staleFeed,['NVDA']);
+  assert.ok(!r.rows[1].reasons.some(x=>/STALE FEED/.test(x)));
+});
 console.log(`${tests} correctness regressions passed`);

@@ -7,6 +7,12 @@
 
 
 
+## producer — 2026-12-01 · Agentic research: stale-feed ladder (NVDA was dropped on a data lag)
+- Owner (10:25 PM ET): "This feels like a huge mistake… fix and re run." The Dec 1 ••••3900 target excluded NVDA, AVGO, JPM, XOM and T because Robinhood `get_financials` lagged their newest report (NVDA: newest RH quarter 2026-07-26 = 128 days; AVGO 121 days) and the quality prompt said "set missing" with no fallback; Alpha Vantage was rate-limited that run.
+- `.claude/workflows/agentic-research.js`: `STALE_FEED_LADDER` in the quality and growth prompts — try AV quarterly statements (retry once after a rate limit), then the newest 10-Q / 8-K via RH SEC tools, before `missing`; notes start "STALE FEED:".
+- `producer/agentic-evidence.mjs`: ineligible rows whose quality/growth gap is a stale feed get a "STALE FEED … excluded by data lag, not research" reason (shown by the existing Agentic research reasons list) and a `staleFeed` ticker list. Eligibility rules and windows unchanged.
+- Test: `producer/agentic-correctness.test.mjs` (stale-feed label). Full producer tests + validate-data green. Not verified: the re-run's output (fired separately).
+
 ## v280 — 2026-12-01 · Bottom tab bar sits lower on the phone
 - Owner (Dec 1, 1:57 PM ET, phone screenshot): "Bottom tab bar seems raised too far no?" — ~43pt of empty space under the labels.
 - `ui/experience.css`: phone tab bar bottom padding `env(safe-area-inset-bottom) + 8px` → `max(8px, env(safe-area-inset-bottom) - 14px)` (about 22pt lower on a home-indicator iPhone). Duo rail layouts unchanged.
