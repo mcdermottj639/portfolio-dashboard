@@ -12,6 +12,7 @@
 - `producer/momentum.mjs`: freshness is now NYSE trading days (via `market.mjs` holidays) against the latest completed session, measured from the RUN date, not `data.generatedAt`. More than 3 sessions behind = status `missing`, note "STALE PRICES:". More than 15% of symbols (or SPY) stale = exit 4 `STALE_BARS: newest bar <date> for <n>/<m> symbols — fetch live historicals` (the task's momentum-agent fallback runs). The 10d/35d haircut no longer binds in practice.
 - `producer/agentic-evidence.mjs` `staleFeedGate` + `producer/finalize-target.mjs`: stale-feed names over 15% of the non-fund universe, or any held / prior-target name stale, = exit 3 `RESEARCH_INCOMPLETE: stale feed for <tickers> (<pct>% of universe) — target not promoted`; committed target untouched.
 - No investment standard, window, cap or weight changed. Docs: `producer/AGENTIC.md`, `producer/SCHEDULING.md`. No index.html/sw.js change, no version bump.
+- `CLAUDE.md` §3 CURRENT STATE: Apex scan rules v2.8.4 (missing P/E or growth → dataGap, capped at 4 not 5, never a veto; Alpha Vantage retried once).
 - Tests: `momentum.test.mjs`, `finalize-target.test.mjs` (incl. CLI run). Simulated an 11-day-stale fixture: exit 4 with STALE_BARS.
 
 ## producer — 2026-12-01 · Agentic research: stale-feed ladder (NVDA was dropped on a data lag)
