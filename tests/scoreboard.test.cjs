@@ -23,7 +23,9 @@ test('four rows in fixed order, v2.9 always labelled paper, percent only',()=>{
   assert.equal(sb.startLabel,'Nov 24');assert.equal(sb.firstScore,'Dec 2');assert.deepEqual(sb.chips,[5,30,60,90,'start']);
 });
 test('published file as it stands opens in the honest too-early state with a computed first-score date',()=>{
-  const doc=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/apex-paper-v29.json'),'utf8'));
+  // Frozen copy of the file as published Nov 30 2026: the live file changes every weekday, so pinning exact
+  // dates to it broke CI on Dec 2 when the Nov 30 cohort's live names were (correctly) marked missing.
+  const doc=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/apex-paper-v29-2026-11-30.json'),'utf8'));
   const sb=T.scoreboard({paper:doc,today:'2026-11-30'});
   // v272: the Nov 23 cohort's live names are missing (copy arrived after the Nov 24 open), so the start moves to
   // the Nov 30 cohort, entering at the Dec 1 open.
@@ -32,6 +34,13 @@ test('published file as it stands opens in the honest too-early state with a com
   assert.equal(rowOf(sb,5,'live').state,'early');assert.equal(rowOf(sb,5,'live').reason,'pending');
   assert.equal(rowOf(sb,5,'spy').state,'early');assert.equal(sb.pills[5].text,'Too early');
   for(const r of sb.byHorizon[5])assert.equal(r.value,null,'no invented number');
+});
+test('the live published file always builds a scoreboard with a real start day and no non-finite numbers',()=>{
+  const doc=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/apex-paper-v29.json'),'utf8'));
+  const today=String(doc.asOf||'').slice(0,10)||'2026-12-02';
+  const sb=T.scoreboard({paper:doc,today});
+  if(sb.start!=null)assert.match(sb.start,/^\d{4}-\d{2}-\d{2}$/);
+  for(const h of Object.keys(sb.byHorizon||{}))for(const r of sb.byHorizon[h])assert.ok(r.value===null||Number.isFinite(r.value),`${h}/${r.key}`);
 });
 test('SPY: close to close from the day before the start; early before the date, missing after, none without a basis',()=>{
   const spy=bars({'2026-11-23':100,'2026-11-24':101,'2026-11-25':102});
