@@ -78,7 +78,7 @@
         "materialTension": "an ACCUMULATE on a name that is already 78% of equity in a ~2x levered book. Under the v125 self-directed mandate concentration is advisory-only (deliberate gamble account), so this is not a rule breach - but it is the fact most worth judging the call against."
       },
       "review": {
-        "status": "pending",
+        "status": "graded",
         "dueDate": "2026-10-24",
         "horizonRationale": "6 weeks = the far edge of the call's own stated 2-6 week swing horizon, and inside pickgrade's 60-day GRADE_HORIZON_DAYS.",
         "questions": [
@@ -94,7 +94,32 @@
         ],
         "outputContract": "Fill `outcome` below, set status to 'graded', keep every field above byte-identical, and push. A grade that quietly edits the original call is worthless."
       },
-      "outcome": null
+      "outcome": {
+        "gradedOn": "2026-12-01",
+        "gradedBy": "Claude (Analyze audit, v281)",
+        "source": "Robinhood daily closes, split-adjusted, regular session",
+        "path": "target1 46.93 cleared on a CLOSE first (2026-09-21 @ 47.23) before the stop 39.47 broke on a close (2026-10-07 @ 38.69) -> grader result: target first (win)",
+        "excursion": {
+          "maxFavourableClose": "48.55 on 2026-09-22 (+10.7%)",
+          "maxAdverseCloseToReview": "24.905 on 2026-10-23 (-43.2%)"
+        },
+        "return20Sessions": {
+          "date": "2026-10-09",
+          "close": 35.19,
+          "pct": -19.7,
+          "spyPct": 1.9,
+          "vsSpyPp": -21.6
+        },
+        "returnToReview": {
+          "date": "2026-10-23",
+          "close": 24.905,
+          "pct": -43.2,
+          "spyPct": -0.6,
+          "vsSpyPp": -42.6
+        },
+        "baseRateCheck": "Predicted state base rate -0.33% / -1.88pp vs SPY over 20 sessions; realised -19.7% / -21.6pp. Direction of the warning was right, size badly understated.",
+        "lesson": "Entry worked only if the exit was taken at target1; holding through the 2-6 week horizon lost 43%. Grade entry, exit and thesis separately (n=1, no conclusion)."
+      }
     }
   ]
 }
