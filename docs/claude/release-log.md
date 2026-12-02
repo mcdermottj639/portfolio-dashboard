@@ -7,6 +7,13 @@
 
 
 
+## v282 — 2026-12-02 · Apple iPhone size minimums (text ≥ 11px, 44px tap areas)
+- Owner (~10:44 AM ET): apply Apple HIG specs (typography + accessibility pages) to Portfolio as the pilot; no Apple Developer membership.
+- 192 font-size declarations at 8–10.5px raised to 11px (index.html + ui/*.css; lab/ untouched). Invisible 44px hit areas for .help-btn (19px), A–Z chips, workspace header buttons, journey notice buttons, ex-subnav buttons; visuals unchanged.
+- New regression test `tests/apple-minimums.test.cjs` (no live font-size < 11px). v281 → v282 markers.
+- Tests: node --test tests/*.test.cjs, producer tests, validate-data, today-viewport-browser, holdings-duo-browser; sweep 320/390/466/678/960 × light/dark: no sideways drift, 0 visible text < 11px.
+- NOT verified: a physical iPhone Duo; contrast (4.5:1) not audited yet; Sports Hub/Caddie HQ/other apps not done.
+
 ## producer — 2026-12-02 · Fundamentals cache (free keys: ration + cache, FMP first)
 - Owner chose "Stay free: ration + cache" (~2:30 AM ET), then "Use FMP for this" (5:15 AM): AV is 25 calls/day, RH financials lag earnings (16 of 57 names had no in-window quality data). Source order cache → FMP (≤200/day; free plan denies some symbols → `fmpDenied`, 30-day no-retry) → AV (≤18/day, denied names only) → SEC 8-K.
 - New `producer/fundamentals-cache.mjs` (pure: needsRefresh, planFill, evidenceFromCache, mergeQuarter, FMP + AV parsers, validation) and `producer/fundamentals-fill.mjs` (`--plan`, `--ingest`); data file `producer/fundamentals-cache.json` (public company statements only, starts empty).

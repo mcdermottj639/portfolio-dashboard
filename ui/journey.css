@@ -28,7 +28,7 @@
  .ex-subnav button{min-height:44px!important}.pj-context-head label{font-size:0}.pj-context-head select{font-size:14px}.pj-metrics b{font-size:19px}
 }
 @media(max-width:520px){
- .pj-row-toggle{display:block;font-size:10px;min-height:32px;padding:4px 6px;margin-top:4px;max-width:100%}
+ .pj-row-toggle{display:block;font-size:11px;min-height:32px;padding:4px 6px;margin-top:4px;max-width:100%}
  .pf-stack tbody tr.pf-more{padding-right:2px!important}.pf-stack tbody tr.pf-more::after{display:none}
 }
 @media(max-width:400px){
@@ -48,6 +48,9 @@
    Predict and Smart $ pages, and the practice copy lost these with them (bottom-nav items stopped sharing the row:
    64px each, More off-screen at 320px). Same rules, same order as before (predictions first, then smartmoney). */
 .ex-subnav[hidden]{display:none}
-@media(max-width:650px){.ex-main{justify-content:space-around}.ex-main button{min-width:0;flex:1;padding:6px 5px;font-size:10px}.ex-main svg{width:20px;height:20px}}
+@media(max-width:650px){.ex-main{justify-content:space-around}.ex-main button{min-width:0;flex:1;padding:6px 5px;font-size:11px}.ex-main svg{width:20px;height:20px}}
 @media(max-width:900px){html.experience-on .ex-main button{min-width:0;flex:1 1 0;padding:6px 2px}html.experience-on .ex-main button span{white-space:nowrap}}
 @media(max-width:430px){.pf-fl-word{display:none}}
+
+/* v282 Apple HIG 44pt tap area */
+.pj-notice button{position:relative}.pj-notice button::after{content:"";position:absolute;inset:-6px 0}

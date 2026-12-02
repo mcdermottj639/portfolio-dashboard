@@ -6,8 +6,8 @@
 .pf-book[hidden]{display:none!important}
 .pf-book .bk-sec{margin:0 0 10px;padding:10px 10px 8px;border:1px solid var(--ex-border);border-radius:12px;background:var(--ex-panel)}
 .pf-book .bk-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ex-muted)}
-.pf-book .bk-h small{font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-book .bk-count{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--ex-soft);color:var(--ex-accent);font-size:10.5px;letter-spacing:0}
+.pf-book .bk-h small{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-book .bk-count{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--ex-soft);color:var(--ex-accent);font-size:11px;letter-spacing:0}
 .pf-book .bk-empty{margin:4px 0;font-size:12.5px;color:var(--ex-muted)}
 .pf-book .bk-up{color:var(--sl-good,#27733e)}.pf-book .bk-dn{color:var(--sl-bad,#b14c43)}
 .pf-book button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -43,7 +43,7 @@
 
 /* Holdings: one line per name — ticker · weight bar · today · return. */
 .pf-book .bk-hold-h,.pf-book .bk-hold{display:grid;grid-template-columns:minmax(44px,.9fr) minmax(0,1.3fr) minmax(48px,.8fr) minmax(52px,.9fr);align-items:center;column-gap:8px}
-.pf-book .bk-hold-h{padding:0 6px 4px;font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--ex-muted)}
+.pf-book .bk-hold-h{padding:0 6px 4px;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--ex-muted)}
 .pf-book .bk-hold-h>:nth-child(n+3),.pf-book .bk-hold>:nth-child(n+3){text-align:right}
 .pf-book .bk-hold{width:100%;min-height:40px;padding:4px 6px;border:0;border-top:1px solid var(--ex-border);border-radius:0;background:none;text-align:left;font-size:12.5px}
 .pf-book .bk-holds>.bk-hold:first-child{border-top:0}
@@ -80,3 +80,6 @@ html.ws-on #ws-selected{order:25}
    bars crushed. In Book they stack, and the name column gives way before the bar does. */
 html[data-book="on"] [data-sec="allocation"] .two-col{grid-template-columns:minmax(0,1fr)}
 html[data-book="on"] [data-sec="allocation"] .alloc-name{width:auto;flex:0 1 140px;min-width:0}
+
+/* v282 Apple HIG 44pt tap area for selected-workspace header buttons */
+.ws-selected .ws-h button{position:relative}.ws-selected .ws-h button::after{content:"";position:absolute;inset:-6px 0}
