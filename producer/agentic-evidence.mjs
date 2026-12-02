@@ -7,6 +7,8 @@ export function validEvidence(rows, asOf, maxAge = 120) {
     && /^(https:\/\/|mcp:)/.test(e.source) && typeof e.claim === 'string' && e.claim.trim().length >= 8
     && /^\d{4}-\d{2}-\d{2}$/.test(e.asOf) && age(e.asOf, asOf) >= 0 && age(e.asOf, asOf) <= maxAge);
 }
+const STALE_RE = /stale feed|outside (the )?(120-day )?window|older than 120 days|days old|no in-window/i;
+export const staleFeed = x => !!x && x.status !== 'observed' && STALE_RE.test(x.note || '');
 export function assessResearch(raw, asOf) {
   const rankings = raw.ranking || [], evidence = raw.research?.evidence || {};
   const rows = rankings.map(r => {
@@ -16,7 +18,12 @@ export function assessResearch(raw, asOf) {
       if (x?.status === 'observed' && Number.isFinite(x.score) && x.score >= 0 && x.score <= 10
           && validEvidence(x.evidence, asOf, sleeve === 'momentum' || sleeve === 'catalyst' ? 14 : 120)) supported.push(sleeve);
     }
-    if (supported.length < 3 || !supported.includes('quality')) reasons.push('need quality and at least three supported sleeves');
+    if (supported.length < 3 || !supported.includes('quality')) {
+      reasons.push('need quality and at least three supported sleeves');
+      // Say so loudly when the gap is a lagging financials feed rather than a research judgment (2026-12-01, NVDA).
+      const lag = ['quality', 'growth'].filter(k => staleFeed(evidence[ticker]?.[k]));
+      if (lag.length) reasons.push(`STALE FEED: ${lag.join(' + ')} financials older than 120 days — excluded by data lag, not research`);
+    }
     if (!(r.px > 0 && r.hi >= r.px && r.lo > 0 && r.hi > r.lo)
         || !validEvidence(r.evidence, asOf, 5)) reasons.push('fresh, sourced price/range inputs missing');
     return { ticker, supported, eligible: !reasons.length, reasons };
@@ -32,5 +39,6 @@ export function assessResearch(raw, asOf) {
   return { version: RESEARCH_VERSION, status: errors.length ? 'incomplete' : 'verified-coverage',
     coverage: rows.length ? rows.filter(r => r.eligible).length / rows.length : 0,
     eligible: rows.filter(r => r.eligible).length, universe: rows.length, rows, errors,
+    staleFeed: rows.filter(r => r.reasons.some(x => x.startsWith('STALE FEED'))).map(r => r.ticker),
     evidence, note: 'Traceable sources and coverage; not independent fact verification.' };
 }
