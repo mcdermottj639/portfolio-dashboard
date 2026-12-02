@@ -181,4 +181,36 @@ test('a lagging financials feed is labelled STALE FEED, never passed off as rese
   assert.equal(raw.research.evidence.XOM.quality.status,'missing');
   tests++;console.log('ok stale-feed retry pass fills what fresher sources can, leaves the rest missing');
 }
+// Fundamentals cache (2026-12-02): a name with a cached in-window quarter is listed CACHED in the quality/growth
+// prompts and is NOT sent to the stale-feed retry; an out-of-window cache entry is ignored (nothing loosened).
+{
+  const root=dirname(fileURLToPath(import.meta.url));
+  const ev=[{source:'mcp:Robinhood-get_equity_quotes/X',asOf:'2026-09-02',claim:'synthetic quote for test'}];
+  const symbols=['NVDA','MSFT','JPM','XOM','SPY'];
+  const universe=symbols.map((t,i)=>({t,sec:'Sector '+i,px:100,hi:110,lo:90,pe:20,evidence:ev}));
+  const picks=universe.map(u=>({ticker:u.t,sector:u.sec,weightPct:20,dollars:100,entryZone:'95-105',stop:90,target:120,thesis:'Synthetic test',rr:'2:1'}));
+  const source=readFileSync(join(root,'../.claude/workflows/agentic-research.js'),'utf8').replace('export const meta','const meta');
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('args','agent','parallel','phase','log',source);
+  const prompts={}; const labels=[];
+  const obs=(ticker)=>({ticker,score:8,status:'observed',note:'Synthetic test',evidence:ev});
+  const miss=(ticker)=>({ticker,score:null,status:'missing',note:'STALE FEED: synthetic',evidence:[]});
+  const agent=async (prompt,opts)=>{
+    labels.push(opts.label); prompts[opts.label]=prompt;
+    if(opts.label==='source-inputs') return {rows:universe};
+    if(opts.label==='synthesize') return {summary:'Synthetic proposal',picks};
+    if(opts.label.startsWith('verify:')) return {verdicts:opts.label.slice(7).split('+').map(ticker=>({ticker,businessOk:true,recommendation:'buy',confidence:8,supports:true,entryQuality:6,biggestRisk:'test',entryRisk:'test',evidence:ev}))};
+    if(opts.label==='quality') return {scores:symbols.map(t=>['NVDA','JPM','XOM'].includes(t)?miss(t):obs(t))};
+    if(opts.label==='quality-retry') return {scores:[obs('JPM'),miss('XOM')]};
+    return {scores:symbols.map(obs)};
+  };
+  const qtr=(periodEnd)=>({periodEnd,revenue:5.7e10,netIncome:3.19e10,source:'mcp:Alpha-Vantage-INCOME_STATEMENT/NVDA',fetchedAt:'2026-12-01'});
+  const fundamentals={NVDA:{quarters:[qtr('2026-10-26')]},JPM:{quarters:[qtr('2026-04-01')]}}; // JPM cache is 245d old: ignored
+  await run({universe:universe.map(({evidence,...u})=>u),book:1000,asOf:'2026-12-02',fundamentals},agent,fs=>Promise.all(fs.map(f=>f())),()=>{},()=>{});
+  assert.match(prompts.quality,/CACHED FILINGS \(use these, cite their source and periodEnd as asOf; do not re-fetch these from Alpha Vantage\)/);
+  assert.match(prompts.quality,/"ticker":"NVDA".*"asOf":"2026-10-26"/); assert.doesNotMatch(prompts.quality,/"ticker":"JPM","source"/);
+  assert.match(prompts.growth,/CACHED FILINGS/);
+  assert.match(prompts['quality-retry'],/JPM, XOM/); assert.doesNotMatch(prompts['quality-retry'],/NVDA/);
+  tests++;console.log('ok fundamentals cache: cached name listed CACHED in quality prompt and skipped by the retry list');
+}
 console.log(`${tests} correctness regressions passed`);

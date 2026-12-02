@@ -168,7 +168,37 @@ const ALLOC_SCHEMA = { type:'object', additionalProperties:false,
 // 2026-12-01: RH get_financials lags weeks behind earnings (NVDA reported 2026-11-17, yet RH's newest quarter was
 // 2026-07-26 → 128 days → quality 'missing' → NVDA, AVGO, JPM, XOM, T dropped on a feed delay, not on research).
 // The prompt used to say 'set missing' as soon as RH was stale. Now it must try the fresher sources first.
-const STALE_FEED_LADDER = 'STALE-FEED LADDER — RH get_financials often lags a company\'s newest report by weeks. If RH\'s newest quarter is outside 120 days (or RH returns nothing), you MUST try, in order, before setting status missing: (1) AV INCOME_STATEMENT / BALANCE_SHEET / CASH_FLOW quarterlyReports — cite mcp:Alpha-Vantage-INCOME_STATEMENT/<TICKER> with asOf = that quarter\'s fiscalDateEnding; if AV is rate-limited, wait ~60s and retry that ticker once; (2) the company\'s newest 10-Q, or its 8-K earnings release, via RH get_sec_filing_index + get_sec_filing / get_sec_filing_facts — asOf = the period end. Only if all of these fail may you set status missing, and your note must start with "STALE FEED:" and name the sources tried. A name dropped because a data feed lagged is a pipeline failure, not a research verdict.'
+const STALE_FEED_LADDER = 'STALE-FEED LADDER — RH get_financials often lags a company\'s newest report by weeks. If RH\'s newest quarter is outside 120 days (or RH returns nothing), you MUST try, in order, before setting status missing: (0) CACHED FILINGS listed below, if the ticker has one; (1a) FMP mcp__FMP__statements (endpoint income-statement / cashflow-statement / balance-sheet-statement, period quarter, limit 2; the newest row\'s `date` is the period end) — cite mcp:FMP-statements/<endpoint>/<TICKER> with asOf = that date; an FMP "ACCESS DENIED ... higher plan" reply is NOT retryable, move on; (1b) AV INCOME_STATEMENT / BALANCE_SHEET / CASH_FLOW quarterlyReports — cite mcp:Alpha-Vantage-INCOME_STATEMENT/<TICKER> with asOf = that quarter\'s fiscalDateEnding; if AV is rate-limited, wait ~60s and retry that ticker once; (2) the company\'s newest 10-Q, or its 8-K earnings release, via RH get_sec_filing_index + get_sec_filing / get_sec_filing_facts — asOf = the period end. Only if all of these fail may you set status missing, and your note must start with "STALE FEED:" and name the sources tried. A name dropped because a data feed lagged is a pipeline failure, not a research verdict.'
+// FUNDAMENTALS CACHE (2026-12-02, owner: "Stay free: ration + cache"). Alpha Vantage is the FREE key (25 calls/day) and FMP's free plan
+// is capped too (250/day, some symbols denied), so a
+// daily fill task banks public quarterly statements in producer/fundamentals-cache.json and the task passes it as
+// args.fundamentals. A name with a cached quarter INSIDE THE SAME 120-DAY WINDOW is handed to the sleeves as evidence to cite
+// and is not sent to Alpha Vantage again. Nothing is loosened: no cached in-window quarter -> the old ladder runs unchanged.
+// (Logic mirrors producer/fundamentals-cache.mjs evidenceFromCache; the sandbox cannot import it.)
+const _FC = (args && args.fundamentals && typeof args.fundamentals === 'object') ? args.fundamentals : {}
+const _FC_ASOF = (args && /^\d{4}-\d{2}-\d{2}$/.test(String(args.asOf||''))) ? String(args.asOf) : new Date().toISOString().slice(0,10)
+const _dayDiff = (a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)
+const _fmtN = (n)=>Math.abs(n)>=1e9?(n/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':String(n)
+const CACHED = {}
+for (const k of Object.keys(_FC)) {
+  const qs = (_FC[k] && Array.isArray(_FC[k].quarters)) ? _FC[k].quarters.slice().sort((a,b)=>a.periodEnd<b.periodEnd?1:-1) : []
+  const q = qs[0]
+  if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(String(q.periodEnd)) || q.periodEnd > _FC_ASOF || _dayDiff(q.periodEnd,_FC_ASOF) > 120) continue
+  if (!Number.isFinite(q.revenue) || !Number.isFinite(q.netIncome) || !q.source) continue
+  const bits = ['quarter ended '+q.periodEnd+': revenue '+_fmtN(q.revenue)]
+  if (Number.isFinite(q.grossProfit)) bits.push('gross profit '+_fmtN(q.grossProfit))
+  bits.push('net income '+_fmtN(q.netIncome))
+  if (Number.isFinite(q.operatingCashFlow)) bits.push('operating cash flow '+_fmtN(q.operatingCashFlow))
+  if (Number.isFinite(q.capex)) bits.push('capex '+_fmtN(q.capex))
+  if (Number.isFinite(q.totalDebt)) bits.push('total debt '+_fmtN(q.totalDebt))
+  if (Number.isFinite(q.totalEquity)) bits.push('equity '+_fmtN(q.totalEquity))
+  CACHED[String(k).toUpperCase()] = {source:q.source, asOf:q.periodEnd, claim:bits.join(', ')}
+}
+const _cachedList = Object.keys(CACHED).filter(t=>U.some(u=>String(u.t).toUpperCase()===t))
+const CACHED_BLOCK = _cachedList.length
+  ? '\nCACHED FILINGS (use these, cite their source and periodEnd as asOf; do not re-fetch these from Alpha Vantage): '+JSON.stringify(_cachedList.map(t=>({ticker:t,...CACHED[t]})))+'\nFor these tickers the cached quarter IS your in-window quarterly evidence: put {source, asOf, claim} from it in the evidence array. You may add other sources, but spend no Alpha Vantage statement calls on them.'
+  : ''
+if (_cachedList.length) log('Fundamentals cache: '+_cachedList.length+' names have an in-window cached quarter (no AV statement calls): '+_cachedList.join(','))
 const toolHint = evidenceHint + ' Discover MCP tools with ToolSearch (e.g. "select:mcp__Robinhood__get_equity_historicals,mcp__Robinhood__get_equity_quotes" or keyword "alpha vantage company overview"). Batch Robinhood calls (fundamentals/quotes take many symbols; historicals up to 3). Alpha Vantage is per-symbol + rate-limited — prioritize the highest-signal field; on failure fall back to the baseline and note reduced coverage. Report EVERY ticker; missing inputs must be explicitly missing, never an invented neutral score.'
 
 phase('Sleeves')
@@ -190,11 +220,12 @@ const _sleeveCalls = []
 if (!PRE_MOM) _sleeveCalls.push(()=>agent(`Score this universe on MOMENTUM / relative strength (0-10) for a swing-to-position portfolio. Assess price vs 50/200-DMA, 3- and 6-month RS vs SPY, recent trend. Use RH historicals + quotes; optionally AV SMA/MACD. ${toolHint}\n10 = strong sustained uptrend above rising 50/200-DMA + positive RS; 5 = basing; 0 = broken downtrend. A name deep below its MAs scores LOW.\nUniverse: ${baseline}`, {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'momentum', effort:'medium'}))
 _sleeveCalls.push(()=>agent(`Score this universe on QUALITY (0-10). Use AV COMPANY_OVERVIEW (ROE, margins) + BALANCE_SHEET/CASH_FLOW (leverage, FCF) + RH fundamentals (PE/PB) and RH get_financials. ${toolHint}
 10 = high ROE, fat stable margins, strong FCF, low leverage; 0 = unprofitable / over-levered / value trap. Penalize negative earnings hard.
+${CACHED_BLOCK}
 CITE THE MOST RECENT QUARTERLY PERIOD, NOT THE ANNUAL ONE. You may reason over annual trends, but the evidence row you return is checked against a 120-DAY window and an annual figure is routinely 240-360 days old — it is REJECTED and the name is dropped from the target even when your analysis is correct. RH get_financials returns quarterly rows; cite the newest one whose asOf is within 120 days. ${STALE_FEED_LADDER}
 Universe: ${baseline}`, {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'quality', effort:'medium', model:'sonnet'}))
 _sleeveCalls.push(()=>agent(`Score this universe on GROWTH & ESTIMATE REVISIONS (0-10). Use RH get_financials for revenue/EPS YoY and whether the RATE is rising or fading, AV COMPANY_OVERVIEW growth fields, EARNINGS_ESTIMATES (forward EPS revision direction), EARNINGS (surprise history). ${toolHint}
 10 = strong/accelerating rev+EPS growth WITH upward revisions + positive surprises; 0 = shrinking with downward revisions.
-${STALE_FEED_LADDER}
+${STALE_FEED_LADDER}${CACHED_BLOCK}
 Universe: ${baseline}`, {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'growth', effort:'medium', model:'sonnet'}))
 _sleeveCalls.push(()=>agent(`Score this universe on CATALYSTS & SENTIMENT (0-10). Use RH earnings calendar/results, RH analyst ratings, RH news, AV NEWS_SENTIMENT, AV INSIDER_TRANSACTIONS (insider buying bullish). ${toolHint}
 10 = positive news + insider buying + favorable setup; 0 = negative sentiment / insider selling / overhang. An earnings report within ~2 weeks is a RISK for a fresh entry — nudge DOWN and flag it.
@@ -215,11 +246,11 @@ const M=mapOf(mom), Q=mapOf(qual), G=mapOf(growth), C=mapOf(cat)
 // a name it still cannot source stays missing and is labelled STALE FEED by agentic-evidence.mjs.
 const _FUNDS = new Set(['SPY','VTI','VOO','IVV','SCHD','GLDM','QQQ','DIA','IWM'])
 const _gap = (m,t)=>{ const x=m[t]; return !x || x.status!=='observed' }
-const _retryQ = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && _gap(Q,t))
-const _retryG = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && _gap(G,t))
+const _retryQ = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && !CACHED[t] && _gap(Q,t))
+const _retryG = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && !CACHED[t] && _gap(G,t))
 if (_retryQ.length || _retryG.length) {
   log(`Stale-feed retry: quality ${_retryQ.join(',')||'none'} · growth ${_retryG.join(',')||'none'}`)
-  const _retryPrompt = (sleeve, list, rubric) => `STALE-FEED RETRY for ${sleeve.toUpperCase()} — ONLY these tickers: ${list.join(', ')}. The first pass left them missing, usually because Robinhood get_financials lags the newest report. Do NOT use Robinhood get_financials. For each ticker, one at a time (space Alpha Vantage calls ~1/second; on a rate limit wait ~60s and retry that ticker once): (1) Alpha Vantage INCOME_STATEMENT${sleeve==='quality'?', BALANCE_SHEET and CASH_FLOW':''} quarterlyReports — use the newest quarter; cite mcp:Alpha-Vantage-<FUNCTION>/<TICKER> with asOf = that quarter's fiscalDateEnding; (2) if AV fails, Robinhood get_sec_filing_index + get_sec_filing_facts / get_sec_filing on the newest 10-Q, 10-K or earnings 8-K — asOf = the period end. ${rubric} ${evidenceHint} If no source within 120 days exists, status missing and a note starting "STALE FEED:" naming every source tried. Report EVERY listed ticker.`
+  const _retryPrompt = (sleeve, list, rubric) => `STALE-FEED RETRY for ${sleeve.toUpperCase()} — ONLY these tickers: ${list.join(', ')}. The first pass left them missing, usually because Robinhood get_financials lags the newest report. Do NOT use Robinhood get_financials. For each ticker, one at a time: (0) FMP mcp__FMP__statements first (endpoints income-statement${sleeve==='quality'?', cashflow-statement and balance-sheet-statement':''}, period quarter, limit 2) — cite mcp:FMP-statements/<endpoint>/<TICKER> with asOf = the row's date; an FMP "ACCESS DENIED / higher plan" reply is not retryable, go to (1); (1) only if FMP failed, Alpha Vantage (FREE key, 25 calls/day — space calls ~1/second, on a rate limit wait ~60s and retry that ticker once) INCOME_STATEMENT${sleeve==='quality'?', BALANCE_SHEET and CASH_FLOW':''} quarterlyReports — use the newest quarter; cite mcp:Alpha-Vantage-<FUNCTION>/<TICKER> with asOf = that quarter's fiscalDateEnding; (2) if AV fails, Robinhood get_sec_filing_index + get_sec_filing_facts / get_sec_filing on the newest 10-Q, 10-K or earnings 8-K — asOf = the period end. ${rubric} ${evidenceHint} If no source within 120 days exists, status missing and a note starting "STALE FEED:" naming every source tried. Report EVERY listed ticker.`
   const _rq = []
   if (_retryQ.length) _rq.push(()=>agent(_retryPrompt('quality', _retryQ, 'QUALITY 0-10: high ROE, fat stable margins, strong FCF, low leverage = 10; unprofitable / over-levered / value trap = 0. Use margins, FCF (operating cash flow minus capex) and leverage (debt vs equity) when available.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'quality-retry', effort:'medium', model:'sonnet'}))
   if (_retryG.length) _rq.push(()=>agent(_retryPrompt('growth', _retryG, 'GROWTH 0-10: strong/accelerating revenue and EPS growth YoY = 10; shrinking = 0. You may add AV EARNINGS_ESTIMATES revisions.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'growth-retry', effort:'medium', model:'sonnet'}))

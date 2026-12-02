@@ -7,6 +7,14 @@
 
 
 
+## producer — 2026-12-02 · Fundamentals cache (free keys: ration + cache, FMP first)
+- Owner chose "Stay free: ration + cache" (~2:30 AM ET), then "Use FMP for this" (5:15 AM): AV is 25 calls/day, RH financials lag earnings (16 of 57 names had no in-window quality data). Source order cache → FMP (≤200/day; free plan denies some symbols → `fmpDenied`, 30-day no-retry) → AV (≤18/day, denied names only) → SEC 8-K.
+- New `producer/fundamentals-cache.mjs` (pure: needsRefresh, planFill, evidenceFromCache, mergeQuarter, FMP + AV parsers, validation) and `producer/fundamentals-fill.mjs` (`--plan`, `--ingest`); data file `producer/fundamentals-cache.json` (public company statements only, starts empty).
+- `.claude/workflows/agentic-research.js`: `args.fundamentals` + `args.asOf`; a cached quarter inside the same 120-day window is passed to the QUALITY/GROWTH sleeves as CACHED FILINGS and the name is skipped by the stale-feed retry; the ladder now tries FMP before AV. No window, cap or rubric changed.
+- Docs: AGENTIC.md subsection, SCHEDULING.md step 4 note, key-files row. Research task must now pass `fundamentals`; a draft "Fundamentals fill · Agentic" task prompt was handed to the parent (prompts live server-side, not in this repo).
+- Tests: `fundamentals-cache.test.mjs` (new), `agentic-correctness.test.mjs` (CACHED prompt + retry exclusion).
+- NOT verified: a live fill run, AV response shapes beyond the documented fixture, the scheduled prompts.
+
 ## producer — 2026-12-02 · Agentic research: enforced stale-feed retry pass
 - Owner (12:05 AM ET) chose "Hold trades, fix + rerun" after the re-run (31a94c7) still left 14 of 61 names STALE FEED: the sleeve prompts used Alpha Vantage for JPM/XOM/T growth but not quality.
 - `.claude/workflows/agentic-research.js`: after the sleeves, every non-fund name with quality or growth missing gets one focused retry agent (AV quarterly INCOME_STATEMENT/BALANCE_SHEET/CASH_FLOW with one rate-limit retry, then RH SEC filings; RH get_financials not allowed). Observed results replace the gap; the rest stay missing (STALE FEED). Windows and rubric unchanged.
