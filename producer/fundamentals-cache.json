@@ -1,1 +1,802 @@
-{}
+{
+ "AAPL": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-26",
+    "source": "mcp:FMP-statements/income-statement/AAPL",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-03",
+    "revenue": 114477000000,
+    "grossProfit": 54820000000,
+    "netIncome": 30711000000,
+    "totalDebt": 80111000000,
+    "totalEquity": 112093000000,
+    "operatingCashFlow": 28101000000,
+    "capex": 2242000000
+   },
+   {
+    "periodEnd": "2026-06-27",
+    "source": "mcp:FMP-statements/income-statement/AAPL",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-31",
+    "revenue": 109417000000,
+    "grossProfit": 54770000000,
+    "netIncome": 29789000000,
+    "totalDebt": 84307000000,
+    "totalEquity": 107520000000,
+    "operatingCashFlow": 34369000000,
+    "capex": 2455000000
+   }
+  ]
+ },
+ "ABBV": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/ABBV",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-03",
+    "revenue": 17404000000,
+    "grossProfit": 13119000000,
+    "netIncome": 4218000000,
+    "totalDebt": 80903000000,
+    "totalEquity": -4583000000,
+    "operatingCashFlow": 7606000000,
+    "capex": 301000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/ABBV",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-03",
+    "revenue": 16990000000,
+    "grossProfit": 12699000000,
+    "netIncome": 3613000000,
+    "totalDebt": 70822000000,
+    "totalEquity": -5935000000,
+    "operatingCashFlow": 3436000000,
+    "capex": 322000000
+   }
+  ]
+ },
+ "AMT": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "AMZN": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/AMZN",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-30",
+    "revenue": 201944000000,
+    "grossProfit": 107371000000,
+    "netIncome": 20685000000,
+    "totalDebt": 271949000000,
+    "totalEquity": 613601000000,
+    "operatingCashFlow": 42422000000,
+    "capex": 77259000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/AMZN",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-31",
+    "revenue": 200606000000,
+    "grossProfit": 104828000000,
+    "netIncome": 62647000000,
+    "totalDebt": 223232000000,
+    "totalEquity": 551620000000,
+    "operatingCashFlow": 45387000000,
+    "capex": 54208000000
+   }
+  ]
+ },
+ "AVGO": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "BKNG": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "CAT": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "CI": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "COST": {
+  "quarters": [
+   {
+    "periodEnd": "2026-08-30",
+    "source": "mcp:FMP-statements/income-statement/COST",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-07",
+    "revenue": 95723000000,
+    "grossProfit": 12192000000,
+    "netIncome": 2998000000,
+    "totalDebt": 10181000000,
+    "totalEquity": 35803000000,
+    "operatingCashFlow": 4692000000,
+    "capex": 2207000000
+   },
+   {
+    "periodEnd": "2026-05-10",
+    "source": "mcp:FMP-statements/income-statement/COST",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-05-28",
+    "revenue": 70527000000,
+    "grossProfit": 9008000000,
+    "netIncome": 2192000000,
+    "totalDebt": 8232000000,
+    "totalEquity": 33509000000,
+    "operatingCashFlow": 3449000000,
+    "capex": 1413000000
+   }
+  ]
+ },
+ "CSX": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "CTAS": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "CVX": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/CVX",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-05",
+    "revenue": 65237000000,
+    "grossProfit": 28703000000,
+    "netIncome": 9924000000,
+    "totalDebt": 33534000000,
+    "totalEquity": 194327000000,
+    "operatingCashFlow": 16014000000,
+    "capex": 4011000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/CVX",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-06",
+    "revenue": 67199000000,
+    "grossProfit": 30592000000,
+    "netIncome": 12072000000,
+    "totalDebt": 37075000000,
+    "totalEquity": 189883000000,
+    "operatingCashFlow": 22633000000,
+    "capex": 4538000000
+   }
+  ]
+ },
+ "DECK": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "DUK": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "ECL": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "ELV": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "ETN": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "FAST": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "FCX": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "GE": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/GE",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-20",
+    "revenue": 14118000000,
+    "grossProfit": 5022000000,
+    "netIncome": 2288000000,
+    "totalDebt": 19326000000,
+    "totalEquity": 17523000000,
+    "operatingCashFlow": 2152000000,
+    "capex": 336000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/GE",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-16",
+    "revenue": 13349000000,
+    "grossProfit": 4676000000,
+    "netIncome": 2370000000,
+    "totalDebt": 19157000000,
+    "totalEquity": 17640000000,
+    "operatingCashFlow": 3195000000,
+    "capex": 335000000
+   }
+  ]
+ },
+ "GOOGL": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/GOOGL",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-29",
+    "revenue": 127577000000,
+    "grossProfit": 76158000000,
+    "netIncome": 26468000000,
+    "totalDebt": 141917000000,
+    "totalEquity": 677549000000,
+    "operatingCashFlow": 42290000000,
+    "capex": 51355000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/GOOGL",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-23",
+    "revenue": 119796000000,
+    "grossProfit": 73853000000,
+    "netIncome": 112193000000,
+    "totalDebt": 112756000000,
+    "totalEquity": 640480000000,
+    "operatingCashFlow": 39069000000,
+    "capex": 44924000000
+   }
+  ]
+ },
+ "GWW": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "JNJ": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-27",
+    "source": "mcp:FMP-statements/income-statement/JNJ",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-21",
+    "revenue": 25399000000,
+    "grossProfit": 17302000000,
+    "netIncome": 210000000,
+    "totalDebt": 44651000000,
+    "totalEquity": 81529000000,
+    "operatingCashFlow": 7720000000,
+    "capex": 1362000000
+   },
+   {
+    "periodEnd": "2026-06-28",
+    "source": "mcp:FMP-statements/income-statement/JNJ",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-23",
+    "revenue": 25310000000,
+    "grossProfit": 17259000000,
+    "netIncome": 5534000000,
+    "totalDebt": 49036000000,
+    "totalEquity": 84971000000,
+    "operatingCashFlow": 8616000000,
+    "capex": 1321000000
+   }
+  ]
+ },
+ "JPM": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/JPM",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-03",
+    "revenue": 76192000000,
+    "grossProfit": 47429000000,
+    "netIncome": 15305000000,
+    "totalDebt": 1234891000000,
+    "totalEquity": 372368000000,
+    "operatingCashFlow": 33161000000,
+    "capex": 0
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/JPM",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-06",
+    "revenue": 82460000000,
+    "grossProfit": 54832000000,
+    "netIncome": 21155000000,
+    "totalDebt": 1237871000000,
+    "totalEquity": 374598000000,
+    "operatingCashFlow": -25283000000,
+    "capex": 0
+   }
+  ]
+ },
+ "KO": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-02",
+    "source": "mcp:FMP-statements/income-statement/KO",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-28",
+    "revenue": 13380000000,
+    "grossProfit": 8450000000,
+    "netIncome": 4009000000,
+    "totalDebt": 41619000000,
+    "totalEquity": 37372000000,
+    "operatingCashFlow": 4928000000,
+    "capex": 379000000
+   },
+   {
+    "periodEnd": "2026-07-03",
+    "source": "mcp:FMP-statements/income-statement/KO",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-29",
+    "revenue": 13380000000,
+    "grossProfit": 8415000000,
+    "netIncome": 4425000000,
+    "totalDebt": 43543000000,
+    "totalEquity": 36150000000,
+    "operatingCashFlow": 5522000000,
+    "capex": 418000000
+   }
+  ]
+ },
+ "LEN": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "LIN": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "LLY": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "MA": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "MCD": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "META": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/META",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-22",
+    "revenue": 64601000000,
+    "grossProfit": 51232000000,
+    "netIncome": 9860000000,
+    "totalDebt": 112095000000,
+    "totalEquity": 272386000000,
+    "operatingCashFlow": 32786000000,
+    "capex": 33942000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/META",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-30",
+    "revenue": 60801000000,
+    "grossProfit": 49471000000,
+    "netIncome": 15848000000,
+    "totalDebt": 112318000000,
+    "totalEquity": 261221000000,
+    "operatingCashFlow": 31862000000,
+    "capex": 30116000000
+   }
+  ]
+ },
+ "MSFT": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/MSFT",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-28",
+    "revenue": 92279000000,
+    "grossProfit": 62559000000,
+    "netIncome": 36629000000,
+    "totalDebt": 133931000000,
+    "totalEquity": 470509000000,
+    "operatingCashFlow": 58000000000,
+    "capex": 39367000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/MSFT",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-29",
+    "revenue": 90007000000,
+    "grossProfit": 60482000000,
+    "netIncome": 35766000000,
+    "totalDebt": 128808300000,
+    "totalEquity": 442387000000,
+    "operatingCashFlow": 55441000000,
+    "capex": 35802000000
+   }
+  ]
+ },
+ "NEE": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "NEM": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "NVDA": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-25",
+    "source": "mcp:FMP-statements/income-statement/NVDA",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-17",
+    "revenue": 115844000000,
+    "grossProfit": 86676000000,
+    "netIncome": 65287000000,
+    "totalDebt": 38148000000,
+    "totalEquity": 266666000000,
+    "operatingCashFlow": 48253000000,
+    "capex": 4422000000
+   },
+   {
+    "periodEnd": "2026-07-26",
+    "source": "mcp:FMP-statements/income-statement/NVDA",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-26",
+    "revenue": 96221000000,
+    "grossProfit": 72142000000,
+    "netIncome": 59688000000,
+    "totalDebt": 38860000000,
+    "totalEquity": 228984000000,
+    "operatingCashFlow": 24077000000,
+    "capex": 2677000000
+   }
+  ]
+ },
+ "O": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "PEP": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-05",
+    "source": "mcp:FMP-statements/income-statement/PEP",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-08",
+    "revenue": 25274000000,
+    "grossProfit": 13754000000,
+    "netIncome": 3048000000,
+    "totalDebt": 51881000000,
+    "totalEquity": 22292000000,
+    "operatingCashFlow": 5585000000,
+    "capex": 916000000
+   },
+   {
+    "periodEnd": "2026-06-13",
+    "source": "mcp:FMP-statements/income-statement/PEP",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-09",
+    "revenue": 24181000000,
+    "grossProfit": 13111000000,
+    "netIncome": 2981000000,
+    "totalDebt": 53214000000,
+    "totalEquity": 22098000000,
+    "operatingCashFlow": 2324000000,
+    "capex": 819000000
+   }
+  ]
+ },
+ "PG": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "PLD": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "SBUX": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-27",
+    "source": "mcp:FMP-statements/income-statement/SBUX",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-12",
+    "revenue": 9141200000,
+    "grossProfit": 6216700000,
+    "netIncome": 677200000,
+    "totalDebt": 22413600000,
+    "totalEquity": -7669100000,
+    "operatingCashFlow": 1384300000,
+    "capex": 375800000
+   },
+   {
+    "periodEnd": "2026-06-28",
+    "source": "mcp:FMP-statements/income-statement/SBUX",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-29",
+    "revenue": 9322700000,
+    "grossProfit": 6494100000,
+    "netIncome": 1045300000,
+    "totalDebt": 22434100000,
+    "totalEquity": -7674300000,
+    "operatingCashFlow": 1641900000,
+    "capex": 291400000
+   }
+  ]
+ },
+ "SHEL": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "SHW": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "SO": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "SYY": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "T": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/T",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-21",
+    "revenue": 32322000000,
+    "grossProfit": 19880000000,
+    "netIncome": 891000000,
+    "totalDebt": 178147000000,
+    "totalEquity": 106775000000,
+    "operatingCashFlow": 10519000000,
+    "capex": 5061000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/T",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-22",
+    "revenue": 31558000000,
+    "grossProfit": 19511000000,
+    "netIncome": 4627000000,
+    "totalDebt": 162888000000,
+    "totalEquity": 110444000000,
+    "operatingCashFlow": 10870000000,
+    "capex": 5700000000
+   }
+  ]
+ },
+ "TMUS": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "TSLA": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/TSLA",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-22",
+    "revenue": 28046000000,
+    "grossProfit": 5494000000,
+    "netIncome": 787000000,
+    "totalDebt": 16445000000,
+    "totalEquity": 89289000000,
+    "operatingCashFlow": 6263000000,
+    "capex": 4732000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/TSLA",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-23",
+    "revenue": 28236000000,
+    "grossProfit": 4751000000,
+    "netIncome": 1114000000,
+    "totalDebt": 9342000000,
+    "totalEquity": 86858000000,
+    "operatingCashFlow": 4697000000,
+    "capex": 5789000000
+   }
+  ]
+ },
+ "UNH": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/UNH",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-03",
+    "revenue": 112694000000,
+    "grossProfit": 22005000000,
+    "netIncome": 4110000000,
+    "totalDebt": 74331000000,
+    "totalEquity": 98096000000,
+    "operatingCashFlow": 5123000000,
+    "capex": 859000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/UNH",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-10",
+    "revenue": 112032000000,
+    "grossProfit": 36674000000,
+    "netIncome": 5484000000,
+    "totalDebt": 73328000000,
+    "totalEquity": 98447000000,
+    "operatingCashFlow": 11052000000,
+    "capex": 799000000
+   }
+  ]
+ },
+ "UNP": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "UPS": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "V": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/V",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-05",
+    "revenue": 12139000000,
+    "grossProfit": 9975000000,
+    "netIncome": 6002000000,
+    "totalDebt": 22071000000,
+    "totalEquity": 36111000000,
+    "operatingCashFlow": 7386000000,
+    "capex": 493000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/V",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-29",
+    "revenue": 11633000000,
+    "grossProfit": 8895000000,
+    "netIncome": 5628000000,
+    "totalDebt": 23858000000,
+    "totalEquity": 35178000000,
+    "operatingCashFlow": 6554000000,
+    "capex": 417000000
+   }
+  ]
+ },
+ "VMC": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "VRSK": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "VZ": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/VZ",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-10-29",
+    "revenue": 34313000000,
+    "grossProfit": 16130000000,
+    "netIncome": 5198000000,
+    "totalDebt": 188968000000,
+    "totalEquity": 105986000000,
+    "operatingCashFlow": 11517000000,
+    "capex": 3716000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/VZ",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-07-31",
+    "revenue": 34253000000,
+    "grossProfit": 16161000000,
+    "netIncome": 3835000000,
+    "totalDebt": 188458000000,
+    "totalEquity": 103920000000,
+    "operatingCashFlow": 10435000000,
+    "capex": 4009000000
+   }
+  ]
+ },
+ "WM": {
+  "quarters": [],
+  "fmpDenied": "2026-12-02"
+ },
+ "WMT": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-31",
+    "source": "mcp:FMP-statements/income-statement/WMT",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-30",
+    "revenue": 188835000000,
+    "grossProfit": 47832000000,
+    "netIncome": 4945000000,
+    "totalDebt": 81152000000,
+    "totalEquity": 100223000000,
+    "operatingCashFlow": 9726000000,
+    "capex": 8440000000
+   },
+   {
+    "periodEnd": "2026-07-31",
+    "source": "mcp:FMP-statements/income-statement/WMT",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-28",
+    "revenue": 187937000000,
+    "grossProfit": 49133000000,
+    "netIncome": 6366000000,
+    "totalDebt": 73755000000,
+    "totalEquity": 98238000000,
+    "operatingCashFlow": 14972000000,
+    "capex": 7497000000
+   }
+  ]
+ },
+ "XOM": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "source": "mcp:FMP-statements/income-statement/XOM",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-11-02",
+    "revenue": 110503000000,
+    "grossProfit": 26661000000,
+    "netIncome": 15413000000,
+    "totalDebt": 34250000000,
+    "totalEquity": 265789000000,
+    "operatingCashFlow": 25650000000,
+    "capex": 7178000000
+   },
+   {
+    "periodEnd": "2026-06-30",
+    "source": "mcp:FMP-statements/income-statement/XOM",
+    "fetchedAt": "2026-12-02",
+    "filingDate": "2026-08-03",
+    "revenue": 114529000000,
+    "grossProfit": 25634000000,
+    "netIncome": 14525000000,
+    "totalDebt": 42368000000,
+    "totalEquity": 259380000000,
+    "operatingCashFlow": 23555000000,
+    "capex": 6527000000
+   }
+  ]
+ }
+}
