@@ -7,6 +7,11 @@
 
 
 
+## producer — 2026-12-02 · Agentic research: enforced stale-feed retry pass
+- Owner (12:05 AM ET) chose "Hold trades, fix + rerun" after the re-run (31a94c7) still left 14 of 61 names STALE FEED: the sleeve prompts used Alpha Vantage for JPM/XOM/T growth but not quality.
+- `.claude/workflows/agentic-research.js`: after the sleeves, every non-fund name with quality or growth missing gets one focused retry agent (AV quarterly INCOME_STATEMENT/BALANCE_SHEET/CASH_FLOW with one rate-limit retry, then RH SEC filings; RH get_financials not allowed). Observed results replace the gap; the rest stay missing (STALE FEED). Windows and rubric unchanged.
+- Test: `producer/agentic-correctness.test.mjs` (retry fills JPM, leaves XOM missing, skips funds). Not verified: a live run.
+
 ## producer — 2026-12-01 · Agentic data gates: hold gap-ridden research, no stale momentum bars
 - Owner (10:55 PM ET) approved two fixes after the Dec 1 run: momentum scored off `data.json` bars ending 2026-11-20 (11 days old) that still passed the 14d evidence check, and a stale financials feed excluded several names at once.
 - `producer/momentum.mjs`: freshness is now NYSE trading days (via `market.mjs` holidays) against the latest completed session, measured from the RUN date, not `data.generatedAt`. More than 3 sessions behind = status `missing`, note "STALE PRICES:". More than 15% of symbols (or SPY) stale = exit 4 `STALE_BARS: newest bar <date> for <n>/<m> symbols — fetch live historicals` (the task's momentum-agent fallback runs). The 10d/35d haircut no longer binds in practice.

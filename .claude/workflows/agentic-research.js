@@ -207,6 +207,29 @@ const [qual, growth, cat] = [_sleeveOut[_off], _sleeveOut[_off+1], _sleeveOut[_o
 
 const mapOf=(r)=>{ const m={}; if(r&&Array.isArray(r.scores)) for(const s of r.scores){ if(s&&s.ticker) m[String(s.ticker).toUpperCase()]=s; } return m }
 const M=mapOf(mom), Q=mapOf(qual), G=mapOf(growth), C=mapOf(cat)
+// ---- STALE-FEED RETRY PASS (2026-12-01, owner-approved) -----------------------------------------------
+// The ladder in the sleeve prompts was not followed for every factor: the Dec 1 re-run used Alpha Vantage
+// for JPM/XOM/T GROWTH but left their QUALITY 'missing'; 14 of 61 names were excluded on a lagging feed.
+// So the workflow now enforces it: every non-fund name whose quality or growth came back missing gets ONE
+// focused retry agent that may use only fresher sources. Same rubric, same windows — nothing is loosened;
+// a name it still cannot source stays missing and is labelled STALE FEED by agentic-evidence.mjs.
+const _FUNDS = new Set(['SPY','VTI','VOO','IVV','SCHD','GLDM','QQQ','DIA','IWM'])
+const _gap = (m,t)=>{ const x=m[t]; return !x || x.status!=='observed' }
+const _retryQ = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && _gap(Q,t))
+const _retryG = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && _gap(G,t))
+if (_retryQ.length || _retryG.length) {
+  log(`Stale-feed retry: quality ${_retryQ.join(',')||'none'} · growth ${_retryG.join(',')||'none'}`)
+  const _retryPrompt = (sleeve, list, rubric) => `STALE-FEED RETRY for ${sleeve.toUpperCase()} — ONLY these tickers: ${list.join(', ')}. The first pass left them missing, usually because Robinhood get_financials lags the newest report. Do NOT use Robinhood get_financials. For each ticker, one at a time (space Alpha Vantage calls ~1/second; on a rate limit wait ~60s and retry that ticker once): (1) Alpha Vantage INCOME_STATEMENT${sleeve==='quality'?', BALANCE_SHEET and CASH_FLOW':''} quarterlyReports — use the newest quarter; cite mcp:Alpha-Vantage-<FUNCTION>/<TICKER> with asOf = that quarter's fiscalDateEnding; (2) if AV fails, Robinhood get_sec_filing_index + get_sec_filing_facts / get_sec_filing on the newest 10-Q, 10-K or earnings 8-K — asOf = the period end. ${rubric} ${evidenceHint} If no source within 120 days exists, status missing and a note starting "STALE FEED:" naming every source tried. Report EVERY listed ticker.`
+  const _rq = []
+  if (_retryQ.length) _rq.push(()=>agent(_retryPrompt('quality', _retryQ, 'QUALITY 0-10: high ROE, fat stable margins, strong FCF, low leverage = 10; unprofitable / over-levered / value trap = 0. Use margins, FCF (operating cash flow minus capex) and leverage (debt vs equity) when available.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'quality-retry', effort:'medium', model:'sonnet'}))
+  if (_retryG.length) _rq.push(()=>agent(_retryPrompt('growth', _retryG, 'GROWTH 0-10: strong/accelerating revenue and EPS growth YoY = 10; shrinking = 0. You may add AV EARNINGS_ESTIMATES revisions.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'growth-retry', effort:'medium', model:'sonnet'}))
+  const _ro = await parallel(_rq)
+  const _merge = (dst, out) => { const m = mapOf(out); for (const t of Object.keys(m)) if (m[t].status==='observed' && _gap(dst,t)) dst[t] = m[t] }
+  let _i = 0
+  if (_retryQ.length) _merge(Q, _ro[_i++])
+  if (_retryG.length) _merge(G, _ro[_i++])
+  log(`Stale-feed retry filled: quality ${_retryQ.filter(t=>!_gap(Q,t)).join(',')||'none'} · growth ${_retryG.filter(t=>!_gap(G,t)).join(',')||'none'}`)
+}
 const sc=(m,t)=>{ const x=m[t]; return x&&x.status==='observed'&&typeof x.score==='number'&&x.evidence&&x.evidence.length?Math.max(0,Math.min(10,x.score)):null }
 const note=(m,t)=>{ const x=m[t]; return x&&x.note?x.note:'' }
 const valOf=(u)=>{ let peS; const pe=u.pe; if(!(pe>0))peS=2.5; else if(pe<=12)peS=9; else if(pe<=18)peS=8; else if(pe<=25)peS=6.5; else if(pe<=35)peS=5; else if(pe<=50)peS=3.5; else peS=2;
