@@ -7,6 +7,17 @@
 
 
 
+## v281 — 2026-12-01 · Analyze audit fixes (Phase 1 of the Analyze methodology project)
+- Jack, 2026-12-01 10:36 PM ET: "I want all the findings fixed now" (combined Claude + ChatGPT audit, 8 confirmed findings).
+- Beta and book correlation pair returns by trading date (`_azAlign`), not array position.
+- Stale bars never become a Buy: `analyzeStock` and `azRec` check staleness before any pick; card says AWAIT FRESH DATA.
+- A screen candidate (not a final pick) is WATCHLIST, never a default "Recommended Buy" (`azPick.isFinal`).
+- Card shows the adjusted Analyze conviction, not the raw Picks confidence.
+- R/R < 1.5 reads WAIT FOR BETTER ENTRY (was ACCUMULATE); a Buy state whose measured 20-session edge trails SPY by ≥1pt reads WATCH · SIGNAL UNPROVEN.
+- Stop = the WIDER of 2×ATR / swing low, as documented (code took the tighter); 3–10% clamp kept. The +6% fallback target is labelled "assumed"; missing fundamentals are disclosed.
+- IREN-2026-09-11 call graded in `producer/analyze-calls.json` (target first; −19.7% at 20 sessions, −43.2% at review).
+- Tests: new `producer/analyze-audit.test.mjs`; analyze-core 53/53. NOT verified: live NVDA beta (data.json encrypted), physical iPhone Duo.
+
 ## v280 — 2026-12-01 · Bottom tab bar sits lower on the phone
 - Owner (Dec 1, 1:57 PM ET, phone screenshot): "Bottom tab bar seems raised too far no?" — ~43pt of empty space under the labels.
 - `ui/experience.css`: phone tab bar bottom padding `env(safe-area-inset-bottom) + 8px` → `max(8px, env(safe-area-inset-bottom) - 14px)` (about 22pt lower on a home-indicator iPhone). Duo rail layouts unchanged.
