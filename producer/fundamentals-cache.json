@@ -33,8 +33,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/ABBV",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/60433187-ab26-4919-9d5d-6eb034ada944",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-11-03",
     "revenue": 17404000000,
     "grossProfit": 13119000000,
@@ -75,8 +75,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/AMZN",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/62176567-c6f3-45b8-b97c-de996c7bc8ee",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-30",
     "revenue": 201944000000,
     "grossProfit": 107371000000,
@@ -102,7 +102,15 @@
   ]
  },
  "AVGO": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-08-02",
+    "revenue": 29591000000,
+    "netIncome": 13088000000,
+    "source": "mcp:Robinhood-get_sec_filing/5727f607-209f-41c2-a979-6a2f67b377d6",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "BKNG": {
@@ -183,10 +191,10 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/CVX",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/49b28428-26fb-4fb3-8ae4-30f86a4e5abf",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-11-05",
-    "revenue": 65237000000,
+    "revenue": 67798000000,
     "grossProfit": 28703000000,
     "netIncome": 9924000000,
     "totalDebt": 33534000000,
@@ -257,8 +265,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/GE",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/676912f6-7026-4007-9d15-b0db34b3ace0",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-20",
     "revenue": 14118000000,
     "grossProfit": 5022000000,
@@ -287,8 +295,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/GOOGL",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/bd412e77-caa8-4283-8ee8-fb378135c446",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-29",
     "revenue": 127577000000,
     "grossProfit": 76158000000,
@@ -321,8 +329,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-27",
-    "source": "mcp:FMP-statements/income-statement/JNJ",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/089d661f-924f-4b94-b93a-cfdddd8049fa",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-21",
     "revenue": 25399000000,
     "grossProfit": 17302000000,
@@ -381,8 +389,8 @@
   "quarters": [
    {
     "periodEnd": "2026-10-02",
-    "source": "mcp:FMP-statements/income-statement/KO",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/807d7ebc-84db-47db-b23e-f9395a947008",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-28",
     "revenue": 13380000000,
     "grossProfit": 8450000000,
@@ -471,8 +479,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/META",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/2e886185-11b1-4d15-956a-4273d8c7e12e",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-22",
     "revenue": 64601000000,
     "grossProfit": 51232000000,
@@ -501,8 +509,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/MSFT",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/18375ef0-5bf1-48db-9f79-ff3a7bc3eaeb",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-28",
     "revenue": 92279000000,
     "grossProfit": 62559000000,
@@ -568,8 +576,8 @@
    },
    {
     "periodEnd": "2026-07-26",
-    "source": "mcp:FMP-statements/income-statement/NVDA",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/c2acc89a-db67-49c6-a6d7-803a2cba3e62",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-08-26",
     "revenue": 96221000000,
     "grossProfit": 72142000000,
@@ -597,8 +605,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-05",
-    "source": "mcp:FMP-statements/income-statement/PEP",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/1d0f178c-29cc-4063-8873-4254014bca65",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-08",
     "revenue": 25274000000,
     "grossProfit": 13754000000,
@@ -734,8 +742,8 @@
    },
    {
     "periodEnd": "2026-06-30",
-    "source": "mcp:FMP-statements/income-statement/T",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/d48b4b05-3964-403c-89aa-7887a02a5848",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-07-22",
     "revenue": 31558000000,
     "grossProfit": 19511000000,
@@ -763,8 +771,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/TSLA",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/0a7a2a9c-b07b-45d7-bbbf-008d764d2888",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-22",
     "revenue": 28046000000,
     "grossProfit": 5494000000,
@@ -793,8 +801,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/UNH",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/061aea66-b862-4d74-9bb3-37476c36457c",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-11-03",
     "revenue": 112694000000,
     "grossProfit": 22005000000,
@@ -885,8 +893,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/VZ",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/40cc5a11-5394-4931-addf-6312e76f1f67",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-10-29",
     "revenue": 34313000000,
     "grossProfit": 16130000000,
@@ -927,8 +935,8 @@
   "quarters": [
    {
     "periodEnd": "2026-10-31",
-    "source": "mcp:FMP-statements/income-statement/WMT",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/ab039263-7677-47b6-9d01-6476a76aeac8",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-11-30",
     "revenue": 188835000000,
     "grossProfit": 47832000000,
@@ -970,10 +978,10 @@
    },
    {
     "periodEnd": "2026-06-30",
-    "source": "mcp:FMP-statements/income-statement/XOM",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/66416792-bc54-4222-bd14-a079b4afd97e",
+    "fetchedAt": "2026-12-03",
     "filingDate": "2026-08-03",
-    "revenue": 114529000000,
+    "revenue": 116017000000,
     "grossProfit": 25634000000,
     "netIncome": 14525000000,
     "totalDebt": 42368000000,
