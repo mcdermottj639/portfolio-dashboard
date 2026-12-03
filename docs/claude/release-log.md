@@ -13,7 +13,7 @@
 - `.claude/workflows/agentic-research.js`: no instruction to call Alpha Vantage / FMP. Ladder = RH get_financials → SEC-sourced cache → RH SEC tools → `STALE FEED:` missing. Retry agent SEC-tools only; sleeve prompts carry the "Do not call any Alpha Vantage or FMP tool" line.
 - `fundamentals-cache.mjs` / `fundamentals-fill.mjs`: planning is one `sec[]` list, funds excluded (SPY/VTI/VOO/IVV/SCHD/GLDM/QQQ/DIA/IWM were wrongly planned); ingest accepts only `.sec.json` and rejects FMP/AV raw files. Existing cache rows untouched.
 - `finalize-target.mjs` / `agentic-evidence.mjs`: `--owner-override-stale "<note>"` waives only the >15% stale-share clause (held/prior stale names still block); prints `STALE_OVERRIDE:` and writes `research.ownerOverride`. Never default on; one-time.
-- Docs: AGENTIC.md, SCHEDULING.md, key-files.md. Tests: producer/*.test.mjs, tests/*.test.cjs, validate-data.py.
+- Docs: AGENTIC.md, SCHEDULING.md, key-files.md; CLAUDE.md §3 notes Apex scan rules v2.8.5 (AV/FMP removed, Robinhood + SEC only, trailing P/E only; docs only, no Apex file changed). Tests: producer/*.test.mjs, tests/*.test.cjs, validate-data.py.
 - NOT done / NOT verified: scheduled-task prompts are server-side and not edited (research and fill tasks must be updated to the new plan shape); no live research run.
 
 ## v282 — 2026-12-02 · Apple iPhone size minimums (text ≥ 11px, 44px tap areas)

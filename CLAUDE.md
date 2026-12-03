@@ -74,8 +74,8 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
 - Every trade line shows the price to act at; a stale snapshot price is shown as "≈", never as an order
   price (v213–v214, `C.PRICE_FRESH_MIN`).
 - Weekly Apex research and "everything for Apex" run **Monday**.
-- CURRENT STATE (2026-12-01): live rules **v2.8.4** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
-  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once). `data/apex-targets.json` reads
+- CURRENT STATE (2026-12-03): live rules **v2.8.5** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
+  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). `data/apex-targets.json` reads
   v2.8.2 until the next research run republishes it. **v2.9 is PAPER ONLY**
   (`producer/apex-paper.mjs`, `data/apex-paper-v29.json`) until Jack expressly promotes it; nothing live
   (ui/apex.js, ui/sd-rules.js, tickets, Confirm) may read the paper file.
