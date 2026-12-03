@@ -30,14 +30,17 @@ export function universe() {
 }
 
 async function get(url) {
+  let last = { status: 0 };
   for (let i = 0; i < 3; i++) {
     const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Encoding': 'gzip, deflate' } });
     if (r.status === 404) return { status: 404 };
     if (r.ok) return { status: 200, json: await r.json() };
-    await sleep(1500 * (i + 1));   // 429/5xx: back off, then retry
-    if (i === 2) return { status: r.status };
+    // keep the first line or two of the refusal so the log says WHY (undeclared tool, rate limit, blocked network)
+    const body = (await r.text().catch(() => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+    last = { status: r.status, body };
+    await sleep(1500 * (i + 1));   // 429/5xx/403: back off, then retry
   }
-  return { status: 0 };
+  return last;
 }
 
 // Coverage of one cache for one ticker at `asOf`: newest quarter, age, fields present, inside 120 days.
@@ -76,7 +79,13 @@ async function main() {
   const asOf = today();
   const tickers = universe();
   const map = await get('https://www.sec.gov/files/company_tickers.json');
-  if (map.status !== 200) { console.error('company_tickers.json failed: HTTP ' + map.status); process.exit(1); }
+  if (map.status !== 200) {
+    console.error(`company_tickers.json (www.sec.gov) failed: HTTP ${map.status} :: ${map.body || ''}`);
+    // one probe of the API host, so the log shows whether the refusal is host-specific
+    const probe = await get('https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/NetIncomeLoss.json');
+    console.error(`probe data.sec.gov: HTTP ${probe.status} :: ${probe.body || 'ok'}`);
+    process.exit(1);
+  }
   const cikOf = {};
   for (const r of Object.values(map.json)) cikOf[String(r.ticker).toUpperCase()] = r.cik_str;
 
