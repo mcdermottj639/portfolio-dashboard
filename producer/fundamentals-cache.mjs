@@ -19,8 +19,11 @@ export const isIso = (s) => typeof s === 'string' && ISO.test(s) && !Number.isNa
 export const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
 const up = (t) => String(t || '').toUpperCase();
 
+// Rows sourced from the removed providers (owner 2026-12-02, licensing) stay in the file but are never used as research evidence.
+export const isRemovedSource = (src) => /^mcp:(FMP|Alpha)|alpha[-\s_]?vantage|financialmodelingprep|^https?:\/\/[^/]*(alphavantage|financialmodelingprep)/i.test(String(src || ''));
 export function newestQuarter(cache, ticker) {
-  const q = cache && cache[up(ticker)] && cache[up(ticker)].quarters;
+  const all = cache && cache[up(ticker)] && cache[up(ticker)].quarters;
+  const q = Array.isArray(all) ? all.filter((x) => x && !isRemovedSource(x.source)) : null;
   return Array.isArray(q) && q.length ? q.slice().sort((a, b) => (a.periodEnd < b.periodEnd ? 1 : -1))[0] : null;
 }
 

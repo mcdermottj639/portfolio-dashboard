@@ -182,7 +182,7 @@ const _dayDiff = (a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00
 const _fmtN = (n)=>Math.abs(n)>=1e9?(n/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':String(n)
 const CACHED = {}
 for (const k of Object.keys(_FC)) {
-  const qs = (_FC[k] && Array.isArray(_FC[k].quarters)) ? _FC[k].quarters.slice().sort((a,b)=>a.periodEnd<b.periodEnd?1:-1) : []
+  const qs = (_FC[k] && Array.isArray(_FC[k].quarters)) ? _FC[k].quarters.filter(x=>x && !/^mcp:(FMP|Alpha)|alpha[-\s_]?vantage|financialmodelingprep/i.test(String(x.source||''))).slice().sort((a,b)=>a.periodEnd<b.periodEnd?1:-1) : []
   const q = qs[0]
   if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(String(q.periodEnd)) || q.periodEnd > _FC_ASOF || _dayDiff(q.periodEnd,_FC_ASOF) > 120) continue
   if (!Number.isFinite(q.revenue) || !Number.isFinite(q.netIncome) || !q.source) continue

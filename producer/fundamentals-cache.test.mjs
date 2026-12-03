@@ -72,9 +72,21 @@ test('ingest: SEC rows merge; rejects future/NaN; rejects new FMP and Alpha Vant
     assert.ok(r.rejected.some((x) => /BAD.*future/.test(x)) && r.rejected.some((x) => /BAD.*not finite/.test(x)) && r.rejected.some((x) => /LAUN.*removed provider/.test(x)));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-test('existing cache rows from earlier sources stay readable as evidence (nothing deleted)', () => {
+test('existing FMP/AV rows are kept in the cache (nothing deleted) but never offered as evidence', () => {
   const old = { NVDA: { quarters: [{ periodEnd: '2026-10-25', revenue: 5.7e10, netIncome: 3.2e10, source: 'mcp:FMP-statements/income-statement/NVDA', fetchedAt: '2026-12-02' }], fmpDenied: '2026-12-02' } };
-  assert.match(evidenceFromCache('NVDA', old, AS).source, /^mcp:FMP-statements/);
+  assert.equal(evidenceFromCache('NVDA', old, AS), null); assert.equal(old.NVDA.quarters.length, 1);
   assert.equal(mergeQuarter(old, 'NVDA', q('2026-07-27')).NVDA.fmpDenied, '2026-12-02');
+});
+test('research ignores FMP/AV-sourced quarters: falls back to older SEC quarter, else uncached', () => {
+  const fmp = q('2026-10-25', { source: 'mcp:FMP-statements/income-statement/NVDA' });
+  const av = q('2026-10-26', { source: 'mcp:Alpha-Vantage-INCOME_STATEMENT/NVDA' });
+  const sec = q('2026-09-30', { source: 'mcp:Robinhood-get_sec_filing/abc' });
+  const mixed = { NVDA: { quarters: [fmp, av, sec] } };
+  assert.equal(evidenceFromCache('NVDA', mixed, AS).asOf, '2026-09-30');
+  assert.match(evidenceFromCache('NVDA', mixed, AS).source, /^mcp:Robinhood/);
+  const only = { NVDA: { quarters: [fmp, av] } };
+  assert.equal(evidenceFromCache('NVDA', only, AS), null);
+  assert.equal(needsRefresh('NVDA', only, { asOf: AS }), true); // treated as uncached
+  assert.equal(planFill(['NVDA'], only, {}, { asOf: AS }).sec[0].newest, null);
 });
 console.log(`${n} fundamentals-cache tests passed`);
