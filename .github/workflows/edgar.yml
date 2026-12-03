@@ -1,0 +1,47 @@
+name: SEC EDGAR fundamentals
+
+# Fetches reported company financials straight from the SEC (data.sec.gov) for the whole screening
+# universe and commits two public, SEC-only files: producer/edgar-cache.json and
+# producer/edgar-coverage.json. ADDITIVE: no pipeline reads them until the owner approves the switch.
+# Needs the repository VARIABLE SEC_USER_AGENT ("name contact-address"), which the SEC asks automated
+# clients to declare. It is read at run time and never written to a file.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '17 10 * * 1-5'   # weekdays 5:17 AM ET (winter), ahead of the 5:40 AM fundamentals fill
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edgar-fundamentals
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch SEC company facts
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: node producer/edgar-fetch.mjs
+      - name: Guard and parser tests
+        run: |
+          node producer/edgar.test.mjs
+          node producer/public-data-guard.test.mjs
+      - name: Commit the SEC-only files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add producer/edgar-cache.json producer/edgar-coverage.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "data: SEC EDGAR fundamentals $(date -u +%F)"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          exit 1
