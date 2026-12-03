@@ -426,5 +426,38 @@ ok('without a prior target the shape is unchanged (no dropped key)',
   ok('…and the committed target is byte-for-byte unchanged', rf(tgt, 'utf8') === before);
 }
 
+// --- ONE-TIME OWNER OVERRIDE of the stale-share hold (Jack, 2026-12-03) -----------------------------------
+{
+  const { staleFeedGate } = await import('./agentic-evidence.mjs');
+  const rows = (n) => Array.from({ length: n }, (_, i) => ({ ticker: 'T' + i }));
+  const st = ['T1', 'T2', 'T3', 'T4', 'T5']; // 5/24? use 21 rows -> 23.8%; use 24 rows -> 20.8%
+  const g = staleFeedGate({ rows: rows(24), staleFeed: st });
+  ok('without the override, ~21% stale blocks', g.blocked && g.pct > 15);
+  const o = staleFeedGate({ rows: rows(24), staleFeed: st }, { ownerOverride: true });
+  ok('override passes ~21% stale when no held/prior name is stale', !o.blocked && o.overridden && o.pct > 15);
+  ok('override still blocks when a held name is stale', staleFeedGate({ rows: rows(24), staleFeed: st }, { ownerOverride: true, held: ['t3'] }).blocked);
+  ok('override still blocks when a prior-target name is stale', staleFeedGate({ rows: rows(24), staleFeed: st }, { ownerOverride: true, prior: { names: [{ ticker: 'T2' }] } }).blocked);
+  ok('override is not "overridden" when the share is already under the line', staleFeedGate({ rows: rows(40), staleFeed: ['T7'] }, { ownerOverride: true }).overridden === false);
+
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync: wf, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join: pj, dirname: dn } = await import('node:path');
+  const { fileURLToPath: fu } = await import('node:url');
+  const here = dn(fu(import.meta.url));
+  const ranking = Array.from({ length: 24 }, (_, i) => ({ t: 'Z' + i, px: 10, hi: 12, lo: 8 }));
+  const good = { quality: { status: 'observed', score: 6, evidence: [{ source: 's', asOf: '2026-11-20', claim: 'c' }] } };
+  const stale = { quality: { status: 'missing', note: 'STALE FEED: financials older than 120 days' }, growth: { status: 'missing', note: 'STALE FEED: financials older than 120 days' } };
+  const raw = { researchVersion: 'evidence-v1', ranking, research: { evidence: Object.fromEntries(ranking.map((r, i) => [r.t, i < 5 ? stale : good])) }, allocation: { picks: [] } };
+  const f = pj(mkdtempSync(pj(tmpdir(), 'ft-')), 'raw.json'); wf(f, JSON.stringify(raw));
+  const base = spawnSync('node', [pj(here, 'finalize-target.mjs'), f, '--asOf', '2026-12-03'], { encoding: 'utf8' });
+  ok('CLI without the flag blocks (exit 3)', base.status === 3 && /RESEARCH_INCOMPLETE/.test(base.stderr));
+  const r = spawnSync('node', [pj(here, 'finalize-target.mjs'), f, '--asOf', '2026-12-03', '--owner-override-stale', 'Jack one-time run'], { encoding: 'utf8' });
+  ok('CLI prints STALE_OVERRIDE and does not block', /STALE_OVERRIDE: 20\.8% stale \(Z0, Z1, Z2, Z3, Z4\) — owner-approved one-time run/.test(r.stdout) && r.status !== 3);
+  const oo = { asOf: '2026-12-03', note: 'Jack one-time run', waived: 'stale-share', staleShare: 20.8, staleTickers: ['Z0'] };
+  const carried = finalizeTarget(ALLOC, { ...base, ranked: RANKED, research: { coverage: 1, ownerOverride: oo } });
+  ok('target carries research.ownerOverride', carried.target.research.ownerOverride.waived === 'stale-share' && carried.target.research.ownerOverride.note === 'Jack one-time run');
+}
+
 console.log(`\nfinalize-target.test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

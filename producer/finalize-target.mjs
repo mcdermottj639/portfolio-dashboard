@@ -403,9 +403,10 @@ export function finalizeTarget(allocation, meta = {}) {
 // --- CLI ---
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
-  const file = args.find((a) => !a.startsWith('--'));
+  const _ovIdx = args.indexOf('--owner-override-stale');
+  const file = args.find((a, i) => !a.startsWith('--') && (_ovIdx < 0 || i !== _ovIdx + 1));
   const flag = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-  if (!file || !existsSync(file)) { console.error('usage: node producer/finalize-target.mjs <raw-allocation.json> [--book N] [--asOf YYYY-MM-DD] [--held SYM,SYM,…] [--no-prior] [--spy PRICE] [--write]'); process.exit(1); }
+  if (!file || !existsSync(file)) { console.error('usage: node producer/finalize-target.mjs <raw-allocation.json> [--book N] [--asOf YYYY-MM-DD] [--held SYM,SYM,…] [--no-prior] [--spy PRICE] [--owner-override-stale "<note>"] [--write]'); process.exit(1); }
   const raw = JSON.parse(readFileSync(file, 'utf8'));
   const allocation = raw.allocation || raw; // accept the whole workflow return or just .allocation
   // CHURN GOVERNOR: the committed target IS the prior by definition — read it unless told not to.
@@ -417,12 +418,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     try { const pf = join(__dirname, 'agentic-target.json'); if (existsSync(pf)) prior = JSON.parse(readFileSync(pf, 'utf8')); } catch { prior = null; }
   }
   const heldArg = flag('held');
-  const research = assessResearch(raw, flag('asOf', etDate()));
+  let research = assessResearch(raw, flag('asOf', etDate()));
+  // One-time owner override of the stale-share hold only (never default on; held/prior stale names still block).
+  const overrideNote = _ovIdx >= 0 ? String(args[_ovIdx + 1] || '').trim() : null;
+  if (_ovIdx >= 0 && (!overrideNote || overrideNote.startsWith('--'))) { console.error('--owner-override-stale needs a non-empty note'); process.exit(1); }
   // FIX A: hold gap-ridden research BEFORE anything is built or written. The committed target is read
   // directly (not via --no-prior) so its names are protected either way.
   let committedForGate = prior;
   try { const cf = join(__dirname, 'agentic-target.json'); if (existsSync(cf)) committedForGate = JSON.parse(readFileSync(cf, 'utf8')); } catch { /* keep prior */ }
-  const gate = staleFeedGate(research, { held: heldArg ? heldArg.split(',').map((s) => s.trim()).filter(Boolean) : null, prior: committedForGate });
+  const gate = staleFeedGate(research, { held: heldArg ? heldArg.split(',').map((s) => s.trim()).filter(Boolean) : null, prior: committedForGate, ownerOverride: _ovIdx >= 0 });
+  if (gate.overridden) {
+    research = { ...research, ownerOverride: { asOf: flag('asOf', etDate()), note: overrideNote, waived: 'stale-share', staleShare: gate.pct, staleTickers: gate.stale } };
+    console.log(`STALE_OVERRIDE: ${gate.pct}% stale (${gate.stale.join(', ')}) — owner-approved one-time run`);
+  }
   if (gate.blocked) { console.error(gate.message); process.exit(3); }
   if (args.includes('--write') && research.errors.length) throw new Error('RESEARCH_INCOMPLETE: ' + research.errors.join('; '));
   const { target, notes, clusters, defensive, diversifier, phaseOuts, dropped, entryBands } = finalizeTarget(allocation, {
