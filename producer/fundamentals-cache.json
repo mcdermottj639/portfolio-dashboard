@@ -60,7 +60,15 @@
   ]
  },
  "AMT": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 2785400000,
+    "netIncome": 765800000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/ea090656-2a23-4bc3-8c7b-5387b502748a",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "AMZN": {
@@ -98,15 +106,39 @@
   "fmpDenied": "2026-12-02"
  },
  "BKNG": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 8893000000,
+    "netIncome": 2717000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/494e525c-3c91-40b0-8ab2-63ed55dd4644",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "CAT": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 20682000000,
+    "netIncome": 3287000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/a550c5ae-a333-45c6-9da3-a14067428ad8",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "CI": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 73683000000,
+    "netIncome": 1442000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/2c0c9573-be34-4a80-bf1c-84881f829776",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "COST": {
@@ -182,7 +214,15 @@
   "fmpDenied": "2026-12-02"
  },
  "DUK": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 9104000000,
+    "netIncome": 1565000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/1e23dfff-b121-487d-8330-960f84fc2569",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "ECL": {
@@ -202,7 +242,15 @@
   "fmpDenied": "2026-12-02"
  },
  "FCX": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 7546000000,
+    "netIncome": 1174000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/26b22957-46a5-4c74-bf44-a14367afcd13",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "GE": {
@@ -360,23 +408,63 @@
   ]
  },
  "LEN": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-08-31",
+    "revenue": 8046119000,
+    "netIncome": 283876000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/9104891a-4e24-4f5e-acd8-6c0b830c0de1",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "LIN": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 9404000000,
+    "netIncome": 1692000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/2e30e231-b6e3-47ab-b088-a1521ac00149",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "LLY": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 24397000000,
+    "netIncome": 6451000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/990c2ba8-677b-4e28-a519-3b9eeb428b8a",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "MA": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 9807000000,
+    "netIncome": 4628000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/66918ea7-7b51-43b8-a4bc-add842555be8",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "MCD": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 7157000000,
+    "netIncome": 2486000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/ccf4b059-961e-4c5c-af1b-46eb38de927f",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "META": {
@@ -440,11 +528,27 @@
   ]
  },
  "NEE": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 8090000000,
+    "netIncome": 4775000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/f523baa7-7bfd-45cd-a681-c01cf8703910",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "NEM": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 6363000000,
+    "netIncome": 2475000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/c4571bcd-6184-48d0-928e-3101ba2a6d55",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "NVDA": {
@@ -478,7 +582,15 @@
   ]
  },
  "O": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 1621582000,
+    "netIncome": 403942000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/c19c60ce-8a26-46dd-81eb-7d0b8b8598af",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "PEP": {
@@ -512,11 +624,27 @@
   ]
  },
  "PG": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 23276000000,
+    "netIncome": 4731000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/5a41fb84-03c8-4029-8713-4e81d86a8441",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "PLD": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 2387518000,
+    "netIncome": 817103000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/14379f82-b17d-4ac4-ae2a-81ae392419ae",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "SBUX": {
@@ -554,15 +682,39 @@
   "fmpDenied": "2026-12-02"
  },
  "SHW": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 6860000000,
+    "netIncome": 821000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/32c816e6-0871-47c4-b0ef-fb780e13880b",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "SO": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 8843000000,
+    "netIncome": 2046000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/ced51a82-e4db-4ec3-83ad-8c4ebf5f009f",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "SYY": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-26",
+    "revenue": 21744000000,
+    "netIncome": 526000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/8bee92d6-bd2d-47cd-a27d-14b1b0520302",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "T": {
@@ -596,7 +748,15 @@
   ]
  },
  "TMUS": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 23584000000,
+    "netIncome": 3455000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/9c6e1394-f9fa-44a7-837b-2f8e0cea0c8c",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "TSLA": {
@@ -660,11 +820,27 @@
   ]
  },
  "UNP": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 7197000000,
+    "netIncome": 2076000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/704bbe3e-240b-4079-a9c0-d9d01166683d",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "UPS": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 22853000000,
+    "netIncome": 1163000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/152091e7-2df3-410f-98ac-108efcb8b2a3",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "V": {
@@ -736,7 +912,15 @@
   ]
  },
  "WM": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 6846000000,
+    "netIncome": 820000000,
+    "source": "mcp:Robinhood-get_sec_filing_facts/fb5bfdb4-1c21-4df8-a4f2-a4b179ab4965",
+    "fetchedAt": "2026-12-03"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "WMT": {
