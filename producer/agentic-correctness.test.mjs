@@ -204,13 +204,20 @@ test('a lagging financials feed is labelled STALE FEED, never passed off as rese
     if(opts.label==='quality-retry') return {scores:[obs('JPM'),miss('XOM')]};
     return {scores:symbols.map(obs)};
   };
-  const qtr=(periodEnd)=>({periodEnd,revenue:5.7e10,netIncome:3.19e10,source:'mcp:Alpha-Vantage-INCOME_STATEMENT/NVDA',fetchedAt:'2026-12-01'});
-  const fundamentals={NVDA:{quarters:[qtr('2026-10-26')]},JPM:{quarters:[qtr('2026-04-01')]}}; // JPM cache is 245d old: ignored
+  const qtr=(periodEnd)=>({periodEnd,revenue:5.7e10,netIncome:3.19e10,source:'mcp:Robinhood-get_sec_filing/NVDA-10Q',fetchedAt:'2026-12-01'});
+  const fmpQ=(d)=>({...qtr(d),source:'mcp:FMP-statements/income-statement/X'});
+  const fundamentals={NVDA:{quarters:[fmpQ('2026-11-01'),qtr('2026-10-26')]},MSFT:{quarters:[fmpQ('2026-10-30')]},JPM:{quarters:[qtr('2026-04-01')]}}; // FMP/AV rows are ignored: NVDA falls back to its SEC quarter, MSFT is uncached; // JPM cache is 245d old: ignored
   await run({universe:universe.map(({evidence,...u})=>u),book:1000,asOf:'2026-12-02',fundamentals},agent,fs=>Promise.all(fs.map(f=>f())),()=>{},()=>{});
-  assert.match(prompts.quality,/CACHED FILINGS \(use these, cite their source and periodEnd as asOf; do not re-fetch these from Alpha Vantage\)/);
+  assert.match(prompts.quality,/CACHED FILINGS \(use these, cite their source and periodEnd as asOf; no need to re-fetch these\)/);
   assert.match(prompts.quality,/"ticker":"NVDA".*"asOf":"2026-10-26"/); assert.doesNotMatch(prompts.quality,/"ticker":"JPM","source"/);
-  assert.match(prompts.growth,/CACHED FILINGS/);
+  assert.match(prompts.growth,/CACHED FILINGS/); assert.doesNotMatch(prompts.quality,/"ticker":"MSFT","source"/); assert.doesNotMatch(prompts.quality,/mcp:FMP/);
   assert.match(prompts['quality-retry'],/JPM, XOM/); assert.doesNotMatch(prompts['quality-retry'],/NVDA/);
+  // SEC-only (owner 2026-12-02/03): no sleeve or retry prompt may instruct an Alpha Vantage / FMP call.
+  for(const [lbl,pr] of Object.entries(prompts).filter(([l])=>/^(momentum|quality|growth|catalyst)/.test(l))){
+    assert.match(pr,/Do not call any Alpha Vantage or FMP tool, even if loaded \(owner licensing decision, Dec 2 2026\)/,lbl);
+    assert.doesNotMatch(pr,/mcp__(Alpha|FMP)|mcp:(Alpha|FMP)|NEWS_SENTIMENT|EARNINGS_ESTIMATES|INSIDER_TRANSACTIONS|COMPANY_OVERVIEW|AV [A-Z_]{4,}|mcp__FMP__statements/,lbl);
+  }
+  assert.match(prompts['quality-retry'],/get_sec_filing_index/); assert.doesNotMatch(prompts['quality-retry'],/get_financials\b(?!,)[^.]*first/);
   tests++;console.log('ok fundamentals cache: cached name listed CACHED in quality prompt and skipped by the retry list');
 }
 console.log(`${tests} correctness regressions passed`);
