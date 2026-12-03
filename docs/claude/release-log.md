@@ -8,6 +8,15 @@
 
 
 
+## producer — 2026-12-03 · SEC EDGAR fundamentals source, public-data guard, data-source registry (PRs #338, follow-up)
+- Owner (Jack): Dec 2 "Build it" (remove FMP + Alpha Vantage, fundamentals from SEC EDGAR); Dec 3 "Merge when green", SEC contact = GitHub no-reply address.
+- New `producer/edgar.mjs` (pure: SEC companyfacts → quarterly rows in the fundamentals-cache shape, accession id per row, Q4/cash-flow quarters derived and flagged, nothing estimated) and `producer/edgar-fetch.mjs` (whole universe, ~6 req/s, before/after coverage).
+- New `.github/workflows/edgar.yml` (weekdays 5:17 AM ET, manual, and on change to the edgar files): commits `producer/edgar-cache.json` + `producer/edgar-coverage.json`. Runs in GitHub Actions because Claude sessions cannot reach data.sec.gov.
+- New `producer/public-data-guard.test.mjs`: any plaintext JSON gaining an FMP/Alpha Vantage-sourced row fails; three legacy files warn above their Dec 3 counts (`LEGACY_HARD` flips them to failures at the switch).
+- New `docs/data-sources.md`: source registry (terms read, dates), public-file inventory, Git-history remediation plan (not run).
+- ADDITIVE: no pipeline reads the EDGAR files; no strategy, weight, threshold, prompt-rule or UI change. Tests: edgar.test.mjs, public-data-guard.test.mjs; CI test/data-integrity/webkit-layout green on #338.
+- NOT done / NOT verified: first workflow run and real coverage numbers; switching research to the EDGAR cache; purging the 44 FMP rows; Robinhood market-data question (owner's); macro source licensing; full scheduled-task audit.
+
 ## Agentic research: SEC-only data + one-time stale-hold override (2026-12-03, PR fix/agentic-sec-only)
 - Owner (Jack): Dec 2 "Alpha Vantage and FMP removed for licensing reasons"; Dec 3 ~6:50 AM ET "Remove from live too" and "One-time run past the hold".
 - `.claude/workflows/agentic-research.js`: no instruction to call Alpha Vantage / FMP. Ladder = RH get_financials → SEC-sourced cache → RH SEC tools → `STALE FEED:` missing. Retry agent SEC-tools only; sleeve prompts carry the "Do not call any Alpha Vantage or FMP tool" line.
