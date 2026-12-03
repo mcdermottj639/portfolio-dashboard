@@ -7,11 +7,11 @@ name: SEC EDGAR fundamentals
 # GitHub no-reply address, composed at run time below. A repository VARIABLE SEC_USER_AGENT overrides it.
 on:
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths: ['producer/edgar.mjs', 'producer/edgar-fetch.mjs', '.github/workflows/edgar.yml']
-  schedule:
-    - cron: '17 10 * * 1-5'   # weekdays 5:17 AM ET (winter), ahead of the 5:40 AM fundamentals fill
+  # Schedule PAUSED Dec 3 2026: from GitHub-hosted runners the SEC answered HTTP 403 on both hosts
+  # (www.sec.gov "Request Rate Threshold Exceeded", data.sec.gov "Undeclared Automated Tool"). Until the
+  # fetch has a host or contact the SEC accepts, a daily run would only fail. Restore this block then:
+  #   schedule:
+  #     - cron: '17 10 * * 1-5'   # weekdays 5:17 AM ET (winter), ahead of the 5:40 AM fundamentals fill
 
 permissions:
   contents: write
