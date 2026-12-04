@@ -3,8 +3,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-26",
-    "source": "mcp:FMP-statements/income-statement/AAPL",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/b8059ffb-4ac0-48a4-806b-1b50a2b329cb",
+    "fetchedAt": "2026-12-04",
     "filingDate": "2026-11-03",
     "revenue": 114477000000,
     "grossProfit": 54820000000,
@@ -153,15 +153,15 @@
   "quarters": [
    {
     "periodEnd": "2026-08-30",
-    "source": "mcp:FMP-statements/income-statement/COST",
-    "fetchedAt": "2026-12-02",
-    "filingDate": "2026-10-07",
+    "source": "mcp:Robinhood-get_sec_filing/47a72a29-be6c-459f-859e-a6533420c1d2",
+    "fetchedAt": "2026-12-04",
+    "filingDate": "2026-10-06",
     "revenue": 95723000000,
     "grossProfit": 12192000000,
     "netIncome": 2998000000,
-    "totalDebt": 10181000000,
+    "totalDebt": 6162000000,
     "totalEquity": 35803000000,
-    "operatingCashFlow": 4692000000,
+    "operatingCashFlow": 4684000000,
     "capex": 2207000000
    },
    {
