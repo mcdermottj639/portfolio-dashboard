@@ -34,7 +34,7 @@ test('group by execution distance while retaining exactly the same Confirm actio
   assert.deepEqual(actions(lines),actions(bare.lines));
   assert.deepEqual(T.buys.map(b => b.group),['deep','waiting','near','deep','unknown']);
   assert.ok(T.buys.every(b => !b.placed && b.orderType==='limit'));
-  assert.match(html,/Deep pullback · waiting \(2\)/);
+  assert.equal((html.match(/data-apex-entry="deep"/g)||[]).length,2);
   assert.match(html,/Quote \$115.00 · 13.0% drop to limit/);
   assert.match(html,/10:54 AM ET/);
   assert.match(html,/Prior close \$115.00 · limit 13.0% below close/);
@@ -73,7 +73,7 @@ test('open orders show review even while folded, filled buys suppress the unfill
   assert.match(html,/data-apex-placed-fold="buy"/);
   assert.match(html,/Review OPEN<\/span>/);
   assert.equal((html.match(/Quote reached target/g)||[]).length,1);
-  assert.match(html,/Buy already filled in Robinhood/);
+  assert.match(html,/>Filled<\/span>/);
   assert.doesNotMatch(html,/Nothing to do/);
 });
 
@@ -92,4 +92,47 @@ test('only published alternatives appear, with no order row, broker link or Conf
   assert.doesNotMatch(stale.html,/data-apex-alternatives|OTHER/);
   const unsafe = fixture({},{alternatives:[{...alt,sym:'<script>'}]});
   assert.doesNotMatch(unsafe.html,/<script>/);
+});
+
+test('stale scan keeps a short pause, dated levels and missing held research in view', () => {
+  const account = A.state({positions:['IREN','OLD','MISS'].map(symbol => ({symbol,qty:6,avg:80,px:100})), cash:20000});
+  const cfg = {...A.DEFAULT_CFG, researchReady:false, researchAsOf:asOf, researchStatus:{state:'stale',reason:'Detailed reason'},
+    targets:{}, levels:{MISS:{stop:75,tp1:170}}, exitLevels:{OLD:{stop:90,tp1:120}}};
+  const T = A.ticket(account,[],cfg), html = A.ticketHtml(T,esc);
+  assert.deepEqual(T.stops.map(r => r.sym),['OLD','MISS']);
+  assert.equal(T.stops[1].stop,null);
+  assert.equal(T.stops[1].tp1,null);
+  const [visible,details] = html.split('<details class="at-scan" data-apex-scan-details>');
+  assert.match(visible,/New buys paused · scan overdue/);
+  assert.match(visible,/Verify levels · Dec 7, 2026/);
+  assert.match(visible,/Check levels/);
+  assert.doesNotMatch(visible,/Detailed reason|\$75.00|\$170.00|IREN/);
+  assert.match(details,/<summary>Scan details<\/summary>[\s\S]*data-apex-ticket-empty>Detailed reason/);
+});
+
+test('a smaller recorded stop stays flagged in the fold even at the planned price', () => {
+  const account = A.state({positions:[{symbol:'PART',qty:10,avg:80,px:100}],cash:20000});
+  const cfg = {...A.DEFAULT_CFG, researchReady:true, researchAsOf:asOf, targets:{},
+    exitLevels:{PART:{stop:90,tp1:120}},
+    openOrders:{asOf:stamp,bySym:{PART:{stop:90,stopQty:3,limit:120,limitQty:10}}}};
+  const T = A.ticket(account,[],cfg), html = A.ticketHtml(T,esc);
+  assert.match(html,/1 on file[\s\S]*Review PART<\/span>[\s\S]*data-apex-ticket-row="PART"/);
+  assert.match(html,/Check mismatch/);
+  assert.match(html,/stop \$90.00 \(3 sh\) · limit \$120.00 \(10 sh\)/);
+  assert.doesNotMatch(html,/protected|Nothing to do|✓ Placed/);
+  assert.equal(A.bookLines(account,[],cfg).length,0);
+});
+
+test('sell summary shows the actual proposed limit and full exit prices, never the last as a sell price', () => {
+  const account = A.state({positions:[{symbol:'SALE',qty:5,avg:800,px:2345}],cash:20000});
+  const cfg = {...A.DEFAULT_CFG, researchReady:true, researchAsOf:asOf, snapAgeMin:3, targets:{},
+    exitLevels:{SALE:{stop:1987.43,tp1:3456.78}}};
+  const out = [{kind:'risk',title:'Sell review',ticket:{side:'sell',sym:'SALE',qty:5,px:2311.25}}];
+  const html = A.ticketHtml(A.ticket(account,out,cfg),esc);
+  const summary = html.split('data-apex-ticket-row="SALE"')[1].split('</summary>')[0];
+  assert.match(summary,/Sell limit<\/span><b>\$2,311.25/);
+  assert.match(summary,/Stop<\/span><b>\$1,987.43/);
+  assert.match(summary,/Take-profit<\/span><b>\$3,456.78/);
+  assert.doesNotMatch(summary,/2,345/);
+  assert.doesNotMatch(html,/text-overflow:ellipsis/);
 });

@@ -407,8 +407,9 @@
   // Held-position research has precedence over a new entry's levels. An ATR
   // estimate replacing an owner order is not an independently researched exit.
   function exitLevelsFor(cfg, sym) {
-    const source = cfg.exitLevels && Object.prototype.hasOwnProperty.call(cfg.exitLevels, sym)
-      ? { levels: cfg.exitLevels } : cfg;
+    // Legacy callers had one map. With separate maps a missing held plan
+    // must stay missing across alerts, positions, the ticket and review.
+    const source = cfg.exitLevels ? { levels: cfg.exitLevels } : cfg;
     const L = levelsFor(source, sym);
     return L && L.ownerStop ? Object.assign({}, L, { stop: null }) : L;
   }
@@ -526,7 +527,7 @@
     const sizeLine = (s, tg) => {
       const p = posBy[s], held = p ? `hold ${p.qty % 1 ? p.qty.toFixed(2) : p.qty} sh · $${k(p.val)}` : 'hold 0 sh';
       if (cfg.coreOwner && s === cfg.core) return `<div style="font-size:10.5px;color:#6b7280;margin:-2px 0 6px 52px">${held} · yours</div>`;
-      const L = exitLevelsFor(cfg, s) || {}, tgtD = tg / 100 * st.equity, px = p ? p.px : (rungBy[s] ? rungBy[s].px : (L.limit || L.trigger || 0)), tgtSh = px > 0 ? Math.floor(tgtD / px) : null;
+      const L = (p ? exitLevelsFor(cfg, s) : levelsFor(cfg, s)) || {}, tgtD = tg / 100 * st.equity, px = p ? p.px : (rungBy[s] ? rungBy[s].px : (L.limit || L.trigger || 0)), tgtSh = px > 0 ? Math.floor(tgtD / px) : null;
       const tk = rungBy[s], wk = tk ? ` · <b style="color:#065f46">this week: buy ${tk.qty} sh ≈ $${k(tk.qty * (tk.limit || tk.px))}</b>` : (cfg.wash && cfg.wash[s] && cfg.wash[s].clear ? ` · tax hold to ${esc(cfg.wash[s].clear)}` : '');
       /* v211: the research exit levels sit under every held target name — these, not Jack's own order prices, are what the card alerts on. */
       const ex = p && (L.stop > 0 || L.tp1 > 0) ? `<br><span data-apex-exit="${esc(s)}">research exit: stop <b>${L.stop > 0 ? money(L.stop) : 'next scan'}</b> · target <b>${L.tp1 > 0 ? money(L.tp1) : 'next scan'}</b></span>` : '';
@@ -537,19 +538,23 @@
       if (cfg.coreOwner && s === cfg.core) return `<div class="stress-row" style="margin-bottom:4px"><span style="width:52px;font-size:12px;font-weight:600">${esc(s)}</span><div class="gauge" style="flex:1;margin:0;position:relative"><div style="width:${Math.min(100, w)}%;height:100%;background:#9ca3af"></div></div><span style="width:74px;text-align:right;font-size:11px;color:#6b7280">${w.toFixed(0)}% · yours</span></div>` + sizeLine(s, tg);
       const hold = cfg.wash && cfg.wash[s] && cfg.wash[s].clear ? ` <span title="tax hold to ${esc(cfg.wash[s].clear)}">🚫</span>` : '';
       return `<div class="stress-row" style="margin-bottom:4px"><span style="width:52px;font-size:12px;font-weight:600;white-space:nowrap">${esc(s)}${hold}</span><div class="gauge" style="flex:1;margin:0;position:relative"><div style="width:${Math.min(100, w)}%;height:100%;background:${w > tg + C.DRIFT_PTS ? '#f97316' : '#3b82f6'}"></div><div style="position:absolute;left:${Math.min(100, tg)}%;top:-2px;width:2px;height:10px;background:#10b981"></div></div><span style="width:74px;text-align:right;font-size:11px;color:#6b7280">${w.toFixed(0)}% / ${tg}%</span></div>` + sizeLine(s, tg); }).join('');
-    el.innerHTML = `<div data-ws="actions">${ticketHtml(ticket(st, out, cfg), esc)}</div>
-      <div data-ws="actions" style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 10px;line-height:1.5">Leverage loop for the margin book — band ${C.LEV_NORMAL}x cruise / ${C.LEV_CAP}x cap, call line at ${pct(st.maint)} maintenance. Rules fire here; <b>you confirm with Claude below</b>; you place the order in Robinhood.</div>
-      <div data-apex-lev data-ws="actions"><div class="snap-grid">${tile('Leverage', st.lev === Infinity ? 'call' : st.lev.toFixed(2) + 'x', levCol)}${tile('Margin debt', '$' + k(st.debt), st.debt > 0 ? '#ef4444' : 'var(--text)')}${tile('Cushion to call', '$' + k(Math.max(0, st.cushion)), cushCol)}${tile('Band', bandTxt, levCol, 'snap-val-txt')}</div>
+    const disclosure = 'cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0;font-size:14px;font-weight:650';
+    const urgent = out.filter(r=>r.kind==='risk'||(r.kind==='lev'&&st.lev>C.LEV_CAP)||
+      (r.kind==='review'&&/trim/i.test(r.title)));
+    const alerts = urgent.length ? `<div data-apex-priority role="status" style="border-left:3px solid #d97706;padding:6px 10px;margin-bottom:8px;font-size:13px">${urgent.map(r=>'<b>'+esc(r.title)+'</b>').join('<br>')}<br>Review the rules below before acting.</div>` : '';
+    el.innerHTML = `<div data-ws="actions">${alerts}${ticketHtml(ticket(st, out, cfg), esc)}</div>
+      <details data-apex-lev data-ws="actions"${st.eqPct<st.guardPct||st.lev>C.LEV_CAP?' open':''}><summary style="${disclosure}">Margin · ${Number.isFinite(st.lev)?st.lev.toFixed(2)+'×':'Check now'} · $${k(Math.abs(st.cushion))} ${st.cushion < 0 ? 'shortfall' : 'cushion'}</summary>
+      <div style="font-size:12px">Cruise ${C.LEV_NORMAL}× · cap ${C.LEV_CAP.toFixed(2)}× · maintenance ${pct(st.maint)}</div>
+      <div class="snap-grid">${tile('Leverage', st.lev === Infinity ? 'call' : st.lev.toFixed(2) + 'x', levCol)}${tile('Margin debt', '$' + k(st.debt), st.debt > 0 ? '#ef4444' : 'var(--text)')}${tile('Cushion to call', '$' + k(Math.max(0, st.cushion)), cushCol)}${tile('Band', bandTxt, levCol, 'snap-val-txt')}</div>
       <div style="margin:12px 0 2px;font-size:11px;color:#6b7280;display:flex;justify-content:space-between"><span>Equity ${pct(st.eqPct)} of stock</span><span>call ${pct(st.maint)} · guard ${pct(st.guardPct)} · ${C.LEV_CAP}x = ${pct(1 / C.LEV_CAP)}</span></div>
       <div class="gauge" style="position:relative;height:10px;overflow:visible"><div style="width:${eqPct}%;height:100%;background:${levCol};border-radius:3px"></div><div style="position:absolute;left:${st.maint * 100}%;top:-3px;width:2px;height:16px;background:#ef4444"></div><div style="position:absolute;left:${Math.min(99.5, st.guardPct * 100)}%;top:-3px;width:2px;height:16px;background:#f97316"></div><div style="position:absolute;left:${100 / C.LEV_CAP}%;top:-3px;width:2px;height:16px;background:#10b981"></div></div>
-      ${tw ? `<div style="font-size:11.5px;color:#6b7280;margin-top:8px">Tripwire: ${esc(cfg.core)} at <b style="color:var(--text)">${money(tw)}</b> puts equity on the guard line (others flat) — the ${esc(cfg.donor)} tranche ticket is pre-built for that print.</div>` : ''}</div>
-      <div data-apex-rules data-ws="actions"><div class="ac-tier">⚙️ Rules firing now</div>${rows}</div>
+      ${tw ? `<div style="font-size:11.5px;color:#6b7280;margin-top:8px">Tripwire: ${esc(cfg.core)} at <b style="color:var(--text)">${money(tw)}</b> puts equity on the guard line (others flat) — the ${esc(cfg.donor)} tranche ticket is pre-built for that print.</div>` : ''}</details>
+      <details data-apex-rules data-ws="actions"${urgent.length?' open':''}><summary style="${disclosure}">Why these actions</summary>${rows}</details>
       <div data-apex-book data-ws="actions">${portfolioButton(st, out, cfg, research)}</div>
       <div data-apex-business data-ws="research"></div>
       <div data-apex-weights data-ws="research"><div class="ac-tier">🎯 Weights vs target <span class="card-hint">(% of equity · held → target in shares and $ · cap ${pct(C.SINGLE_MAX_EQ)})</span></div>${mix}
       ${themeHtml(st, cfg)}</div>
-      <div data-apex-research data-ws="research">${researchBlock(research, esc)}</div>
-      <div data-ws="actions" style="font-size:11px;color:#9ca3af;margin-top:10px">Tickets are proposals from these rules. Check them with Claude using the Confirm button above, and against live holdings and pending orders before entering a ticket.</div>`;
+      <div data-apex-research data-ws="research">${researchBlock(research, esc)}</div>`;
   }
 
   /* v224 (rules v2.8): one bar — the capped theme's share of the stock outside the core, a tick at the cap. The
@@ -745,8 +750,9 @@
     /* v219: [data-apex-confirm] wraps the button + its note so ui/duo.css can pin it under the trades on a phone. */
     /* v251: with no order there is nothing to confirm, so the button is not drawn (Today already does this). It read
        "Confirm … · 0 orders" and, pinned, covered the review list it had nothing to send. */
-    if (!n) return list;
-    return list + `<div data-apex-confirm><a href="https://claude.ai/new?q=${encodeURIComponent(portfolioPrompt(st, out, cfg, research))}" target="_blank" rel="noopener" style="display:block;text-align:center;margin:10px 0 2px;padding:11px 12px;border-radius:12px;background:#059669;color:#fff;font-weight:700;font-size:14px;text-decoration:none">✅ Confirm this week\u2019s Apex book with Claude <span style="font-weight:500;opacity:.85">· ${n} order${n === 1 ? '' : 's'}</span></a><div style="font-size:10.5px;color:#9ca3af;text-align:center;margin-bottom:6px">Claude re-checks every line live and returns YES / WAIT / NO with prices. You enter the YES lines in Robinhood.</div></div>`;
+    const detail=`<details data-apex-order-review><summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0;font-size:14px;font-weight:650">Full review${n?' · '+n+' proposal'+(n===1?'':'s'):''}</summary>${list}</details>`;
+    if (!n) return detail;
+    return detail + `<div data-apex-confirm><a href="https://claude.ai/new?q=${encodeURIComponent(portfolioPrompt(st, out, cfg, research))}" target="_blank" rel="noopener" style="display:block;text-align:center;margin:10px 0 2px;padding:11px 12px;border-radius:12px;background:#059669;color:#fff;font-weight:700;font-size:14px;text-decoration:none">Review with Claude ↗</a><div style="font-size:12px;color:var(--text);text-align:center;margin-bottom:6px">Check open orders before placing anything in Robinhood.</div></div>`;
   }
 
   /* v194 — entry · target · stop · R/R as a 2×2 grid (fits 320px), then company name + a Robinhood link. */
@@ -913,7 +919,7 @@
   /* v258 (Jack, Nov 19 2026 3:14 PM ET, a "Morning stock order ticket" image: "I want my apex buys and sells to come to
      me each morning in a format like this that I can click"). DISPLAY ONLY: the same buy and sell lines the Confirm
      button sends (bookLines) plus the research exit levels of held names (heldLevels → cfg.exitLevels), laid out as a
-     ticket — buys green, sells and sell stops red, one tappable row per symbol. No new data, no order is placed; Jack
+     ticket with separate buy and exit sections and tappable rows. No new data, no order is placed; Jack
      enters Apex orders himself. Deep link: #apex-ticket (index.html opens the Apex card and scrolls here). */
   // The publication job follows calendar Mondays even on market holidays.
   // Allow the first copy until 09:30 Eastern. Never use the device's local week
@@ -963,24 +969,34 @@
         rr: L.rr != null && Number.isFinite(+L.rr) ? +L.rr : null, riskPct: pctFrom(stop, entry), rewardPct: pctFrom(tp1, entry), note: l.levelNote,
         orderType: l.orderType, review: l.review, group: l.group };
     });
+    // Keep the held plan independent of entry levels when a held map exists.
+    // Older clients supplying only a levels map retain their existing fallback.
+    const held = sym => exitLevelsFor(cfg, sym) || {};
     const sellSyms = new Set();
     const sells = lines.filter((l) => l.side === 'sell').map((l) => {
       sellSyms.add(l.sym);
-      const E = exitLevelsFor(cfg, l.sym) || {}, p = st.positions.find((x) => x.symbol === l.sym) || {};
+      const E = held(l.sym), p = st.positions.find((x) => x.symbol === l.sym) || {};
       return { side: 'sell', sym: l.sym, qty: num(l.qty), name: E.name || null, action: l.text, price: l.px, est: !!l.est, last: num(p.px), tp1: num(E.tp1), stop: num(E.stop), note: l.sub || '', limitPx: num(l.limitPx) };
     });
-    /* Held names (never the owner-managed core) with a research stop or target and no sell today: their sell-stop and
-       take-profit levels, so every held name on the ticket shows where it exits. Research levels, not Jack's orders. */
-    const stops = st.positions.filter((p) => !(cfg.coreOwner && p.symbol === cfg.core) && !sellSyms.has(p.symbol)).map((p) => {
-      const E = exitLevelsFor(cfg, p.symbol) || {}, stop = num(E.stop), tp1 = num(E.tp1), last = num(p.px);
-      return stop || tp1 ? { side: 'stop', sym: p.symbol, name: E.name || null, qty: num(p.qty), last, est: !fresh, tp1, stop, toStopPct: pctFrom(stop, last), toTargetPct: pctFrom(tp1, last) } : null;
-    }).filter(Boolean);
+    // Missing research must remain visible for every held name outside the owner-managed core.
+    const stops = st.positions.filter((p) => p.qty > 0 && !(cfg.coreOwner && p.symbol === cfg.core) && !sellSyms.has(p.symbol)).map((p) => {
+      const E = held(p.symbol), stop = num(E.stop), tp1 = num(E.tp1), last = num(p.px);
+      return { side: 'stop', sym: p.symbol, name: E.name || null, qty: num(p.qty), last, est: !fresh, tp1, stop, toStopPct: pctFrom(stop, last), toTargetPct: pctFrom(tp1, last) };
+    });
     /* v260 (Jack, Nov 20 2026 2:30 AM ET, ZS on the ticket beside his Nov 9 ZS TP/SL order: "Why is this showing if
        the orders in"). A row whose sell Jack already has resting in Robinhood (cfg.openOrders, the producer's read-only
        ••••0741 open-order summary) is marked placed and drops out of the to-do count. Display only: nothing here feeds
        rules, R/R or Confirm (v211). No order list ⇒ every row stays a to-do (fail open). */
     const OO = cfg.openOrders && cfg.openOrders.bySym ? cfg.openOrders.bySym : null;
-    const mark = (r) => { const p = placedFor(OO, r); if (p) r.placed = p; return r; };
+    const mark = (r) => {
+      const o = OO && OO[r.sym];
+      if (!o) return;
+      // Keep even unmatched orders visible. A lone limit or a different quantity
+      // matters when reviewing the position, but must not change fold membership.
+      r.recorded = { stop:o.stop, stopQty:o.stopQty, limit:o.limit, limitQty:o.limitQty, market:!!o.market, at:o.placedAt || null };
+      const p = placedFor(OO, r);
+      if (p) r.placed = p;
+    };
     sells.forEach(mark); stops.forEach(mark);
     /* v267 (Jack, Nov 25 2026: "Yes, mark buys too"): a buy row is placed when ••••0741 has a buy order for the symbol, open
        or filled, created at or after this ticket's research timestamp (cfg.placedBuys, the producer's read-only
@@ -1000,7 +1016,8 @@
         .map(a => ({ ...a, ...entryView(a.review, a.stop, a.orderType) }))
       : null;
     return { state, showAlternatives, alternatives, researchStatus:cfg.researchStatus, researchVersion:cfg.researchVersion, researchAsOf: cfg.researchAsOf || null, researchStamp: etStamp(cfg.researchAsOf), quotesAge: ageText(cfg.snapAgeMin), fresh, buys, sells, stops,
-      toPlace, placed, ordersStamp: OO ? etStamp(cfg.openOrders.asOf) : (PB ? etStamp(cfg.placedBuys.asOf) : null) };
+      toPlace, placed, buysStamp: PB ? etStamp(cfg.placedBuys.asOf) : null, sellsStamp: OO ? etStamp(cfg.openOrders.asOf) : null,
+      ordersStamp: OO ? etStamp(cfg.openOrders.asOf) : (PB ? etStamp(cfg.placedBuys.asOf) : null) };
   }
   /* A sell-stop row is placed when a sell stop rests for the symbol. A sell row (sell today) is placed only when a
      working sell (market, or a limit at or under 2% above the ticket's limit) covers the ticket's shares — a take-profit
@@ -1015,60 +1032,151 @@
     return working && (!(r.qty > 0) || (o.limitQty || 0) >= r.qty - 1e-6) ? out : null;
   }
   function ticketHtml(T, esc) {
-    const n2 = (v) => (v == null ? '—' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    const pc = (v) => (v == null ? '' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
-    const rh = (s) => `<a href="https://robinhood.com/stocks/${encodeURIComponent(s)}" target="_blank" rel="noopener" style="color:#2563eb;white-space:nowrap">Open in Robinhood ↗</a>`;
-    const cols = 'display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:center';
-    const cell = (v, col) => `<span style="min-width:0;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis${col ? ';color:' + col : ''}">${v}</span>`;
-    const head = (a, b, c) => `<div style="${cols};padding:5px 10px;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b7280"><span>Symbol</span><span style="text-align:right">${a}</span><span style="text-align:right">${b}</span><span style="text-align:right">${c}</span></div>`;
-    const pill = (s, bg, fg) => `<span style="display:inline-block;min-width:0;max-width:62px;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;border-radius:7px;background:${bg};color:${fg};font-weight:800;font-size:12.5px;text-align:center">${esc(s)}</span>`;
-    const cueHtml = (r, label = false) => {
-      const cue = entrySummary(r);
-      return `<div data-apex-entry="${esc(r.group || 'unknown')}" style="padding:0 10px 9px;line-height:1.45;font-size:11.5px;overflow-wrap:anywhere">${label ? '<b>' + esc(entryGroups[r.group] || entryGroups.unknown) + '</b> · ' : ''}${esc(cue.quote)}<br>${esc(cue.when)}</div>`;
+    const stale = T.state === 'stale', status = T.researchStatus || {};
+    const stamp = T.researchStamp || 'unknown';
+    const date = T.researchAsOf && Number.isFinite(Date.parse(T.researchAsOf)) && !['invalid','future'].includes(status.state)
+      ? new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', month:'short', day:'numeric', year:'numeric' }).format(new Date(T.researchAsOf))
+      : 'date unverified';
+    const qty = v => v > 0 ? (+v).toLocaleString('en-US', { maximumFractionDigits:8 }) + ' sh' : 'size unknown';
+    const price = v => v > 0 && Number.isFinite(+v) ? '$' + (+v).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }) : '—';
+    const line = text => text ? `<div>${esc(text)}</div>` : '';
+    const cell = (label, value) => `<div class="at-price"><span>${label}</span><b>${value}</b></div>`;
+    const pair = r => cell('Stop', price(r.stop)) + cell('Take-profit', price(r.tp1));
+    const levels = r => {
+      const est = r.est ? '≈ ' : '';
+      const trigger = r.side === 'buy' && r.orderType !== 'limit' && r.trigger > 0 ? cell('Trigger', price(r.trigger)) : '';
+      const order = r.side === 'buy' ? cell('Buy limit', est + price(r.entry)) :
+        r.side === 'sell' ? cell('Sell limit', r.limitPx ? est + price(r.limitPx) : 'Verify') : '';
+      return `<div class="at-prices">${trigger}${order}${pair(r)}</div>`;
     };
-    const row = (r, tone, first, second, third, detail) => `<details data-apex-ticket-row="${esc(r.sym)}" data-side="${r.side}" style="border-top:1px solid rgba(0,0,0,.06)"><summary style="display:block;cursor:pointer;list-style:none"><div style="${cols};padding:9px 10px;min-height:44px;box-sizing:border-box"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0">${pill(r.sym, tone[0], tone[1])}${r.qty ? `<span data-apex-ticket-qty style="font-size:10.5px;font-weight:600;color:#6b7280;font-variant-numeric:tabular-nums;white-space:nowrap">${shares(r.qty)} sh</span>` : ''}</span>${cell(first)}${cell(second, '#059669')}${cell(third, '#dc2626')}</div>${r.side === 'buy' ? cueHtml(r) : ''}</summary><div style="padding:2px 10px 10px;font-size:11.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere">${detail}</div></details>`;
-    // v259 (Jack, Nov 19 2026 4:56 PM ET: "Need share amounts"): every row shows its shares — the order size for buys and sells, shares held for a sell stop.
-    const shares = (x) => (Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x).toLocaleString('en-US') : (+x).toFixed(2));
-    const neutral = ['#e2e8f0', '#334155'], rd = ['#fee2e2', '#991b1b'];
-    const est = (r) => (r.est ? '≈ ' : '');
-    const todoBuys = T.buys.filter((r) => !r.placed), placedBuys = T.buys.filter((r) => r.placed);
-    const buyRow = (r) => row(r, neutral, est(r) + n2(r.entry), n2(r.tp1), n2(r.stop),
-      `<b>${esc(r.action)}</b> · ${esc(r.price)}${r.name ? ` · ${esc(r.name)}` : ''}<br>Target ${pc(r.rewardPct)} · stop ${pc(r.riskPct)}${r.rr != null ? ` · R/R <b>${r.rr.toFixed(2)}</b>` : ''}${r.trigger && r.trigger !== r.entry ? ` · trigger ${n2(r.trigger)}` : ''}<br><span style="opacity:.8">${esc(r.note)}</span><br>${rh(r.sym)}`);
-    const buyRows = Object.entries(entryGroups).map(([group, label]) => {
-      const rows = todoBuys.filter(r => (r.group || 'unknown') === group);
-      return rows.length ? `<div style="padding:5px 10px;font-size:12px;font-weight:700;background:rgba(100,116,139,.10)">${label} (${rows.length})</div>` + rows.map(buyRow).join('') : '';
-    }).join('');
-    const todoSells = T.sells.filter((r) => !r.placed), todoStops = T.stops.filter((r) => !r.placed);
-    const sellRows = todoSells.map((r) => row(r, rd, est(r) + n2(r.last), n2(r.tp1), n2(r.stop),
-      `<b>${esc(r.action)}</b> · ${esc(r.price)}${r.name ? ` · ${esc(r.name)}` : ''}<br><span style="opacity:.8">${esc(r.note)}</span><br>${rh(r.sym)}`)).join('');
-    const stopRows = todoStops.map((r) => row(r, rd, '≈ ' + n2(r.last), n2(r.tp1), n2(r.stop),
-      `<b>Hold · sell-stop levels</b>${r.name ? ` · ${esc(r.name)}` : ''}<br>Stop ${n2(r.stop)}${r.toStopPct != null ? ` (${pc(r.toStopPct)} from last)` : ''} · target ${n2(r.tp1)}${r.toTargetPct != null ? ` (${pc(r.toTargetPct)})` : ''}<br><span style="opacity:.8">Research exit levels — the app alerts when price reaches them. Not an order today.</span><br>${rh(r.sym)}`)).join('');
-    /* v260: rows Jack already placed — muted, labelled Placed, showing the resting order's own levels (display only). */
-    const placedOn = T.ordersStamp ? `orders read ${esc(T.ordersStamp)}` : 'open orders';
-    const placedRow = (r) => { const o = r.placed;
-      if (r.side === 'buy') return `<details data-apex-ticket-row="${esc(r.sym)}" data-side="buy" data-placed="1" style="border-top:1px solid rgba(0,0,0,.06)"><summary style="display:block;cursor:pointer;list-style:none"><div style="${cols};padding:9px 10px;min-height:44px;box-sizing:border-box"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0">${pill(r.sym, '#e5e7eb', '#374151')}<span data-apex-ticket-placed style="font-size:10.5px;font-weight:700;color:#059669;white-space:nowrap">✓ Placed</span></span>${cell(est(r) + n2(r.entry), '#6b7280')}${cell(n2(r.tp1), '#6b7280')}${cell(n2(r.stop), '#6b7280')}</div>${o.state === 'filled' ? '' : cueHtml(r,true)}</summary><div style="padding:2px 10px 10px;font-size:11.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere"><b>Buy ${o.state === 'filled' ? 'already filled' : 'order already open'} in Robinhood</b>${o.at && etStamp(o.at) ? ` · placed ${esc(etStamp(o.at))}` : ''}<br><span style="opacity:.8">Check broker status before any action. Research levels: entry ${n2(r.entry)} · target ${n2(r.tp1)} · stop ${n2(r.stop)}. Your order's size and price can differ. From ${placedOn}.</span><br>${rh(r.sym)}</div></details>`;
-      return `<details data-apex-ticket-row="${esc(r.sym)}" data-side="${r.side}" data-placed="1" style="border-top:1px solid rgba(0,0,0,.06);opacity:.6"><summary style="display:block;cursor:pointer;list-style:none"><div style="${cols};padding:9px 10px;min-height:44px;box-sizing:border-box"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0">${pill(r.sym, '#e5e7eb', '#374151')}<span data-apex-ticket-placed style="font-size:10.5px;font-weight:700;color:#059669;white-space:nowrap">✓ Placed</span></span>${cell('≈ ' + n2(r.last))}${cell(n2(o.limit), '#6b7280')}${cell(n2(o.stop), '#6b7280')}</div></summary><div style="padding:2px 10px 10px;font-size:11.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere"><b>Order already in Robinhood</b>${o.qty ? ` · ${shares(o.qty)} sh` : ''}${o.limit != null ? ` · sell limit ${n2(o.limit)}` : ''}${o.stop != null ? ` · stop ${n2(o.stop)}` : ''}${o.at && etStamp(o.at) ? ` · placed ${esc(etStamp(o.at))}` : ''}<br><span style="opacity:.8">Nothing to do. Research levels: target ${n2(r.tp1)} · stop ${n2(r.stop)}. From ${placedOn}.</span><br>${rh(r.sym)}</div></details>`; };
-    /* v266 (Jack, Nov 25 2026: "Fold into one line"): lines he already placed collapse into ONE summary row per section,
-       "✓ N placed · tap to see", that opens in place onto the rows above. Rows that still need him stay as they are. Display only. */
-    const pendingReview = placedBuys.filter(r => r.placed.state !== 'filled' && r.group === 'review');
-    const foldPlaced = (side, rs) => (rs.length ? `<details data-apex-placed-fold="${side}" style="border-top:1px solid rgba(0,0,0,.06)"><summary data-apex-placed-sum style="display:flex;flex-wrap:wrap;overflow-wrap:anywhere;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:9px 10px;min-height:44px;box-sizing:border-box;font-size:12.5px;font-weight:700;color:#059669"><span>✓ ${rs.length} placed</span>${side === 'buy' && pendingReview.length ? `<span style="color:#92400e">Review ${esc(pendingReview.map(r => r.sym).join(', '))}</span>` : ''}<span data-apex-placed-hint-closed style="font-weight:600;color:#6b7280">· tap to see</span><span data-apex-placed-hint-open style="font-weight:600;color:#6b7280">· tap to hide</span></summary>${rs.map(placedRow).join('')}</details>` : '');
-    const box = (title, tone, sub, h, body) => `<div style="border:1px solid ${tone[1]}33;border-radius:12px;overflow:hidden;margin:8px 0;background:var(--card,#fff)"><div style="background:${tone[0]};color:${tone[1]};padding:7px 10px;font-weight:800;font-size:12.5px;letter-spacing:.02em">${title} <span style="font-weight:600;opacity:.8">${sub}</span></div>${h}${body}</div>`;
-    const stamp = T.researchStamp ? esc(T.researchStamp) : 'unknown';
-    const meta = `<div style="font-size:11px;color:#6b7280;margin:2px 0 4px">Research ${stamp}${T.researchVersion ? " · " + esc(T.researchVersion) : ""} · account refresh ${esc(T.quotesAge)}${T.fresh ? '' : ' · ≈ = estimate, not an order price'} · tap a row for details</div>`;
-    let body;
-    if (T.state === 'stale') body = `<div data-apex-ticket-empty style="font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border-radius:8px;padding:8px 10px;margin:6px 0">${esc(T.researchStatus?.reason || "Weekly research unavailable.")} New buys wait for a verified update. Held exits still apply.</div>`;
-    else if (T.state === 'none') body = `<div data-apex-ticket-empty style="font-size:12px;color:var(--text);opacity:.8;padding:6px 0">No orders today. Research ${stamp}.</div>`;
-    else body = '';
-    const buysBox = T.state !== 'stale' && T.buys.length ? box('Buys', neutral, `(${todoBuys.length})${placedBuys.length ? ` <span data-apex-ticket-placed-count style="font-weight:600">· ${placedBuys.length} placed</span>` : ''}`, head('Entry', 'Target', 'Stop'), buyRows + foldPlaced('buy', placedBuys)) : '';
-    const toPlace = todoSells.length + todoStops.length, nPlaced = T.sells.length + T.stops.length - toPlace;
-    const sellsBox = T.sells.length || T.stops.length ? box('🔴 Sells &amp; sell stops', rd, `(${toPlace})${nPlaced ? ` <span data-apex-ticket-placed-count style="font-weight:600">· ${nPlaced} placed</span>` : ''}`, head('Last', 'Target', 'Stop'), sellRows + stopRows + foldPlaced('sell', T.sells.concat(T.stops).filter((r) => r.placed))) : '';
-    const noBuys = T.state === 'ready' && !T.buys.length ? `<div style="font-size:11.5px;color:#6b7280;margin:4px 0">No buys today.</div>` : '';
-    const alternatives = T.state !== 'stale' && T.showAlternatives
-      ? `<details data-apex-alternatives style="font-size:12px;line-height:1.45"><summary style="cursor:pointer;min-height:44px;padding:12px 0;box-sizing:border-box"><b>Alternatives · review only</b> · ${T.alternatives === null ? 'verified list unavailable' : T.alternatives.length || 'none cleared'}</summary>
-        ${T.alternatives === null ? 'This scan has no verified alternate list.' : T.alternatives.length ? 'These names passed the scan. Recheck risk, capacity and open orders before any substitution.' : 'No alternatives cleared the scan and current checks.'}
-        ${(T.alternatives || []).map(a => `<div style="padding:9px 10px 2px;overflow-wrap:anywhere"><b>#${esc(String(a.rank))} ${esc(a.sym)}</b> · limit $${n2(a.limit)} · target $${n2(a.target)} · stop $${n2(a.stop)}</div>${cueHtml(a,true)}`).join('')}</details>` : '';
-    const guide = T.buys.length && T.state !== 'stale' ? '<div style="font-size:11px;line-height:1.45">Counts include waiting ideas. A quote cannot confirm a fill. Deep means the limit is at least 10% below the quote or verified prior close while still waiting. Session 5 is a review, with no automatic order change. Check the actual order and expiry at the broker.</div>' : '';
-    return `<div id="apex-ticket" data-apex-ticket="${T.state}" style="scroll-margin-top:72px"><style>[data-apex-ticket-row]>summary::-webkit-details-marker{display:none}[data-apex-ticket-row][open]>summary{background:rgba(0,0,0,.03)}[data-apex-placed-fold]>summary::-webkit-details-marker{display:none}[data-apex-placed-fold][open]>summary{background:rgba(0,0,0,.03)}[data-apex-placed-fold][open]>summary [data-apex-placed-hint-closed],[data-apex-placed-fold]:not([open])>summary [data-apex-placed-hint-open]{display:none}</style><div class="ac-tier">🧾 Morning order ticket</div>${meta}${body}${noBuys}${buysBox}${sellsBox}${guide}${alternatives}<div style="font-size:10.5px;color:#9ca3af;margin:2px 0 8px">Display only — you place Apex orders yourself in Robinhood. Prices are research levels.</div></div>`;
+    const buyStatus = r => {
+      const v = r.review || {};
+      if (v.targetReached) return 'Review target';
+      if (v.atStop) return 'Review stop';
+      if (v.reviewDue) return 'Review due';
+      if (r.group === 'conditional') return 'Check trigger';
+      if (r.group === 'near') return 'Check buy';
+      if (['waiting','deep'].includes(r.group) && v.gapPct > 0)
+        return (r.group === 'deep' ? 'Deep pullback' : 'Wait') + ' · needs ' + gapText(v.gapPct) + ' drop';
+      return 'Check quote';
+    };
+    // A sell summary aggregates orders by symbol. Compare each reported leg
+    // independently. Never infer paired orders, full coverage, or a confirmed fill.
+    const check = r => {
+      if (r.side === 'buy') return r.placed?.state !== 'filled' && r.group === 'review';
+      const b = r.recorded || r.placed;
+      if (!b) return false;
+      const different = (a, z) => !(a > 0 && z > 0) || Math.abs(a - z) > 1e-6;
+      return r.side === 'sell' || b.market || different(b.stop, r.stop) || different(b.limit, r.tp1) ||
+        different(b.stopQty, r.qty) || different(b.limitQty, r.qty);
+    };
+    const brokerLine = r => {
+      if (r.side === 'buy') return r.placed ? 'Plan only · verify actual size and price' : '';
+      const b = r.recorded || r.placed;
+      if (!b) return '';
+      const legs = [];
+      if (b.stop > 0) legs.push('stop ' + price(b.stop) + ' (' + qty(b.stopQty) + ')');
+      if (b.limit > 0) legs.push('limit ' + price(b.limit) + ' (' + qty(b.limitQty) + ')');
+      if (b.market) legs.push('market sell');
+      return legs.length ? 'On file · ' + legs.join(' · ') : 'Verify order details';
+    };
+    const brief = r => {
+      if (r.side === 'buy') return r.placed ? (r.placed.state === 'filled' ? 'Filled' : 'Open') : buyStatus(r);
+      if (r.side === 'sell') return r.recorded || r.placed ? 'Check sell order' : 'Review sell';
+      if (!r.stop || !r.tp1) return 'Check levels';
+      if (check(r)) return 'Check mismatch';
+      if (r.placed) return 'On file';
+      return 'Verify exits';
+    };
+    const cue = r => {
+      const info = entrySummary(r);
+      return line(entryGroups[r.group] || entryGroups.unknown) + line(info.quote) + line(info.when);
+    };
+    const row = r => {
+      const buy = r.side === 'buy', broker = brokerLine(r), filled = buy && r.placed?.state === 'filled';
+      const mark = r.placed ? ' data-placed="1"' : '';
+      const kind = buy ? ` data-apex-entry="${esc(r.group || 'unknown')}"` : '';
+      const plan = buy ? 'Plan' : r.side === 'sell' ? 'Proposed' : 'Held';
+      const label = brief(r);
+      const note = buy && r.placed ? 'The broker record identifies the ticker and order status only. Verify fills, size, prices and exits.' :
+        broker ? 'Broker values summarize open sells by ticker. Check quantities and linked orders in Robinhood.' :
+        'Check open orders and fills in Robinhood.';
+      const when = buy ? T.buysStamp : T.sellsStamp;
+      const orderDate = etStamp(r.placed?.at || r.recorded?.at);
+      return `<details class="at-row" data-apex-ticket-row="${esc(r.sym)}" data-side="${r.side}"${mark}${kind}>
+        <summary><div class="at-head"><strong>${esc(r.sym)}</strong><span class="at-size">${plan} <b data-apex-ticket-qty>${qty(r.qty)}</b></span>
+          <span class="at-tag${check(r) || r.side === 'sell' ? ' at-warn' : ''}"${r.placed ? ' data-apex-ticket-placed' : ''}>${esc(label)}</span></div>
+          ${levels(r)}${broker ? `<div class="at-broker">${esc(broker)}</div>` : ''}
+        </summary>
+        <div class="at-more">${line(r.name)}${line(r.note)}${buy && !filled ? cue(r) : ''}${!buy && r.last ? line('Last ' + price(r.last)) : ''}
+          ${line(note)}${line(orderDate && 'Order dated ' + orderDate)}${line(when ? 'Orders read ' + when : 'Order snapshot time unavailable')}
+          <a href="https://robinhood.com/stocks/${encodeURIComponent(r.sym)}" target="_blank" rel="noopener">Check ${esc(r.sym)} in Robinhood ↗</a>
+        </div></details>`;
+    };
+    const fold = (side, rows) => {
+      if (!rows.length) return '';
+      const names = rows.map(r => r.sym + (side === 'buy' ? (r.placed.state === 'filled' ? ' filled' : ' open') : '')).join(' · ');
+      const review = rows.filter(check).map(r => r.sym);
+      return `<details class="at-fold" data-apex-placed-fold="${side}"><summary data-apex-placed-sum>
+        <b data-apex-ticket-placed-count>${rows.length} on file</b><span>${esc(names)}</span>
+        ${review.length ? `<span class="at-tag at-warn">Review ${esc(review.join(', '))}</span>` : ''}
+        </summary>${rows.map(row).join('')}</details>`;
+    };
+    const box = (side, title, rows) => {
+      if (!rows.length) return '';
+      const verify = stale && side === 'sell' ? `<span class="at-verify">Verify levels · ${esc(date)}</span>` : '';
+      return `<section class="at-box"><div class="at-title"><b>${title}</b>${verify}</div>
+        ${rows.filter(r => !r.placed).map(row).join('')}${fold(side,rows.filter(r => r.placed))}</section>`;
+    };
+    const alt = T.alternatives;
+    const alternatives = !stale && T.showAlternatives
+      ? `<details data-apex-alternatives><summary>Alternatives · review only · ${alt == null ? 'verified list unavailable' : alt.length}</summary>
+        ${alt == null ? 'This scan has no verified alternate list.' : alt.length ? 'Recheck risk, capacity and open orders.' : 'No alternatives cleared the scan and current checks.'}
+        ${(alt || []).map(a => `<div class="at-alt"><b>#${esc(String(a.rank))} ${esc(a.sym)}</b> · limit ${price(a.limit)} · stop ${price(a.stop)} · take-profit ${price(a.target)}${cue(a)}</div>`).join('')}</details>` : '';
+    const pause = status.state === 'stale' ? 'scan overdue' : ['invalid','future'].includes(status.state) ? 'check scan' : 'scan unavailable';
+    const notice = stale ? `<div class="at-pause at-warn" data-apex-pause>New buys paused · ${pause}</div>` :
+      T.state === 'none' ? '<div data-apex-ticket-empty>No orders today.</div>' : '';
+    const reason = stale ? `<div data-apex-ticket-empty>${esc(status.reason || 'Weekly research unavailable.')} Held exits still apply.</div>` : line(status.reason);
+    const scan = `<details class="at-scan" data-apex-scan-details><summary>Scan details</summary>
+      <div class="at-more">${reason}${line('Research ' + stamp + (T.researchVersion ? ' · ' + T.researchVersion : ''))}
+        ${line('Account snapshot · ' + (T.quotesAge || 'age unknown'))}
+        ${line(T.buysStamp && 'Buy records · ' + T.buysStamp)}${line(T.sellsStamp && 'Sell records · ' + T.sellsStamp)}
+        <div>≈ = estimate. Verify prices, orders and expiry in Robinhood. This screen cannot place orders.</div>
+        ${!stale && T.buys.length ? '<div>A deep pullback limit is at least 10% below the quote or verified prior close and still below the quote. Check unfilled ideas after five trading sessions.</div>' : ''}
+        ${alternatives}
+      </div></details>`;
+    // Intrinsic widths let even large prices move to another line as a unit.
+    const style = `<style>
+      #apex-ticket {scroll-margin-top:72px;line-height:1.4;font-size:13px;color:var(--text);overflow-wrap:anywhere;--at-edge:rgba(127,137,151,.24);--at-tint:rgba(127,137,151,.09)}
+      #apex-ticket .at-box {border:1px solid var(--at-edge);border-radius:13px;margin:8px 0;background:var(--card,transparent)}
+      #apex-ticket .at-title,#apex-ticket .at-head,#apex-ticket .at-fold>summary {display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap}
+      #apex-ticket .at-title {padding:8px 12px;background:var(--at-tint);border-radius:12px 12px 0 0}
+      #apex-ticket .at-verify {font-size:12px;font-weight:600}
+      #apex-ticket .at-row,#apex-ticket .at-fold {border-top:1px solid var(--at-edge)}
+      #apex-ticket summary {cursor:pointer;min-height:44px;box-sizing:border-box;padding:11px 12px}
+      #apex-ticket .at-row>summary,#apex-ticket .at-fold>summary {list-style:none;position:relative;padding-right:29px}
+      #apex-ticket .at-row>summary::-webkit-details-marker,#apex-ticket .at-fold>summary::-webkit-details-marker {display:none}
+      #apex-ticket .at-row>summary::after,#apex-ticket .at-fold>summary::after {content:'';position:absolute;top:18px;right:13px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.65}
+      #apex-ticket .at-row[open]>summary::after,#apex-ticket .at-fold[open]>summary::after {transform:rotate(225deg)}
+      #apex-ticket .at-head strong {font-size:16px;letter-spacing:.02em}
+      #apex-ticket .at-size {font-size:12px}
+      #apex-ticket .at-tag {margin-left:auto;padding:3px 8px;border-radius:7px;background:var(--at-tint);font-weight:650;font-size:12px}
+      #apex-ticket .at-warn {color:#784309;background:#fff0cc}
+      #apex-ticket .at-pause {padding:7px 11px;border-radius:8px;font-weight:650}
+      #apex-ticket .at-prices {display:flex;flex-wrap:wrap;gap:6px 12px;margin:7px -16px 0 0;font-variant-numeric:tabular-nums}
+      #apex-ticket .at-price {flex:1 0 max-content;max-width:100%;line-height:1.35}
+      #apex-ticket .at-price span {display:block;opacity:.8;font-size:12px}
+      #apex-ticket .at-price b {font-size:16px;font-weight:650}
+      #apex-ticket .at-broker {font-size:12px;margin:7px -16px 0 0;font-variant-numeric:tabular-nums}
+      #apex-ticket .at-more {padding:0 12px 10px;font-size:12px;line-height:1.55}
+      #apex-ticket .at-more>div+div {margin-top:4px}
+      #apex-ticket .at-more a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+      #apex-ticket .at-scan>summary {padding-left:2px;font-weight:600}
+      #apex-ticket .at-alt {margin:10px 0}
+    </style>`;
+    const buys = stale ? '' : box('buy','Buys',T.buys);
+    const exits = box('sell','Exit levels',T.sells.concat(T.stops));
+    return `<div id="apex-ticket" data-apex-ticket="${T.state}">${style}${notice}${exits}${buys}${scan}</div>`;
   }
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.

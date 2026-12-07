@@ -302,6 +302,9 @@ ok('v195 30% maintenance: 34% fires, 36% holds', () => {
 ok('v195 50% maintenance (ChatGPT case 1): 100/40/60 is under its call — the guard now fires', () => {
   const s = A.state(flat(100, 40, 0.50));
   assert.ok(s.cushion < 0, 'below maintenance');
+  const el = {innerHTML:'', querySelector:()=>null};
+  A.render(el,s,A.rules(s));
+  assert.match(el.innerHTML,/\$10 shortfall/); // Normal dollar format is masked by private mode.
   assert.equal(s.guardPct, 0.55); assert.ok(Math.abs(s.guardTarget - 0.60) < 1e-12);
   const r = risk(s); assert.equal(r.length, 1);
   assert.ok(lastCheck(r).eqPct >= 0.60 - 1e-9);
@@ -603,7 +606,7 @@ ok('v211 research levels: an owner-entered stop is never a level; the card alert
   for (const b of ['Jack\'s open stop', 'owner stop', 'his open Robinhood stop', 'my stop']) assert.equal(A.levelsFor({ levels: { X: { limit: 100, tp1: 130, stop: 95, stopBasis: b, atr: 4 } } }, 'X').stop, 92, b);
 
   assert.equal(A.exitLevelsFor(cfg, 'ZS').stop, null, 'entry ATR fallback is not a held stop');
-  cfg.exitLevels = {ZS: {...zs, stop:173.82, stopBasis:'verified research swing low'}};
+  cfg.exitLevels = {NET:net, PLTR:pltr, ZS: {...zs, stop:173.82, stopBasis:'verified research swing low'}};
   const book = (zsPx, netPx) => A.state({ positions: [
     { symbol: 'IREN', qty: 500, px: 20, avg: 44.84 }, { symbol: 'ZS', qty: 11, px: zsPx, avg: 198.66 },
     { symbol: 'NET', qty: 7, px: netPx, avg: 300.18 }, { symbol: 'PLTR', qty: 13, px: 170, avg: 165.14 } ], cash: -6600 });
@@ -645,6 +648,18 @@ ok('v211 research levels: an owner-entered stop is never a level; the card alert
   assert.ok(/research stop<\/span>/.test(el.innerHTML) && /target hit<\/span>/.test(el.innerHTML), 'both tags render');
 });
 
+ok('an entry stop never triggers a held exit when separate held research is missing', () => {
+  const cfg = {...A.DEFAULT_CFG, researchReady:false, exitLevels:{}, levels:{TEST:{limit:100,stop:90,tp1:125}},targets:{}};
+  const st = A.state({positions:[{symbol:'TEST',qty:5,px:85,avg:90}],cash:4575});
+  const out = A.rules(st,{cfg});
+  assert.equal(A.exitLevelsFor(cfg,'TEST'),null);
+  assert.equal(A.levelsFor(cfg,'TEST').stop,90);
+  assert.ok(!out.some(r=>r.kind==='sl'||r.kind==='tp'));
+  assert.doesNotMatch(A.portfolioPrompt(st,out,cfg,null),/TEST stop \$90/);
+  cfg.exitLevels.TEST={stop:87,tp1:110};
+  assert.ok(A.rules(st,{cfg}).some(r=>r.kind==='sl' && r.ticket.sym==='TEST'));
+});
+
 /* v212 — Jack, Nov 11 2026: "somewhere here it's gotta tell me what trades it's recommended that I click to confirm".
    The live Nov 11 book: SNPS dropped by the research, NET/PLTR/ZS at weight, IREN owner-managed, 1.71x. */
 ok('v212 the Confirm button lists the trades it is about to send — same set it counts', () => {
@@ -681,12 +696,12 @@ ok('v212 the Confirm button lists the trades it is about to send — same set it
   assert.equal(A.bookLines(st, [], Object.assign({}, cfg, { targets: { IREN: 20, PLTR: 20 } })).filter((l) => l.side === 'sell').map((l) => l.text).join(), '', 'omitting targets never sells holdings');
   A.render(el, st2, out2, cfg2, null);
   assert.equal((el.innerHTML.match(/data-apex-trade="/g) || []).length, l2.length);
-  assert.match(el.innerHTML, new RegExp('· ' + l2.length + ' orders<'));
+  assert.match(el.innerHTML, new RegExp('· ' + l2.length + ' proposals<'));
   assert.ok(!/undefined|NaN/.test(el.innerHTML));
   // nothing to do ⇒ no list and no button
   const st3 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 });
   A.render(el, st3, A.rules(st3, { cfg: { targets: { IREN: 20 } } }), { targets: { IREN: 20 } }, null);
-  assert.ok(!/Recommended trades|Confirm this week/.test(el.innerHTML));
+  assert.ok(!/Recommended trades|data-apex-confirm/.test(el.innerHTML));
 });
 
 /* v214 — Jack, Nov 11 2026 05:02 ET: the card said "Sell 4 SNPS · limit $457.62 · Day" from a 12-hour-old close while
@@ -700,7 +715,7 @@ ok('v214 a stale snapshot never names an order price: the list shows estimates a
   const run = (age) => { const cfg = Object.assign({}, A.DEFAULT_CFG, base, age === undefined ? {} : { snapAgeMin: age }); const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} }); const el = { innerHTML: '', querySelector: () => null }; A.render(el, st, out, cfg, null); return { lines: A.bookLines(st, out, cfg), html: el.innerHTML, prompt: A.portfolioPrompt(st, out, cfg, null) }; };
   const stale = run(12 * 60 + 21);   // the live case: Nov 10 4:41 PM snapshot read at 5:02 AM
   assert.deepEqual(stale.lines.map((l) => [l.text, l.px, l.est]), [['Sell 4 SNPS', '≈ $457.62', true]]);
-  assert.ok(!/limit \$457\.62|· Day/.test(stale.html.slice(stale.html.indexOf('data-apex-trades'), stale.html.indexOf('Confirm this week'))), 'no "limit … Day" on a stale line');
+  assert.ok(!/limit \$457\.62|· Day/.test(stale.html.slice(stale.html.indexOf('data-apex-trades'), stale.html.indexOf('data-apex-confirm'))), 'no "limit … Day" on a stale line');
   assert.match(stale.html, /data-apex-price-note[^>]*>Not order prices yet — quotes are 12h old\. The app re-prices at its next refresh \(weekdays, hourly 8:41 AM–4:41 PM ET\)\. For the exact price now, tap Confirm\./);
   assert.match(stale.prompt, /• SELL 4 SNPS — ≈ \$457\.62/);
   assert.doesNotMatch(stale.prompt, /proposed limit/);
@@ -876,7 +891,7 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
     targets: { IREN: 20, NET: 20, PLTR: 20, ZS: 20 },
     levels: { NET: { trigger: 294.9, limit: 294.9, tp1: 370.35, stop: 250.92, stopBasis: '2xATR', atr: 21.99, name: 'Cloudflare' },
       PLTR: { limit: 168.43, tp1: 212.94, stop: 152.6, stopBasis: 'swing low' } },
-    exitLevels: { ZS: { stop: 173.86, tp1: 267.87, stopBasis: '2xATR', name: 'Zscaler' }, IREN: { stop: 10, tp1: 40 } } });
+    exitLevels: { PLTR: {stop:152.6,tp1:212.94}, ZS: { stop: 173.86, tp1: 267.87, stopBasis: '2xATR', name: 'Zscaler' }, IREN: { stop: 10, tp1: 40 } } });
   const st = A.state({ positions: [
     { symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 215, avg: 165.14 },
     { symbol: 'ZS', qty: 5, px: 194.92, avg: 198.66 } ], cash: -3000 });
@@ -906,11 +921,11 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   const sc = Object.assign({}, cfg, { researchReady: false }), sOut = A.rules(st, { cfg: sc, smaMap: {}, earningsMap: {} }), S = A.ticket(st, sOut, sc);
   assert.equal(S.state, 'stale');
   const sh = A.ticketHtml(S, (s) => String(s));
-  assert.ok(/New buys wait for a verified update/.test(sh) && /Mon, Nov 16, 2026, 7:13 AM ET/.test(sh) && !/data-side="buy"/.test(sh));
+  assert.ok(/New buys paused/.test(sh) && /Mon, Nov 16, 2026, 7:13 AM ET/.test(sh) && !/data-side="buy"/.test(sh));
   // nothing held, nothing to do
   const st0 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 }), c0 = { targets: { IREN: 20 }, researchAsOf: null };
   const Z = A.ticket(st0, A.rules(st0, { cfg: c0 }), c0);
-  assert.equal(Z.state, 'none'); assert.ok(/No orders today\. Research unknown/.test(A.ticketHtml(Z, (s) => String(s))));
+  assert.equal(Z.state, 'none'); assert.ok(/No orders today\.[\s\S]*Research unknown/.test(A.ticketHtml(Z, (s) => String(s))));
   // stale quotes: rows marked as estimates
   const q = A.ticket(st, out, Object.assign({}, cfg, { snapAgeMin: 600 }));
   assert.ok(q.buys.every((b) => b.est) && /≈ = estimate/.test(A.ticketHtml(q, (s) => String(s))));
@@ -948,8 +963,11 @@ ok('v260 morning ticket: a row with a resting order shows as placed and leaves t
   assert.ok(cr && !cr.placed, 'a take-profit alone is not a sell stop');
   assert.equal(T.toPlace, before.toPlace - 1); assert.equal(T.placed, 1);
   const h = A.ticketHtml(T, (s) => String(s));
-  assert.ok(new RegExp('Sells &amp; sell stops <span[^>]*>\\(' + T.toPlace + '\\) <span data-apex-ticket-placed-count[^>]*>· 1 placed').test(h), 'header counts only what is left to place');
-  assert.ok(/data-apex-ticket-row="ZS" data-side="stop" data-placed="1"/.test(h) && /✓ Placed/.test(h) && /Order already in Robinhood<\/b> · 8 sh · sell limit 267\.00 · stop 180\.00/.test(h));
+  assert.match(h,/Exit levels[\s\S]*1 on file/);
+  assert.match(h,/data-apex-ticket-row="ZS" data-side="stop" data-placed="1"/);
+  assert.match(h,/On file · stop \$180.00 \(8 sh\) · limit \$267.00 \(8 sh\)/);
+  assert.match(h,/Review ZS/);
+  assert.match(h,/On file · limit \$286.99 \(1 sh\)/, 'unmatched sell limits stay visible');
   assert.ok(!/data-apex-ticket-row="NET"[^>]*data-placed/.test(h), 'NET row stays a to-do');
   assert.ok(h.indexOf('data-apex-ticket-row="NET"') < h.indexOf('data-apex-ticket-row="ZS"'), 'placed rows sit below the to-dos');
   assert.ok(!/undefined|NaN/.test(h));
@@ -1001,13 +1019,13 @@ ok('v267 morning ticket: a buy placed since the research date is marked and fold
   assert.ok(!A.ticket(st, out, Object.assign({}, pb('2026-11-24T14:00:00.000Z'), { researchAsOf: null })).buys.find((r) => r.sym === sym).placed, 'unknown research time ⇒ to-do');
   const h = A.ticketHtml(T, (s) => String(s));
   const f = h.indexOf('data-apex-placed-fold="buy"'); assert.ok(f > 0, 'buy fold present');
-  assert.ok(new RegExp('Buys <span[^>]*>\\(' + (base.buys.length - 1) + '\\) <span data-apex-ticket-placed-count[^>]*>· 1 placed').test(h), 'header counts what is left');
-  assert.ok(h.indexOf('data-apex-ticket-row="' + sym + '"') > f && /✓ 1 placed<\/span>/.test(h) && /Buy order already open in Robinhood/.test(h) && /Research levels: entry/.test(h));
+  assert.match(h,/Buys[\s\S]*1 on file/);
+  assert.ok(h.indexOf('data-apex-ticket-row="' + sym + '"') > f && />Open<\/span>/.test(h) && /Plan only · verify actual size and price/.test(h));
   assert.ok(!/undefined|NaN/.test(h));
   // every buy placed: the header and one summary row, no buy to-do rows
   const all = Object.assign({}, cfg, { placedBuys: { asOf: null, bySym: Object.fromEntries(base.buys.map((r) => [r.sym, { at: '2026-11-24T14:00:00.000Z', state: 'filled' }])) } });
-  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('Buys <span'), ha.indexOf('🔴 Sells'));
-  assert.ok(/Buys <span[^>]*>\(0\) <span data-apex-ticket-placed-count[^>]*>· \d+ placed/.test(ha) && (buysPart.match(/data-apex-placed-fold="buy"/g) || []).length === 1);
+  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('<b>Buys</b>'), ha.indexOf('data-apex-scan-details'));
+  assert.ok(/\d+ on file/.test(buysPart) && (buysPart.match(/data-apex-placed-fold="buy"/g) || []).length === 1);
   assert.equal((buysPart.match(/data-apex-ticket-row="[^"]+"(?![^>]*data-placed)/g) || []).length, 0, 'no to-do buy row left');
   // the rules and Confirm lines never read the orders
   assert.deepEqual(A.bookLines(st, out, all), A.bookLines(st, out, cfg));

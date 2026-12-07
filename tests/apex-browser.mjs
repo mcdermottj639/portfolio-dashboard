@@ -29,13 +29,15 @@ try {
     renderApexCard(window.__SNAP);
     const el = document.querySelector('#apex-content');
     const href = el.querySelector('a[href^="https://claude.ai/new?q="]')?.href;
-    return { text: el.innerText, trades: [...el.querySelectorAll('[data-apex-trade]')].map(e => ({ sym: e.dataset.apexTrade, text: e.innerText })), prompt: href ? new URL(href).searchParams.get('q') : '' };
+    return { text: el.textContent, visible: el.innerText, trades: [...el.querySelectorAll('[data-apex-trade]')].map(e => ({ sym: e.dataset.apexTrade, text: e.textContent })), prompt: href ? new URL(href).searchParams.get('q') : '' };
   }, mode);
   let r = await render('normal');
   assert.deepEqual(r.trades.map(t => t.sym), ['Y']);
   assert.match(r.trades[0].text, /limit entry/);
   assert.match(r.prompt, /REVIEW X/); assert.doesNotMatch(r.prompt, /^• SELL/m);
-  assert.match(r.text, /· 1 order/);
+  assert.match(r.text, /1 proposal/);
+  assert.match(r.visible,/Review with Claude/);
+  assert.doesNotMatch(r.visible,/Leverage loop|Recommended trades|Rules firing now/);
   for (const mode of ['missing', 'stale', 'invalid', 'owner', 'earnings']) {
     r = await render(mode); assert.equal(r.trades.length, 0, mode);
     assert.match(r.text, /Review · no order/, mode);
@@ -65,6 +67,7 @@ try {
   assert.match(await page.locator('[data-apex-alternatives]').textContent(),/ALT/);
   assert.equal(await page.locator('[data-apex-ticket-row="ALT"]').count(),0);
   assert.doesNotMatch(decodeURIComponent(await page.locator('#apex-content a[href^="https:\/\/claude.ai/new?q="]').first().getAttribute('href')),/\bALT\b/);
+  await page.locator('[data-apex-scan-details]').evaluate(e=>{e.open=true;});
   await page.locator('[data-apex-alternatives]').evaluate(e=>{e.open=true;});
   for(const [width,height] of [[320,640],[390,844],[466,677],[678,453],[951,669],[960,676]]){
     await page.setViewportSize({width,height});
@@ -93,6 +96,11 @@ try {
   r=await render('stale');
   await page.locator('[data-apex-receipt]').waitFor({state:'attached'});
   assert.match(await page.locator('[data-apex-receipt]').textContent(),/DEMO.*review|review.*DEMO/);
+  assert.match(await page.locator('#apex-ticket').innerText(),/New buys paused/);
+  assert.equal(await page.locator('[data-apex-receipt]').isVisible(),false,'old scan stays tucked away');
+  assert.equal(await page.locator('[data-side="stop"][data-apex-ticket-row="X"]').isVisible(),true);
+  await page.locator('[data-apex-scan-details] > summary').click();
+  assert.equal(await page.locator('[data-apex-receipt]').isVisible(),true);
   assert.doesNotMatch(r.prompt,/DEMO/);
   assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
   await render('normal');
@@ -104,7 +112,7 @@ try {
   const url = /\/data\/apex-targets\.json(?:\?.*)?$/;
   await page.route(url, route => route.fulfill({status:503,body:'unavailable'}));
   await page.evaluate(() => loadApexTargets());
-  assert.match(await page.locator('#apex-ticket').innerText(), /refresh failed/);
+  assert.match(await page.locator('#apex-ticket').textContent(), /refresh failed/);
   assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
   assert.equal(await page.locator('#apex-ticket [data-side="stop"][data-apex-ticket-row="X"]').count(),1);
   for (const [width,height] of [[320,640],[390,844],[466,677],[678,453],[951,669],[960,676]]) {
@@ -169,19 +177,19 @@ try {
       assert.equal(await sells().count(), 2, `${w}: some placed, two rows still need him`); assert.equal(await fold.count(), 1);
       assert.equal(await fold.evaluate(e => e.open), false, `${w}: fold starts closed`);
       assert.equal(await page.locator('#apex-ticket [data-placed]:visible').count(), 0, `${w}: placed rows hidden while closed`);
-      assert.match(await fold.locator(':scope > summary').innerText(), /✓ 1 placed\s*· tap to see/);
+      assert.match(await fold.locator(':scope > summary').innerText(), /1 on file/i);
       assert.ok((await fold.locator(':scope > summary').boundingBox()).height >= 44, `${w}: 44px touch target`);
       // all placed: header + just the summary row, no to-do rows
       await renderFold(['AA', 'BB', 'CC']);
       assert.equal(await sells().count(), 0, `${w}: all placed, no to-do rows`); assert.equal(await fold.count(), 1);
-      assert.match(await page.locator('#apex-ticket').innerText(), /Sells & sell stops\s*\(0\)\s*· 3 placed/);
-      assert.match(await fold.locator(':scope > summary').innerText(), /✓ 3 placed/);
+      assert.match(await page.locator('#apex-ticket').innerText(), /3 on file/i);
+      assert.match(await fold.locator(':scope > summary').innerText(), /3 on file/i);
       await noOverflow(`${w}: all placed, closed, fits`);
       // expand in place, then collapse again
       await fold.locator(':scope > summary').click();
       assert.equal(await fold.evaluate(e => e.open), true, `${w}: tap opens`);
       assert.equal(await page.locator('#apex-ticket [data-placed]:visible').count(), 3, `${w}: all three placed rows shown when open`);
-      assert.match(await fold.locator(':scope > summary').innerText(), /tap to hide/);
+      assert.match(await fold.locator(':scope > summary').innerText(), /3 on file/i);
       await noOverflow(`${w}: all placed, open, fits`);
       await fold.locator(':scope > summary').click();
       assert.equal(await fold.evaluate(e => e.open), false, `${w}: tap closes`);
@@ -209,8 +217,8 @@ try {
       assert.equal(await bfold.count(), 0, `${w}: buy order before research time does not count`);
       await renderBuy(60000);
       assert.equal(await bfold.count(), 1, `${w}: buy placed, folded`); assert.equal(await page.locator('#apex-ticket [data-side="buy"]:not([data-placed])').count(), 0);
-      assert.match(await page.locator('#apex-ticket').innerText(), /Buys\s*\(0\)\s*· 1 placed/);
-      assert.match(await bfold.locator(':scope > summary').innerText(), /✓ 1 placed\s*· tap to see/);
+      assert.match(await page.locator('#apex-ticket').innerText(), /1 on file/i);
+      assert.match(await bfold.locator(':scope > summary').innerText(), /1 on file/i);
       assert.equal(await page.evaluate(() => { const t = document.querySelector('#apex-ticket'); return t.scrollWidth <= t.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }), true, `${w}: fits`);
       if (w === 390 && process.env.PD_SHOT) { await page.locator('#apex-ticket').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.PD_SHOT }); }
       await bfold.locator(':scope > summary').click();

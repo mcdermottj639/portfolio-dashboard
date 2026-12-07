@@ -106,7 +106,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     back.addEventListener('click',()=>{ save('pf_classic','0'); location.reload(); }); document.body.append(back); return;
   }
   const top = document.createElement('header'); top.className='ex-top'; top.id='ex-top';
-  top.innerHTML='<div><h1 class="ex-today-title">Today</h1><div class="ex-brand">Portfolio <span>/</span></div><div class="ex-caption" id="ex-context">Your accounts, research, and activity</div></div><div id="ws-stamps" class="ws-stamps" aria-label="Data freshness" hidden></div><div class="ex-tools"><span id="ex-all-accounts" class="ex-badge" hidden>Both accounts</span><label id="ex-account-label">Account <select id="ex-account" aria-label="Account"><option value="main">Self-directed</option><option value="agentic">Agentic</option></select></label><button type="button" id="ex-find">Find a feature</button><button type="button" id="ex-classic" title="Return to the classic tab layout">Classic view</button></div>';
+  top.innerHTML='<div><h1 class="ex-today-title">Today</h1><div class="ex-brand">Portfolio <span>/</span></div><div class="ex-caption" id="ex-context" data-priv="on">Your accounts, research, and activity</div></div><div id="ws-stamps" class="ws-stamps" aria-label="Data freshness" hidden></div><div class="ex-tools"><span id="ex-all-accounts" class="ex-badge" hidden>Both accounts</span><label id="ex-account-label">Account <select id="ex-account" aria-label="Account"><option value="main">Self-directed</option><option value="agentic">Agentic</option></select></label><button type="button" id="ex-find">Find a feature</button><button type="button" id="ex-classic" title="Return to the classic tab layout">Classic view</button></div>';
   const main = document.createElement('nav'); main.className='ex-main'; main.setAttribute('aria-label','Main navigation');
   main.innerHTML='<div class="ex-wordmark">PORTFOLIO</div>'+Object.keys(defaults).map(a=>'<button type="button" data-ex-area="'+a+'" aria-current="false">'+icon(a)+'<span>'+(a[0].toUpperCase()+a.slice(1))+'</span></button>').join('');
   const sub = document.createElement('nav'); sub.id='ex-subnav'; sub.className='ex-subnav'; sub.setAttribute('aria-label','Section navigation');
@@ -493,6 +493,34 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       if(hero){ if(hero.nextElementSibling!==el)hero.after(el); } else if(root.firstElementChild!==el)root.prepend(el);
     });
   }
+  // The ticket can be opened directly, below the account tabs. Use the same
+  // recorded, flow-adjusted series as the account card. Never substitute a
+  // modeled holdings return, a paper result or the other account's history.
+  const ticketDates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  function ticketAccount(on) {
+    const ticket=$('picks-app')?.querySelector('#apex-ticket');
+    if(!ticket)return;
+    let nav=ticket.querySelector('.ws-ticket-account');
+    if(!on){nav?.remove();return;}
+    if(!nav){
+      nav=document.createElement('nav');
+      nav.className='ws-block ws-ticket-account';
+      nav.setAttribute('aria-label','Apex account');
+      nav.innerHTML='<span class="ws-ticket-return"></span>'+jump('performance','Performance','main')+jump('holdings','Positions','main');
+      const title=ticket.querySelector(':scope>.ac-tier');
+      if(title)title.after(nav);else ticket.prepend(nav);
+    }
+    const line=nav.querySelector('.ws-ticket-return');
+    let text='Apex account return unavailable';
+    try {
+      const st=window.acctPerfStats?.(window.__DATA?.main);
+      if(Number.isFinite(st?.ret)&&st.mult.every(Number.isFinite)){
+        const first=String(st.since).slice(0,10),last=String(st.EH[st.EH.length-1].t).slice(0,10);
+        text='Apex return '+fP(st.ret)+'\n'+ticketDates.formatRange(new Date(first),new Date(last))+' · Deposit-adjusted';
+      }
+    } catch (_) { /* Incomplete history must not interrupt the ticket. */ }
+    if(line.textContent!==text)line.textContent=text;
+  }
   let blocksBusy = false;
   function wsBlocks() {
     if(blocksBusy)return; blocksBusy=true;
@@ -500,6 +528,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       const ws=wsOn(), acct=account();
       document.querySelectorAll('#app>.ws-block,#agentic-app>.ws-block').forEach(n=>{ if(!ws||n.parentElement.id!==(acct==='agentic'?'agentic-app':'app'))n.remove(); });
       researchEntry(ws,acct);
+      ticketAccount(ws&&acct==='main'&&routeKey==='plan');
       if(!ws)return;
       const root=$(acct==='agentic'?'agentic-app':'app'), hdr=root?.querySelector(':scope>.header'); if(!root||!hdr)return;
       const tab=wsTab(routeKey);
