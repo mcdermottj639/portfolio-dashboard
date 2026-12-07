@@ -4,6 +4,11 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v284 — Apex entry reviews and paper comparisons
+- Show dated limit gaps and a five-session review. Check broker duration separately. Keep the partial December 7 receipt outside trading.
+- Validate optional same-scan alternatives for review. Compare frozen original, capped and replacement decisions privately with costs and cash included.
+- See producer/APEX-DECISIONS.md for upstream fields and calendar maintenance. No changes to live eligibility, sizing, leverage or the locked study.
+
 ## v283 — Weekly Apex publication and comparison recovery
 - Check Monday research separately from account refresh. Recheck open tabs, pause stale new entries and retain held exit review.
 - Compare main, served targets and paper capture in the freshness watchdog. Protect frozen controls during paper publication.

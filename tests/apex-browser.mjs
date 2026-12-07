@@ -48,6 +48,34 @@ try {
     assert.equal(tk.state, 'ready'); assert.ok(tk.first, 'ticket leads the Apex card');
     const y = tk.rows.find(x => x.sym === 'Y' && x.side === 'buy'); assert.ok(y, 'Y buy row'); assert.match(y.text, /100\.00/); assert.match(y.text, /120\.00/); assert.match(y.text, /90\.00/);
     assert.ok(tk.rows.some(x => x.sym === 'X' && x.side === 'stop'), 'held X shows its research stop'); assert.ok(!tk.rows.some(x => x.sym === 'IREN'), 'no IREN row'); }
+  // A vetted backup stays outside the order book. Aging a quote must update
+  // an already open tab even when account and research bytes have not changed.
+  await render('normal');
+  await page.evaluate(()=>{
+    const t=window.__APEX_TGT;
+    t.rulesVersion='test';
+    t.alternatives={schema:1,asOf:t.asOf,rulesVersion:'test',complete:true,rows:[
+      {sym:'ALT',rank:3,limit:100,stop:90,target:120,maxPx:101,orderType:'limit',passed:[...ApexAlternatives.gates]}
+    ]};
+    t.themeMap.ALT='health';
+    window.__DATA.quotes.Y={last_trade_price:'115',last_trade_at:window.__DATA.generatedAt,_fetchedAt:window.__DATA.generatedAt};
+    renderApexCard(window.__SNAP);
+  });
+  assert.match(await page.locator('#apex-ticket').textContent(),/Deep pullback/);
+  assert.match(await page.locator('[data-apex-alternatives]').textContent(),/ALT/);
+  assert.equal(await page.locator('[data-apex-ticket-row="ALT"]').count(),0);
+  assert.doesNotMatch(decodeURIComponent(await page.locator('#apex-content a[href^="https:\/\/claude.ai/new?q="]').first().getAttribute('href')),/\bALT\b/);
+  await page.locator('[data-apex-alternatives]').evaluate(e=>{e.open=true;});
+  for(const [width,height] of [[320,640],[390,844],[466,677],[678,453],[951,669],[960,676]]){
+    await page.setViewportSize({width,height});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'entry review fits '+width);
+  }
+  await page.evaluate(()=>{
+    window.__DATA.quotes.Y.last_trade_at='2020-01-01T00:00Z';
+    recheckApexWeek();
+    delete window.__DATA.quotes.Y;
+  });
+  assert.match(await page.locator('#apex-ticket').textContent(),/Fresh quote needed|Quote missing or stale/);
   r = await render('stale');
   assert.equal(await page.evaluate(() => document.querySelector('#apex-ticket').dataset.apexTicket), 'stale');
   assert.match(r.text, /Stale weekly research/);
