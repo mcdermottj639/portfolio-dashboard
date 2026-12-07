@@ -6,7 +6,8 @@
    DISPLAY ONLY. Every figure is one the app already computes for the same account:
      window.__pfPosRows(acct)       the All Positions rows (weight, value, return, today)
      window.__PF_APEX_REVIEW        the Apex review (state: leverage band, margin cushion; Apex.themeShare for the tech cap)
-     window.acctPerfStats           the deposit-adjusted, time-weighted account return the Performance cards use
+     window.apexHeadline            the same stock P&L and scope as the Apex ticket and Performance card
+     window.acctPerfStats           the deposit-adjusted Agentic account return
      window.agenticBook             invested / idle cash for ••••3900
      window.__PF_AG_TARGET          the agentic target rows (drift) the plan already shows
      PFExperienceModel.ticketStatus the unified ticket wording (v240)
@@ -92,6 +93,14 @@
     return '<svg class="bk-spark'+(up?' bk-up':' bk-dn')+'" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="'+base+'" y2="'+base+'" class="bk-base"/><polyline points="'+pts+'" vector-effect="non-scaling-stroke"/></svg>';
   }
   function perfSec(acct){
+    if(acct==='main'){
+      var metric=null, hidden=root.classList.contains('pf-private');
+      if(!hidden)try{metric=G.apexHeadline&&G.apexHeadline();}catch(_){}
+      var headline=hidden?'Stock P&L hidden':metric&&metric.headline||'Stock P&L unavailable';
+      var caption=hidden?'Open Performance':metric&&metric.caption||'';
+      return sec('Performance','','<button type="button" class="bk-perf bk-apex-perf" title="Open Apex Performance" data-ex-route="performance" data-ex-account="main">'+
+        '<span class="bk-perf-n"><b>'+esc(headline)+'</b><span>'+esc(caption)+'</span></span><i aria-hidden="true">›</i></button>');
+    }
     var st=perf(acct);
     if(!st)return sec('Performance','','<p class="bk-empty">Needs two recorded days of account equity.</p>');
     var alpha=num(st.spy)!==null?st.ret-st.spy:null;

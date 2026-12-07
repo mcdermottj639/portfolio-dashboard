@@ -4,6 +4,12 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v287 — Separate stock results from account history
+- The first live review ran Nov 5, 2026. Show gross P&L on recorded purchases starting Nov 6 outside the owner-managed core. Manual buys may count. Show coverage and realized/open results.
+- Use the preceding Nov 4 equity reading for the broader account estimate. Label shorter periods. Keep older history and its biggest changes available for review.
+- Preserve available main equity observations from the baseline forward. Existing transfer inference and historic observations are unchanged.
+- Estimates depend on account data available on the device. No changes to signals, order handling, Agentic calculations or research publication.
+
 ## v286 — Private reference when the weekly scan is late
 - Import dated research prices in Actions. Show only matching positions, labeled unverified. Hide on fresh research, weekly rollover and in private mode.
 - The device stores an encrypted copy when available. No upload, orders, alerts, sizing, grading or publication changes.

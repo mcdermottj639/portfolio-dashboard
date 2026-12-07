@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=286"></script>
-<script src="ui/experience-model.js?v=286"></script>
+<script src="ui/theme.js?v=287"></script>
+<script src="ui/experience-model.js?v=287"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -247,6 +247,14 @@ html { overflow-x: clip; }
 [data-apex-reference] [role=status]:not(:empty) {padding-bottom:8px;font-weight:600}
 
 /* Performance */
+.apex-result { flex-basis:100%; min-width:0; font-size:14px; line-height:1.45; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.apex-result summary { cursor:pointer; min-height:44px; padding:11px 0 6px; font-weight:600 }
+.apex-result table { width:100%; white-space:normal; font-size:inherit; border-collapse:collapse }
+.apex-result :is(th,td) { padding:7px 3px; text-align:right; white-space:normal; border-bottom:1px solid var(--surface-2) }
+.apex-result :is(th,td):first-child { text-align:left }
+.apex-split { display:flex; flex-wrap:wrap; align-items:center; gap:5px 18px; margin-top:7px }
+.apex-hidden-label,.pf-private .apex-figures { display:none!important }
+.pf-private .apex-hidden-label { display:block!important }
 .pf-private .apex-return-line { visibility:hidden!important }
 .perf-head { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
 .perf-metric { }
@@ -777,14 +785,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=286">
-<link rel="stylesheet" href="ui/journey.css?v=286">
-<link rel="stylesheet" href="ui/apex-paper.css?v=286">
-<link rel="stylesheet" href="ui/ticker.css?v=286">
-<link rel="stylesheet" href="ui/today.css?v=286">
-<link rel="stylesheet" href="ui/book.css?v=286">
-<link rel="stylesheet" href="ui/duo.css?v=286">
-<link rel="stylesheet" href="ui/living.css?v=286">
+<link rel="stylesheet" href="ui/experience.css?v=287">
+<link rel="stylesheet" href="ui/journey.css?v=287">
+<link rel="stylesheet" href="ui/apex-paper.css?v=287">
+<link rel="stylesheet" href="ui/ticker.css?v=287">
+<link rel="stylesheet" href="ui/today.css?v=287">
+<link rel="stylesheet" href="ui/book.css?v=287">
+<link rel="stylesheet" href="ui/duo.css?v=287">
+<link rel="stylesheet" href="ui/living.css?v=287">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -852,15 +860,17 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=286"></script>
-<script src="ui/apex.js?v=286"></script>
-<script src="ui/apex-entry.js?v=286"></script>
-<script src="ui/apex-alternatives.js?v=286"></script>
-<script src="ui/apex-review.js?v=286"></script>
-<script src="ui/apex-reference.js?v=286"></script>
-<script src="ui/apex-reference-view.js?v=286"></script>
-<script src="ui/business.js?v=286"></script>
-<script src="ui/apex-paper.js?v=286"></script>
+<script src="ui/sd-rules.js?v=287"></script>
+<script src="ui/apex.js?v=287"></script>
+<script src="ui/apex-entry.js?v=287"></script>
+<script src="ui/apex-alternatives.js?v=287"></script>
+<script src="ui/apex-review.js?v=287"></script>
+<script src="ui/apex-reference.js?v=287"></script>
+<script src="ui/apex-reference-view.js?v=287"></script>
+<script src="ui/apex-stock-results.js?v=287"></script>
+<script src="ui/apex-performance.js?v=287"></script>
+<script src="ui/business.js?v=287"></script>
+<script src="ui/apex-paper.js?v=287"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -981,7 +991,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v286'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v287'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -1753,7 +1763,7 @@ function renderSnapshot(stats, betaInfo, opts){
      points the modelled figure still shows, explicitly labelled as modelled. */
   const ytdSrc = O.cashTile ? ((window.__DATA&&window.__DATA.agentic)||null) : ((window.__DATA&&window.__DATA.main)||null);
   const Y = (typeof acctYTDStats==='function') ? acctYTDStats(ytdSrc) : null;
-  const ytdLbl = Y ? 'YTD Return' : (O.cashTile ? 'YTD Return' : 'YTD (holdings)');
+  const ytdLbl = Y ? (O.cashTile?'YTD Return':'Account YTD est.') : (O.cashTile ? 'YTD Return' : 'YTD (holdings)');
   let ytdHtml;
   if(Y){
     const sinceLbl=Y.partial?(()=>{ try{ return new Date(String(Y.since).slice(0,10)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }catch(e){ return String(Y.since).slice(0,10); } })():'';
@@ -1871,33 +1881,85 @@ function acctYTDStats(AG){
 window.acctYTDStats=acctYTDStats;
 window.agenticYTDStats=acctYTDStats;     // legacy name, same function
 
-// Main account only. Use its recorded, flow-adjusted series for both the
-// headline and the small chart. The holdings comparison below is modeled.
-function apexRecordedMetric(spy){
-  const st=acctPerfStats(window.__DATA?.main,null);
-  if(!st||!Number.isFinite(st.ret)||!st.mult.every(Number.isFinite))
-    return '<div class="perf-metric" data-apex-recorded-return>Apex return unavailable</div>';
-  const key=t=>String(t).slice(0,10);
-  const dates=st.EH.map(e=>key(e.t));
-  const start=dates[0],end=dates[dates.length-1];
-  const label=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date unavailable';
-  const close=d=>(spy||[]).find(b=>key(b.t)===d)?.c;
-  const a=close(start),b=close(end),compare=start!==end&&a>0&&b>0?fmtP((b/a-1)*100):null;
-  const lo=Math.min(1,...st.mult),hi=Math.max(1,...st.mult);
+// One calculation for the ticket, Book and Performance. It identifies purchases,
+// not who recommended them. A stock dollar gain is not an account return.
+function apexDollars(n){return (n>0?'+':'')+fmtD(n);}
+function apexText(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+function apexDay(t){
+  const d=window.ApexPerformance.day(t);
+  return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date unavailable';
+}
+function apexStockResult(){
+  const d=window.__DATA||{};
+  return window.ApexStockResults?.calculate(d.main,d.quotes,d.generatedAt)||{status:'unavailable'};
+}
+function apexHeadline(result=apexStockResult()){
+  const ok=result.status!=='unavailable'&&Number.isFinite(result.total);
+  return {headline:ok?'Stock P&L '+apexDollars(result.total)+(result.omittedOpen?' · Incomplete':''):'Stock P&L unavailable',
+    caption:ok?'Since Nov 6, 2026 · Excludes IREN · '+(result.status==='partial'?'Partial estimate':'Estimate'):'See Performance for coverage'};
+}
+window.apexHeadline=apexHeadline;
+function apexStockCard(){
+  const r=apexStockResult(),label=apexHeadline(r);
+  const ok=r.status!=='unavailable'&&Number.isFinite(r.total);
+  const rows=ok?r.rows.slice().sort((a,b)=>(b.closed+b.open)-(a.closed+a.open)):[];
+  const stamp=window.__DATA?.generatedAt;
+  const date=Number.isFinite(Date.parse(stamp))?new Date(stamp).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}):'unknown';
+  return `<section class="perf-metric apex-result" data-apex-recorded-return data-priv="on">
+    <div class="apex-hidden-label">Stock P&amp;L hidden</div>
+    <div class="apex-figures">
+    <div class="pm-v ${ok?sc(r.total):''}">${apexText(label.headline)}</div>
+    ${ok?`<div>${label.caption}</div>
+    <div class="apex-split"><span>Realized <b>${apexDollars(r.closed)}</b></span><span>Open <b>${r.omittedOpen&&!rows.some(x=>x.qty>0)?'—':apexDollars(r.open)}</b></span></div>
+    <details><summary>${rows.length} stock${rows.length===1?'':'s'} · How this adds up</summary>
+    <p>Recorded purchases through the ${date} update. Manual trades can count too. Both totals cover only the stocks listed here. Missing fills can change the result.</p>
+    <table><thead><tr><th>Stock</th><th>Realized</th><th>Open</th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row">${apexText(x.sym)}</th><td>${apexDollars(x.closed)}</td><td>${x.qty>0?apexDollars(x.open):'—'}</td></tr>`).join('')}</tbody></table>
+    ${r.cost>0?`<p>${fmtP(100*r.total/r.cost)} on ${fmtD(r.cost)} of purchases. Each reinvestment counts again.</p>`:''}
+    <p>Uses average purchase cost. Excludes IREN, earlier lots, options, dividends, fees and financing. Individual trades cannot be reliably linked to a specific scan.</p></details>`:''}
+    ${r.reason?`<div>${apexText(r.reason)}</div>`:''}</div></section>`;
+}
+function apexAccountLine(p){
+  const values=p.points.map(x=>x.growth);
+  const lo=Math.min(...values),hi=Math.max(...values);
   const y=v=>hi===lo?25:4+42*(hi-v)/(hi-lo);
-  const ts=dates.map(Date.parse),span=ts.every(Number.isFinite)?ts.at(-1)-ts[0]:0;
-  const points=st.mult.map((v,i)=>((span>0)?200*(ts[i]-ts[0])/span:200*i/(st.mult.length-1)).toFixed(2)+','+y(v).toFixed(2)).join(' ');
-  const color=st.ret<0?'#d85c52':'#079777';
-  return `<div class="perf-metric" data-apex-recorded-return>
-    <div class="pm-l">Apex account return</div>
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="pm-v ${sc(st.ret)}">${fmtP(st.ret)}</div>
-    <svg class="apex-return-line" aria-hidden="true" viewBox="-2 0 204 50" style="width:160px;max-width:100%;height:42px"><path d="M0 ${y(1)}H200" stroke="currentColor" opacity=".28" stroke-dasharray="4 4"/><polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" points="${points}"/></svg></div>
-    <div style="font-size:12px;line-height:1.5">${label(start)} – ${label(end)} · Deposit-adjusted${compare?'<br>SPY price return '+compare:''}</div></div>`;
+  const span=Date.parse(p.end)-Date.parse(p.start);
+  const points=p.points.map(x=>(200*(Date.parse(x.t)-Date.parse(p.start))/span).toFixed(2)+','+y(x.growth).toFixed(2)).join(' ');
+  return `<svg class="apex-return-line" aria-hidden="true" viewBox="-2 0 204 50" style="width:140px;max-width:100%;height:42px"><path d="M0 ${y(1)}H200" stroke="currentColor" opacity=".28" stroke-dasharray="4 4"/><polyline fill="none" stroke="${p.ret<0?'#d85c52':'#079777'}" stroke-width="2.6" stroke-linejoin="round" points="${points}"/></svg>`;
+}
+function apexHistory(main){
+  const old=acctPerfStats(main,null);
+  if(!old||!Number.isFinite(old.ret))return '';
+  const moves=window.ApexPerformance.largest(old);
+  return `<details data-apex-all-history class="apex-result apex-figures" data-priv="on"><summary>Full history and largest moves</summary>
+    <b>Full account history · ${fmtP(old.ret)} estimated</b>
+    <div>${apexDay(old.since)} – ${apexDay(old.EH.at(-1).t)}</div>
+    <p>The old headline used every available date, including any activity before Apex began on Nov 5, 2026. These are the largest changes between readings.</p>
+    <table><thead><tr><th>Interval</th><th>Change</th><th>Adjustment</th></tr></thead><tbody>
+    ${moves.map(m=>`<tr><td>${apexDay(m.start)}<br>to ${apexDay(m.end)}</td><td>${fmtP(m.change)}</td><td>${apexDollars(m.flow)}<br>${m.kind}</td></tr>`).join('')}</tbody></table>
+    <p>Adjustments can include inferred transfers and changes in which assets were counted. Without transfer data the old calculation treats moves over 20% as cash movements.</p></details>`;
+}
+function apexRecordedMetric(){
+  const main=window.__DATA?.main;
+  const p=window.ApexPerformance.period(main?.equityHistory);
+  return apexStockCard()+`<section class="perf-metric apex-result" data-apex-account-period data-priv="on">
+    <div class="apex-hidden-label">Account performance hidden</div><div class="apex-figures">
+    <strong>Whole account · estimate</strong>
+    ${p?`<div class="apex-split"><b class="pm-v ${sc(p.ret)}">${fmtP(p.ret)}</b>${apexAccountLine(p)}</div>
+      <div>${apexDay(p.start)} – ${apexDay(p.end)}</div>
+      <div>Includes IREN and options · Transfers estimated</div>
+      ${p.partial?'<div>Partial period. The pre-launch reading is missing.</div>':''}
+      <details><summary>Account math · ${apexDollars(p.pnl)}</summary>
+      <div>Starting equity ${fmtD(p.points[0].equity)} · Latest ${fmtD(p.points.at(-1).equity)}</div>
+      <div>Estimated net transfers ${apexDollars(p.flow)}</div>
+      <p>Apex started Nov 5, 2026. ${p.partial?'This shorter period starts at the first available reading.':'Measuring from Nov 4 captures launch day.'} Each interval removes estimated transfers from ending equity before calculating its return. The chart compounds those returns. The dashed line marks zero.</p>
+      <p>Transfers are inferred from account changes. Missing activity or option premiums can distort the result. Check against brokerage statements.</p></details>`:
+      '<div>Launch-period return unavailable. Two comparable equity readings and transfer estimates are needed.</div>'}
+    </div></section>`+apexHistory(main);
 }
 function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
   const el=document.getElementById('perf-content'); if(!el)return;
   const spy=histMap['SPY'], qqq=histMap['QQQ'];
-  if(!spy||spy.length<2){ el.innerHTML=apexRecordedMetric(null)+`<div class="tech-empty">Benchmark history unavailable.</div>`; return; }
+  if(!spy||spy.length<2){ el.innerHTML=apexRecordedMetric()+`<div class="tech-empty">Benchmark history unavailable.</div>`; return; }
   const axis=spy.map(b=>b.t);
   // portfolio normalized series from covered holdings, weighted by current value
   const wsyms=coveredSyms.filter(s=>histMap[s]&&histMap[s].length>1);
@@ -1950,11 +2012,12 @@ function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
   const agDateLbl=agSince?(()=>{ try{ return new Date(dkey(agSince.since)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }catch(e){ return dkey(agSince.since); } })():'';
   el.innerHTML=`
     <div class="perf-head">
-      ${apexRecordedMetric(spy)}
+      ${apexRecordedMetric()}
+      <strong style="flex-basis:100%">Benchmark comparison · Year to date</strong>
       <div class="perf-metric"><div class="pm-l">Modeled holdings YTD*</div><div class="pm-v ${sc(portYTD)}">${portYTD!=null?fmtP(portYTD):'—'}</div></div>
       <div class="perf-metric"><div class="pm-l">S&P 500 (SPY)</div><div class="pm-v ${sc(spyYTD)}">${fmtP(spyYTD)}</div></div>
       <div class="perf-metric"><div class="pm-l">Nasdaq-100 (QQQ)</div><div class="pm-v ${sc(qqqYTD)}">${fmtP(qqqYTD)}</div></div>
-      <div class="perf-metric"><div class="pm-l">Total return since cost</div><div class="pm-v ${sc(stats.totalPnL)}">${fmtP(stats.totalRet)}</div></div>
+      <div class="perf-metric"><div class="pm-l">Open holdings since cost</div><div class="pm-v ${sc(stats.totalPnL)}">${fmtP(stats.totalRet)}</div></div>
       ${agSince?`<div class="perf-metric"><div class="pm-l">Agentic since ${agDateLbl}</div><div class="pm-v ${sc(agSince.ret)}">${fmtP(agSince.ret)}</div>${agSince.spy!=null?`<div class="pm-sub" style="font-size:11px;color:var(--nx-muted,#9ca3af);margin-top:2px">SPY ${fmtP(agSince.spy)} same window</div>`:''}</div>`:''}
     </div>
     <div class="legend-row" style="margin:0 0 8px">
@@ -1964,7 +2027,7 @@ function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
       ${agModeled?`<span class="legend-item"><span class="legend-dot" style="background:${C.ag}"></span>Agentic${agReal?' (— real · ⋯ modeled)':' (⋯ modeled)'}</span>`:''}
     </div>
     <div class="chart-wrap"><canvas id="perf-chart"></canvas></div>
-    <details class="fund-note"><summary style="cursor:pointer;min-height:44px;padding-top:10px">How returns are measured</summary>Recorded returns include trades and leverage. Deposits and withdrawals are adjusted where recorded. Older untagged transfers are estimated. The dashed line on the Apex chart marks zero. *The comparison models today’s holdings at current weights since January. Coverage is ${fmt(wsum>0?(wsum/enriched.reduce((s,p)=>s+Math.max(p.val,0),0)*100):0,0)}%. ${agModeled?'The Agentic dotted line is modeled. Any solid Agentic segment follows recorded returns.':''}</details>
+    <details class="fund-note"><summary style="cursor:pointer;min-height:44px;padding-top:10px">How returns are measured</summary>Account returns include trades and leverage. Transfer estimates can be incomplete. *The comparison models today’s holdings at current weights since January. Coverage is ${fmt(wsum>0?(wsum/enriched.reduce((s,p)=>s+Math.max(p.val,0),0)*100):0,0)}%. ${agModeled?'The Agentic dotted line is modeled. Any solid Agentic segment follows recorded returns.':''}</details>
     ${macroData?`<div class="macro-strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--surface-2)">
       <div><div class="snap-lbl">10yr Treasury</div><div style="font-size:16px;font-weight:700">${macroData.tenYrYield?fmt(macroData.tenYrYield,2)+'%':'—'}</div></div>
       <div><div class="snap-lbl">Fed Funds</div><div style="font-size:16px;font-weight:700">${macroData.fedFunds?fmt(macroData.fedFunds,2)+'%':'—'}</div></div>
@@ -5205,7 +5268,7 @@ async function load(){
       <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="h-label">Total Portfolio Value</div><div class="h-value">${fmtD(totalVal)}</div><div class="h-tag">Robinhood · Individual Margin</div></div><button id="kyle-btn" class="kyle-btn" onclick="pushToKyle()">📲 Push to Kyle</button></div></div>
       <div class="card" data-sec="snapshot"><div id="snap-content"></div></div>
       <div class="card" data-sec="holdings"><div class="card-title collapsible" data-toggle="b-pos" onclick="toggleSection('b-pos')"><span>📊 All Positions <span class="card-hint">(click headers to sort)</span></span><span class="chevron">▼</span></div><div id="b-pos"><div id="pos-table"></div></div></div>
-      <div class="card" data-sec="performance"><div class="card-title collapsible" data-toggle="b-perf" onclick="toggleSection('b-perf')"><span>📈 Performance vs Benchmark <span class="card-hint">(YTD, your holdings vs SPY/QQQ)</span></span><span class="chevron">▼</span></div><div id="b-perf"><div id="perf-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Loading benchmark history…</div></div></div></div>
+      <div class="card" data-sec="performance"><div class="card-title collapsible" data-toggle="b-perf" onclick="toggleSection('b-perf')"><span>📈 Performance vs Benchmark <span class="card-hint">(stocks, account and benchmarks)</span></span><span class="chevron">▼</span></div><div id="b-perf"><div id="perf-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Loading benchmark history…</div></div></div></div>
       <div class="card" data-sec="heatmap"><div class="card-title"><span>🗺️ Holdings Heatmap <span class="card-hint">(size = value · color = <span id="hm-mode-lbl">day move</span> · tap to analyze)</span></span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="hm-tg active" id="hm-day" onclick="setHeatmap('day')">Day</button><button class="hm-tg" id="hm-pnl" onclick="setHeatmap('pnl')">Total P&amp;L</button></span></div><div id="heatmap" class="heatmap"></div><div id="hm-note" style="font-size:11px;color:#9ca3af;margin-top:8px"></div></div>
       <div class="card" data-sec="risk"><div class="card-title collapsible" data-toggle="b-risk" onclick="toggleSection('b-risk')"><span>🛡️ Risk &amp; Diversification</span><span class="chevron">▼</span></div><div id="b-risk"><div id="risk-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Computing beta &amp; concentration…</div></div></div></div>
       <div class="card" data-sec="allocation"><div class="card-title collapsible" data-toggle="b-alloc" onclick="toggleSection('b-alloc')"><span>🗂 Allocation <span class="card-hint">(sector &amp; asset class)</span></span><span class="chevron">▼</span></div><div id="b-alloc"><div id="alloc-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Loading sectors…</div></div></div></div>
@@ -5696,10 +5759,10 @@ window.switchTab=switchTab;
       <li>Sort by P&amp;L % to spot harvest candidates (deep losers) and trim candidates (outsized winners).</li>
     </ul>` },
   'performance vs benchmark': { tag:'Portfolio', t:'Performance vs Benchmark', h:`
-    <p>Your holdings' return this year versus the two benchmarks most growth/AI books are measured against — <b>SPY</b> (S&amp;P 500) and <b>QQQ</b> (Nasdaq-100). All three lines are indexed to <b>0% on Jan 1</b> so they're directly comparable.</p>
+    <p>The Apex stock figure estimates gains on recorded purchases outside IREN. The whole account includes IREN and options. The separate chart below compares your holdings this year to the two benchmarks most growth/AI books are measured against — <b>SPY</b> (S&amp;P 500) and <b>QQQ</b> (Nasdaq-100). All three lines are indexed to <b>0% on Jan 1</b> so they're directly comparable.</p>
     <div class="hsub">How your line is built</div>
     <ul>
-      <li>It's a <b>price return of your current holdings at today's weights</b>, priced back to Jan 1 — a like-for-like comparison vs the index, <i>not</i> a time-weighted account return (the broker doesn't expose full purchase history).</li>
+      <li>It's a <b>price return of your current holdings at today's weights</b>, priced back to Jan 1 — a like-for-like comparison vs the index, <i>not</i> a time-weighted account return (this model holds the weights constant).</li>
       <li>The <b>coverage %</b> in the note is how much of your equity the line actually reflects (names with daily history).</li>
       <li>The faint <b>dotted "Agentic"</b> line (when present) models the agentic account back to Jan 1; it splices into a <b>solid</b> line once real tracked equity accumulates.</li>
     </ul>
@@ -9389,15 +9452,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=286"></script>
-<script src="ui/today.js?v=286"></script>
-<script src="ui/experience.js?v=286"></script>
-<script src="ui/ticker.js?v=286"></script>
-<script src="ui/duo.js?v=286"></script>
-<script src="ui/compact.js?v=286"></script>
-<script src="ui/journey.js?v=286"></script>
-<script src="ui/book.js?v=286"></script>
-<script src="ui/living.js?v=286"></script>
+<script src="ui/today-model.js?v=287"></script>
+<script src="ui/today.js?v=287"></script>
+<script src="ui/experience.js?v=287"></script>
+<script src="ui/ticker.js?v=287"></script>
+<script src="ui/duo.js?v=287"></script>
+<script src="ui/compact.js?v=287"></script>
+<script src="ui/journey.js?v=287"></script>
+<script src="ui/book.js?v=287"></script>
+<script src="ui/living.js?v=287"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9743,7 +9806,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=286">
-<script src="ui/cleanup.js?v=286"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=287">
+<script src="ui/cleanup.js?v=287"></script>
 </body>
 </html>

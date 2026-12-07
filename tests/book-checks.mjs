@@ -51,7 +51,8 @@ await p.evaluate(()=>{document.dispatchEvent(new Event('pf:render'));window.__ex
 assert.ok(Math.abs(await p.evaluate(()=>document.getElementById('pf-book').scrollTop)-90)<=2,'panel scroll is kept across a refresh');
 // Performance opens the right page's Performance card.
 await p.evaluate(()=>{document.getElementById('pf-book').scrollTop=0;});
-await p.locator('#pf-book [data-bk-card="performance"]').click();await p.waitForTimeout(500);
+await p.locator('#pf-book [data-ex-route="performance"][data-ex-account="main"]').click();await p.waitForTimeout(500);
+assert.deepEqual(await p.evaluate(()=>[PFExperience.route,PFExperience.account]),['performance','main']);
 const perfY=await p.evaluate(()=>document.querySelector('#app>[data-sec="performance"]').getBoundingClientRect().top);
 assert.ok(perfY>=0&&perfY<200,'Performance tap scrolls the right page to the Performance card ('+perfY+')');
 await p.evaluate(()=>scrollTo(0,0));
@@ -123,7 +124,9 @@ await p.evaluate(()=>setPrivacy(false));await settle();
 await nav('today','main');
 g=await panel();geometryOk(g,'today');assert.equal(g.tab,'today');
 for(const s of ['APEX · SELF-DIRECTED','AGENTIC · AUTOMATED','Leverage band','Deployed'])assert.ok(g.text.toUpperCase().includes(s.toUpperCase()),'today shows '+s);
-assert.equal((g.text.match(/PERFORMANCE/gi)||[]).length,2,'one performance block per account');
+assert.equal(await p.locator('#pf-book .bk-h>span').filter({hasText:/^Performance$/i}).count(),2,'one performance heading per account');
+assert.equal(await p.locator('#pf-book .bk-apex-perf[data-ex-account="main"]').count(),1);
+assert.equal(await p.locator('#pf-book .bk-perf[data-bk-acct="agentic"] .bk-spark').count(),1,'Agentic keeps its account chart');
 assert.equal(await p.locator('#pf-book .bk-hold').count(),0,'no holdings list on Today (the right page has the holdings map)');
 await p.locator('#pf-book [data-bk-why="leverage"]').click();await settle();
 assert.deepEqual(await p.evaluate(()=>[PFExperience.route,PFExperience.account]),['plan','main'],'Apex row opens Apex Actions');
