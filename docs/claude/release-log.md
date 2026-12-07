@@ -4,6 +4,11 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## Producer — Dec 7, 2026 · Weekly research delivery
+- Add private intake and staging checks and an optional stale-research recovery step after the normal refresh.
+- See producer/APEX-DELIVERY.md. No changes to orders, signals, grades or dashboard assets.
+- External source access, task installation and live delivery require independent readback.
+
 ## v287 — Separate stock results from account history
 - The first live review ran Nov 5, 2026. Show gross P&L on recorded purchases starting Nov 6 outside the owner-managed core. Manual buys may count. Show coverage and realized/open results.
 - Use the preceding Nov 4 equity reading for the broader account estimate. Label shorter periods. Keep older history and its biggest changes available for review.

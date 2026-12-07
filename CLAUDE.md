@@ -89,7 +89,7 @@ Agentic ••••3900 (guarded; dials in `producer/AGENTIC.md` + `AG_*` const
 
 `data/apex-targets.json` (public, no balances): written from the "Apex morning scan · 0741" research
 (Task storage `os/apex-targets`) and copied into the repo by a data-only PR (scheduled task "Apex targets
-copy · Mondays"). The app reads `targets`, `top5`, `heldLevels`, `themeMap`, `blockedBy*` and levels from it;
+copy · Mondays", historically disabled). For the private fallback, recovery duties and publication checks see [weekly delivery](producer/APEX-DELIVERY.md). Verify actual scheduler access and served output. The app reads `targets`, `top5`, `heldLevels`, `themeMap`, `blockedBy*` and levels from it;
 with no file the book is the core alone and the build rule writes nothing. Contract:
 `producer/APEX-DECISIONS.md`; app adapter: `renderApexCard` in `index.html`.
 

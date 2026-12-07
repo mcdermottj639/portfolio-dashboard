@@ -130,6 +130,8 @@ accounts, or overwrite the encrypted production snapshot.
 
 ## Weekly publication recovery
 
+Use the [private delivery procedure](APEX-DELIVERY.md) for a missing copy. The account refresh can request recovery after its own publication. Only the authenticated scan owner or a reader with the original evidence can supply the source.
+
 The account refresh, weekly research, website deployment and paper comparison
 are separate steps. Run `node producer/apex-publication.cjs` from current main
 to check Apex publication evidence. It reads the public
