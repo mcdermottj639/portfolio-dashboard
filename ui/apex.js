@@ -512,7 +512,9 @@
     const tile = (l, v, c, cls) => `<div class="snap-tile"><div class="snap-lbl">${l}</div><div class="snap-val${cls ? ' ' + cls : ''}" style="color:${c || 'var(--text)'}">${v}</div></div>`;
     const tw = tripwire(st, cfg.core);
     const kindTag = { risk: ['#fee2e2', '#991b1b', 'risk guard'], lev: ['#fef3c7', '#92400e', 'leverage'], ladder: ['#fef3c7', '#92400e', 'ladder'], win: ['#d1fae5', '#065f46', 'winner'], tp: ['#d1fae5', '#065f46', 'target hit'], lose: ['#fee2e2', '#991b1b', 'stop'], sl: ['#fee2e2', '#991b1b', 'research stop'], drift: ['#e0e7ff', '#3730a3', 'drift'], reload: ['#d1fae5', '#065f46', 'reload'], guard: ['#f3f4f6', '#374151', 'earnings'], review: ['#fef3c7', '#92400e', 'review · no order'], core: ['#e0f2fe', '#075985', 'core'], build: ['#d1fae5', '#065f46', 'build · armed'], skip: ['#f3f4f6', '#374151', 'not buyable'], wash: ['#fef3c7', '#92400e', 'tax hold'] };
-    const rows = out.length ? out.map((r) => {
+    const actionable=new Set(actionLines(st,out,cfg).filter(l=>l.side==='buy').map(l=>l.sym));
+    const visibleRules=out.filter(r=>r.kind!=='build'||actionable.has(r.ticket?.sym));
+    const rows = visibleRules.length ? visibleRules.map((r) => {
       const tg = r.lowRR ? ['#fee2e2', '#991b1b', 'below R/R floor'] : (kindTag[r.kind] || kindTag.guard);
       const tk = r.levels ? levelsHtml(r.levels, esc) : r.ticket && !r.after && r.ticket.side === 'buy' ? `<div style="font-size:11.5px;margin-top:4px;color:var(--text);opacity:.8">Buy ${r.ticket.qty} ${esc(r.ticket.sym)} · ~${money(r.ticket.px)} now · <b>armed</b> — trigger set by the morning scan</div>` : r.ticket && r.after ? `<div style="font-size:11.5px;margin-top:4px;color:var(--text);opacity:.8">${r.ticket.side === 'sell' ? 'Sell' : 'Buy'} ${r.ticket.qty} ${esc(r.ticket.sym)} · limit ${money(r.ticket.px)}${r.ticket.gtc ? ' GTC' : ''} → ${r.after.lev.toFixed(2)}x · debt $${k(r.after.debt)}${r.ticket.armed ? ' · <b>armed</b>' : ''}</div>` : '';
       return `<div class="flag-card" style="border-left-color:${tg[1]};background:${tg[0]}22"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:12.5px">${esc(r.title)}</b><span class="act-tag" style="background:${tg[0]};color:${tg[1]};margin:0;white-space:nowrap">${tg[2]}</span></div><div class="flag-body">${esc(r.why)}</div>${tk}</div>`;
@@ -528,7 +530,7 @@
       const p = posBy[s], held = p ? `hold ${p.qty % 1 ? p.qty.toFixed(2) : p.qty} sh · $${k(p.val)}` : 'hold 0 sh';
       if (cfg.coreOwner && s === cfg.core) return `<div style="font-size:10.5px;color:#6b7280;margin:-2px 0 6px 52px">${held} · yours</div>`;
       const L = (p ? exitLevelsFor(cfg, s) : levelsFor(cfg, s)) || {}, tgtD = tg / 100 * st.equity, px = p ? p.px : (rungBy[s] ? rungBy[s].px : (L.limit || L.trigger || 0)), tgtSh = px > 0 ? Math.floor(tgtD / px) : null;
-      const tk = rungBy[s], wk = tk ? ` · <b style="color:#065f46">this week: buy ${tk.qty} sh ≈ $${k(tk.qty * (tk.limit || tk.px))}</b>` : (cfg.wash && cfg.wash[s] && cfg.wash[s].clear ? ` · tax hold to ${esc(cfg.wash[s].clear)}` : '');
+      const tk = actionable.has(s) && rungBy[s], wk = tk ? ` · <b style="color:#065f46">this week: buy ${tk.qty} sh ≈ $${k(tk.qty * (tk.limit || tk.px))}</b>` : (cfg.wash && cfg.wash[s] && cfg.wash[s].clear ? ` · tax hold to ${esc(cfg.wash[s].clear)}` : '');
       /* v211: the research exit levels sit under every held target name — these, not Jack's own order prices, are what the card alerts on. */
       const ex = p && (L.stop > 0 || L.tp1 > 0) ? `<br><span data-apex-exit="${esc(s)}">research exit: stop <b>${L.stop > 0 ? money(L.stop) : 'next scan'}</b> · target <b>${L.tp1 > 0 ? money(L.tp1) : 'next scan'}</b></span>` : '';
       return `<div style="font-size:10.5px;color:#6b7280;margin:-2px 0 6px 52px">${held} · target $${k(tgtD)}${tgtSh != null ? ` (${tgtSh} sh${p ? '' : ' at the scan limit'})` : ''}${wk}${ex}</div>`;
@@ -593,7 +595,7 @@
     });
     (st.positions || []).forEach((p) => {
       if (p.symbol !== cfg.core && !(cfg.targets || {})[p.symbol] && !sells.has(p.symbol)) reviews.push({ sym: p.symbol,
-        why: cfg.researchReady === false ? 'Research unavailable — hold for review; exit rules still apply.' : 'Outside the current buy list — hold / no add. A rotation needs a separate, material advantage after costs.' });
+        why: cfg.researchReady === false ? 'Research unavailable — hold for review; exit rules still apply.' : 'Outside the current research targets — hold / no add. A rotation needs a separate, material advantage after costs.' });
     });
     return { adds, exits: [], reviews };
   }
@@ -614,9 +616,9 @@
   function portfolioPrompt(st, out, cfg, research) {
     cfg = Object.assign({}, DEFAULT_CFG, cfg || {});
     const f = (x) => (x > 0 && isFinite(x) ? '$' + (+x).toFixed(2) : '—');
-    const lines = bookLines(st, out, cfg);
+    const lines = actionLines(st, out, cfg);
     const held = (st.positions || []).map((p) => `${p.symbol} ${p.qty} sh @ ${f(p.px)}${p.symbol === cfg.core ? (cfg.coreOwner ? ' (OWNER-MANAGED — Jack handles it; never propose selling, trimming or adding it)' : ' (core — keep ≤ ' + cfg.coreMax + ' sh, never add)') : ''}`).join('; ') || 'none';
-    const L = ['Apex weekly book check — this is the FULL recommended portfolio for my SELF-DIRECTED margin account (••••0741). Check every line against LIVE Robinhood data and give me the complete set of orders to place: YES / WAIT / NO per name, sized, with exact prices. The account is read-only to you: Robinhood READ tools only (quotes, technical indicators, fundamentals, earnings calendar, news) — never review_equity_order or place_equity_order. I enter every YES myself in the Robinhood app.', '',
+    const L = ['Apex weekly book check — this is the FULL portfolio review for my SELF-DIRECTED margin account (••••0741). Check every line against LIVE Robinhood data and give me the complete set of orders to place: YES / WAIT / NO per name, sized, with exact prices. The account is read-only to you: Robinhood READ tools only (quotes, technical indicators, fundamentals, earnings calendar, news) — never review_equity_order or place_equity_order. I enter every YES myself in the Robinhood app.', '',
       `Book now: equity $${k(st.equity)} · margin debt $${k(st.debt)} · leverage ${isFinite(st.lev) ? st.lev.toFixed(2) + 'x' : 'n/a'} (cruise ${C.LEV_NORMAL}x, cap ${C.LEV_CAP}x) · maintenance ${pct(st.maint)}. Held: ${held}.`,
       'Target weights (% of equity): ' + Object.keys(cfg.targets).filter((s) => !(cfg.coreOwner && s === cfg.core)).map((s) => s + ' ' + cfg.targets[s] + '%').join(' · ') + (cfg.coreOwner ? ' — plus ' + cfg.core + ', owner-managed (no target)' : '') + '.',
       ...(cfg.wash && Object.keys(cfg.wash).some((s) => cfg.targets[s] && cfg.wash[s] && cfg.wash[s].clear) ? ['TAX HOLD (wash sale — sold at a loss inside 30 days): ' + Object.keys(cfg.wash).filter((s) => cfg.targets[s] && cfg.wash[s] && cfg.wash[s].clear).map((s) => s + ' until ' + cfg.wash[s].clear).join(' · ') + ' — WAIT; no buy before that date.'] : [])];
@@ -629,6 +631,7 @@
     const reviews = bookReviews(st, out, cfg);
     if (reviews.length) { L.push('', 'Review only — these are NOT orders:'); reviews.forEach((r) => L.push(`• REVIEW ${r.sym} — ${r.why}`)); }
     if (cfg.researchReady === false) L.push("WAIT on all buys and adds. Weekly entry research is unavailable or out of date. Preserve validated exits.");
+    L.push('Only entries explicitly listed under Proposed actions may be considered. Target weights are research context. Never suggest a resting order for a waiting name. If the current price is above the limit, at or below the stop, below a required breakout trigger, stale or unverified, return WAIT.');
     L.push('For each entry, verify the live quote, trigger if any, duration and expiry. A quote at the limit does not confirm a fill. Reassess any unfilled idea at the fifth trading session close or if the quote reaches its stop or target. Review alone never changes an order. Do not substitute other names.');
     L.push('', 'New buys/adds only: require finite 0 < research stop < executable limit < target, R/R at the limit >= 1.5, verified tradability, no earnings inside 3 trading days, no active exit, per-name cap 20% of equity, and total buys sized within ' + C.LEV_NORMAL + 'x cruise (hard cap ' + C.LEV_CAP + 'x).' + (cfg.themeCap === false ? '' : ' Theme cap (rules v2.8): tech (AI compute + AI/software + cyber) may be at most ' + Math.round(C.THEME_MAX * 100) + '% of the stock outside ' + cfg.core + ' after all buys; tech now ' + Math.round(themeShare(st, cfg).share * 100) + '%. Over the cap, a tech buy or add is NO; never propose a sale or more leverage to meet the cap.') + ' Preserve limit entries versus breakout stop-limits. Revalidate live; never move a stop or target just to pass R/R. Owner order prices are not research levels. Missing, stale or derived-only research means WAIT on an entry.',
       'Held positions: low entry R/R or removal from the buy list means HOLD / NO ADD / REVIEW, never a sell by itself. Genuine research stop, thesis/trend failure, planned profit target and maintenance exits remain independent. Do not re-anchor a held stop to a new entry price. Review discretionary rotations weekly; require a documented material advantage on the same horizon after spread, slippage and other costs. A small score/rank change is insufficient. No minimum holding period may delay a genuine risk exit.',
@@ -637,10 +640,8 @@
       'FORMAT — it must fit ONE iPhone screen with no sideways or vertical scrolling. No table wider than 3 columns, no cell longer than about 14 characters. In this order: (1) one verdict line: how many orders to place today. (2) ORDERS, numbered, one short line each, in the order I should enter them: "SELL 4 SNPS · limit $464.00 · Day" (for a breakout: "BUY 3 ZS · stop $x → limit $y · verify duration and expiry"); a step like cancelling a resting order is its own numbered line. (3) one line: leverage after fills. (4) one 3-column table for the names I hold — Ticker | Stop | Target (research levels). (5) one line "No action:" listing every other name with a 2–3 word reason each. Nothing else: no long table, no why column, no paragraphs; I ask "more" if I want the reasoning. Education only — not financial advice.');
     return L.join('\n');
   }
-  /* v212 (Jack, Nov 11 2026, screenshot of the button reading only "1 order": "somewhere here it's gotta tell me what
-     trades it's recommended that I click to confirm"). bookLines() is the SAME set the button counts and the prompt
-     sends — eligible build rungs, capped under-target adds and independent rule sells — as one short line each. Prices are
-     the snapshot's; the confirm step re-prices live. Pure. */
+  // bookLines retains the sized research plan. Use actionLines for all
+  // action counts, proposals and confirmation. Held exits remain independent.
   /* v214 (Jack, Nov 11 2026 05:02 ET, on "Sell 4 SNPS · limit $457.62 · Day" built from a 12-hour-old close while the
      stock traded $466 pre-market: "U want me to sell at this limit price" · "Fix the app!"). The page cannot fetch a
      live quote, so it must not present a stale figure as an order. cfg.snapAgeMin = minutes since the snapshot; older
@@ -662,7 +663,7 @@
     const kind = conditional ? 'conditional' : known && ['near','waiting','deep'].includes(v.kind) ? v.kind : 'unknown';
     const review = { ...v, kind, quote: known ? v.quote : null, gapPct: known ? v.gapPct : null,
       atStop: known && stop > 0 && v.quote <= stop, targetReached: known ? v.targetReached === true : null };
-    const group = review.atStop || review.targetReached || review.reviewDue ? 'review' : kind;
+    const group = review.paused || review.atStop || review.targetReached || review.reviewDue ? 'review' : kind;
     return { review, group };
   }
   function gapText(gap) {
@@ -690,6 +691,32 @@
       (v.reviewDue ? 'Review due' : 'Review if unfilled') + ' · session 5 close ' + date + ' ET' : 'Session 5 review date unavailable';
     return { quote: parts.join(' · '), when };
   }
+  function recordedBuy(cfg,sym) {
+    const b=cfg.placedBuys?.bySym?.[sym];
+    if (!b) return null;
+    // An older open order can still fill. Only count past fills for this scan.
+    if (b.state!=='open' && !(Date.parse(b.at)>=Date.parse(cfg.researchAsOf))) return null;
+    return {buy:true,state:b.state==='filled'?'filled':'open',at:b.at};
+  }
+
+  // Sizing remains a research calculation. Every action surface and the
+  // confirmation handoff must independently require a current price observation.
+  function entryReached(cfg,sym,qty) {
+    const v=cfg.entryReviews?.[sym], l=levelsFor(cfg,sym);
+    if (!Number.isSafeInteger(qty) || qty<1 || v?.approval?.qty!==qty ||
+        !(v.approval.until>Date.now()) ||
+        cfg.researchReady!==true || !priceIsFresh(cfg) || recordedBuy(cfg,sym) ||
+        !l || l.tradable!==true || l.ownerStop || !(l.rr>=C.RR_MIN) ||
+        v?.sessionOpen!==true || !Number.isFinite(Date.parse(v.quoteAsOf)) ||
+        v.reviewDue!==false || v.calendarUnavailable || v.targetReached ||
+        !Number.isFinite(v.quote) || !(l.stop<v.quote && v.quote<=l.limit)) return false;
+    return l.orderType==='limit' ? v.kind==='near' :
+      ['stop_limit','stop-limit'].includes(l.orderType) && l.trigger>0 && v.quote>=l.trigger;
+  }
+  function actionLines(st,out,cfg) {
+    return bookLines(st,out,cfg).filter(l=>l.side!=='buy'||entryReached(cfg,l.sym,l.qty));
+  }
+
   function bookLines(st, out, cfg) {
     cfg = Object.assign({}, DEFAULT_CFG, cfg || {});
     out = reconcileRules(st, out, cfg);
@@ -730,7 +757,7 @@
     return `<div data-sd-apex-sell-note style="font-size:11.5px;font-weight:600;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 9px;margin-top:8px">↪ ${sells.length === 1 ? '1 sell is' : sells.length + ' sells are'} on the Apex card above: ${items}. Apex\u2019s research and rules, not this trend test \u2014 not counted in this step.</div>`;
   }
   function portfolioButton(st, out, cfg, research) {
-    const lines = bookLines(st, out, cfg);
+    const lines = actionLines(st, out, cfg);
     const n = lines.length, reviews = bookReviews(st, out, cfg);
     if (!n && !reviews.length) return '';
     const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -884,7 +911,7 @@
       return { ...meta, ...(scanLevels(a) || {limit:null, tp1:null, stop:null, rr:null}) };
     };
     const tg = T.targets && typeof T.targets === 'object' ? T.targets : {};
-    Object.keys(tg).forEach((sym) => { if (sym === core) return; const L = lv(sym); out.qualified.push(Object.assign({ sym, weight: num(tg[sym]), why: 'On this week\'s buy list', unlock: 'Already on the buy list — the trade list above shows whether a buy is still needed' }, L)); });
+    Object.keys(tg).forEach((sym) => { if (sym === core) return; const L = lv(sym); out.qualified.push(Object.assign({ sym, weight: num(tg[sym]), why: 'Selected for price tracking', unlock: 'See Plan for the entry price and current status' }, L)); });
     const seen = new Set(out.qualified.map((x) => x.sym));
     const addR = (row, kind) => { if (!row || !row.sym || row.sym === core || seen.has(row.sym)) return;
       const ex = out.restricted.find((x) => x.sym === row.sym);
@@ -933,8 +960,8 @@
     const missingGrowth = O.near.filter(x => /\bgrowth missing\b/i.test(x.dataGap)).length;
     const firstOpen = O.qualified.length ? 'q' : O.restricted.length ? 'r' : O.near.length ? 'n' : 'w';
     return `<div class="ac-tier" data-apex-opps style="margin-top:12px">📋 Ranked opportunities <span class="card-hint">(rules ${esc(O.rulesVersion || '?')} · display only)</span></div>
-      <div class="snap-grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[['Buy list', O.qualified.length, '#10b981'], ['Blocked', O.restricted.length, '#f59e0b'], ['Low R/R', O.near.length, '#3b82f6'], ['Watch', O.watch.length, '#9ca3af']].map((t) => `<div class="snap-tile" style="min-width:0;padding:6px 4px;text-align:center"><div class="snap-val" style="color:${t[2]};font-size:18px">${t[1]}</div><div class="snap-lbl" style="font-size:10px">${t[0]}</div></div>`).join('')}</div>
-      ${group('qualified', '✅', 'Buy list', 'scan targets', O.qualified, '#10b981', firstOpen === 'q')}
+      <div class="snap-grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[['Scan selections', O.qualified.length, '#10b981'], ['Blocked', O.restricted.length, '#f59e0b'], ['Low R/R', O.near.length, '#3b82f6'], ['Watch', O.watch.length, '#9ca3af']].map((t) => `<div class="snap-tile" style="min-width:0;padding:6px 4px;text-align:center"><div class="snap-val" style="color:${t[2]};font-size:18px">${t[1]}</div><div class="snap-lbl" style="font-size:10px">${t[0]}</div></div>`).join('')}</div>
+      ${group('qualified', '🔎', 'Scan selections', 'check entry status in Plan', O.qualified, '#10b981', firstOpen === 'q')}
       ${group('restricted', '🔒', 'Blocked by a cap', 'check current limits', O.restricted, '#f59e0b', firstOpen === 'r')}
       ${group('near', '🎯', 'Below R/R floor', missingGrowth ? missingGrowth + ' also missing growth data' : 'other checks may apply', O.near, '#3b82f6', firstOpen === 'n')}
       ${group('watch', '👀', 'Watch', 'review at the next scan', O.watch, '#9ca3af', firstOpen === 'w')}
@@ -982,11 +1009,8 @@
     return `<div class="ac-tier">🔬 Research — top 5 <span class="card-hint">(${esc(R.source || 'momentum lens')} · ${esc(R.asOf || '')})</span></div><div class="snap-grid">${tiles}</div>${recLine}${opp}${vet}<div style="font-size:11px;color:#9ca3af;margin-top:6px">${esc(R.note || 'Scores 0–10. A name becomes a ticket only when it beats your weakest holding (Friday swap rule).')}</div>`;
   }
 
-  /* v258 (Jack, Nov 19 2026 3:14 PM ET, a "Morning stock order ticket" image: "I want my apex buys and sells to come to
-     me each morning in a format like this that I can click"). DISPLAY ONLY: the same buy and sell lines the Confirm
-     button sends (bookLines) plus the research exit levels of held names (heldLevels → cfg.exitLevels), laid out as a
-     ticket with separate buy and exit sections and tappable rows. No new data, no order is placed; Jack
-     enters Apex orders himself. Deep link: #apex-ticket (index.html opens the Apex card and scrolls here). */
+  // The ticket keeps research watches and broker records visible separately
+  // from entries eligible for review. Held exits stay visible even on stale weeks.
   // The publication job follows calendar Mondays even on market holidays.
   // Allow the first copy until 09:30 Eastern. Never use the device's local week
   // or the account refresh as evidence that a new research file arrived.
@@ -1064,13 +1088,21 @@
       if (p) r.placed = p;
     };
     sells.forEach(mark); stops.forEach(mark);
-    /* v267 (Jack, Nov 25 2026: "Yes, mark buys too"): a buy row is placed when ••••0741 has a buy order for the symbol, open
-       or filled, created at or after this ticket's research timestamp (cfg.placedBuys, the producer's read-only
-       symbol + time summary; cancelled / rejected / expired orders, sells and other accounts never reach it). Size and
-       price may differ from the ticket and still count. No list, or no valid research time ⇒ every buy stays a to-do. */
-    const PB = cfg.placedBuys && cfg.placedBuys.bySym ? cfg.placedBuys.bySym : null, rt = cfg.researchAsOf ? Date.parse(cfg.researchAsOf) : NaN;
-    buys.forEach((r) => { const b = PB && PB[r.sym]; const t = b && b.at ? Date.parse(b.at) : NaN;
-      if (Number.isFinite(rt) && Number.isFinite(t) && t >= rt) r.placed = { buy: true, state: b.state === 'filled' ? 'filled' : 'open', at: b.at }; });
+    const PB=cfg.placedBuys?.bySym;
+    // Show the research price even when sizing or an existing position blocks an add.
+    for (const sym of Object.keys(cfg.targets||{})) {
+      if (cfg.researchReady!==true || sym===cfg.core || buys.some(b=>b.sym===sym)) continue;
+      const L=levelsFor(cfg,sym);
+      if (!L || !(L.limit>0)) continue;
+      buys.push({side:'buy',sym,entry:L.limit,trigger:L.trigger,stop:L.stop,tp1:L.tp1,
+        orderType:L.orderType,name:L.name,blocked:true,est:false,
+        ...entryView(cfg.entryReviews?.[sym],L.stop,L.orderType)});
+    }
+    buys.forEach(r=>{
+      const recorded=recordedBuy(cfg,r.sym);
+      if(recorded)r.placed=recorded;
+      r.actionable=!r.blocked && entryReached(cfg,r.sym,r.qty);
+    });
     const todo = (a) => a.filter((r) => !r.placed).length;
     const toPlace = todo(sells) + todo(stops), placed = sells.length + stops.length - toPlace;
     const state = cfg.researchReady === false ? 'stale' : (buys.length || sells.length || stops.length ? 'ready' : 'none');
@@ -1117,14 +1149,16 @@
     };
     const buyStatus = r => {
       const v = r.review || {};
+      if (v.paused) return 'Setup withdrawn · review only';
       if (v.targetReached) return 'Review target';
       if (v.atStop) return 'Review stop';
       if (v.reviewDue) return 'Review due';
-      if (r.group === 'conditional') return 'Check trigger';
-      if (r.group === 'near') return 'Check buy';
+      if (r.actionable) return 'Checks passed';
+      if (r.group === 'conditional') return 'Watch trigger';
+      if (r.group === 'near') return v.sessionOpen ? 'Price reached · checks pending' : 'Await market quote';
       if (['waiting','deep'].includes(r.group) && v.gapPct > 0)
         return (r.group === 'deep' ? 'Deep pullback' : 'Wait') + ' · needs ' + gapText(v.gapPct) + ' drop';
-      return 'Check quote';
+      return 'Waiting for price data';
     };
     // A sell summary aggregates orders by symbol. Compare each reported leg
     // independently. Never infer paired orders, full coverage, or a confirmed fill.
@@ -1137,7 +1171,7 @@
         different(b.stopQty, r.qty) || different(b.limitQty, r.qty);
     };
     const brokerLine = r => {
-      if (r.side === 'buy') return r.placed ? 'Plan only · verify actual size and price' : '';
+      if (r.side === 'buy') return r.placed ? 'Research levels only · verify actual size and price' : '';
       const b = r.recorded || r.placed;
       if (!b) return '';
       const legs = [];
@@ -1162,7 +1196,7 @@
       const buy = r.side === 'buy', broker = brokerLine(r), filled = buy && r.placed?.state === 'filled';
       const mark = r.placed ? ' data-placed="1"' : '';
       const kind = buy ? ` data-apex-entry="${esc(r.group || 'unknown')}"` : '';
-      const plan = buy ? 'Plan' : r.side === 'sell' ? 'Proposed' : 'Held';
+      const plan = buy ? 'Proposed' : r.side === 'sell' ? 'Proposed' : 'Held';
       const label = brief(r);
       const note = buy && r.placed ? 'The broker record identifies the ticker and order status only. Verify fills, size, prices and exits.' :
         broker ? 'Broker values summarize open sells by ticker. Check quantities and linked orders in Robinhood.' :
@@ -1170,9 +1204,9 @@
       const when = buy ? T.buysStamp : T.sellsStamp;
       const orderDate = etStamp(r.placed?.at || r.recorded?.at);
       return `<details class="at-row" data-apex-ticket-row="${esc(r.sym)}" data-side="${r.side}"${mark}${kind}>
-        <summary><div class="at-head"><strong>${esc(r.sym)}</strong><span class="at-size">${plan} <b data-apex-ticket-qty>${qty(r.qty)}</b></span>
+        <summary><div class="at-head"><strong>${esc(r.sym)}</strong>${buy&&r.placed?'':'<span class="at-size">'+plan+' <b data-apex-ticket-qty>'+qty(r.qty)+'</b></span>'}
           <span class="at-tag${check(r) || r.side === 'sell' ? ' at-warn' : ''}"${r.placed ? ' data-apex-ticket-placed' : ''}>${esc(label)}</span></div>
-          ${levels(r)}${broker ? `<div class="at-broker">${esc(broker)}</div>` : ''}
+          ${levels(r)}${buy&&r.actionable&&r.review?.approval?line('R/R '+formatRR(r.rr)+' · ask '+price(r.review.approval.ask)+' · checked '+etStamp(r.review.approval.checkedAt)):''}${broker ? `<div class="at-broker">${esc(broker)}</div>` : ''}
         </summary>
         <div class="at-more">${line(r.name)}${line(r.note)}${buy && !filled ? cue(r) : ''}${!buy && r.last ? line('Last ' + price(r.last)) : ''}
           ${line(note)}${line(orderDate && 'Order dated ' + orderDate)}${line(when ? 'Orders read ' + when : 'Order snapshot time unavailable')}
@@ -1184,7 +1218,7 @@
       const names = rows.map(r => r.sym + (side === 'buy' ? (r.placed.state === 'filled' ? ' filled' : ' open') : '')).join(' · ');
       const review = rows.filter(check).map(r => r.sym);
       return `<details class="at-fold" data-apex-placed-fold="${side}"><summary data-apex-placed-sum>
-        <b data-apex-ticket-placed-count>${rows.length} on file</b><span>${esc(names)}</span>
+        <b data-apex-ticket-placed-count>${rows.length} on file</b><span>${esc(names)}</span>${side==='buy'?'<span>Research limits · '+rows.map(r=>esc(r.sym)+' '+price(r.entry)).join(' · ')+'</span>':''}
         ${review.length ? `<span class="at-tag at-warn">Review ${esc(review.join(', '))}</span>` : ''}
         </summary>${rows.map(row).join('')}</details>`;
     };
@@ -1228,6 +1262,7 @@
       #apex-ticket .at-size {font-size:12px}
       #apex-ticket .at-tag {margin-left:auto;padding:3px 8px;border-radius:7px;background:var(--at-tint);font-weight:650;font-size:12px}
       #apex-ticket .at-warn {color:#784309;background:#fff0cc}
+      #apex-ticket .at-empty {padding:10px 12px}
       #apex-ticket .at-pause {padding:7px 11px;border-radius:8px;font-weight:650}
       #apex-ticket .at-prices {display:flex;flex-wrap:wrap;gap:6px 12px;margin:7px -16px 0 0;font-variant-numeric:tabular-nums}
       #apex-ticket .at-price {flex:1 0 max-content;max-width:100%;line-height:1.35}
@@ -1240,12 +1275,35 @@
       #apex-ticket .at-scan>summary {padding-left:2px;font-weight:600}
       #apex-ticket .at-alt {margin:10px 0}
     </style>`;
-    const buys = stale ? '' : box('buy','Buys',T.buys);
-    const exits = box('sell','Exit levels',T.sells.concat(T.stops));
-    return `<div id="apex-ticket" data-apex-ticket="${T.state}">${style}${notice}${exits}${buys}${scan}</div>`;
+    const ready=T.buys.filter(r=>r.actionable&&!r.placed);
+    const waiting=T.buys.filter(r=>!r.actionable&&!r.placed);
+    const watching=waiting.filter(r=>r.group!=='review');
+    const paused=waiting.filter(r=>r.group==='review');
+    const recorded=T.buys.filter(r=>r.placed);
+    const watch=`<section class="at-box" data-apex-watchlist>
+      <div class="at-title"><b style="border-left:4px solid #d4a017;padding-left:8px">Watchlist</b><span>${watching.length}</span></div>
+      ${watching.map(r=>`<details class="at-row" data-apex-watch="${esc(r.sym)}" data-apex-entry="${esc(r.group || "unknown")}">
+        <summary><div class="at-head"><strong>${esc(r.sym)}</strong>
+          <span>${r.orderType==='limit'?'Watch '+price(r.entry):'Trigger '+price(r.trigger)+' · limit '+price(r.entry)}</span><span class="at-tag">${esc(brief(r))}</span></div>
+          ${r.review?.quote>0?line('Last '+price(r.review.quote)+' · '+(etStamp(r.review.quoteAsOf)||'Time unavailable')):''}
+        </summary><div class="at-more">${line(r.name)}${cue(r)}<div class="at-prices">${pair(r)}</div>
+          ${r.blocked?line('No eligible order in this account.') : ''}
+          <div>Verify the current price, open orders and account limits before acting.</div>
+        </div></details>`).join('') || '<div class="at-empty">No waiting entries</div>'}</section>`;
+    const reviewOnly=paused.length?'<details class="at-fold" data-apex-paused><summary>Needs review · '+paused.length+'</summary>'+
+      paused.map(r=>line(r.sym+' · '+buyStatus(r))+cue(r)).join('')+'</details>':'';
+    const heading=(name,color,n)=>'<span style="border-left:4px solid '+color+';padding-left:8px">'+name+' · '+n+'</span>';
+    const title=heading('Ready to act','#16a36b',ready.length);
+    const buys = stale ? '' : (ready.length ? box('buy',title,ready) :
+      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + watch + reviewOnly +
+      (recorded.length ? box('buy','Orders on file',recorded) : '');
+    const held=T.sells.concat(T.stops);
+    const exits = box('sell',heading('Current holdings','#478ad8',held.length)+' · Exit levels',held) ||
+      '<section class="at-box"><div class="at-title"><b>'+heading('Current holdings','#478ad8',0)+'</b></div><div class="at-empty">No managed positions</div></section>';
+    return '<div id="apex-ticket" data-apex-ticket="'+T.state+'">'+style+notice+(T.sells.length?exits+buys:buys+exits)+scan+'</div>';
   }
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.
 
-  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities, formatRR, displayEntryRR, displayReason };
+  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, actionLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities, formatRR, displayEntryRR, displayReason };
 });

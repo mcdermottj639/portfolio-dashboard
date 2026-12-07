@@ -6,6 +6,7 @@ const stub = fs.readFileSync(new URL('../producer/privacy-audit.mjs', import.met
 const browser = await chromium.launch({ ...(process.env.PF_CHROME ? { executablePath: process.env.PF_CHROME } : {}), args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
+  await page.clock.setFixedTime(new Date('2026-12-07T16:00:00Z'));
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(stub);
   await page.addInitScript(() => { localStorage.setItem('pf_acct', 'main'); localStorage.setItem('pf_experience_route', 'today'); });
@@ -17,6 +18,7 @@ try {
   const render = mode => page.evaluate(mode => {
     const current = new Date().toISOString();
     window.__DATA.generatedAt = current;
+    window.__DATA.quotes.Y={last_trade_price:'100',last_trade_at:current,_fetchedAt:current};
     const p = (symbol, qty, px, avg = px) => ({ symbol, qty, px, avg, val: qty * px });
     const pos = [p('IREN', 50, 100), p('X', 10, mode === 'stop' ? 79 : mode === 'winner' ? 130 : 100, 100)];
     const top5 = [{ sym: 'Y', trigger: 100, limit: 100, tp1: 120, stop: 90, orderType: 'limit', maxPx: 105, tradable: true, composite: 8, why: 'Synthetic research' }];
@@ -24,6 +26,14 @@ try {
     if (mode === 'owner') { top5[0].stopBasis = 'owner stop'; top5[0].atr = 5; }
     if (mode === 'invalid') top5[0].stop = null;
     if (mode === 'overlap') { top5.push({ sym: 'X', trigger: 110, limit: 110, tp1: 150, stop: 105, orderType: 'limit', tradable: true }); window.__APEX_TGT.targets.X = 20; }
+    const t=window.__APEX_TGT, now=window.__DATA.generatedAt;
+    if(t){
+      t.rulesVersion='test';t.top5[0].picked=true;
+      const orders={asOf:now,bySym:{}};
+      window.__DATA.main={...window.__DATA.main,asOf:now,positionsCarried:false,openOrders:orders,placedBuys:orders,
+        apexChecks:{Y:{...t.top5[0],book:'Apex',symbol:'Y',scan:t.asOf,version:t.rulesVersion,qty:20,ask:100,
+          checkedAt:now,accountAt:now,ordersAt:now,askAt:now,...Object.fromEntries(ApexReview.checks.map(k=>[k,true]))}}};
+    }
     window.__APEX_CFG = {};
     window.__SNAP = { enriched: pos, stats: { totalVal: 10000, cashVal: 0 }, smaMap: {}, earn: mode === 'earnings' ? { Y: { daysAway: 1 } } : {} };
     renderApexCard(window.__SNAP);
@@ -50,6 +60,16 @@ try {
     assert.equal(tk.state, 'ready'); assert.ok(tk.first, 'ticket leads the Apex card');
     const y = tk.rows.find(x => x.sym === 'Y' && x.side === 'buy'); assert.ok(y, 'Y buy row'); assert.match(y.text, /100\.00/); assert.match(y.text, /120\.00/); assert.match(y.text, /90\.00/);
     assert.ok(tk.rows.some(x => x.sym === 'X' && x.side === 'stop'), 'held X shows its research stop'); assert.ok(!tk.rows.some(x => x.sym === 'IREN'), 'no IREN row'); }
+  // A current price without a private review must never display a proposal.
+  await render('normal');
+  assert.match(await page.locator('#apex-ticket').innerText(),/Ready to act · 1/);
+  await page.evaluate(()=>{delete window.__DATA.main.apexChecks;recheckApexWeek();});
+  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1);
+  assert.equal(await page.locator('[data-apex-trade="Y"]').count(),0);
+  assert.match(await page.locator('#apex-ticket').innerText(),/checks pending/);
+  await render('normal');
+  await page.evaluate(()=>{window.__DATA.main.apexChecks.Y.ordersAt=new Date(Date.now()-300000).toISOString();recheckApexWeek();});
+  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1,'old order checks expire even with fresh prices');
   // A vetted backup stays outside the order book. Aging a quote must update
   // an already open tab even when account and research bytes have not changed.
   await render('normal');
@@ -66,7 +86,10 @@ try {
   assert.match(await page.locator('#apex-ticket').textContent(),/Deep pullback/);
   assert.match(await page.locator('[data-apex-alternatives]').textContent(),/ALT/);
   assert.equal(await page.locator('[data-apex-ticket-row="ALT"]').count(),0);
-  assert.doesNotMatch(decodeURIComponent(await page.locator('#apex-content a[href^="https:\/\/claude.ai/new?q="]').first().getAttribute('href')),/\bALT\b/);
+  assert.equal(await page.locator('[data-apex-confirm]').count(),0,'no confirmation while waiting');
+  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1);
+  assert.equal(await page.locator('[data-apex-trade="Y"]').count(),0);
+  assert.match(await page.locator('#apex-ticket').innerText(),/No new buys ready/);
   await page.locator('[data-apex-scan-details]').evaluate(e=>{e.open=true;});
   await page.locator('[data-apex-alternatives]').evaluate(e=>{e.open=true;});
   for(const [width,height] of [[320,640],[390,844],[466,677],[678,453],[951,669],[960,676]]){
@@ -199,6 +222,8 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); }
   // v267 buys Jack already placed fold the same way: a buy order after the research time marks the row; before it, or none, does not
   { const renderBuy = at => page.evaluate(at => {
+      const stamp=new Date().toISOString();
+      window.__DATA.quotes.Y={last_trade_price:'100',last_trade_at:stamp,_fetchedAt:stamp};
       window.__DATA.generatedAt = new Date().toISOString();
       const p = (symbol, qty, px) => ({ symbol, qty, px, avg: px, val: qty * px });
       const top5 = [{ sym: 'Y', trigger: 100, limit: 100, tp1: 120, stop: 90, orderType: 'limit', maxPx: 105, tradable: true, composite: 8, why: 'Synthetic research' }];
@@ -212,9 +237,9 @@ try {
     for (const [w, h] of [[390, 844], [466, 677], [960, 676]]) {
       await page.setViewportSize({ width: w, height: h });
       await renderBuy(0);
-      assert.equal(await bfold.count(), 0, `${w}: no buy order, buy row is a to-do`); assert.equal(await page.locator('#apex-ticket [data-side="buy"]:not([data-placed])').count(), 1);
+      assert.equal(await bfold.count(), 0, `${w}: missing account checks keep entry on watch`); assert.equal(await page.locator('[data-apex-watch="Y"]').count(), 1);
       await renderBuy(-3600000);
-      assert.equal(await bfold.count(), 0, `${w}: buy order before research time does not count`);
+      assert.equal(await bfold.count(), 1, `${w}: older open order still prevents a duplicate`);
       await renderBuy(60000);
       assert.equal(await bfold.count(), 1, `${w}: buy placed, folded`); assert.equal(await page.locator('#apex-ticket [data-side="buy"]:not([data-placed])').count(), 0);
       assert.match(await page.locator('#apex-ticket').innerText(), /1 on file/i);

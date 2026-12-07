@@ -1,3 +1,4 @@
+import { buildPrivate } from './apex-ready.mjs';
 import { normalizePredictionAccount } from './prediction-account.mjs';
 import { buildSettlementLedger } from './prediction-settlements.mjs';
 import { observeTargets, riskDiagnostics } from './agentic-observatory.mjs';
@@ -1368,6 +1369,7 @@ if (data.agentic) {
     'need review · mailbox', s.mailbox.status + (s.mailbox.status === 'read' ? ' (+' + s.mailbox.added + ' new, ' + s.mailbox.rejected + ' rejected)' : ''));
 }
 
+buildPrivate(RAWDIR,join(__dirname,'../data/apex-targets.json'),data,mainPositionsRaw,prior);
 await emit(data);
 console.log('built:',
   positions.length, 'positions ·', Object.keys(quotes).length, 'quotes ·',

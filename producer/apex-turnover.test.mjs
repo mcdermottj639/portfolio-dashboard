@@ -5,7 +5,7 @@ const A = createRequire(import.meta.url)('../ui/apex.js');
 const level = (overrides = {}) => ({ trigger: 100, limit: 100, stop: 90, tp1: 120, orderType: 'limit', tradable: true, ...overrides });
 // v226: synthetic tickers are unclassified and would fail CLOSED (count as tech) under the theme cap; classify them so these turnover cases test what they always tested.
 const themeMap = { X: 'industrial', Y: 'industrial', Z: 'industrial' };
-const config = (overrides = {}) => ({ ...A.DEFAULT_CFG, themeMap, targets: { IREN: 20, X: 20 }, levels: { X: level() }, snapAgeMin: 5, ...overrides });
+const config = (overrides = {}) => ({ ...A.DEFAULT_CFG, themeMap, targets: { IREN: 20, X: 20 }, levels: { X: level() }, snapAgeMin: 5, researchReady:true, entryReviews:{X:{quote:100,quoteAsOf:'2026-12-07T16:00:00Z',gapPct:0,kind:'near',sessionOpen:true,reviewDue:false,approval:{qty:20,until:Date.now()+60000}}}, ...overrides });
 const book = (positions = [], equity = 10000) => A.state({ positions: [{ symbol: 'IREN', qty: 50, px: 100, avg: 100 }, ...positions], equity, cash: 0 });
 const run = (st, cfg, opt = {}) => { const rows = A.rules(st, { cfg, ...opt }); return { rows, lines: A.bookLines(st, rows, cfg), reviews: A.bookReviews(st, rows, cfg), prompt: A.portfolioPrompt(st, rows, cfg) }; };
 let n = 0;

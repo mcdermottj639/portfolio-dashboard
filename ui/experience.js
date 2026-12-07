@@ -324,7 +324,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   // ── v242 workspace (owner, Nov 17 2026: "I see more navigation than investment information") ─────────────────────────────────
   // Display and organisation only. One compact header, one tab row (Overview · Positions · Research · Actions) for Apex and Agentic,
   // freshness stamps, a position card, and an action list. Nothing here calculates a number the app does not already calculate: it reads
-  // the table's own rows (window.__pfPosRows), the Apex review (window.__PF_APEX_REVIEW through Apex.bookLines / bookReviews / exitLevelsFor),
+  // the table's own rows (window.__pfPosRows), the Apex review (window.__PF_APEX_REVIEW through Apex.actionLines / bookReviews / exitLevelsFor),
   // the agentic target rows the plan already shows (window.__PF_AG_TARGET), the existing snapshot tiles (cloned) and Today's read-only model.
   const AREA_NAME = {apex:'Apex', agentic:'Agentic', research:'Research', more:'More'};
   const IDENT = {main:'Self-directed · ••••0741', agentic:'Automated · ••••3900'};
@@ -363,7 +363,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       let c=window.__PF_APEX_REVIEW;
       if(!ok(c)&&typeof window.renderApexCard==='function'&&apexTried!==window.__DATA.generatedAt){apexTried=window.__DATA.generatedAt;window.renderApexCard(window.__SNAP,{fromToday:true});c=window.__PF_APEX_REVIEW;}
       if(!ok(c))return null;
-      return {c,lines:window.Apex.bookLines(c.st,c.out,c.cfg),reviews:window.Apex.bookReviews(c.st,c.out,c.cfg)};
+      return {c,lines:window.Apex.actionLines(c.st,c.out,c.cfg),reviews:window.Apex.bookReviews(c.st,c.out,c.cfg)};
     } catch(_) { return null; }
   }
   const qtyLabel = line => { const m=/^(Buy|Add|Sell) (\d[\d,.]*)( .+)$/.exec(line.text); return m?esc(m[1])+' <span data-priv="val">'+esc(m[2])+'</span>'+esc(m[3]):'<span data-priv="val">'+esc(line.text)+'</span>'; };

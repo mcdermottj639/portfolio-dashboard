@@ -7,7 +7,7 @@ const A = require('../ui/apex.js');
 const base = { name: null, qty: 5, last: 100, est: false, tp1: 120, stop: 90 };
 const placed = (sym) => Object.assign({ side: 'stop', sym }, base, { placed: { stop: 90, limit: 120, qty: 5, at: null } });
 const todo = (sym) => Object.assign({ side: 'stop', sym, toStopPct: -10, toTargetPct: 20 }, base);
-const buy = (sym) => ({ side: 'buy', sym, name: null, qty: 3, action: 'Buy', price: 'limit', entry: 50, tp1: 60, stop: 45, rewardPct: 20, riskPct: -10, rr: 2, trigger: 50, note: 'x', est: false });
+const buy = (sym) => ({ side: 'buy', actionable:true, sym, name: null, qty: 3, action: 'Buy', price: 'limit', entry: 50, tp1: 60, stop: 45, rewardPct: 20, riskPct: -10, rr: 2, trigger: 50, note: 'x', est: false });
 const mk = (buys, sells, stops) => ({ state: 'ready', researchStamp: 'Nov 25', quotesAge: '5 min', fresh: true, buys, sells, stops, ordersStamp: null,
   toPlace: [...sells, ...stops].filter((r) => !r.placed).length, placed: [...sells, ...stops].filter((r) => r.placed).length });
 const H = (T) => A.ticketHtml(T, (x) => String(x));
@@ -27,7 +27,7 @@ test('some placed: to-dos stay above ONE summary row; placed rows live inside it
   const f = h.indexOf('data-apex-placed-fold="sell"');
   assert.ok(h.indexOf('data-apex-ticket-row="NET"') < f && h.indexOf('data-apex-ticket-row="CRWD"') < f, 'to-do rows above the fold');
   assert.ok(h.indexOf('data-apex-ticket-row="ZS"') > f && h.indexOf('data-apex-ticket-row="DXCM"') > f, 'placed rows inside the fold');
-  assert.match(h, /<b>Exit levels<\/b>/);
+  assert.match(h, /Current holdings.*Exit levels/);
   assert.ok(!/undefined|NaN/.test(h));
 });
 
@@ -35,7 +35,7 @@ test('all placed: just the header and the single summary row', () => {
   const h = H(mk([], [], [placed('ZS'), placed('NET'), placed('DXCM')]));
   assert.equal(folds(h), 1);
   assert.match(h, /3 on file<\/b><span>ZS · NET · DXCM/);
-  assert.match(h, /<b>Exit levels<\/b>/);
+  assert.match(h, /Current holdings.*Exit levels/);
   const outside = h.slice(0, h.indexOf('data-apex-placed-fold="sell"'));
   assert.ok(!/data-apex-ticket-row=/.test(outside), 'no to-do row before the fold');
 });

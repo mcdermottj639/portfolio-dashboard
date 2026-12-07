@@ -41,3 +41,13 @@ test('review candidates do not alter targets and local conflicts suppress them',
  assert.deepEqual(check('X'),['ALT']);
  assert.deepEqual(check('NVDA'),[]);
 });
+
+test('entry observations require a post-scan trade during the same open regular session',()=>{
+ const check=(trade,clock=trade,scan=asOf)=>R.review(row,scan,{generatedAt:trade,quotes:{TEST:{last_trade_price:'90',last_trade_at:trade,_fetchedAt:trade}}},Date.parse(clock)).sessionOpen;
+ assert.equal(check('2026-12-07T14:30Z'),true);
+ assert.equal(check('2026-12-07T14:29Z','2026-12-07T14:31Z'),false);
+ assert.equal(check('2026-12-07T20:59Z','2026-12-07T21:00Z'),false);
+ assert.equal(check('2026-12-07T15:00Z','2026-12-07T15:02Z','2026-12-07T15:01Z'),false);
+ assert.equal(check('2026-12-24T17:59Z','2026-12-24T18:00Z'),false);
+ assert.equal(check('2026-12-25T16:00Z'),false);
+});

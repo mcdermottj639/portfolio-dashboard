@@ -1,0 +1,104 @@
+// Private producer integration. Nothing here sends a message or touches a broker.
+// All execution evidence stays in the encrypted book or ignored raw directory.
+import A from '../ui/apex.js';
+import R from '../ui/apex-review.js';
+import Entry from '../ui/apex-entry.js';
+import {createHash} from 'node:crypto';
+import {readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+
+const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const validSymbol=s=>typeof s==='string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(s);
+const fields=['book','symbol','scan','version','qty','orderType','limit','trigger','stop','tp1',
+  'checkedAt','accountAt','ordersAt','askAt','ask','triggerAt',...R.checks];
+const scrub=o=>Object.fromEntries(fields.filter(k=>['number','string','boolean'].includes(typeof o?.[k])).map(k=>[k,o[k]]));
+function orders(x){
+  for(let i=0;i<8 && x;i++){
+    if(x.next || x.next_cursor || x.has_more || x.truncated || x.isError || x.error)return null;
+    const rows=x.orders??x.results;
+    if(Array.isArray(rows))return rows.every(o=>validSymbol(o?.symbol)&&['buy','sell'].includes(o.side)&&
+      (!o.account_number || String(o.account_number).endsWith('0741')))?rows:null;
+    x=x.structuredContent??x.payload??x.data??(x.content?.[0]?.text?JSON.parse(x.content[0].text):null);
+  }
+  return null;
+}
+const index=rows=>Object.fromEntries((rows||[]).map(r=>[r.sym,r]));
+export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
+  const m=data.main;
+  if(!m)return [];
+  m.apexChecks={};
+  const paused=new Set(m.apexPaused?.scan===scan.asOf ? m.apexPaused.names : []);
+  // Withdrawal lasts for this scan even if a later refresh has no new evidence.
+  for(const s of proof?.scan===scan.asOf && Array.isArray(proof.withdrawn)?proof.withdrawn:[])
+    if(validSymbol(s)&&s!=='IREN'&&Object.hasOwn(scan.targets||{},s))paused.add(s);
+  m.apexPaused={scan:scan.asOf,names:[...paused]};
+  const pending=orders(open), done=orders(filled);
+  if(!pending||!done||proof?.schema!==1||!Array.isArray(proof.rows)||!Array.isArray(positions)||
+     !Number.isFinite(m.cash)||!(m.equity>0)||!Number.isFinite(m.equity)||m.positionsCarried!==false||
+     !A.researchStatus(scan,now).ready||!Array.isArray(scan.top5))return [];
+  const held=m.positions.map(p=>{
+    const original=positions.find(x=>(x.symbol??x.ticker)===p.symbol);
+    return {...p,avg:Number(original?.average_buy_price??original?.average_cost),maint:A.DEFAULT_CFG.maintBy?.[p.symbol]};
+  });
+  if(held.length!==positions.length||held.some(p=>!validSymbol(p.symbol)||!(p.avg>0&&p.qty>0&&p.px>0)))return [];
+  const cfg={...A.DEFAULT_CFG,targets:{IREN:20,...scan.targets},levels:index(scan.top5),exitLevels:index(scan.heldLevels),
+    themeMap:scan.themeMap||{},researchReady:true,researchAsOf:scan.asOf,snapAgeMin:(now-Date.parse(data.generatedAt))/60000,
+    placedBuys:m.placedBuys,openOrders:m.openOrders};
+  const st=A.state({positions:held,cash:m.cash,equity:m.equity});
+  const smaMap=Object.fromEntries(Object.keys(cfg.targets).map(s=>[s,{px:Number(data.quotes?.[s]?.last_trade_price)}]));
+  // The producer must additionally verify actual house margin, tax holds, earnings,
+  // pending commitments and the entire proposed book at the exact quantities.
+  const out=A.rules(st,{cfg,smaMap,review:true});
+  for(const raw of proof.rows){
+    const a=scrub(raw), s=a.symbol;
+    if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s)||
+       proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1||
+       pending.some(o=>o.symbol===s&&o.side==='buy')||
+       done.some(o=>o.symbol===s&&o.side==='buy'&&!(Date.parse(o.updated_at||o.last_transaction_at||o.created_at)<Date.parse(scan.asOf))))continue;
+    m.apexChecks[s]=a;
+  }
+  Object.assign(cfg,R.context(scan,data,cfg,st,out,{},now));
+  const ready=A.actionLines(st,out,cfg).filter(l=>l.side==='buy');
+  const accepted={}, candidates=[];
+  for(const {sym,qty} of ready){
+    const a=m.apexChecks[sym], v=cfg.entryReviews[sym], lv=A.levelsFor(cfg,sym);
+    const key=createHash('sha256').update(JSON.stringify([a.scan,a.version,sym,a.orderType,a.trigger,a.limit,a.stop,a.tp1])).digest('hex');
+    accepted[sym]=a;
+    candidates.push({key,symbol:sym,scan:a.scan,until:new Date(v.approval.until).toISOString(),
+      message:['Apex · '+sym+' ready for your review',qty+' shares · '+(a.orderType==='limit'?'':'trigger $'+a.trigger.toFixed(2)+' · ')+
+        'limit $'+a.limit.toFixed(2),'Ask $'+a.ask.toFixed(2)+' at '+localTime.format(Date.parse(a.askAt)),
+        'Stop $'+a.stop.toFixed(2)+' · target $'+a.tp1.toFixed(2)+' · '+lv.rr.toFixed(2)+'×',
+        'Recheck before placing. No order sent.','https://mcdermottj639.github.io/portfolio-dashboard/#apex-ticket'].join('\n')});
+  }
+  m.apexChecks=accepted;
+  return candidates;
+}
+
+// Avoid retaining an old candidate on a failed or partial run. The separate
+// sidecar cannot accidentally trigger the existing protective push handler.
+export function buildPrivate(raw,feed,data,positions,prior){
+  const file=join(raw,'apex-ready-private.json');
+  rmSync(file,{force:true});
+  if(!data.main)return;
+  data.main.apexChecks={};
+  data.main.apexPaused=prior?.main?.apexPaused??null;
+  const read=p=>JSON.parse(readFileSync(p,'utf8'));
+  let candidates=[];
+  try{
+    candidates=prepare({scan:read(feed),data,positions,proof:read(join(raw,'apex-checks.json')),
+      open:read(join(raw,'main-open-orders.json')),filled:read(join(raw,'main-orders-incremental.json'))});
+  }catch(e){data.main.apexChecks={};if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
+  writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
+}
+
+// Pure dispatch filter for the private scheduler. The owner retains the ledger
+// between clean checkouts and acknowledges a key only after confirmed delivery.
+export function unsent(batch,ledger,now=Date.now()){
+  if(!Entry.sameOpenSession(batch?.generatedAt,now)||!Array.isArray(ledger)||!ledger.every(k=>typeof k==='string' && /^[a-f0-9]{64}$/.test(k))||!Array.isArray(batch?.candidates)||!(Date.parse(batch.generatedAt)<=now))return [];
+  const seen=new Set(ledger);
+  return batch.candidates.filter(c=>{
+    if(!/^[a-f0-9]{64}$/.test(c?.key)||seen.has(c.key)||!(Date.parse(c.until)>now)||
+       Date.parse(c.until)>Date.parse(batch.generatedAt)+300000||!validSymbol(c.symbol))return false;
+    seen.add(c.key);return true;
+  });
+}

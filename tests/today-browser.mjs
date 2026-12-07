@@ -393,10 +393,24 @@ async function checkTinyHoldingMap(page) {
 
 async function checkApexParity(page) {
   await page.evaluate(() => {
+    window.__todayRealDate=Date;
+    window.Date=class extends window.__todayRealDate {
+      constructor(...a){super(...(a.length?a:[Date.now()]));}
+      static now(){return 1796659200000;} // Monday, Dec 7 at 11 Eastern
+    };
     window.__todayTestBackup = { data:structuredClone(__DATA), snap:structuredClone(__SNAP), target:window.__APEX_TGT, cfg:window.__APEX_CFG };
     __DATA.generatedAt = new Date().toISOString();
     __APEX_CFG = {};
+    __DATA.quotes.Y={last_trade_price:'100',last_trade_at:__DATA.generatedAt,_fetchedAt:__DATA.generatedAt};
     __APEX_TGT = { asOf:new Date().toISOString(), targets:{Y:20}, themeMap:{X:'tech',Y:'health'}, top5:[{sym:'Y',trigger:100,limit:100,tp1:120,stop:90,orderType:'limit',maxPx:105,tradable:true,composite:8,why:'Synthetic Today test'}], heldLevels:[{sym:'X',stop:80,tp1:150}] };
+    const t=window.__APEX_TGT, now=window.__DATA.generatedAt;
+    if(t){
+      t.rulesVersion='test';t.top5[0].picked=true;
+      const orders={asOf:now,bySym:{}};
+      window.__DATA.main={...window.__DATA.main,asOf:now,positionsCarried:false,openOrders:orders,placedBuys:orders,
+        apexChecks:{Y:{...t.top5[0],book:'Apex',symbol:'Y',scan:t.asOf,version:t.rulesVersion,qty:20,ask:100,
+          checkedAt:now,accountAt:now,ordersAt:now,askAt:now,...Object.fromEntries(ApexReview.checks.map(k=>[k,true]))}}};
+    }
     __SNAP = { enriched:[{symbol:'IREN',qty:50,px:100,avg:100,val:5000},{symbol:'X',qty:10,px:100,avg:100,val:1000}], stats:{totalVal:10000,cashVal:0}, smaMap:{}, earn:{} };
     renderApexCard(__SNAP); __experienceRefresh();
   });
@@ -405,7 +419,7 @@ async function checkApexParity(page) {
     await page.waitForFunction(() => document.querySelector('#page-ex-today [data-td-confirm]'));
     const parity = await page.evaluate(() => {
       const a=window.__PF_APEX_REVIEW;
-      const rows=Apex.bookLines(a.st,a.out,a.cfg);
+      const rows=Apex.actionLines(a.st,a.out,a.cfg);
       return {
         rows:rows.map(r=>({text:r.text,px:r.px})),
         expected:Apex.portfolioPrompt(a.st,a.out,a.cfg,a.research),
@@ -444,14 +458,16 @@ async function checkApexParity(page) {
       await page.evaluate(() => { window.open = window.__todayOriginalOpen; delete window.__todayOriginalOpen; delete window.__todayOpened; });
     }
     await page.evaluate(() => { __DATA.generatedAt='2020-01-01T00:00:00Z'; renderApexCard(__SNAP); __experienceRefresh(); });
-    await page.waitForFunction(() => [...document.querySelectorAll('.td-trade-row')].some(el=>el.textContent.includes('≈')));
-    assert.match(await page.locator('.td-waiting').innerText(), /estimate|not order prices|re.price|stale/i, 'stale order amounts retain their source meaning');
+    await refresh(page);
+    await page.waitForFunction(()=>!document.querySelector('[data-td-confirm]'));
+    assert.equal(await page.locator('[data-td-trade="Y"]').count(),0,'stale quote removes the action');
+    assert.match(await page.locator('[data-td-watch]').textContent(),/Y .*Watch .*100/);
     assert.match(await page.locator('[data-td-freshness]').innerText(), /\d+ days old/, 'source freshness remains visible when the snapshot is old');
   } finally {
     await page.evaluate(() => {
       const b=window.__todayTestBackup;
       __DATA=b.data; __SNAP=b.snap; __APEX_TGT=b.target; __APEX_CFG=b.cfg;
-      delete window.__todayTestBackup;
+      delete window.__todayTestBackup; window.Date=window.__todayRealDate; delete window.__todayRealDate;
       renderApexCard(__SNAP); __experienceRefresh();
     });
     await refresh(page);

@@ -74,7 +74,7 @@
   function fmtRule(r, v) { return r.unit === '%' ? v.toFixed(0) + '%' : v.toFixed(2) + '×'; }
   function waiting(c) {
     var n = null, rv = null, ag = null;
-    try { if (c.R) { n = c.A.bookLines(c.R.st, c.R.out, c.R.cfg).length; rv = c.A.bookReviews(c.R.st, c.R.out, c.R.cfg).length; } } catch (_) {}
+    try { if (c.R) { n = c.A.actionLines(c.R.st, c.R.out, c.R.cfg).length; rv = c.A.bookReviews(c.R.st, c.R.out, c.R.cfg).length; } } catch (_) {}
     try { var T = window.PFTodayModel; if (T && c.D.agentic) { var t = T.ticket(c.D.agentic.pending); ag = t && t.group === 'waiting' ? t.label : null; } } catch (_) {}
     return { apex: n, review: rv, agentic: ag, total: n === null ? null : n + (ag ? 1 : 0) };
   }
