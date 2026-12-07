@@ -162,3 +162,22 @@ jobs:
               const created = await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: ['pages-watchdog'] });
               core.warning(`Deploy unhealthy — opened #${created.data.number}; rebuild ${retried}.`);
             }
+
+  apex-publication:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: apex-publication-monitor
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const monitor = require(process.cwd() + '/producer/apex-publication.cjs');
+            await monitor.reconcile({github, context, core}, await monitor.check());

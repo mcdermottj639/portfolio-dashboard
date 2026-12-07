@@ -3,7 +3,8 @@
 
 No arguments checks data.json and every JSON file under data/, including the
 three required public feeds. Explicit paths validate only those selected files.
-This is a serialization gate, not a freshness, research, or trading approval.
+--paper-baseline compares frozen live controls against an earlier or unmerged paper file.
+This is a publication gate, not a freshness, research, or trading approval.
 """
 from __future__ import annotations
 
@@ -54,7 +55,7 @@ def reject_constant(_value: str) -> None:
     raise DataError('non-standard numeric constant')
 
 
-def validate_file(path: Path) -> None:
+def validate_file(path: Path) -> dict | list:
     if path.is_symlink():
         raise DataError('symlink is not a published JSON file')
     try:
@@ -78,6 +79,7 @@ def validate_file(path: Path) -> None:
         raise DataError('root must be an object or array')
     if path.name == 'apex-targets.json' and isinstance(value, dict):
         check_account_independence(value)
+    return value
 
 
 # Owner rule 2026-11-30 (Apex rules v2.8.3): Apex ••0741 and Agentic ••3900 are independent strategies.
@@ -111,6 +113,50 @@ def check_account_independence(doc: dict[str, Any]) -> None:
             if _ACCOUNT.search(text) and _CROSS.search(text):
                 raise DataError(f'apex-targets: a {name} entry rejects a name because of the other account '
                                 '(cross-account rule removed in rules v2.8.3)')
+
+
+def frozen_controls(doc: dict | list) -> dict:
+    """Keep the original decisions, including an explicitly empty live cohort.
+
+    Entry prices/dates, marks and status of individual names evolve during grading.
+    Cohort identity, timing and the selection/rejection evidence do not.
+    """
+    controls = {}
+    try:
+        cohorts = doc['shadow']['cohorts']
+        if not isinstance(cohorts, list):
+            raise TypeError
+        seen = set()
+        for cohort in cohorts:
+            stamp = cohort['asOf']
+            day = stamp[:10]
+            if day in seen or not isinstance(cohort['picks'], list):
+                raise DataError('invalid or duplicate paper cohort')
+            seen.add(day)
+            rows = {}
+            for pick in cohort['picks']:
+                if pick['gate'].startswith('live-'):
+                    key = (pick['gate'], pick['sym'])
+                    if key in rows:
+                        raise DataError('duplicate frozen live decision')
+                    rows[key] = tuple(pick.get(k) for k in ('source', 'composite', 'entryRule'))
+            captured = cohort.get('liveIncluded') is True
+            if captured != (cohort.get('liveStatus') in ('added-late', 'included')) or (rows and not captured):
+                raise DataError('inconsistent paper live capture')
+            if captured:
+                controls[day] = (stamp, cohort.get('rulesVersion'), cohort.get('liveRulesVersion'),
+                                 cohort.get('liveStatus'), cohort.get('liveAddedAt'), rows)
+    except (KeyError, TypeError, AttributeError):
+        raise DataError('malformed paper shadow ledger') from None
+    return controls
+
+
+def preserve_controls(previous: dict | list, candidate: dict | list) -> None:
+    current = frozen_controls(candidate)
+    for day, snapshot in frozen_controls(previous).items():
+        if current.get(day) != snapshot:
+            raise DataError('frozen live comparison evidence lost or changed. Reconcile the original '
+                            'timestamped capture before publishing. Never reconstruct from outcomes.')
 
 
 def discover_json(root: Path) -> set[str]:
@@ -158,9 +204,15 @@ def selected_files(root: Path, arguments: list[str]) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('paths', nargs='*', help='Optional published JSON paths relative to the repository root')
+    parser.add_argument('--paper-baseline', type=Path, action='append', default=[],
+                        help='Preserve captured live controls from this paper JSON file (repeatable)')
     args = parser.parse_args(argv)
     try:
         paths = selected_files(ROOT, args.paths)
+        if args.paper_baseline:
+            candidate = validate_file(selected_files(ROOT, ['data/apex-paper-v29.json'])[0])
+            for prior in args.paper_baseline:
+                preserve_controls(validate_file(prior), candidate)
     except DataError as exc:
         print(f'Data validation failed: {exc}', file=sys.stderr)
         return 1

@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: data-integrity-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -25,11 +26,49 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Test the validator with synthetic invalid and valid inputs
         run: python3 -m unittest discover -s tests -p 'test_validate_data.py' -v
       - name: Validate published JSON without logging payloads
         run: python3 scripts/validate-data.py
+      # A scan can capture live controls before the cutoff yet remain stranded in
+      # an unmerged PR (#322). Checking main alone cannot protect that evidence.
+      # Read JSON only from pinned commits. Never execute another PR's code.
+      - name: Preserve live comparison evidence when publishing Apex paper data
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          THIS_PR: ${{ github.event.pull_request.number || 0 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          feed=data/apex-paper-v29.json
+          api="repos/$GITHUB_REPOSITORY"
+          previous="$RUNNER_TEMP/apex-baseline.json"
+          read_feed() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/$feed?ref=$1" > "$previous"
+          }
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git show "$BASE_SHA:$feed" > "$previous"
+          else
+            # A multi-commit push or merge group can start outside the shallow clone.
+            read_feed "$BASE_SHA"
+          fi
+          if cmp -s "$previous" "$feed"; then exit 0; fi
+          python3 scripts/validate-data.py "$feed" --paper-baseline "$previous"
+          gh api --paginate "$api/pulls?state=open&base=main&per_page=100" \
+            --jq '.[] | select(.head.repo.id == .base.repo.id) | [.number,.head.sha] | @tsv' > "$RUNNER_TEMP/apex-prs"
+          while read -r number sha; do
+            if [[ "$number" == "$THIS_PR" ]]; then continue; fi
+            files=$(gh api --paginate "$api/pulls/$number/files?per_page=100" \
+              --jq '.[] | select(.filename == "data/apex-paper-v29.json") | .filename')
+            if [[ -z "$files" ]]; then continue; fi
+            echo "Checking frozen controls against open PR #$number at $sha"
+            read_feed "$sha"
+            python3 scripts/validate-data.py "$feed" --paper-baseline "$previous"
+          done < "$RUNNER_TEMP/apex-prs"
       - name: Validate business-record structure and display-only boundary
         run: node producer/business.test.mjs

@@ -623,7 +623,8 @@
     if (!lines.length) L.push('• (none this pass)');
     const reviews = bookReviews(st, out, cfg);
     if (reviews.length) { L.push('', 'Review only — these are NOT orders:'); reviews.forEach((r) => L.push(`• REVIEW ${r.sym} — ${r.why}`)); }
-    const extra = research && research.rows ? research.rows.filter((r) => r.trigger && !cfg.targets[r.sym]).slice(0, 3) : [];
+    if (cfg.researchReady === false) L.push("WAIT on all buys and adds. Weekly entry research is unavailable or out of date. Preserve validated exits.");
+    const extra = cfg.researchReady !== false && research && research.rows ? research.rows.filter((r) => r.trigger && !cfg.targets[r.sym]).slice(0, 3) : [];
     if (extra.length) { L.push('', 'Research names NOT in the target (for context only, do not add unless one clearly beats a target name): ' + extra.map((r) => `${r.sym} entry ${f(r.trigger)} → ${f(r.tp1)} · stop ${f((levelsFor({ levels: { [r.sym]: r } }, r.sym) || {}).stop)}`).join('; ')); }
     L.push('', 'New buys/adds only: require finite 0 < research stop < executable limit < target, R/R at the limit >= 1.5, verified tradability, no earnings inside 3 trading days, no active exit, per-name cap 20% of equity, and total buys sized within ' + C.LEV_NORMAL + 'x cruise (hard cap ' + C.LEV_CAP + 'x).' + (cfg.themeCap === false ? '' : ' Theme cap (rules v2.8): tech (AI compute + AI/software + cyber) may be at most ' + Math.round(C.THEME_MAX * 100) + '% of the stock outside ' + cfg.core + ' after all buys; tech now ' + Math.round(themeShare(st, cfg).share * 100) + '%. Over the cap, a tech buy or add is NO; never propose a sale or more leverage to meet the cap.') + ' Preserve limit entries versus breakout stop-limits. Revalidate live; never move a stop or target just to pass R/R. Owner order prices are not research levels. Missing, stale or derived-only research means WAIT on an entry.',
       'Held positions: low entry R/R or removal from the buy list means HOLD / NO ADD / REVIEW, never a sell by itself. Genuine research stop, thesis/trend failure, planned profit target and maintenance exits remain independent. Do not re-anchor a held stop to a new entry price. Review discretionary rotations weekly; require a documented material advantage on the same horizon after spread, slippage and other costs. A small score/rank change is insufficient. No minimum holding period may delay a genuine risk exit.',
@@ -862,6 +863,37 @@
      button sends (bookLines) plus the research exit levels of held names (heldLevels → cfg.exitLevels), laid out as a
      ticket — buys green, sells and sell stops red, one tappable row per symbol. No new data, no order is placed; Jack
      enters Apex orders himself. Deep link: #apex-ticket (index.html opens the Apex card and scrolls here). */
+  // The publication job follows calendar Mondays even on market holidays.
+  // Allow the first copy until 09:30 Eastern. Never use the device's local week
+  // or the account refresh as evidence that a new research file arrived.
+  const eastern = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York',
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+  function easternParts(ms) {
+    const p = Object.fromEntries(eastern.formatToParts(ms).map(x => [x.type,x.value]));
+    return { day: p.year + '-' + p.month + '-' + p.day, minutes: +p.hour * 60 + +p.minute };
+  }
+  function researchStatus(t, now = Date.now()) {
+    const local = easternParts(now);
+    const day = new Date(local.day + 'T00:00Z');
+    const sinceMonday = (day.getUTCDay() + 6) % 7;
+    day.setUTCDate(day.getUTCDate() - (sinceMonday === 0 && local.minutes < 570 ? 7 : sinceMonday));
+    const dueDate = day.toISOString().slice(0,10);
+    const asOf = typeof t?.asOf === 'string' ? t.asOf : null;
+    const result = (state, reason) => ({ state, ready:state === 'current', dueDate, asOf, reason });
+    if (t == null) return result('missing', 'Weekly research unavailable.');
+    if (!t.targets || typeof t.targets !== 'object' || Array.isArray(t.targets))
+      return result('invalid', 'Weekly targets are incomplete.');
+    const ms = Date.parse(asOf);
+    if (!Number.isFinite(ms) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(asOf)
+        || new Date(asOf.slice(0,10)).toISOString().slice(0,10) !== asOf.slice(0,10))
+      return result('invalid', 'Research timestamp invalid.');
+    if (ms > now + 5*60000) return result('future', 'Research timestamp is in the future.');
+    const date = easternParts(ms).day;
+    if (date < dueDate || now - ms > 8*86400000)
+      return result('stale', 'Stale weekly research from ' + date + '. Expected ' + dueDate + ' or later.');
+    return result('current', 'Weekly research dated ' + date + '.');
+  }
+
   function etStamp(iso) {
     const t = iso ? Date.parse(iso) : NaN;
     if (!Number.isFinite(t)) return null;
@@ -907,7 +939,7 @@
     const todo = (a) => a.filter((r) => !r.placed).length;
     const toPlace = todo(sells) + todo(stops), placed = sells.length + stops.length - toPlace;
     const state = cfg.researchReady === false ? 'stale' : (buys.length || sells.length || stops.length ? 'ready' : 'none');
-    return { state, researchAsOf: cfg.researchAsOf || null, researchStamp: etStamp(cfg.researchAsOf), quotesAge: ageText(cfg.snapAgeMin), fresh, buys, sells, stops,
+    return { state, researchStatus:cfg.researchStatus, researchVersion:cfg.researchVersion, researchAsOf: cfg.researchAsOf || null, researchStamp: etStamp(cfg.researchAsOf), quotesAge: ageText(cfg.snapAgeMin), fresh, buys, sells, stops,
       toPlace, placed, ordersStamp: OO ? etStamp(cfg.openOrders.asOf) : (PB ? etStamp(cfg.placedBuys.asOf) : null) };
   }
   /* A sell-stop row is placed when a sell stop rests for the symbol. A sell row (sell today) is placed only when a
@@ -953,9 +985,9 @@
     const foldPlaced = (side, rs) => (rs.length ? `<details data-apex-placed-fold="${side}" style="border-top:1px solid rgba(0,0,0,.06)"><summary data-apex-placed-sum style="display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:9px 10px;min-height:44px;box-sizing:border-box;font-size:12.5px;font-weight:700;color:#059669"><span>✓ ${rs.length} placed</span><span data-apex-placed-hint-closed style="font-weight:600;color:#6b7280">· tap to see</span><span data-apex-placed-hint-open style="font-weight:600;color:#6b7280">· tap to hide</span></summary>${rs.map(placedRow).join('')}</details>` : '');
     const box = (title, tone, sub, h, body) => `<div style="border:1px solid ${tone[1]}33;border-radius:12px;overflow:hidden;margin:8px 0;background:var(--card,#fff)"><div style="background:${tone[0]};color:${tone[1]};padding:7px 10px;font-weight:800;font-size:12.5px;letter-spacing:.02em">${title} <span style="font-weight:600;opacity:.8">${sub}</span></div>${h}${body}</div>`;
     const stamp = T.researchStamp ? esc(T.researchStamp) : 'unknown';
-    const meta = `<div style="font-size:11px;color:#6b7280;margin:2px 0 4px">Research ${stamp} · quotes ${esc(T.quotesAge)}${T.fresh ? '' : ' · ≈ = estimate, not an order price'} · tap a row for details</div>`;
+    const meta = `<div style="font-size:11px;color:#6b7280;margin:2px 0 4px">Research ${stamp}${T.researchVersion ? " · " + esc(T.researchVersion) : ""} · account refresh ${esc(T.quotesAge)}${T.fresh ? '' : ' · ≈ = estimate, not an order price'} · tap a row for details</div>`;
     let body;
-    if (T.state === 'stale') body = `<div data-apex-ticket-empty style="font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border-radius:8px;padding:8px 10px;margin:6px 0">No ticket for today — research last updated ${stamp}. No buys until the next research run.</div>`;
+    if (T.state === 'stale') body = `<div data-apex-ticket-empty style="font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border-radius:8px;padding:8px 10px;margin:6px 0">${esc(T.researchStatus?.reason || "Weekly research unavailable.")} New buys wait for a verified update. Held exits still apply.</div>`;
     else if (T.state === 'none') body = `<div data-apex-ticket-empty style="font-size:12px;color:var(--text);opacity:.8;padding:6px 0">No orders today. Research ${stamp}.</div>`;
     else body = '';
     const buysBox = T.state !== 'stale' && T.buys.length ? box('🟢 Buys', g, `(${todoBuys.length})${placedBuys.length ? ` <span data-apex-ticket-placed-count style="font-weight:600">· ${placedBuys.length} placed</span>` : ''}`, head('Entry', 'Target', 'Stop'), buyRows + foldPlaced('buy', placedBuys)) : '';
@@ -967,5 +999,5 @@
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.
 
-  return { C, DEFAULT_CFG, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities };
+  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities };
 });

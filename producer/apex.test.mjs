@@ -906,7 +906,7 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   const sc = Object.assign({}, cfg, { researchReady: false }), sOut = A.rules(st, { cfg: sc, smaMap: {}, earningsMap: {} }), S = A.ticket(st, sOut, sc);
   assert.equal(S.state, 'stale');
   const sh = A.ticketHtml(S, (s) => String(s));
-  assert.ok(/No ticket for today — research last updated Mon, Nov 16, 2026, 7:13 AM ET/.test(sh) && !/data-side="buy"/.test(sh));
+  assert.ok(/New buys wait for a verified update/.test(sh) && /Mon, Nov 16, 2026, 7:13 AM ET/.test(sh) && !/data-side="buy"/.test(sh));
   // nothing held, nothing to do
   const st0 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 }), c0 = { targets: { IREN: 20 }, researchAsOf: null };
   const Z = A.ticket(st0, A.rules(st0, { cfg: c0 }), c0);

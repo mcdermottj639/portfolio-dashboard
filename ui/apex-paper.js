@@ -118,6 +118,12 @@
   function rowModel(r, i) {
     r = obj(r);
     const setup = SETUPS[r.setup] ? r.setup : null, st = STATUS_LABEL[r.status] ? r.status : null;
+    // Older scans combine isolated price tests that may never qualify together.
+    // Keep the recorded failures and levels visible without rewriting the source.
+    const hint = str(r.unlock);
+    const unlock = /with target and stop held/i.test(hint)
+      ? 'All tests must pass in the same scan. Recalculate entry, stop and target together.'
+      : hint;
     return {
       sym: str(r.sym) || '?', name: str(r.name), sector: str(r.sector), theme: str(r.theme),
       setup, setupLabel: str(r.setupLabel) || (setup ? SETUPS[setup] : null),
@@ -127,7 +133,7 @@
       tp1: num(r.tp1), tp1Basis: str(r.tp1Basis), atr: num(r.atr), rsi: num(r.rsi), rs3: num(r.rs3), rs6: num(r.rs6), relVol: num(r.relVol),
       revGrowthPct: num(r.revGrowthPct), pe: num(r.pe), peType: str(r.peType), marketCapB: num(r.marketCapB), earningsDate: str(r.earningsDate),
       status: st, statusLabel: st ? STATUS_LABEL[st] : 'Status not recorded', statusReason: str(r.statusReason),
-      fails: arr(r.fails).map(str).filter(Boolean), unlock: str(r.unlock), halfSize: r.halfSize === true, why: str(r.why)
+      fails: arr(r.fails).map(str).filter(Boolean), unlock, halfSize: r.halfSize === true, why: str(r.why)
     };
   }
   const count = (declared, list) => (num(declared) !== null ? declared : Array.isArray(list) ? list.length : null);

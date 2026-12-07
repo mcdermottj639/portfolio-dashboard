@@ -172,10 +172,7 @@ export function scoreRow(p, bench, opts = {}) {
   if (p.sym === (opts.core || 'IREN')) fail('owner-managed', 'owner-managed core: never a paper pick or a proposed sale');
   if (!setup) fail('no-setup', 'matches none of the three setups');
   if (rr == null) fail('no-levels', 'ATR missing: no stop/target');
-  else if (rr < C.RR_MIN) {
-    const need = (tp1 + C.RR_MIN * stop) / (1 + C.RR_MIN);
-    fail('rr', `R/R ${rr.toFixed(2)} under ${C.RR_MIN}`, `entry at $${need.toFixed(2)} (${((need / px - 1) * 100).toFixed(1)}% from last) with target and stop held`);
-  }
+  else if (rr < C.RR_MIN) fail('rr', `R/R ${rr.toFixed(2)} under ${C.RR_MIN}`);
   if (p.pe != null && p.pe > C.PE_MAX) fail('pe', `P/E ${p.pe.toFixed(0)} over ${C.PE_MAX}`, `P/E at or under ${C.PE_MAX}`);
   if (g == null) fail('growth-unknown', 'revenue growth not reported by the feed (fails closed)', 'a reported revenue-growth figure');
   else if (g < 0) fail('growth-neg', `revenue growth ${g.toFixed(1)}% negative`, 'revenue growth back above 0%');
@@ -187,7 +184,7 @@ export function scoreRow(p, bench, opts = {}) {
   if (setup === 'A') {
     if (rs3 == null || rs3 <= 0) fail('rs3', `3-month return ${rs3 == null ? 'unknown' : rs3.toFixed(1) + 'pp'} vs SPY not positive`, '3-month return ahead of SPY');
     const nearHigh = p.h63 && px >= p.h63 * 0.95;
-    if (!nearHigh && !breakout) fail('not-near-high', `${p.h63 ? ((px / p.h63 - 1) * 100).toFixed(1) : '?'}% off the 3-month high`, p.h63 ? `price at or above $${(p.h63 * 0.95).toFixed(2)}` : null);
+    if (!nearHigh && !breakout) fail('not-near-high', `${p.h63 ? ((px / p.h63 - 1) * 100).toFixed(1) : '?'}% off the 3-month high`, 'price within 5% of the three-month high or above it, or a qualifying tight range breakout');
   } else if (setup === 'B') {
     if (atr && p.sma20 && px > p.sma20 + 0.5 * atr) fail('not-pulled-back', 'not pulled back to the 20-day', `price at or under $${(p.sma20 + 0.5 * atr).toFixed(2)}`);
     if (g != null && g >= 0 && g < 10) fail('growth-low', `revenue growth ${g.toFixed(1)}%: pullback needs 10%`, 'revenue growth of 10% or more');
@@ -202,6 +199,16 @@ export function scoreRow(p, bench, opts = {}) {
   }
   const chk = opts.checks && opts.checks[p.sym];
   if (chk && chk.tradable === false) fail('not-tradable', 'not buyable on Robinhood', null);
+
+  // A changed quote can move both levels or switch setups. An isolated
+  // fixed-level calculation is only illustrative, never a qualifying price.
+  if (keys.includes('rr')) {
+    if (keys.length === 1 && !breakout && p.h63 > entry && stop !== entry - 2 * atr) {
+      const ceiling = Math.floor(100 * (tp1 + C.RR_MIN * stop) / (1 + C.RR_MIN)) / 100;
+      unlock.push(`R/R entry ceiling is $${ceiling.toFixed(2)} only if stop and target stay fixed`);
+    }
+    unlock.push(`Recheck all tests in the same scan. Recalculate entry, stop and target for R/R of at least ${C.RR_MIN}`);
+  }
 
   return {
     ...out, composite: r2(composite), momentum: r1(M), fundamental: r1(F), rrScore: r1(R), rr: r2(rr),

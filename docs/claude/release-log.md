@@ -4,6 +4,13 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v283 — Weekly Apex publication and comparison recovery
+- Check Monday research separately from account refresh. Recheck open tabs, pause stale new entries and retain held exit review.
+- Compare main, served targets and paper capture in the freshness watchdog. Protect frozen controls during paper publication.
+- Clarify conditional paper guidance without changing scores. Add a private offline execution scorecard.
+- Recovery procedure in producer/APEX-DECISIONS.md. External scan delivery and private evidence capture remain separate.
+
+
 
 
 
