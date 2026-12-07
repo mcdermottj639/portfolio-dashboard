@@ -25,7 +25,7 @@ function fixture(reviews={}, opts={}) {
   return { T,html,lines,prompt };
 }
 
-test('group by execution distance while retaining exactly the same Confirm actions', () => {
+test('retain research sizing but exclude unverified prices from Confirm', () => {
   const { T,html,lines,prompt } = fixture({
     DEEP:view(115), CLOSE:view(102), TOUCH:view(100), PRIOR:view(103,{priorClose:115}), UNKNOWN:view(130,{fresh:false})
   });
@@ -42,7 +42,7 @@ test('group by execution distance while retaining exactly the same Confirm actio
   assert.match(html,/session 5 close 2026-12-11 ET/);
   assert.doesNotMatch(html,/\$130.00|undefined|NaN/);
   assert.match(prompt,/verify duration and expiry/);
-  assert.match(prompt,/13.0% drop to limit/);
+  assert.doesNotMatch(prompt,/^• BUY/m);
   assert.doesNotMatch(prompt,/UNVERIFIED/);
 });
 
@@ -135,4 +135,27 @@ test('sell summary shows the actual proposed limit and full exit prices, never t
   assert.match(summary,/Take-profit<\/span><b>\$3,456.78/);
   assert.doesNotMatch(summary,/2,345/);
   assert.doesNotMatch(html,/text-overflow:ellipsis/);
+});
+
+test('only a fresh in-range observation enters actions, never a watch or existing order',()=>{
+ const levels={ABC:{orderType:'limit',trigger:100,limit:100,tp1:120,stop:90,stopBasis:'swing low',tradable:true}};
+ const check=(q,opts={})=>fixture({ABC:{...view(q),sessionOpen:true}}, {levels,...opts});
+ for(const q of [101,100.001,90,80,120,null]){
+   const x=check(q);
+   assert.doesNotMatch(x.prompt,/^• BUY/m);
+   assert.match(x.html,/data-apex-watch="ABC"|data-apex-paused/);
+   assert.doesNotMatch(x.html,/data-apex-ticket-qty/);
+ }
+ for(const q of [100,99]){
+   const pending=check(q);
+   assert.doesNotMatch(pending.prompt,/^• BUY/m);
+   const approval={qty:pending.lines[0].qty,until:Date.now()+60000,ask:q,checkedAt:stamp};
+   const passed=check(q,{entryReviews:{ABC:{...view(q),sessionOpen:true,approval}}});
+   assert.match(passed.prompt,/^• BUY/m);
+   assert.match(passed.html,/Ready to act · 1/);
+ }
+ for(const opts of [{snapAgeMin:200},{researchReady:false},{placedBuys:{bySym:{ABC:{at:stamp,state:'open'}}}},
+   {entryReviews:{ABC:{...view(99),sessionOpen:false}}},{entryReviews:{ABC:{...view(99),sessionOpen:true,reviewDue:true}}}]){
+   assert.doesNotMatch(check(99,opts).prompt,/^• BUY/m);
+ }
 });

@@ -83,5 +83,11 @@
     }
     return { kind, gapPct, priorGapPct, targetReached, ...review(asOf,now) };
   }
-  return { classify, sessionClose };
+  function sameOpenSession(trade, now) {
+    const a=easternTime(trade), b=easternTime(now);
+    if (!a || !b || a.day!==b.day || +new Date(trade)>+new Date(now)) return false;
+    const close=sessionClose(a.day);
+    return a.minute>=570 && b.minute<close;
+  }
+  return { classify, sessionClose, sameOpenSession };
 });

@@ -1,3 +1,5 @@
+> **Proactive Apex.** Follow [the private readiness and delivery protocol](APEX-PROACTIVE.md) on each refresh. Keep entry notifications in shadow until verified cutover. Preserve protective alerts.
+
 > **2026-10-08 refresh recovery — overrides older full-order-only instructions.**
 > Preflight requests one full recovery on first use of this schema, plus at most one retry
 > per day for incomplete picks/holdings research. This prevents indefinite full-fetch loops.

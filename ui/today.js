@@ -31,11 +31,12 @@
       window.renderApexCard(snapshot, {fromToday:true});
       const context = window.__PF_APEX_REVIEW;
       if (!context || context.sourceData !== data || context.sourceSnap !== snapshot || context.generatedAt !== data?.generatedAt) return null;
-      const lines = window.Apex.bookLines(context.st, context.out, context.cfg);
+      const lines = window.Apex.actionLines(context.st, context.out, context.cfg);
       const reviews = window.Apex.bookReviews(context.st, context.out, context.cfg);
       const fresh = window.Apex.priceIsFresh(context.cfg);
       const signature = JSON.stringify([data?.generatedAt, context.cfg.researchAsOf, context.cfg.reviewSignature, fresh, lines, reviews, context.st, context.cfg.targets, context.cfg.levels, context.cfg.exitLevels, context.cfg.themeMap, context.cfg.themeCap]);
-      return {context, lines, reviews, fresh, signature};
+      const entries=context.cfg.researchReady ? window.Apex.ticket(context.st,context.out,context.cfg).buys : [];
+      return {context, lines, reviews, fresh, signature, entries};
     } catch (_) { return null; }
   }
 
@@ -68,7 +69,7 @@
       : 'Reprice required · account refresh ' + age(state.options.data?.generatedAt) + '. Verify current prices.';
     return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span>' +
       (book.context.cfg.researchReady === false ? '<p role="status" data-td-research-warning>⚠ ' + esc(book.context.cfg.researchStatus.reason) + ' New buys paused. Held exits still apply.</p>' : '') +
-      (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No proposed Apex trades in the current plan.</p>') +
+      (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No new Apex orders ready. See Plan for watch prices and held exits.</p>') +
       '<div class="lab-td-foot">' + (reviews.length ? '<details data-td-details="reviews"><summary class="td-link">' + reviews.length + ' review-only · no orders</summary>' + reviews.map(r => '<p class="td-muted"><strong>' + esc(r.sym) + '</strong> · ' + esc(r.why) + '</p>').join('') + '</details>' : '') + jump('plan','Open plan','main') + '</div>' +
       '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p></div>';
   }
@@ -120,6 +121,11 @@
 
   function monitor(brief, ticket) {
     let html = '<section class="td-monitor td-panel"><div class="td-section-head"><h2>Out of your hands</h2></div><p class="td-muted">Recorded status · not a live broker feed.</p>';
+    const tracking=(state.book?.entries||[]).filter(r=>!r.actionable && r.group!=='review' && r.placed?.state!=='filled');
+    if (tracking.length) html += '<div data-td-watch><strong>Apex watchlist</strong>' +
+      tracking.map(r=>'<p class="td-muted">'+esc(r.sym)+' · '+
+        (r.orderType==='limit'?'Watch '+esc(money(r.entry)):'Trigger '+esc(money(r.trigger))+' · limit '+esc(money(r.entry)))+
+        (r.placed?' · Open order on file':'')+'</p>').join('')+jump('plan','View entry details','main')+'</div>';
     if (ticket.group === 'monitor' || ticket.group === 'complete') {
       html += '<div class="td-status-row" data-td-monitor-state="' + esc(brief.pending?.status || '') + '"><div><strong>Agentic ticket</strong><p class="td-muted">' + esc(ticket.detail) + '</p><p class="td-muted">' + esc(date(brief.pending?.updatedAt || brief.pending?.completedAt || brief.pending?.createdAt || brief.pending?.created)) + '</p></div><span class="td-status">' + esc(ticket.label) + '</span></div>';
     } else html += '<p class="td-empty">' + (brief.accounts[1].available ? 'No in-flight agentic ticket is recorded here.' : 'Agentic execution records are unavailable.') + '</p>';

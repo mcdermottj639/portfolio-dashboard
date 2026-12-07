@@ -1,4 +1,4 @@
-// Display-only context. Never a source of broker fills, scores or executable levels.
+// Read-only context. Never infer fills or change research levels.
 (function(root, factory) {
   if (typeof module==='object' && module.exports) module.exports=factory(require('./apex-entry.js'),require('./apex-alternatives.js'),require('./apex.js'));
   else root.ApexReview=factory(root.ApexEntry,root.ApexAlternatives,root.Apex);
@@ -24,7 +24,40 @@
     const start=stamp(row.firstRecommendedAt)<=stamp(asOf)?row.firstRecommendedAt:asOf;
     return {...Entry.classify({limit:number(row.limit),quote:q?.price,priorClose,fresh:!!q,orderType:row.orderType,
         target:number(row.target??row.tp1),asOf:start,now}),
+      sessionOpen:!!q && q.time>=stamp(asOf) && Entry.sameOpenSession(q.time,now),
       quote:q?.price??null,quoteAsOf:q?new Date(q.time).toISOString():null,priorClose,setup:row.entryState||row.setup||null};
+  }
+  // A price touch cannot certify an account. Only the private, broker-connected
+  // producer supplies the evidence. Check it again as the page ages.
+  const checks=['account','allOrders','noConflict','exposure','buyingPower','earnings','wash','thesis','tradable','exits'];
+  const maxAge=5*60000;
+  function approval(scan,row,data,v,now=Date.now()){
+    const m=data?.main, a=m?.apexChecks?.[row.sym];
+    if(m?.apexPaused?.scan===scan?.asOf && m.apexPaused.names?.includes(row.sym))return null;
+    if(!a || row.sym==='IREN' || row.picked!==true || row.tradable!==true ||
+       !(scan?.targets?.[row.sym]>0) || !Apex.researchStatus(scan,now).ready ||
+       !scan.rulesVersion || a.version!==scan.rulesVersion || a.scan!==scan.asOf ||
+       a.book!=='Apex' || a.symbol!==row.sym || !Number.isSafeInteger(a.qty) || a.qty<1 ||
+       !checks.every(k=>a[k]===true) || m.positionsCarried!==false ||
+       m.asOf!==data.generatedAt || m.placedBuys?.asOf!==data.generatedAt ||
+       m.openOrders?.asOf!==data.generatedAt || !m.placedBuys.bySym || !m.openOrders.bySym)return null;
+    const times=[data.generatedAt,a.checkedAt,a.accountAt,a.ordersAt,a.askAt,v?.quoteAsOf];
+    if(!times.every(t=>stamp(t)<=now && now-stamp(t)<maxAge && Entry.sameOpenSession(t,now)) ||
+       ![a.accountAt,a.ordersAt,a.askAt].every(t=>stamp(t)<=stamp(a.checkedAt)) ||
+       stamp(a.checkedAt)<stamp(scan.asOf) || !v.sessionOpen || v.reviewDue!==false ||
+       v.calendarUnavailable || v.targetReached || !(v.quote>row.stop && v.quote<=row.limit) ||
+       !Number.isFinite(a.ask) || !(a.ask>row.stop && a.ask<=row.limit) ||
+       !['limit','stop_limit','stop-limit'].includes(row.orderType) ||
+       !['limit','stop','tp1','trigger','orderType'].every(k=>a[k]===row[k]) ||
+       ![row.limit,row.stop,row.tp1].every(Number.isFinite) || !(0<row.stop && row.stop<row.limit) ||
+       (row.tp1-row.limit)/(row.limit-row.stop)<Apex.C.RR_MIN ||
+       (row.maxPx!=null && !(row.limit<=row.maxPx)))return null;
+    const b=m.placedBuys.bySym[row.sym];
+    if(b && (b.state!=='filled'||!(stamp(b.at)<stamp(scan.asOf))))return null;
+    if(row.orderType!=='limit' && (!(row.trigger>0 && row.trigger<=v.quote) ||
+       !Entry.sameOpenSession(a.triggerAt,now) || !(stamp(scan.asOf)<=stamp(a.triggerAt) &&
+       stamp(a.triggerAt)<=stamp(v.quoteAsOf) && stamp(a.triggerAt)<=stamp(a.askAt))))return null;
+    return {qty:a.qty,checkedAt:a.checkedAt,ask:a.ask,until:Math.min(...times.map(stamp))+maxAge};
   }
   function context(scan,data,cfg,st,out,earn,now=Date.now()){
     const entryReviews={};
@@ -32,7 +65,13 @@
     for(const row of Array.isArray(scan?.top5)?scan.top5:[]){
       if(!row||!Object.hasOwn(scan.targets||{},row.sym)||row.sym==='IREN')continue;
       const level=Apex.levelsFor(cfg,row.sym);
-      if(level)entryReviews[row.sym]=review({...row,limit:level.limit,orderType:level.orderType},scan.asOf,data,now);
+      if(level){
+        const v=review({...row,limit:level.limit,orderType:level.orderType},scan.asOf,data,now);
+        if(data?.main?.apexPaused?.scan===scan.asOf && data.main.apexPaused.names?.includes(row.sym))v.paused=true;
+        const a=approval(scan,row,data,v,now);
+        if(a)v.approval=a;
+        entryReviews[row.sym]=v;
+      }
     }
     // Never insert alternative levels into cfg, targets, sizing, trades or confirmation.
     const pool=Alternatives.read(scan,Apex.C.RR_MIN);
@@ -52,5 +91,5 @@
     const gap=r.gapPct>0?' · '+r.gapPct.toFixed(1)+'% drop':'';
     return ({deep:'Deep pullback'+gap,waiting:'Waiting for limit'+gap,near:'At or below limit · verify',conditional:'Conditional entry',unknown:'Check quote'})[r.kind];
   }
-  return {review,context,label};
+  return {review,context,label,approval,checks};
 });

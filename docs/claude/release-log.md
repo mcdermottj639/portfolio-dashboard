@@ -2,6 +2,11 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v291 — Dec 7, 2026 · Proactive Apex
+- Keep waiting entries in Watchlist. Require a fresh private account review, matching size, in-range ask and current session evidence across proposals, Today and confirmation. Preserve independent holding exits.
+- Add private producer evidence intake, expiring candidates, withdrawal tracking and a separate delivery filter. See producer/APEX-PROACTIVE.md. No order authority or research rule changes.
+- Synthetic checks cover failed evidence, existing orders, expiry, breakout timing, delivery filtering and narrow screens. The private scheduled prompt, physical phone delivery and faster monitoring require separate verification.
+
 ## v290 — Dec 7, 2026 · Safe offline updates (owner-approved safety handoff)
 - Verify every shell download against committed-byte integrity before installation succeeds; retain the working release on interrupted, invalid or failed downloads.
 - Use normal worker waiting so open tabs stay on their release. Manual update checks never purge storage, force activation or reload the page.

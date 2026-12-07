@@ -449,7 +449,7 @@ ok('v197 research tiles: R/R at the shown entry, raw URLs become "source ↗" (N
   const st = A.state({ equity: 11073, debt: 0, positions: [{ symbol: 'IREN', qty: 500, px: 21.24, avg: 40.99 }], cash: 446 });
   const out = A.rules(st, { cfg, smaMap: { AMZN: { px: 252 }, ZS: { px: 214 } }, earningsMap: {}, review: false });
   const p = A.portfolioPrompt(st, out, cfg, null);
-  assert.match(p, /FULL recommended portfolio/);
+  assert.match(p, /FULL portfolio review/);
   assert.match(p, /never review_equity_order or place_equity_order/);
   assert.match(p, /REVIEW AMZN/); assert.doesNotMatch(p, /• BUY/);
   assert.match(p, /REVIEW ZS/);
@@ -551,7 +551,7 @@ ok('v203 weights rows carry held / target / this-week shares and dollars; core s
   const h = el.innerHTML;
   const rung = out.find((r) => r.kind === 'build' && r.ticket && r.ticket.sym === 'AMZN');
   assert.ok(rung && rung.ticket.qty > 0, 'fixture arms an AMZN rung');
-  assert.ok(new RegExp(`this week: buy ${rung.ticket.qty} sh ≈ \\$`).test(h), 'the weights row quotes the rung\'s share count');
+  assert.doesNotMatch(h,/this week: buy/, 'unconfirmed sizing stays out of weights');
   assert.ok(/hold \d[\d.]* sh · \$[\d.]+K? · yours/.test(h), 'core row: held shares and dollars, no target');
   assert.ok(/target \$[\d.]+K? \(\d+ sh( at the scan limit)?\)/.test(h), 'a target row: target dollars and shares at the current price');
   assert.ok(!/undefined|NaN/.test(h), 'no undefined/NaN in markup');
@@ -579,7 +579,11 @@ ok('v205 bookGaps: between the reload line and cruise (no build rungs) the week\
   assert.deepEqual(A.bookGaps(st, out, Object.assign({}, cfg, { wash: { S: { clear: '2026-11-20' } } })).adds.map((a) => a.sym).sort(), ['SNPS'], 'a wash-window name stays a TAX HOLD, never an ADD');
   assert.deepEqual(g.exits, []); assert.ok(g.reviews.some(r=>r.sym==='AMZN'));
   const p = A.portfolioPrompt(st, out, cfg, null);
-  assert.match(p, /• ADD \d+ SNPS/);
+  assert.doesNotMatch(p, /• ADD \d+ SNPS/, 'no fresh quote');
+  const hit={...cfg,researchReady:true,snapAgeMin:1,levels:{SNPS:{...cfg.levels.SNPS,tradable:true}},
+    entryReviews:{SNPS:{kind:'conditional',quote:462,gapPct:-1,quoteAsOf:'2026-12-07T16:00:00Z',sessionOpen:true,reviewDue:false}}};
+  hit.entryReviews.SNPS.approval={qty:A.bookLines(st,out,hit).find(r=>r.sym==='SNPS').qty,until:Date.now()+60000};
+  assert.match(A.portfolioPrompt(st,out,hit,null),/• ADD \d+ SNPS/);
   assert.match(p, /REVIEW AMZN/); assert.doesNotMatch(p, /• SELL [^\n]*AMZN/);
   assert.ok(!/SELL [\d.]+ IREN/.test(p) && !/ADD IREN/.test(p));
   assert.doesNotMatch(p, /undefined|NaN/);
@@ -695,8 +699,8 @@ ok('v212 the Confirm button lists the trades it is about to send — same set it
   assert.match(l2[1].sub, /research target/); assert.ok(!l2.some(l=>l.sym==='ZS'), 'owner stop cannot authorize an entry');
   assert.equal(A.bookLines(st, [], Object.assign({}, cfg, { targets: { IREN: 20, PLTR: 20 } })).filter((l) => l.side === 'sell').map((l) => l.text).join(), '', 'omitting targets never sells holdings');
   A.render(el, st2, out2, cfg2, null);
-  assert.equal((el.innerHTML.match(/data-apex-trade="/g) || []).length, l2.length);
-  assert.match(el.innerHTML, new RegExp('· ' + l2.length + ' proposals<'));
+  assert.equal((el.innerHTML.match(/data-apex-trade="/g) || []).length, 1);
+  assert.match(el.innerHTML,/· 1 proposal</); assert.doesNotMatch(el.innerHTML,/data-apex-trade="NET"/);
   assert.ok(!/undefined|NaN/.test(el.innerHTML));
   // nothing to do ⇒ no list and no button
   const st3 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 });
@@ -901,9 +905,12 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
     { symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 215, avg: 165.14 },
     { symbol: 'ZS', qty: 5, px: 194.92, avg: 198.66 } ], cash: -3000 });
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
-  const lines = A.bookLines(st, out, cfg), T = A.ticket(st, out, cfg);
+  cfg.levels.NET.tradable=true;
+  cfg.entryReviews={NET:{kind:'conditional',quote:294.9,gapPct:0,quoteAsOf:'2026-11-16T15:30:00Z',sessionOpen:true,reviewDue:false}};
+  cfg.entryReviews.NET.approval={qty:A.bookLines(st,out,cfg).find(r=>r.sym==='NET').qty,until:Date.now()+60000};
+  const lines = A.actionLines(st, out, cfg), T = A.ticket(st, out, cfg);
   assert.equal(T.state, 'ready');
-  assert.deepEqual(T.buys.map((b) => b.sym), lines.filter((l) => l.side === 'buy').map((l) => l.sym));
+  assert.deepEqual(T.buys.filter(b=>b.actionable).map((b) => b.sym), lines.filter((l) => l.side === 'buy').map((l) => l.sym));
   assert.deepEqual(T.sells.map((b) => b.sym), lines.filter((l) => l.side === 'sell').map((l) => l.sym));
   T.buys.forEach((b) => { assert.ok(b.entry > 0 && b.tp1 > 0, b.sym + ' entry + target'); });
   const net = T.buys.find((b) => b.sym === 'NET'); assert.ok(net && net.stop === 250.92 && Math.abs(net.rr - (370.35 - 294.9) / (294.9 - 250.92)) < 1e-9);
@@ -911,15 +918,15 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   assert.ok(!T.stops.concat(T.sells).some((s) => s.sym === 'IREN'), 'IREN (owner-managed) never on the sell side');
   assert.ok(/Research Mon, Nov 16, 2026, 7:13 AM ET/.test(A.ticketHtml(T, (s) => String(s))));
   // v259: every row carries its share count — the order size for buys and sells, shares held for a sell stop
-  T.buys.concat(T.sells).forEach((r) => { const l = lines.find((x) => x.sym === r.sym && x.side === r.side); assert.equal(r.qty, l.qty, r.sym + ' shares match the order'); });
+  T.buys.filter(b=>b.actionable).concat(T.sells).forEach((r) => { const l = lines.find((x) => x.sym === r.sym && x.side === r.side); assert.equal(r.qty, l.qty, r.sym + ' shares match the order'); });
   assert.equal(T.stops.find((s) => s.sym === 'ZS').qty, 5, 'ZS sell stop shows 5 shares held');
   const th = A.ticketHtml(T, (s) => String(s));
-  assert.equal((th.match(/data-apex-ticket-qty/g) || []).length, T.buys.length + T.sells.length + T.stops.length, 'a share count on every row');
+  assert.equal((th.match(/data-apex-ticket-qty/g) || []).length, T.buys.filter(b=>b.actionable).length + T.sells.length + T.stops.length, 'a share count on every row');
   assert.ok(/>5 sh</.test(th), 'whole shares print without decimals');
   const el = { innerHTML: '', querySelector: () => null }; A.render(el, st, out, cfg, null);
   const h = el.innerHTML;
   assert.ok(h.indexOf('id="apex-ticket"') >= 0 && h.indexOf('id="apex-ticket"') < h.indexOf('data-apex-rules'), 'ticket leads the card');
-  assert.equal((h.match(/data-apex-ticket-row="/g) || []).length, T.buys.length + T.sells.length + T.stops.length);
+  assert.equal((h.match(/data-apex-ticket-row="/g) || []).length, T.buys.filter(b=>b.actionable).length + T.sells.length + T.stops.length);
   assert.ok(/data-side="buy"/.test(h) && /data-side="sell"/.test(h) && /data-side="stop"/.test(h));
   assert.ok(!/undefined|NaN/.test(h.slice(h.indexOf('id="apex-ticket"'), h.indexOf('data-apex-rules'))));
   // stale research: no buys, an honest dated line; sells and stops still listed
@@ -933,7 +940,7 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   assert.equal(Z.state, 'none'); assert.ok(/No orders today\.[\s\S]*Research unknown/.test(A.ticketHtml(Z, (s) => String(s))));
   // stale quotes: rows marked as estimates
   const q = A.ticket(st, out, Object.assign({}, cfg, { snapAgeMin: 600 }));
-  assert.ok(q.buys.every((b) => b.est) && /≈ = estimate/.test(A.ticketHtml(q, (s) => String(s))));
+  assert.ok(q.buys.every((b) => !b.actionable) && /≈ = estimate/.test(A.ticketHtml(q, (s) => String(s))));
 });
 
 /* v260 — Jack, Nov 20 2026: "Why is this showing if the orders in" (ZS on the ticket, ZS TP/SL already resting).
@@ -1020,18 +1027,19 @@ ok('v267 morning ticket: a buy placed since the research date is marked and fold
   assert.ok(b.placed && b.placed.state === 'open', 'open buy after the research time ⇒ placed');
   assert.equal(b.entry, base.buys[0].entry); assert.equal(b.tp1, base.buys[0].tp1); assert.equal(b.stop, base.buys[0].stop, 'research levels unchanged');
   assert.ok(A.ticket(st, out, pb('2026-11-24T14:00:00.000Z', 'filled')).buys.find((r) => r.sym === sym).placed.state === 'filled', 'filled counts');
-  assert.ok(!A.ticket(st, out, pb('2026-11-20T14:00:00.000Z')).buys.find((r) => r.sym === sym).placed, 'an order from before the research date does not count');
-  assert.ok(!A.ticket(st, out, Object.assign({}, pb('2026-11-24T14:00:00.000Z'), { researchAsOf: null })).buys.find((r) => r.sym === sym).placed, 'unknown research time ⇒ to-do');
+  assert.ok(A.ticket(st, out, pb('2026-11-20T14:00:00.000Z')).buys.find(r=>r.sym===sym).placed,'older open order can fill');
+  assert.ok(!A.ticket(st,out,pb('2026-11-20T14:00:00.000Z','filled')).buys.find(r=>r.sym===sym).placed,'older fill is separate');
+  assert.ok(A.ticket(st, out, Object.assign({}, pb('2026-11-24T14:00:00.000Z'), { researchAsOf: null })).buys.find((r) => r.sym === sym).placed, 'open order remains visible');
   const h = A.ticketHtml(T, (s) => String(s));
   const f = h.indexOf('data-apex-placed-fold="buy"'); assert.ok(f > 0, 'buy fold present');
-  assert.match(h,/Buys[\s\S]*1 on file/);
-  assert.ok(h.indexOf('data-apex-ticket-row="' + sym + '"') > f && />Open<\/span>/.test(h) && /Plan only · verify actual size and price/.test(h));
+  assert.match(h,/Orders on file[\s\S]*1 on file/);
+  assert.ok(h.indexOf('data-apex-ticket-row="' + sym + '"') > f && />Open<\/span>/.test(h) && /Research levels only · verify actual size and price/.test(h));
   assert.ok(!/undefined|NaN/.test(h));
   // every buy placed: the header and one summary row, no buy to-do rows
   const all = Object.assign({}, cfg, { placedBuys: { asOf: null, bySym: Object.fromEntries(base.buys.map((r) => [r.sym, { at: '2026-11-24T14:00:00.000Z', state: 'filled' }])) } });
-  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('<b>Buys</b>'), ha.indexOf('data-apex-scan-details'));
+  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('<b>Orders on file</b>'), ha.indexOf('data-apex-scan-details'));
   assert.ok(/\d+ on file/.test(buysPart) && (buysPart.match(/data-apex-placed-fold="buy"/g) || []).length === 1);
-  assert.equal((buysPart.match(/data-apex-ticket-row="[^"]+"(?![^>]*data-placed)/g) || []).length, 0, 'no to-do buy row left');
+  assert.equal((buysPart.match(/data-apex-ticket-row="[^"]+"(?=[^>]*data-side="buy")(?![^>]*data-placed)/g) || []).length, 0, 'no to-do buy row left');
   // the rules and Confirm lines never read the orders
   assert.deepEqual(A.bookLines(st, out, all), A.bookLines(st, out, cfg));
 });
