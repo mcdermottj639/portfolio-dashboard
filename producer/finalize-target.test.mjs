@@ -409,6 +409,12 @@ ok('without a prior target the shape is unchanged (no dropped key)',
   ok('…or when it is in the prior committed target', g4.blocked);
   ok('a small stale list with nothing held/prior passes', staleFeedGate({ rows: rows(40), staleFeed: ['T7'] }, { held: ['T1'], prior: { names: [{ ticker: 'T2' }] } }).blocked === false);
   ok('no stale feed never blocks', staleFeedGate({ rows: rows(5), staleFeed: [] }).blocked === false);
+  // 2026-12-07 owner waiver of NAMED prior-target names (never held names, only with the override).
+  const pr = { names: [{ ticker: 'T6' }] };
+  ok('named prior-target name passes only with override + waiver', staleFeedGate({ rows: rows(40), staleFeed: ['T6'] }, { prior: pr, waiveNames: ['T6'] }).blocked === true
+    && staleFeedGate({ rows: rows(40), staleFeed: ['T6'] }, { prior: pr, ownerOverride: true, waiveNames: ['t6'] }).blocked === false);
+  ok('waiver never lets a HELD stale name through', staleFeedGate({ rows: rows(40), staleFeed: ['T6'] }, { held: ['T6'], prior: pr, ownerOverride: true, waiveNames: ['T6'] }).blocked === true);
+  ok('waiver reports the waived names and marks overridden', (() => { const g = staleFeedGate({ rows: rows(40), staleFeed: ['T6'] }, { prior: pr, ownerOverride: true, waiveNames: ['T6'] }); return g.waived.join() === 'T6' && g.overridden; })());
 
   // End-to-end through the CLI: exits non-zero, prints the line, leaves the committed target untouched.
   const { spawnSync } = await import('node:child_process');

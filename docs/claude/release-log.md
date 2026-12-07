@@ -8,6 +8,11 @@
 
 
 
+## producer — 2026-12-07 · Agentic stale-feed override: named prior-target waiver
+- Owner (9:05 AM ET) chose "Yes, run it now": run Agentic research with NVDA marked stale (SEC feed still shows only its Jul 26 quarter) instead of staying frozen.
+- `staleFeedGate` gains `waiveNames`; `finalize-target.mjs --owner-override-names SYM,…` (only with `--owner-override-stale`) lets named prior-target names through as STALE FEED. A held name is never waived. The target records `ownerOverride.waivedPriorNames`.
+- Tests: finalize-target.test.mjs (waiver needs override, never for held, reports names).
+
 ## producer — 2026-12-03 · SEC EDGAR fundamentals source, public-data guard, data-source registry (PRs #338, follow-up)
 - Owner (Jack): Dec 2 "Build it" (remove FMP + Alpha Vantage, fundamentals from SEC EDGAR); Dec 3 "Merge when green", SEC contact = GitHub no-reply address.
 - New `producer/edgar.mjs` (pure: SEC companyfacts → quarterly rows in the fundamentals-cache shape, accession id per row, Q4/cash-flow quarters derived and flagged, nothing estimated) and `producer/edgar-fetch.mjs` (whole universe, ~6 req/s, before/after coverage).

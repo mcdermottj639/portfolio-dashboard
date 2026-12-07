@@ -404,9 +404,10 @@ export function finalizeTarget(allocation, meta = {}) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const _ovIdx = args.indexOf('--owner-override-stale');
-  const file = args.find((a, i) => !a.startsWith('--') && (_ovIdx < 0 || i !== _ovIdx + 1));
+  const _wvIdx = args.indexOf('--owner-override-names');
+  const file = args.find((a, i) => !a.startsWith('--') && (_ovIdx < 0 || i !== _ovIdx + 1) && (_wvIdx < 0 || i !== _wvIdx + 1));
   const flag = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-  if (!file || !existsSync(file)) { console.error('usage: node producer/finalize-target.mjs <raw-allocation.json> [--book N] [--asOf YYYY-MM-DD] [--held SYM,SYM,…] [--no-prior] [--spy PRICE] [--owner-override-stale "<note>"] [--write]'); process.exit(1); }
+  if (!file || !existsSync(file)) { console.error('usage: node producer/finalize-target.mjs <raw-allocation.json> [--book N] [--asOf YYYY-MM-DD] [--held SYM,SYM,…] [--no-prior] [--spy PRICE] [--owner-override-stale "<note>" [--owner-override-names SYM,SYM]] [--write]'); process.exit(1); }
   const raw = JSON.parse(readFileSync(file, 'utf8'));
   const allocation = raw.allocation || raw; // accept the whole workflow return or just .allocation
   // CHURN GOVERNOR: the committed target IS the prior by definition — read it unless told not to.
@@ -426,9 +427,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // directly (not via --no-prior) so its names are protected either way.
   let committedForGate = prior;
   try { const cf = join(__dirname, 'agentic-target.json'); if (existsSync(cf)) committedForGate = JSON.parse(readFileSync(cf, 'utf8')); } catch { /* keep prior */ }
-  const gate = staleFeedGate(research, { held: heldArg ? heldArg.split(',').map((s) => s.trim()).filter(Boolean) : null, prior: committedForGate, ownerOverride: _ovIdx >= 0 });
+  const gate = staleFeedGate(research, { held: heldArg ? heldArg.split(',').map((s) => s.trim()).filter(Boolean) : null, prior: committedForGate, ownerOverride: _ovIdx >= 0,
+    waiveNames: _ovIdx >= 0 && _wvIdx >= 0 ? String(args[_wvIdx + 1] || '').split(',').map((s) => s.trim()).filter(Boolean) : [] });
   if (gate.overridden) {
-    research = { ...research, ownerOverride: { asOf: flag('asOf', etDate()), note: overrideNote, waived: 'stale-share', staleShare: gate.pct, staleTickers: gate.stale } };
+    research = { ...research, ownerOverride: { asOf: flag('asOf', etDate()), note: overrideNote, waived: 'stale-share', staleShare: gate.pct, staleTickers: gate.stale, waivedPriorNames: gate.waived } };
     console.log(`STALE_OVERRIDE: ${gate.pct}% stale (${gate.stale.join(', ')}) — owner-approved one-time run`);
   }
   if (gate.blocked) { console.error(gate.message); process.exit(3); }

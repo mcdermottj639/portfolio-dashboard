@@ -51,17 +51,22 @@ export const STALE_FEED_MAX_PCT = 15;
 export const FUND_TICKERS = new Set(['SPY', 'VTI', 'VOO', 'IVV', 'QQQ', 'SCHD', 'GLDM', 'GLD', 'IAU', 'VIG', 'NOBL', 'USMV', 'SPLV', 'DVY', 'SPHD']);
 // ONE-TIME OWNER OVERRIDE (Jack, 2026-12-03 "One-time run past the hold"): ownerOverride=true waives ONLY the
 // ">maxPct of universe" clause. A held or prior-target name that is STALE FEED still blocks. Never a default.
-export function staleFeedGate(research, { held = null, prior = null, maxPct = STALE_FEED_MAX_PCT, ownerOverride = false } = {}) {
+// waiveNames (Jack, 2026-12-07 "Yes, run it now"): named PRIOR-TARGET names the owner lets through as STALE FEED
+// (excluded, not ranked). Only with ownerOverride; a HELD name is never waived.
+export function staleFeedGate(research, { held = null, prior = null, maxPct = STALE_FEED_MAX_PCT, ownerOverride = false, waiveNames = [] } = {}) {
   const up = (s) => String(s).toUpperCase();
   const universe = (research?.rows || []).map((r) => up(r.ticker)).filter((t) => !FUND_TICKERS.has(t));
   const stale = [...new Set((research?.staleFeed || []).map(up))].filter((t) => !FUND_TICKERS.has(t));
   const pct = universe.length ? (stale.length / universe.length) * 100 : 0;
   const keep = new Set([...(held || []).map(up), ...((prior?.names || []).map((n) => up(n.ticker)))]);
-  const protectedHit = stale.filter((t) => keep.has(t));
+  const heldSet = new Set((held || []).map(up));
+  const waive = ownerOverride ? new Set((waiveNames || []).map(up).filter((t) => !heldSet.has(t))) : new Set();
+  const protectedHit = stale.filter((t) => keep.has(t) && !waive.has(t));
+  const waived = stale.filter((t) => keep.has(t) && waive.has(t));
   const overShare = pct > maxPct;
   const blocked = stale.length > 0 && ((overShare && !ownerOverride) || protectedHit.length > 0);
   const pctTxt = pct.toFixed(1);
-  return { blocked, stale, protectedHit, pct: Number(pctTxt), universe: universe.length,
-    overridden: Boolean(ownerOverride && overShare && stale.length > 0 && !blocked),
+  return { blocked, stale, protectedHit, waived, pct: Number(pctTxt), universe: universe.length,
+    overridden: Boolean(ownerOverride && (overShare || waived.length) && stale.length > 0 && !blocked),
     message: blocked ? `RESEARCH_INCOMPLETE: stale feed for ${stale.join(', ')} (${pctTxt}% of universe) — target not promoted` : null };
 }
