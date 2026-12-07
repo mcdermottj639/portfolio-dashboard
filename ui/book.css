@@ -32,7 +32,7 @@
 .pf-book .bk-zone-hi{background:color-mix(in srgb,var(--sl-warning,#a76420) 35%,transparent);border-radius:0 4px 4px 0}
 .pf-book .bk-gauge>b{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--ex-text)}
 
-/* Performance: a sparkline of the deposit-adjusted growth, the return and the S&P over the same window. */
+/* Agentic retains the account return and benchmark chart. Apex shows stock P&L with its scope. */
 .pf-book .bk-perf{display:grid;grid-template-columns:minmax(0,1fr) 10px;align-items:center;gap:4px 8px;width:100%;padding:0;border:0;background:none;text-align:left;min-height:44px}
 .pf-book .bk-spark{grid-column:1/-1;display:block;width:100%;height:46px;overflow:visible}
 .pf-book .bk-spark polyline{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -40,6 +40,9 @@
 .pf-book .bk-perf-n{min-width:0}
 .pf-book .bk-perf-n b{display:block;font-size:18px;font-weight:750;line-height:1.1}
 .pf-book .bk-perf-n span{display:block;font-size:11px;color:var(--ex-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.pf-book .bk-apex-perf .bk-perf-n{overflow-wrap:anywhere}
+.pf-book .bk-apex-perf .bk-perf-n span{white-space:normal;overflow:visible;line-height:1.45;margin-top:4px}
 
 /* Holdings: one line per name — ticker · weight bar · today · return. */
 .pf-book .bk-hold-h,.pf-book .bk-hold{display:grid;grid-template-columns:minmax(44px,.9fr) minmax(0,1.3fr) minmax(48px,.8fr) minmax(52px,.9fr);align-items:center;column-gap:8px}

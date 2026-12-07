@@ -493,10 +493,9 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       if(hero){ if(hero.nextElementSibling!==el)hero.after(el); } else if(root.firstElementChild!==el)root.prepend(el);
     });
   }
-  // The ticket can be opened directly, below the account tabs. Use the same
-  // recorded, flow-adjusted series as the account card. Never substitute a
-  // modeled holdings return, a paper result or the other account's history.
-  const ticketDates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  // The privacy walker rewrites text nodes. Compare the last rendered source
+  // outside the DOM so its masks cannot trigger an endless repaint.
+  const ticketText=new WeakMap();
   function ticketAccount(on) {
     const ticket=$('picks-app')?.querySelector('#apex-ticket');
     if(!ticket)return;
@@ -506,21 +505,29 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       nav=document.createElement('nav');
       nav.className='ws-block ws-ticket-account';
       nav.setAttribute('aria-label','Apex account');
+      nav.setAttribute('data-priv','on');
       nav.innerHTML='<span class="ws-ticket-return"></span>'+jump('performance','Performance','main')+jump('holdings','Positions','main');
       const title=ticket.querySelector(':scope>.ac-tier');
       if(title)title.after(nav);else ticket.prepend(nav);
     }
     const line=nav.querySelector('.ws-ticket-return');
-    let text='Apex account return unavailable';
-    try {
-      const st=window.acctPerfStats?.(window.__DATA?.main);
-      if(Number.isFinite(st?.ret)&&st.mult.every(Number.isFinite)){
-        const first=String(st.since).slice(0,10),last=String(st.EH[st.EH.length-1].t).slice(0,10);
-        text='Apex return '+fP(st.ret)+'\n'+ticketDates.formatRange(new Date(first),new Date(last))+' · Deposit-adjusted';
-      }
-    } catch (_) { /* Incomplete history must not interrupt the ticket. */ }
-    if(line.textContent!==text)line.textContent=text;
+    let text='Stock P&L unavailable';
+    if(document.documentElement.classList.contains('pf-private'))text='Stock P&L hidden';
+    else try {
+      const metric=window.apexHeadline?.();
+      if(metric?.headline)text=[metric.headline,metric.caption].filter(Boolean).join('\n');
+    } catch (_) { /* Missing data must leave the navigation usable. */ }
+    if(ticketText.get(line)!==text){line.textContent=text;ticketText.set(line,text);}
   }
+  // Privacy can change without an account refresh or navigation.
+  let ticketPrivate=document.documentElement.classList.contains('pf-private');
+  new MutationObserver(()=>{
+    const hidden=document.documentElement.classList.contains('pf-private');
+    if(hidden===ticketPrivate)return;
+    ticketPrivate=hidden;
+    ticketAccount(wsOn()&&account()==='main'&&routeKey==='plan');
+    window.PFBook?.refresh();
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   let blocksBusy = false;
   function wsBlocks() {
     if(blocksBusy)return; blocksBusy=true;

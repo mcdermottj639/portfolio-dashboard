@@ -296,10 +296,15 @@ export function inferFlow(priorEquity, priorPositions, equity, positions, option
    for logging. */
 export function appendEquityPoint({ prev, day, equity, positions, priorEquity, priorPositions,
                                     optionsValue, priorOptionsValue, extraPnl, cash, priorCash,
-                                    sleeveValue }) {
+                                    sleeveValue, preserveFrom }) {
   const eq = num(equity);
   const history = (Array.isArray(prev) ? prev : []).filter((e) => e && e.t);
-  if (!(eq > 0) || !day) return { history: history.slice(-HISTORY_CAP), flow: 0, cumFlow: null };
+  // Keep the existing rolling tail for every caller. Only the self-directed
+  // history also pins its measurement window, at one recorded point per day.
+  const retain = rows => preserveFrom
+    ? rows.filter((e,i) => i >= rows.length - HISTORY_CAP || e.t >= preserveFrom)
+    : rows.slice(-HISTORY_CAP);
+  if (!(eq > 0) || !day) return { history: retain(history), flow: 0, cumFlow: null };
   const last = history.length ? history[history.length - 1] : null;
   const priorCum = (last && typeof last.cumFlow === 'number') ? last.cumFlow : 0;
   // Primary: the cash-based inference (immune to stale quotes). Falls back to the legacy quote-priced
@@ -359,5 +364,5 @@ export function appendEquityPoint({ prev, day, equity, positions, priorEquity, p
   if (basisShift || (sameDay && sameDay.basisShift)) point.basisShift = true;
   out.push(point);
   out.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
-  return { history: out.slice(-HISTORY_CAP), flow, cumFlow, basisShift: !!basisShift };
+  return { history: retain(out), flow, cumFlow, basisShift: !!basisShift };
 }

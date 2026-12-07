@@ -197,7 +197,7 @@ try{
   assert.match(await page.locator('#agentic-app .header').innerText(),/today.*Invested \$[\d,]+\.\d\d/s);
   assert.deepEqual(await page.locator('#agentic-app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Unrealized','YTD Return','Idle Cash','Portfolio Beta']);
   await nav('accounts','main');await settle();
-  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','YTD Return','Leverage','Portfolio Beta'],'self-directed snapshot labels');
+  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','Account YTD est.','Leverage','Portfolio Beta'],'self-directed snapshot labels');
   await page.evaluate(()=>{localStorage.removeItem('pf_card_fold_v1');localStorage.removeItem('pf_pins');});
  }
  // ── v236 Dashboard 2.0 Phase 3a: Options leads with what you hold and the income rankers; three secondary cards start folded (display only) ──
@@ -341,7 +341,7 @@ try{
   await restore();
   // (b) self-directed header and six tiles unchanged
   await nav('accounts','main');await settle();
-  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','YTD Return','Leverage','Portfolio Beta']);
+  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','Account YTD est.','Leverage','Portfolio Beta']);
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
   const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},4],[677,466,{left:85},2],[1280,800,{},4]];

@@ -554,6 +554,7 @@ const data = {
       if (be.sleeves) console.log(`main: ${fmtMoney(be.sleeves)} sits in derivatives sleeves, held OUTSIDE the recorded brokerage equity of ${fmtMoney(be.equity)}`);
       const r = appendEquityPoint({
         prev: (priorMain && priorMain.equityHistory) || [],
+        preserveFrom: '2026-11-04', // Keep the self-directed baseline as the rolling history advances.
         day: new Date(data.generatedAt).toISOString().slice(0, 10),
         equity: eqTotal, positions: mainPos,
         priorEquity: priorMain && typeof priorMain.equity === 'number' ? priorMain.equity : null,
@@ -575,12 +576,12 @@ const data = {
         // Diagnostics for the invariant above — alerts.mjs transitions on basisResidual.
         sleeveValue: be.sleeves, basisResidual: be.residual, equityBasis: be.basis,
         // Kept only so the NEXT run can difference prices for the flow inference — not rendered.
-        positions: mainPos, equityHistory: r.history,
+        positions: mainPos, positionsCarried: !Array.isArray(positions), equityHistory: r.history,
       };
       if (r.flow) console.log(`main: inferred net external cash flow ${fmtMoney(r.flow)} (cumFlow ${fmtMoney(r.cumFlow)}) — excluded from performance`);
       console.log(`main: equity ${fmtMoney(eqTotal)} recorded · ${r.history.length} day${r.history.length === 1 ? '' : 's'} of history`);
     } else if (prior && prior.main) {
-      data.main = { ...prior.main, asOf: data.generatedAt };
+      data.main = { ...prior.main, asOf: data.generatedAt, positionsCarried: true };
       console.warn('⚠️  main: portfolio.total_value missing/invalid — carrying the prior equity history forward unchanged.');
     }
   }

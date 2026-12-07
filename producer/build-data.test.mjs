@@ -416,6 +416,7 @@ try {
 
   // Self-directed account equity recorded forward, through the SAME module as the agentic one — this
   // is what makes the Accounts tab's two YTD tiles the same kind of number (v119).
+  eq('fresh main positions available for stock reconciliation', out.main.positionsCarried, false);
   const mnEH = out.main.equityHistory;
   const mnPt = mnEH[mnEH.length - 1];
   // THE CARVE-OUT AT THE BUILD-DATA SEAM. `total_value` is 1220.75; the recorded equity is the

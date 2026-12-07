@@ -96,12 +96,29 @@ t('points stay sorted even when supplied out of order', () => {
   const r = appendEquityPoint({ prev, day: '2026-08-19', equity: 3, positions: [] });
   assert.deepEqual(r.history.map((e) => e.t), ['2026-08-18', '2026-08-19', '2026-08-20']);
 });
-t('history is capped at a trading year', () => {
+t('the default history remains capped at 260 points', () => {
   const prev = Array.from({ length: HISTORY_CAP + 20 }, (_, i) =>
     ({ t: `2025-01-${String((i % 28) + 1).padStart(2, '0')}`, equity: 100 + i, cumFlow: 0 }));
   const r = appendEquityPoint({ prev, day: '2026-08-20', equity: 500, positions: [] });
   assert.equal(r.history.length, HISTORY_CAP);
   assert.equal(r.history[r.history.length - 1].t, '2026-08-20');
+});
+t('the self-directed anchor survives rollover, missing updates and same-day replacement', () => {
+  const preserveFrom = '2026-11-04';
+  const prev = Array.from({length:HISTORY_CAP + 12}, (_,i) => ({
+    t:new Date(Date.UTC(2026,10,3+i)).toISOString().slice(0,10), equity:100+i, cumFlow:i
+  }));
+  const day = prev.at(-1).t;
+  const main = appendEquityPoint({prev,day,equity:600,preserveFrom}).history;
+  assert.deepEqual(main.slice(0,-1),prev.slice(1,-1));
+  assert.equal(main[0].t,preserveFrom);
+  assert.equal(main.at(-1).equity,600);
+  assert.equal(main.at(-1).cumFlow,prev.at(-1).cumFlow);
+  assert.deepEqual(appendEquityPoint({prev:main,day,equity:null,preserveFrom}).history,main);
+  // The pin is additive. Earlier points within the ordinary tail survive.
+  const short = prev.slice(0,3);
+  assert.deepEqual(appendEquityPoint({prev:short,day,equity:null,preserveFrom}).history,short);
+  assert.equal(appendEquityPoint({prev,day,equity:600}).history.length,HISTORY_CAP);
 });
 t('zero / negative / missing equity records nothing but keeps the history', () => {
   const prev = [{ t: '2026-08-19', equity: 100, cumFlow: 0 }];
