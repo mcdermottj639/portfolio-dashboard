@@ -22,10 +22,12 @@ test('recovery requires verified equal blobs and a completed Pages build', () =>
   assert.equal(evaluate({committed: '', live: ''}).state, 'unknown');
   for (const commitAge of [undefined, null, '', -1, Infinity, NaN, 'bad'])
     assert.equal(evaluate({commitAge}).state, 'unknown');
-  for (const updated_at of [undefined, 'invalid', new Date(now + 60000).toISOString()])
+  for (const updated_at of [undefined, 'invalid', 0, 1, '1', '2026-02-30T12:00:00Z', new Date(now + 60000).toISOString()])
     assert.equal(evaluate({build: {...built, updated_at}}).state, 'unknown');
   for (const clock of [null, 'bad', NaN, Infinity, -1])
     assert.equal(evaluate({now: clock}).state, 'unknown');
+  assert.equal(evaluate({now: -1, build: {...built, updated_at: '1969-12-31T23:59:00Z'}}).state, 'unknown');
+  assert.equal(evaluate({build: {...built, updated_at: '2026-12-07T19:58:00Z'}}).state, 'healthy');
 });
 
 test('mismatch during grace or with invalid age is unknown; overdue mismatch is unhealthy', () => {
@@ -124,7 +126,7 @@ test('public diagnostics contain only validated metadata and fixed failure label
 });
 
 test('scheduled workflow uses the tested monitor with the observed inputs', async () => {
-  const workflow = readFileSync(new URL('../.github/workflows/freshness.yml', import.meta.url), 'utf8');
+  const workflow = readFileSync(new URL('../.github/workflows/freshness.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const deploy = workflow.split('  deploy-health:')[1].split('  apex-publication:')[0];
   const script = deploy.split('          script: |\n')[1].split('\n').map(line => line.replace(/^            /, '')).join('\n');
   let args;

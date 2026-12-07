@@ -4,13 +4,20 @@ const TITLE = '⚠️ Dashboard deploy is stale — Pages is serving an old data
 const isBlob = value => typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value);
 const minutes = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) ? Number(value) : NaN;
 const validAge = value => Number.isFinite(value) && value >= 0;
+function timestamp(value) {
+  if (typeof value !== 'string') return NaN;
+  const parsed = Date.parse(value);
+  if (!validAge(parsed)) return NaN;
+  const canonical = new Date(parsed).toISOString();
+  return value === canonical || value === canonical.replace('.000Z', 'Z') ? parsed : NaN;
+}
 
 function inspect({committed, live, commitAge, build, now = Date.now()}) {
   const age = minutes(commitAge);
   const hasAge = validAge(age);
   const verifiedBytes = isBlob(committed) && isBlob(live);
   const matches = verifiedBytes && live === committed;
-  const buildAge = Number.isFinite(now) ? (now - Date.parse(build?.updated_at)) / 60000 : NaN;
+  const buildAge = validAge(now) ? (now - timestamp(build?.updated_at)) / 60000 : NaN;
   const staleBuild = build?.status === 'building' && Number.isFinite(buildAge) && buildAge > GRACE_MINUTES;
   const reasons = [];
   if (build?.status === 'errored') reasons.push('The latest Pages build errored.');
