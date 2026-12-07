@@ -1,5 +1,6 @@
 // Private producer integration. Nothing here sends a message or touches a broker.
 // All execution evidence stays in the encrypted book or ignored raw directory.
+import {etDate,strictSession} from './market.mjs';
 import A from '../ui/apex.js';
 import R from '../ui/apex-review.js';
 import Entry from '../ui/apex-entry.js';
@@ -7,17 +8,30 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 
-const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+export const expiryLine=until=>'Check expires by '+localTime.format(until)+'. Recheck before placing. No order sent.';
+function filledBefore(o,scan){
+  // Creation alone cannot date a GTC execution. A conflicting or unknown
+  // fill time blocks the new entry until the history can be reconciled.
+  if(o.executions!=null&&!Array.isArray(o.executions))return false;
+  const times=(o.executions||[]).map(e=>e?.timestamp);
+  if(o.last_transaction_at!=null)times.push(o.last_transaction_at);
+  if(!times.length)return false;
+  if(o.updated_at!=null)times.push(o.updated_at);
+  return times.every(t=>typeof t==='string' && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(t) && Date.parse(t)<Date.parse(scan));
+}
 const validSymbol=s=>typeof s==='string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(s);
 const fields=['book','symbol','scan','version','qty','orderType','limit','trigger','stop','tp1',
   'checkedAt','accountAt','ordersAt','askAt','ask','triggerAt',...R.checks];
 const scrub=o=>Object.fromEntries(fields.filter(k=>['number','string','boolean'].includes(typeof o?.[k])).map(k=>[k,o[k]]));
+const apexAccount=o=>o?.account_number==null || String(o.account_number).endsWith('0741');
+const partial=x=>x && (x.next || x.next_cursor || x.next_page_token || x.has_more || x.truncated || x.isError || x.error);
 function orders(x){
   for(let i=0;i<8 && x;i++){
-    if(x.next || x.next_cursor || x.has_more || x.truncated || x.isError || x.error)return null;
+    if(!apexAccount(x)||partial(x)||partial(x.pagination)||partial(x.page_info))return null;
     const rows=x.orders??x.results;
     if(Array.isArray(rows))return rows.every(o=>validSymbol(o?.symbol)&&['buy','sell'].includes(o.side)&&
-      (!o.account_number || String(o.account_number).endsWith('0741')))?rows:null;
+      apexAccount(o))?rows:null;
     x=x.structuredContent??x.payload??x.data??(x.content?.[0]?.text?JSON.parse(x.content[0].text):null);
   }
   return null;
@@ -32,12 +46,18 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
   for(const s of proof?.scan===scan.asOf && Array.isArray(proof.withdrawn)?proof.withdrawn:[])
     if(validSymbol(s)&&s!=='IREN'&&Object.hasOwn(scan.targets||{},s))paused.add(s);
   m.apexPaused={scan:scan.asOf,names:[...paused]};
+  const session=strictSession(etDate(new Date(now)));
+  if(!session||now<session.openAt||now>=session.closeAt||proof?.scan!==scan.asOf||
+     !Array.isArray(proof.withdrawn)||!proof.withdrawn.every(validSymbol))return [];
   const pending=orders(open), done=orders(filled);
   if(!pending||!done||proof?.schema!==1||!Array.isArray(proof.rows)||!Array.isArray(positions)||
      !Number.isFinite(m.cash)||!(m.equity>0)||!Number.isFinite(m.equity)||m.positionsCarried!==false||
      !A.researchStatus(scan,now).ready||!Array.isArray(scan.top5))return [];
+  if(!Array.isArray(m.positions)||new Set(m.positions.map(p=>p.symbol)).size!==m.positions.length||
+     !positions.every(apexAccount))return [];
   const held=m.positions.map(p=>{
     const original=positions.find(x=>(x.symbol??x.ticker)===p.symbol);
+    if(Number(original?.quantity??original?.qty)!==p.qty)return {};
     return {...p,avg:Number(original?.average_buy_price??original?.average_cost),maint:A.DEFAULT_CFG.maintBy?.[p.symbol]};
   });
   if(held.length!==positions.length||held.some(p=>!validSymbol(p.symbol)||!(p.avg>0&&p.qty>0&&p.px>0)))return [];
@@ -54,7 +74,11 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
     if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s)||
        proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1||
        pending.some(o=>o.symbol===s&&o.side==='buy')||
-       done.some(o=>o.symbol===s&&o.side==='buy'&&!(Date.parse(o.updated_at||o.last_transaction_at||o.created_at)<Date.parse(scan.asOf))))continue;
+       done.some(o=>o.symbol===s&&o.side==='buy'&&!filledBefore(o,scan.asOf)))continue;
+    // An extended-hours field must never stand in for a fresh regular trade.
+    const q=data.quotes?.[s], observed=R.review(cfg.levels[s],scan.asOf,data,now);
+    if(!q||Date.parse(observed.quoteAsOf)!==Date.parse(q.last_trade_at)||observed.quote!==Number(q.last_trade_price)||
+       !Entry.sameOpenSession(q.last_trade_at,now)||A.levelsFor(cfg,s)?.ownerStop)continue;
     m.apexChecks[s]=a;
   }
   Object.assign(cfg,R.context(scan,data,cfg,st,out,{},now));
@@ -63,12 +87,13 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
   for(const {sym,qty} of ready){
     const a=m.apexChecks[sym], v=cfg.entryReviews[sym], lv=A.levelsFor(cfg,sym);
     const key=createHash('sha256').update(JSON.stringify([a.scan,a.version,sym,a.orderType,a.trigger,a.limit,a.stop,a.tp1])).digest('hex');
+    const until=Math.min(v.approval.until,session.closeAt);
     accepted[sym]=a;
-    candidates.push({key,symbol:sym,scan:a.scan,until:new Date(v.approval.until).toISOString(),
+    candidates.push({key,symbol:sym,qty,scan:a.scan,until:new Date(until).toISOString(),
       message:['Apex · '+sym+' ready for your review',qty+' shares · '+(a.orderType==='limit'?'':'trigger $'+a.trigger.toFixed(2)+' · ')+
         'limit $'+a.limit.toFixed(2),'Ask $'+a.ask.toFixed(2)+' at '+localTime.format(Date.parse(a.askAt)),
         'Stop $'+a.stop.toFixed(2)+' · target $'+a.tp1.toFixed(2)+' · '+lv.rr.toFixed(2)+'×',
-        'Recheck before placing. No order sent.','https://mcdermottj639.github.io/portfolio-dashboard/#apex-ticket'].join('\n')});
+        expiryLine(until),'https://mcdermottj639.github.io/portfolio-dashboard/#apex-ticket'].join('\n')});
   }
   m.apexChecks=accepted;
   return candidates;
@@ -83,10 +108,12 @@ export function buildPrivate(raw,feed,data,positions,prior){
   data.main.apexChecks={};
   data.main.apexPaused=prior?.main?.apexPaused??null;
   const read=p=>JSON.parse(readFileSync(p,'utf8'));
+  // Missing order coverage blocks approvals but must not discard a withdrawal.
+  const optionalOrders=name=>{try{return read(join(raw,name));}catch{return null;}};
   let candidates=[];
   try{
     candidates=prepare({scan:read(feed),data,positions,proof:read(join(raw,'apex-checks.json')),
-      open:read(join(raw,'main-open-orders.json')),filled:read(join(raw,'main-orders-incremental.json'))});
+      open:optionalOrders('main-open-orders.json'),filled:optionalOrders('main-orders-incremental.json')});
   }catch(e){data.main.apexChecks={};if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }

@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import R from '../ui/apex-review.js';
+import {encryptEnvelope} from './emit.mjs';
+import {checkPublication} from './apex-dispatch-publication.mjs';
+test('bind the candidate to the authenticated published account and identical weekly file',async()=>{
+  const pass='synthetic only',generatedAt='2026-12-07T15:00:00Z';
+  const terms={orderType:'limit',trigger:10,limit:10,stop:9,tp1:12};
+  const scan={asOf:generatedAt,rulesVersion:'test',targets:{Y:10},top5:[{sym:'Y',picked:true,tradable:true,...terms}]};
+  const a={book:'Apex',symbol:'Y',qty:3,scan:scan.asOf,version:scan.rulesVersion,...terms,ask:10,askAt:generatedAt,
+    accountAt:generatedAt,ordersAt:generatedAt,checkedAt:generatedAt,...Object.fromEntries(R.checks.map(k=>[k,true]))};
+  const key=createHash('sha256').update(JSON.stringify([a.scan,a.version,a.symbol,'limit',10,10,9,12])).digest('hex');
+  const batch={generatedAt,candidates:[{key,symbol:'Y',qty:3,scan:scan.asOf,until:'2026-12-07T15:05:00Z'}]};
+  const bytes=x=>Buffer.from(JSON.stringify(x)),three=x=>[bytes(x),bytes(x),bytes(x)];
+  const main={apexChecks:{Y:a},positionsCarried:false,asOf:generatedAt,placedBuys:{asOf:generatedAt,bySym:{}},openOrders:{asOf:generatedAt,bySym:{}}};
+  const seal=async extra=>three(await encryptEnvelope(JSON.stringify({generatedAt,main:{...main,...extra},
+    quotes:{Y:{last_trade_at:generatedAt,last_trade_price:10,_fetchedAt:generatedAt}}}),pass));
+  const snapshots=await seal({});
+  const input={now:Date.parse(generatedAt),pass,batch,key,snapshots,scans:three(scan)};
+  const evidence=await checkPublication(input);
+  assert.equal(evidence.mainHash,evidence.servedHash);
+  assert.equal(evidence.dashboardParity,undefined);
+  for(const patch of [{now:input.now+300000},{snapshots:await seal({apexPaused:{scan:scan.asOf,names:['Y']}})},
+    {batch:{...batch,candidates:[{...batch.candidates[0],until:'2026-12-07T15:06:00Z'}]}},
+    {snapshots:[...snapshots.slice(1),bytes({})]},{scans:three({...scan,targets:{}})},
+    {scans:[...input.scans.slice(1),bytes({})]},{pass:'wrong'},{batch:{...batch,generatedAt:'other'}},
+    {batch:{...batch,candidates:[{...batch.candidates[0],qty:4}]}}]){
+    await assert.rejects(checkPublication({...input,...patch}));
+  }
+});
