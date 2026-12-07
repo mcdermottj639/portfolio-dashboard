@@ -55,6 +55,20 @@ try {
   assert.equal(await page.locator('#apex-ticket [data-side="stop"][data-apex-ticket-row="X"]').count(), 1);
   assert.match(r.prompt || 'No orders', /WAIT on all buys|No orders/);
   assert.doesNotMatch(r.prompt, /^• BUY/m);
+  // The optional receipt explains missing publication without becoming a trade.
+  const day = await page.evaluate(()=>apexEntryStatus().dueDate);
+  await page.route('**/apex-receipts/*.json', route=>route.fulfill({json:{
+    schema:1,scanAsOfReported:day+'T07:13:00-05:00',completeSelectionListReported:true,
+    selections:[{sym:'DEMO',limit:100,stop:90,target:120}]
+  }}));
+  await page.evaluate(()=>{apexReceiptCache=null;});
+  r=await render('stale');
+  await page.locator('[data-apex-receipt]').waitFor({state:'attached'});
+  assert.match(await page.locator('[data-apex-receipt]').textContent(),/DEMO.*review|review.*DEMO/);
+  assert.doesNotMatch(r.prompt,/DEMO/);
+  assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
+  await render('normal');
+  assert.equal(await page.locator('[data-apex-receipt]').count(),0);
   // A failed refresh must stop new entries without discarding validated exit
   // levels. Recovery needs no new account snapshot or page reload.
   await render('normal');

@@ -2157,6 +2157,7 @@ function loadApexTargets(){
       clearTimeout(timeout); apexChecked=Date.now(); apexLoad=null;
       if(failed!==apexLoadFailed||JSON.stringify(previous)!==JSON.stringify(window.__APEX_TGT))
         renderApexCard(window.__SNAP);
+      else showApexReceipt(document.getElementById('apex-content'),apexEntryStatus());
     });
   return apexLoad;
 }
@@ -2177,6 +2178,38 @@ document.addEventListener('click',e=>{
     e.preventDefault(); e.stopImmediatePropagation();
   }
 },true);
+// A dated receipt can explain a missed export. Keep it out of the model,
+// order prompts, held exits and official paper grading, even on refresh.
+let apexReceiptCache=null;
+function showApexReceipt(el,status){
+  const warning=el?.querySelector('[data-apex-ticket-empty]');
+  const day=status?.dueDate;
+  if(!warning||status.ready||!/^\d{4}-\d{2}-\d{2}$/.test(day)||apexLoad)return;
+  if(!apexReceiptCache||apexReceiptCache.day!==day||Date.now()-apexReceiptCache.at>=300000){
+    const result=fetch('producer/research/apex-receipts/'+day+'.json',{cache:'no-store'})
+      .then(r=>r.ok?r.json():null).catch(()=>null);
+    apexReceiptCache={day,at:Date.now(),result};
+  }
+  apexReceiptCache.result.then(doc=>{
+    if(!warning.isConnected||warning.querySelector('[data-apex-receipt]')||doc?.schema!==1||
+       doc.scanAsOfReported?.slice(0,10)!==day||!doc.completeSelectionListReported||
+       !Array.isArray(doc.selections)||!doc.selections.length)return;
+    const block=document.createElement('details');
+    block.dataset.apexReceipt=day;
+    const heading=document.createElement('summary');
+    heading.textContent='Scan summary · '+day+' · review only';
+    block.append(heading);
+    for(const row of doc.selections){
+      if(!/^[A-Z][A-Z0-9.-]{0,9}$/.test(row?.sym)||![row.limit,row.stop,row.target].every(Number.isFinite)||
+         !(0<row.stop&&row.stop<row.limit&&row.limit<row.target))return;
+      const line=document.createElement('div');
+      line.textContent=row.sym+' · reported limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · target $'+row.target.toFixed(2);
+      block.append(line);
+    }
+    block.append('The full export is unavailable. Verify the original calculations, held levels and broker orders separately.');
+    warning.append(block);
+  }).catch(()=>{});
+}
 function renderApexCard(S,opts){
   const el=document.getElementById('apex-content');
   if(!S||!S.stats||!Array.isArray(S.enriched)){ window.__PF_APEX_REVIEW=null; return; }
@@ -2249,6 +2282,7 @@ function renderApexCard(S,opts){
   }catch(e){ research={rows:[],empty:'Research lens failed: '+(e&&e.message||e)}; }
   window.__PF_APEX_REVIEW={st:state,out,cfg,research,sourceData:window.__DATA,sourceSnap:S,generatedAt:window.__DATA?.generatedAt};
   if(el)Apex.render(el,state,out,cfg,research);
+  showApexReceipt(el,cfg.researchStatus);
   apexTicketJump();
   /* v216: Plan step 1 ("Cut what's broken") names the sells the Apex card recommends, so "Nothing is broken" no longer
      reads as contradicting a research-dropped exit. The plan renders first; this fills its slot on every Apex render. */
