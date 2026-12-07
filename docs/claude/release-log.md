@@ -4,6 +4,12 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v286 — Private reference when the weekly scan is late
+- Import dated research prices in Actions. Show only matching positions, labeled unverified. Hide on fresh research, weekly rollover and in private mode.
+- The device stores an encrypted copy when available. No upload, orders, alerts, sizing, grading or publication changes.
+- CSV header `date,symbol,stop,take_profit`. Use the due Monday in YYYY-MM-DD format and decimal prices. Exclude core, account and broker data.
+- Synthetic regression covers import, privacy, isolation and replacement. Physical iPhone Duo and upstream publication remain unverified.
+
 ## v285 — Simpler Apex actions and recorded performance
 - Use the same held research for alerts, review and exits. Missing held levels cannot inherit a proposed entry stop.
 - Lead with concise exit and entry levels. Flag order differences and keep earlier scan notes folded.

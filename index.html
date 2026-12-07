@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=285"></script>
-<script src="ui/experience-model.js?v=285"></script>
+<script src="ui/theme.js?v=286"></script>
+<script src="ui/experience-model.js?v=286"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -232,6 +232,19 @@ html { overflow-x: clip; }
 .acct-tbl tr:last-child td { border-bottom:none; }
 .acct-tbl tr.acct-total td { font-weight:800; border-top:1.5px solid #e5e7eb; }
 .acct-mask { color:#9ca3af; font-weight:600; font-size:11px; }
+
+/* Device-only references have no order actions. */
+.pf-private [data-apex-reference] {display:none!important}
+[data-apex-reference] {font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+[data-apex-reference] .ar-card {margin:10px 0 0;padding:12px;border:1px solid var(--line,#879790);border-radius:12px}
+[data-apex-reference] table {width:100%;table-layout:fixed;margin:6px 0;font-variant-numeric:tabular-nums;border-collapse:collapse}
+[data-apex-reference] :is(th,td) {text-align:right;padding:6px 1px;white-space:normal;font-size:14px;color:inherit;background:none}
+[data-apex-reference] th:first-child {text-align:left;width:24%}
+[data-apex-reference] thead th {font-size:12px}
+[data-apex-reference] summary {min-height:44px;box-sizing:border-box;padding:12px 0;cursor:pointer;font-weight:600}
+[data-apex-reference] :is(input,button) {display:block;max-width:100%;min-height:44px;margin:8px 0;font-size:16px}
+[data-apex-reference] input::file-selector-button {min-height:44px}
+[data-apex-reference] [role=status]:not(:empty) {padding-bottom:8px;font-weight:600}
 
 /* Performance */
 .pf-private .apex-return-line { visibility:hidden!important }
@@ -764,14 +777,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=285">
-<link rel="stylesheet" href="ui/journey.css?v=285">
-<link rel="stylesheet" href="ui/apex-paper.css?v=285">
-<link rel="stylesheet" href="ui/ticker.css?v=285">
-<link rel="stylesheet" href="ui/today.css?v=285">
-<link rel="stylesheet" href="ui/book.css?v=285">
-<link rel="stylesheet" href="ui/duo.css?v=285">
-<link rel="stylesheet" href="ui/living.css?v=285">
+<link rel="stylesheet" href="ui/experience.css?v=286">
+<link rel="stylesheet" href="ui/journey.css?v=286">
+<link rel="stylesheet" href="ui/apex-paper.css?v=286">
+<link rel="stylesheet" href="ui/ticker.css?v=286">
+<link rel="stylesheet" href="ui/today.css?v=286">
+<link rel="stylesheet" href="ui/book.css?v=286">
+<link rel="stylesheet" href="ui/duo.css?v=286">
+<link rel="stylesheet" href="ui/living.css?v=286">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -839,13 +852,15 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=285"></script>
-<script src="ui/apex.js?v=285"></script>
-<script src="ui/apex-entry.js?v=285"></script>
-<script src="ui/apex-alternatives.js?v=285"></script>
-<script src="ui/apex-review.js?v=285"></script>
-<script src="ui/business.js?v=285"></script>
-<script src="ui/apex-paper.js?v=285"></script>
+<script src="ui/sd-rules.js?v=286"></script>
+<script src="ui/apex.js?v=286"></script>
+<script src="ui/apex-entry.js?v=286"></script>
+<script src="ui/apex-alternatives.js?v=286"></script>
+<script src="ui/apex-review.js?v=286"></script>
+<script src="ui/apex-reference.js?v=286"></script>
+<script src="ui/apex-reference-view.js?v=286"></script>
+<script src="ui/business.js?v=286"></script>
+<script src="ui/apex-paper.js?v=286"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -966,7 +981,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v285'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v286'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -2351,6 +2366,7 @@ function renderApexCard(S,opts){
   window.__PF_APEX_REVIEW={st:state,out,cfg,research,sourceData:window.__DATA,sourceSnap:S,generatedAt:window.__DATA?.generatedAt};
   if(el)Apex.render(el,state,out,cfg,research);
   showApexReceipt(el,cfg.researchStatus);
+  window.showApexReference?.(el,cfg.researchStatus);
   apexTicketJump();
   /* v216: Plan step 1 ("Cut what's broken") names the sells the Apex card recommends, so "Nothing is broken" no longer
      reads as contradicting a research-dropped exit. The plan renders first; this fills its slot on every Apex render. */
@@ -9373,15 +9389,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=285"></script>
-<script src="ui/today.js?v=285"></script>
-<script src="ui/experience.js?v=285"></script>
-<script src="ui/ticker.js?v=285"></script>
-<script src="ui/duo.js?v=285"></script>
-<script src="ui/compact.js?v=285"></script>
-<script src="ui/journey.js?v=285"></script>
-<script src="ui/book.js?v=285"></script>
-<script src="ui/living.js?v=285"></script>
+<script src="ui/today-model.js?v=286"></script>
+<script src="ui/today.js?v=286"></script>
+<script src="ui/experience.js?v=286"></script>
+<script src="ui/ticker.js?v=286"></script>
+<script src="ui/duo.js?v=286"></script>
+<script src="ui/compact.js?v=286"></script>
+<script src="ui/journey.js?v=286"></script>
+<script src="ui/book.js?v=286"></script>
+<script src="ui/living.js?v=286"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9727,7 +9743,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=285">
-<script src="ui/cleanup.js?v=285"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=286">
+<script src="ui/cleanup.js?v=286"></script>
 </body>
 </html>
