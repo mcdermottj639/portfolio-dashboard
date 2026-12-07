@@ -32,4 +32,12 @@ test('review candidates do not alter targets and local conflicts suppress them',
  assert.deepEqual(get({...cfg,wash:{ALT:{clear:'2026-12-21'}}}).alternatives,[]);
  assert.deepEqual(get(cfg,{ALT:{daysAway:1}}).alternatives,[]);
  assert.equal(get({...cfg,researchReady:false}).alternatives,null);
+ // The browser supplies overrides only. The default owner-managed core must
+ // stay outside the local theme denominator exactly as in the primary model.
+ const partial={researchReady:true,levels:cfg.levels,targets:cfg.targets,themeMap:{ALT:'tech',X:'health'}};
+ const check=other=>R.context(scan,data,partial,A.state({equity:10000,positions:[
+   {symbol:'IREN',qty:75,px:100},{symbol:other,qty:25,px:100}
+ ]}),[],{},now).alternatives.map(r=>r.sym);
+ assert.deepEqual(check('X'),['ALT']);
+ assert.deepEqual(check('NVDA'),[]);
 });

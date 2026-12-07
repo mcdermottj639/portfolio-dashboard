@@ -70,8 +70,8 @@ function simulate(d, data, p, reprice, cutoff) {
   if (p === null) return {...result,state:'cash',net:mature ? 0 : null,fiveSessionReview:'none'};
   let entry, size = p.capacity;
   for (const [i,day] of d.sessions.entries()) {
-    if (time(day.close) > cutoff) return result;
     if (!entry && i >= d.expirySession) break;
+    if (time(day.close) > cutoff) return result;
     const b = barFor(data,day,p.sym,cutoff);
     if (!b) return unknown();
     let intraday = false;
@@ -99,6 +99,7 @@ function simulate(d, data, p, reprice, cutoff) {
       if (b.l <= bid) {
         entry = Math.min(b.o,bid);
         intraday = b.o > bid;
+        result.state = 'entered';
         result.entered = i+1;
         if (i<5) result.fiveSessionReview = 'none';
         result.investedFraction = size;
@@ -119,9 +120,9 @@ function simulate(d, data, p, reprice, cutoff) {
     }
   }
   if (result.fiveSessionReview === 'pending') result.fiveSessionReview = 'none';
-  if (mature) {
-    result.state = entry ? 'entered' : 'unfilled';
-    if (!entry) result.net = 0;
+  if (!entry) {
+    result.state = 'unfilled';
+    if (mature) result.net = 0;
   }
   return result;
 }

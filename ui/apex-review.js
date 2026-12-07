@@ -39,7 +39,7 @@
     const alternatives=pool?.filter(r=>{
       const days=earn?.[r.sym]?.daysAway;
       if(days!=null&&days>=0&&days<=Apex.C.EARN_DAYS)return false;
-      const view={...cfg,levels:{...cfg.levels,[r.sym]:{...r,tp1:r.target,tradable:true}}};
+      const view={...Apex.DEFAULT_CFG,...cfg,levels:{...cfg.levels,[r.sym]:{...r,tp1:r.target,tradable:true}}};
       return Apex.themeRoom(st,view,r.sym)>=r.limit&&!Apex.buyBlock(st,out,view,r.sym);
     }).map(r=>({...r,review:review(r,scan.asOf,data,now)}))??null;
     return {entryReviews,alternatives};
