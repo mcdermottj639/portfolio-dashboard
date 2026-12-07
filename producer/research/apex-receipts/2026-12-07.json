@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "purpose": "prospective research evidence only",
+  "source": "Original Monday scan summary supplied by the owner before the next open. The GitHub commit records receipt independently of the reported scan time.",
+  "scanAsOfReported": "2026-12-07T07:13:00-05:00",
+  "rulesFamily": "v2.8",
+  "exactRulesVersion": null,
+  "fullExportVerified": false,
+  "completeSelectionListReported": true,
+  "selections": [
+    {"sym":"FTNT","composite":8.12,"weightPct":8,"setup":"overextended pullback","size":"half","limit":152.61,"stop":135.20,"target":197.13},
+    {"sym":"PANW","composite":7.10,"weightPct":8,"setup":"overextended pullback","size":"half","limit":409.49,"stop":370.84,"target":474.29}
+  ],
+  "emptySlots": 2,
+  "reportedRewardRiskRejects": [
+    {"sym":"LNG","composite":7.56},
+    {"sym":"MA","composite":7.43},
+    {"sym":"NTSK","composite":7.34,"reportedRewardRisk":1.499},
+    {"sym":"ZS","composite":7.30}
+  ],
+  "completeRejectionsVerified": false,
+  "missingGrowthCountReported": 21,
+  "entryFormulaVerified": false,
+  "orderStateVerified": false,
+  "delivery": "Scan reported unavailable repository tooling. No retry success established.",
+  "comparison": {
+    "label": "Owner-supplied selections, separate from locked eval-1",
+    "firstSession": "2026-12-08",
+    "entry": "First regular session open, equal weights, no inferred broker trades",
+    "benchmark": "SPY over identical dates",
+    "sessions": [5,30,60,90],
+    "primarySessions": 30,
+    "roundTripCostPercentagePoints": 0.20,
+    "limits": "Grade reported resting limits separately. Never count this receipt twice if the complete original export qualifies. No retrospective promotion to the locked study."
+  }
+}
