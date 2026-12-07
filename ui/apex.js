@@ -425,7 +425,7 @@
     if (L.ownerStop) return 'Research must validate the stop independently; an owner order or automatic ATR estimate is insufficient.';
     if (!['limit', 'stop_limit', 'stop-limit'].includes(L.orderType) || (L.orderType !== 'limit' && !(L.trigger > 0 && L.trigger <= L.limit))) return 'Valid entry order type and trigger required.';
     if (L.maxPx != null && L.limit > L.maxPx) return 'Entry exceeds the research maximum price.';
-    if (L.rr < C.RR_MIN) return `R/R ${L.rr.toFixed(2)} at the entry limit is below ${C.RR_MIN}. No add; this is not a sell signal.`;
+    if (L.rr < C.RR_MIN) return `R/R ${formatRR(L.rr)} at the entry limit is below ${C.RR_MIN}. No add; this is not a sell signal.`;
     if (cfg.themeCap !== false && themeOf(cfg, sym) === C.THEME_CAPPED && themeRoom(st, cfg, sym) < 1) {
       const t = themeShare(st, cfg);
       return `Tech is ${pct(t.share)} of the stock outside ${cfg.core} vs the ${pct(C.THEME_MAX)} cap (v2.8) — no tech adds. Not a sell signal.`;
@@ -765,12 +765,67 @@
       cell('Entry', L.trigger ? money(L.trigger) : '—', L.limit ? 'limit ' + money(L.limit) : '')}${
       cell('Target', L.tp1 ? money(L.tp1) : '—', pc(sg(L.tp1, L.limit)))}${
       cell('Stop', L.stop ? money(L.stop) : '—', pc(sg(L.stop, L.limit)))}${
-      cell('R/R at entry', L.rr != null ? L.rr.toFixed(2) : '—', `floor ${C.RR_MIN}`, low ? '#dc2626' : '#059669')}</div>`;
+      cell('R/R at entry', L.rr != null ? formatRR(L.rr) : '—', `floor ${C.RR_MIN}`, low ? '#dc2626' : '#059669')}</div>`;
     const qty = L.qty > 0 ? `Buy ${L.qty} ${esc(L.sym)} · ` : '';
     const name = L.name ? `<b>${esc(L.name)}</b> · ` : '';
     const link = `<a href="https://robinhood.com/stocks/${encodeURIComponent(L.sym)}" target="_blank" rel="noopener" style="color:#2563eb;white-space:nowrap">Open in Robinhood ↗</a>`;
     const warn = low ? `<div style="font-size:11.5px;margin-top:6px;color:#b91c1c;font-weight:600">Under your ${C.RR_MIN} R/R floor at this entry.</div>` : '';
     return `${grid}${warn}<div style="font-size:11.5px;margin-top:6px;color:var(--text);opacity:.85;line-height:1.45">${name}${qty}<b>${L.review ? 'review · no order' : L.orderType === 'limit' ? 'limit entry' : 'armed'}</b> · ${link}</div>`;
+  }
+
+  // Display only. Never let rounding make a failed entry appear to clear the floor.
+  function formatRR(rr) {
+    if (!Number.isFinite(rr)) return '—';
+    for (let digits = 2; digits <= 6; digits++) {
+      const text = rr.toFixed(digits);
+      if (rr >= C.RR_MIN || +text < C.RR_MIN) return text;
+    }
+    return 'below ' + C.RR_MIN;
+  }
+
+  // Use only a complete set of executable levels on the same scan row. A trigger,
+  // prose description or existing holding's protective stop cannot supply a missing leg.
+  const protectionOnly = row => !row || row.carriedForward === true || row.status === 'held-not-target';
+  function scanLevels(row) {
+    if (protectionOnly(row)) return null;
+    const {limit, stop, tp1} = row;
+    if (OWNER_STOP.test(row.stopBasis || '') || ![limit, stop, tp1].every(v =>
+      (typeof v === 'number' || typeof v === 'string') && Number.isFinite(+v) && +v > 0)) return null;
+    if (!(+limit > +stop && +tp1 > +limit)) return null;
+    return {limit:+limit, stop:+stop, tp1:+tp1, rr:(tp1 - limit) / (limit - stop)};
+  }
+  function displayEntryRR(row) {
+    if (protectionOnly(row)) return null;
+    const levels = scanLevels(row);
+    if (levels) return levels.rr;
+    return row.rr != null && row.rr !== '' && Number.isFinite(+row.rr) ? +row.rr : null;
+  }
+  function rrRejection(row) {
+    const m = /^R\/R at entry\s+(-?\d+(?:\.\d+)?)\s*<\s*(\d+(?:\.\d+)?)(?:\s*[—–-]\s*no new buy)?(?:\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\))?$/i.exec(String(row.why || '').trim());
+    if (!m || +m[2] !== C.RR_MIN || !Number.isFinite(+m[1])) return null;
+    const levels = scanLevels(row);
+    const rr = levels ? levels.rr : +m[1];
+    // The scan can report a rounded figure equal to the floor. If it cannot
+    // be reconciled, keep the rejection visible without asserting a price.
+    return {rr:rr < C.RR_MIN ? rr : null, levels, note:m[3] || ''};
+  }
+  function displayReason(row) {
+    const miss = rrRejection(row);
+    if (!miss) return row.why || '';
+    if (miss.rr == null) return 'R/R rejection · verify scan levels' + (miss.note ? ' (' + miss.note + ')' : '');
+    return 'R/R at entry ' + formatRR(miss.rr) + ' · no new buy' + (miss.note ? ' (' + miss.note + ')' : '');
+  }
+  function passingCent(levels) {
+    if (!levels) return null;
+    const {limit, stop, tp1} = levels, floor = C.RR_MIN;
+    const cents = Math.floor(100 * (tp1 + floor * stop) / (1 + floor));
+    // Check adjacent cents for binary roundoff at exact boundaries. Test the
+    // actual unrounded entry gate even when the continuous estimate rounds up.
+    for (const n of [cents + 1, cents, cents - 1]) {
+      const price = n / 100;
+      if (Number.isSafeInteger(n) && price > stop && price < limit && (tp1 - price) / (price - stop) >= floor) return price;
+    }
+    return null;
   }
 
   /* v210 — Jack (Nov 11 2026, phone screenshot of a 50-name "News veto" paragraph): "Clean this up and merge".
@@ -783,9 +838,9 @@
     const label = (why) => /^price below SMA200\b/i.test(why) ? 'Below 200-day' : why;
     const groups = new Map(), rr = [], solo = [];
     rows.forEach((v) => {
-      const why = String(v.why || '').trim();
-      const m = /^R\/R at entry\s+(-?[\d.]+)\s*<\s*([\d.]+)\s*(?:\((.*)\))?$/.exec(why);
-      if (m) { rr.push({ sym: v.sym, rr: m[1], floor: m[2], lv: m[3] || '' }); return; }
+      const miss = rrRejection(v);
+      if (miss && miss.rr != null) { rr.push({ sym: v.sym, rr: formatRR(miss.rr), floor: C.RR_MIN, lv: miss.note }); return; }
+      const why = String(displayReason(v)).trim();
       if (!why) { solo.push({ sym: v.sym, why: '' }); return; }
       if (!groups.has(why)) groups.set(why, []);
       groups.get(why).push(v.sym);
@@ -810,10 +865,9 @@
      them actionable"). DISPLAY ONLY: a re-sort of rows the Monday scan already wrote to data/apex-targets.json.
      Nothing here picks, sizes, tickets or relaxes a gate, and no rule reads it. Buckets:
        qualified  = on this week's buy list (targets, never the core)
-       restricted = passed every gate but blocked by the tech cap or the AI-compute cluster cap
-       near       = failed ONLY the R/R floor; needPx is the entry at which R/R reaches the floor with the scan's own
-                    target and stop held fixed: (tp1 + floor·stop) ÷ (1 + floor). The scan re-derives levels each
-                    research day, so needPx is an estimate, labelled as one.
+       restricted = listed as blocked by a cap
+       near       = reported R/R rejections. Other checks may also be missing.
+                    needPx is a hypothetical ceiling with the scan stop and target fixed.
        watch      = failed the relative-strength or catalyst gate (above its 200-day)
        belowTrend = count of names under their 200-day (not listed). */
   function opportunities(T) {
@@ -821,9 +875,14 @@
     if (!T || typeof T !== 'object') return out;
     const num = (v) => (v != null && v !== '' && isFinite(+v) ? +v : null);
     const core = T.core || 'IREN', floor = C.RR_MIN;
-    const top = {}; (Array.isArray(T.top5) ? T.top5 : []).concat(Array.isArray(T.heldLevels) ? T.heldLevels : []).forEach((r) => { if (r && r.sym && !top[r.sym]) top[r.sym] = r; });
-    const lv = (sym, r) => { const a = r || {}, b = top[sym] || {}; const pick = (k) => num(a[k]) != null ? num(a[k]) : num(b[k]);
-      return { name: a.name || b.name || null, composite: pick('composite'), limit: pick('limit') != null ? pick('limit') : pick('entry'), tp1: pick('tp1'), stop: pick('stop'), rr: pick('rr') }; };
+    const top = {}; (Array.isArray(T.top5) ? T.top5 : []).forEach((r) => { if (r && r.sym && !top[r.sym]) top[r.sym] = r; });
+    const lv = (sym, r) => {
+      const b = top[sym] || {};
+      // Keep ordinary list metadata, but never splice together prices from two rows.
+      const a = r && [r.limit, r.tp1, r.stop].some(x => x != null) ? r : b;
+      const meta = { name: (r && r.name) || b.name || null, composite: num(r && r.composite) ?? num(b.composite) };
+      return { ...meta, ...(scanLevels(a) || {limit:null, tp1:null, stop:null, rr:null}) };
+    };
     const tg = T.targets && typeof T.targets === 'object' ? T.targets : {};
     Object.keys(tg).forEach((sym) => { if (sym === core) return; const L = lv(sym); out.qualified.push(Object.assign({ sym, weight: num(tg[sym]), why: 'On this week\'s buy list', unlock: 'Already on the buy list — the trade list above shows whether a buy is still needed' }, L)); });
     const seen = new Set(out.qualified.map((x) => x.sym));
@@ -838,16 +897,22 @@
     (Array.isArray(T.vetoed) ? T.vetoed : []).forEach((v) => {
       if (!v || !v.sym || v.sym === core || seen.has(v.sym)) return;
       const why = String(v.why || '').trim();
-      if (/below\s+(?:its\s+)?(?:SMA200|200-day)/i.test(why)) { out.belowTrend++; return; }
-      const m = /^R\/R at entry\s+(-?[\d.]+)\s*<\s*[\d.]+\s*$/.exec(why);
-      if (m) {
-        const L = lv(v.sym, v), rr = num(m[1]);
-        let needPx = null, pct = null;
-        if (L.limit > 0 && L.tp1 > 0 && L.stop > 0 && L.tp1 > L.stop) { needPx = (L.tp1 + floor * L.stop) / (1 + floor); pct = (needPx / L.limit - 1) * 100; if (!(needPx > L.stop) || !(pct < 0)) { needPx = null; pct = null; } }
-        out.near.push(Object.assign({ sym: v.sym, why: 'R/R ' + (rr != null ? rr.toFixed(2) : '?') + ' at today\'s entry (floor ' + floor + ')', needPx, pct,
-          unlock: needPx != null ? 'About $' + needPx.toFixed(2) + ' (' + pct.toFixed(1) + '%) reaches ' + floor + ' R/R with the same target and stop — estimate' : 'A lower entry or a higher target — the scan re-checks every Monday' }, L, { rr }));
+      const miss = rrRejection(v);
+      if (miss && miss.rr == null) return;
+      if (miss) {
+        const needPx = passingCent(miss.levels);
+        const pct = needPx == null ? null : (needPx / miss.levels.limit - 1) * 100;
+        const gap = v.dataGap || v.dataGaps || '';
+        out.near.push({ ...lv(v.sym, v), sym:v.sym, limit:miss.levels?.limit ?? null,
+          stop:miss.levels?.stop ?? null, tp1:miss.levels?.tp1 ?? null, rr:miss.rr, needPx, pct,
+          dataGap:Array.isArray(gap) ? gap.join(', ') : String(gap),
+          why:'R/R ' + formatRR(miss.rr) + ' at scan entry (floor ' + floor + ')',
+          unlock:needPx == null ? 'No verified price estimate' :
+            '$' + needPx.toFixed(2) + (pct <= -0.05 ? ' (' + pct.toFixed(1) + '%)' : '') +
+            ' estimate with the same stop and target. Other checks still apply.' });
         seen.add(v.sym); return;
       }
+      if (/below\s+(?:its\s+)?(?:SMA200|200-day)/i.test(why)) { out.belowTrend++; return; }
       if (/relative strength|\bRS\b/i.test(why)) { out.watch.push(Object.assign({ sym: v.sym, why: '3-month strength vs the market too weak', unlock: '3-month strength back in the top 40% of the list' }, lv(v.sym, v))); seen.add(v.sym); return; }
       if (/catalyst/i.test(why)) { out.watch.push(Object.assign({ sym: v.sym, why: 'No earnings or catalyst inside 60 days', unlock: 'A dated catalyst inside 60 days, or its 50-day back above its 200-day' }, lv(v.sym, v))); seen.add(v.sym); }
     });
@@ -861,19 +926,20 @@
     if (!O) return '';
     const total = O.qualified.length + O.restricted.length + O.near.length + O.watch.length;
     if (!total && !O.belowTrend) return '';
-    const row = (x, col) => `<details class="sd-more apex-opp-row" style="margin:0;border-top:1px solid rgba(128,128,128,.18);padding:6px 0"><summary style="display:flex;align-items:center;gap:8px;opacity:1;color:var(--text);font-size:12px;min-width:0"><b style="flex:0 0 46px">${esc(x.sym)}</b><span style="flex:0 0 30px;color:${col};font-weight:700">${x.composite != null ? x.composite.toFixed(1) : '—'}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280">${esc(x.why)}</span></summary><div style="font-size:11.5px;line-height:1.5;color:var(--text);padding:4px 0 2px 54px;overflow-wrap:anywhere">${x.name ? '<b>' + esc(x.name) + '</b><br>' : ''}<span style="color:#6b7280">Actionable when:</span> ${esc(x.unlock)}${x.limit && x.tp1 && x.stop ? '<br><span style="color:#6b7280">Scan levels:</span> entry ' + money(x.limit) + ' → ' + money(x.tp1) + ' · stop ' + money(x.stop) + (x.rr != null ? ' · R/R ' + x.rr.toFixed(2) : '') : ''}</div></details>`;
+    const row = (x, col) => `<details class="sd-more apex-opp-row" style="margin:0;border-top:1px solid rgba(128,128,128,.18);padding:6px 0"><summary style="display:flex;align-items:center;gap:8px;opacity:1;color:var(--text);font-size:12px;min-width:0"><b style="flex:0 0 46px">${esc(x.sym)}</b><span style="flex:0 0 30px;color:${col};font-weight:700">${x.composite != null ? x.composite.toFixed(1) : '—'}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280">${esc(x.why)}</span></summary><div style="font-size:11.5px;line-height:1.5;color:var(--text);padding:4px 0 2px 54px;overflow-wrap:anywhere">${x.name ? '<b>' + esc(x.name) + '</b><br>' : ''}<span style="color:#6b7280">${'needPx' in x ? 'R/R only' : 'Actionable when:'}</span> ${esc(x.unlock)}${x.dataGap ? '<br>Missing data · ' + esc(x.dataGap) : ''}${x.limit && x.tp1 && x.stop ? '<br><span style="color:#6b7280">Scan levels:</span> entry ' + money(x.limit) + ' → ' + money(x.tp1) + ' · stop ' + money(x.stop) + (x.rr != null ? ' · R/R ' + formatRR(x.rr) : '') : ''}</div></details>`;
     const group = (key, icon, title, hint, list, col, open) => list.length
       ? `<details class="sd-more apex-opp" data-apex-opp="${key}"${open ? ' open' : ''} style="margin-top:6px"><summary style="opacity:1;color:var(--text);font-size:12.5px;font-weight:700">${icon} ${esc(title)} · ${list.length} <span style="font-weight:400;color:#9ca3af">${esc(hint)}</span></summary>${list.map((x) => row(x, col)).join('')}</details>`
       : `<div data-apex-opp="${key}" style="font-size:12px;color:#9ca3af;margin-top:6px">${icon} ${esc(title)} · 0</div>`;
+    const missingGrowth = O.near.filter(x => /\bgrowth missing\b/i.test(x.dataGap)).length;
     const firstOpen = O.qualified.length ? 'q' : O.restricted.length ? 'r' : O.near.length ? 'n' : 'w';
     return `<div class="ac-tier" data-apex-opps style="margin-top:12px">📋 Ranked opportunities <span class="card-hint">(rules ${esc(O.rulesVersion || '?')} · display only)</span></div>
-      <div class="snap-grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[['Buy list', O.qualified.length, '#10b981'], ['Blocked', O.restricted.length, '#f59e0b'], ['Close', O.near.length, '#3b82f6'], ['Watch', O.watch.length, '#9ca3af']].map((t) => `<div class="snap-tile" style="min-width:0;padding:6px 4px;text-align:center"><div class="snap-val" style="color:${t[2]};font-size:18px">${t[1]}</div><div class="snap-lbl" style="font-size:10px">${t[0]}</div></div>`).join('')}</div>
-      ${group('qualified', '✅', 'Buy list', 'passed everything', O.qualified, '#10b981', firstOpen === 'q')}
-      ${group('restricted', '🔒', 'Blocked by a cap', 'passed every gate', O.restricted, '#f59e0b', firstOpen === 'r')}
-      ${group('near', '🎯', 'Close', 'only the R/R floor is missing', O.near, '#3b82f6', firstOpen === 'n')}
-      ${group('watch', '👀', 'Watch', 'one gate short', O.watch, '#9ca3af', firstOpen === 'w')}
+      <div class="snap-grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${[['Buy list', O.qualified.length, '#10b981'], ['Blocked', O.restricted.length, '#f59e0b'], ['Low R/R', O.near.length, '#3b82f6'], ['Watch', O.watch.length, '#9ca3af']].map((t) => `<div class="snap-tile" style="min-width:0;padding:6px 4px;text-align:center"><div class="snap-val" style="color:${t[2]};font-size:18px">${t[1]}</div><div class="snap-lbl" style="font-size:10px">${t[0]}</div></div>`).join('')}</div>
+      ${group('qualified', '✅', 'Buy list', 'scan targets', O.qualified, '#10b981', firstOpen === 'q')}
+      ${group('restricted', '🔒', 'Blocked by a cap', 'check current limits', O.restricted, '#f59e0b', firstOpen === 'r')}
+      ${group('near', '🎯', 'Below R/R floor', missingGrowth ? missingGrowth + ' also missing growth data' : 'other checks may apply', O.near, '#3b82f6', firstOpen === 'n')}
+      ${group('watch', '👀', 'Watch', 'review at the next scan', O.watch, '#9ca3af', firstOpen === 'w')}
       ${O.belowTrend ? `<div style="font-size:11px;color:#9ca3af;margin-top:6px">${O.belowTrend} more are under their 200-day average and are not ranked.</div>` : ''}
-      <details class="sd-more" style="margin-top:4px"><summary style="font-size:10.5px;color:#6b7280">ⓘ How to read this</summary><div style="font-size:10.5px;color:#6b7280;line-height:1.45">Same rows as the Monday scan, re-sorted. Nothing here is an order and no rule reads it. "Blocked" names passed every gate and are held back only by the tech cap or the AI-compute cap. "Close" prices are estimates that keep the scan's target and stop fixed; the scan sets fresh levels each Monday.</div></details>`;
+      <details class="sd-more" style="margin-top:4px"><summary style="font-size:10.5px;color:#6b7280">ⓘ How to read this</summary><div style="font-size:10.5px;color:#6b7280;line-height:1.45">The scan groups are for review only. Low R/R estimates use the highest whole cent that passes the app’s calculation with the scan stop and target unchanged. At an exact boundary, rounding can make this one cent lower. A fresh scan must check all rules.</div></details>`;
   }
 
   /* v188 — weekly research, top 5. `research` = {asOf, source, rows:[{sym, score, px, rs3, fromHi, s50, why}]}
@@ -889,18 +955,18 @@
            build rungs; the scan's figure from the prior close moves into the fold. Raw source URLs become a short
            "source ↗" link so they can't run off a 390px screen. */
         /* v202: the scan writes vol as an annualized FRACTION (AMZN 0.313 = 31%); the tile printed it as "vol 0%". */
-        const lv = levelsFor({ levels: { [r.sym]: r } }, r.sym);
+        const lv = protectionOnly(r) ? null : levelsFor({ levels: { [r.sym]: r } }, r.sym);
         const rrE = lv && lv.rr != null && isFinite(lv.rr) ? lv.rr : null;
         const lowE = rrE != null && rrE < C.RR_MIN;
-        const rrClose = r.rr != null && isFinite(+r.rr) ? +r.rr : null;
+        const rrClose = !protectionOnly(r) && r.rr != null && isFinite(+r.rr) ? +r.rr : null;
         const urls = [];
-        const whyTxt = esc(String(r.why || '').replace(/https?:\/\/\S+/g, (u) => { urls.push(u.replace(/[)\].,;]+$/, '')); return ''; }).replace(/\s{2,}/g, ' ').trim());
+        const whyTxt = esc(String(displayReason(r)).replace(/https?:\/\/\S+/g, (u) => { urls.push(u.replace(/[)\].,;]+$/, '')); return ''; }).replace(/\s{2,}/g, ' ').trim());
         const src = urls.filter((u) => /^https:\/\//.test(u)).map((u) => ` <a href="${esc(u)}" target="_blank" rel="noopener" style="color:#2563eb;white-space:nowrap">source ↗</a>`).join('');
-        const rrLine = rrE != null ? `<span style="color:${lowE ? '#dc2626' : '#059669'};font-weight:600">R/R <span style="white-space:nowrap">${rrE.toFixed(2)}</span> at entry${lowE ? ' · under ' + C.RR_MIN : ''}</span><br>` : (rrClose != null ? 'R/R ' + rrClose.toFixed(1) + ' (from close) · ' : '');
+        const rrLine = rrE != null ? `<span style="color:${lowE ? '#dc2626' : '#059669'};font-weight:600">R/R <span style="white-space:nowrap">${formatRR(rrE)}</span> at entry${lowE ? ' · under ' + C.RR_MIN : ''}</span><br>` : (rrClose != null ? 'R/R ' + formatRR(rrClose) + ' (reported) · ' : '');
         const cut = whyTxt.indexOf('News:');
         const whyMain = cut > 0 ? whyTxt.slice(0, cut).replace(/[\s.;·—-]+$/, '') : whyTxt;
         const news = cut >= 0 ? whyTxt.slice(cut) : '';
-        const closeNote = rrE != null && rrClose != null ? `<div>Scan reported R/R ${rrClose.toFixed(1)}; the entry figure is recomputed from the displayed levels.</div>` : '';
+        const closeNote = rrE != null && rrClose != null && Math.abs(rrClose - rrE) > 0.005 ? `<div>Scan reported R/R ${formatRR(rrClose)}; the entry figure is recomputed from the displayed levels.</div>` : '';
         const basisNote = lv && lv.ownerStop ? '<div style="color:#92400e">ATR estimate only · research stop needs verification</div>' : '';
         const fold = news || src || closeNote ? `<details class="sd-more" style="margin-top:3px"><summary style="font-size:10.5px;color:#6b7280">${news ? '📰 News' : 'ⓘ Notes'}${src ? ' · source' : ''}</summary><div style="font-size:10.5px;color:#6b7280;line-height:1.35;overflow-wrap:anywhere">${news ? news + src : src.trim()}${closeNote}</div></details>` : '';
         return `<div class="snap-tile" style="min-width:0;overflow-wrap:anywhere"><div class="snap-lbl">#${i + 1} ${esc(r.sym)}${r.target ? ' 🎯 ' + r.target + '%' : ''}${r.wash ? ' · 🚫' : ''}${r.extended ? ' · ⏳ extended' : ''}${r.held ? ' · held' : ''}</div><div class="snap-val" style="color:${col}">${r.score.toFixed(1)}</div><div style="font-size:10.5px;color:#6b7280;line-height:1.35;overflow-wrap:anywhere">${r.name ? '<b>' + esc(r.name) + '</b><br>' : ''}${r.trigger ? 'Entry ' + money(r.trigger) + (lv && lv.limit && Math.abs(lv.limit - r.trigger) > 0.004 ? ' (limit ' + money(lv.limit) + ')' : '') + (r.tp1 ? ' → ' + money(r.tp1) : '') + (lv && lv.stop ? ' · stop ' + money(lv.stop) : '') + '<br>' : ''}${r.wash ? `<span style="color:#b45309;font-weight:600">🚫 Tax hold to ${esc(r.wash)}</span><br>` : ''}${rrLine}${r.vol != null && isFinite(+r.vol) ? 'vol ' + Math.round(Math.abs(+r.vol) <= 3 ? +r.vol * 100 : +r.vol) + '% · ' : ''}${whyMain}${basisNote}</div>${fold}</div>`;
@@ -1181,5 +1247,5 @@
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.
 
-  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities };
+  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, buyBlock, portfolioPrompt, bookGaps, bookLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities, formatRR, displayEntryRR, displayReason };
 });

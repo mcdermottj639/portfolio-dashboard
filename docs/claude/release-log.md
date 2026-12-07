@@ -2,6 +2,11 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v289 — Show rejected Apex entries accurately
+- Recognize current and older weekly rejection messages. Show extra precision near the reward/risk floor and flag missing growth data.
+- Show a conservative whole-cent estimate that passes the app’s calculation with the scan stop and target fixed. This estimate changes no rules, tickets or orders.
+- Preserve shared caches during activation and manual refresh. Ignore HTTP errors when saving shell responses. Full interrupted-install recovery remains separate.
+
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
 ## Producer — Dec 7, 2026 · Weekly intake compatibility

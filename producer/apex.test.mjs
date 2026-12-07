@@ -853,8 +853,9 @@ ok('v233 ranked opportunities: display-only re-sort of the scan rows, with what 
   assert.deepEqual(O.restricted.map((x) => x.sym), ['ZS', 'AMD'], 'ranked by score, one row per name');
   assert.deepEqual(O.restricted[1].blocks, ['theme', 'cluster']);
   assert.deepEqual(O.near.map((x) => x.sym), ['URI', 'REGN'], 'closest to the floor first; a second disqualifier (SPGI) is not "close"');
-  const regn = O.near[1]; assert.ok(Math.abs(regn.needPx - (991.73 + 1.5 * 907.72) / 2.5) < 1e-6 && regn.pct < 0);
-  assert.ok(Math.abs(((991.73 - regn.needPx) / (regn.needPx - 907.72)) - 1.5) < 1e-9, 'R/R at needPx is exactly the floor');
+  const regn = O.near[1]; assert.ok(regn.needPx === 941.32 && regn.pct < 0);
+  const ratio = px => (991.73 - px) / (px - 907.72);
+  assert.ok(ratio(regn.needPx) >= 1.5 && ratio(regn.needPx + 0.01) < 1.5, 'highest cent that clears the floor');
   assert.deepEqual(O.watch.map((x) => x.sym).sort(), ['CMG', 'PANW']);
   assert.equal(O.belowTrend, 2);
   assert.ok(![...O.qualified, ...O.restricted, ...O.near, ...O.watch].some((x) => x.sym === 'IREN'), 'never the core');

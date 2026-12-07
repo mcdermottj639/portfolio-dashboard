@@ -173,11 +173,11 @@
     var T = c.T, rrMin = c.A.C && c.A.C.RR_MIN != null ? c.A.C.RR_MIN : null;
     var inList = function (arr) { return Array.isArray(arr) ? arr.some(function (x) { return x && x.sym === r.sym; }) : null; };
     var bt = inList(T.blockedByTheme), bc = inList(T.blockedByCap), w = T.targets && num(T.targets[r.sym]);
-    var rr = num(r.rr), comp = num(r.composite);
+    var rr = c.A.displayEntryRR(r), comp = num(r.composite);
     return [
       { s: num(T.universeCount) > 0 ? 'p' : 'u', t: num(T.universeCount) > 0 ? 'In the ' + T.universeCount + '-name scan' : 'Scan size not in the file' },
       { s: comp !== null ? 'p' : 'u', t: comp !== null ? 'Score ' + comp.toFixed(1) : 'No score in the file' },
-      { s: rr === null || rrMin === null ? 'u' : rr >= rrMin ? 'p' : 'f', t: rr === null ? 'No R/R in the file' : 'R/R ' + rr.toFixed(2) + ' at entry' },
+      { s: rr === null || rrMin === null ? 'u' : rr >= rrMin ? 'p' : 'f', t: rr === null ? 'No R/R in the file' : 'R/R ' + c.A.formatRR(rr) + ' at entry' },
       { s: bt === null ? 'u' : bt ? 'f' : 'p', t: bt === null ? 'No theme-cap list in the file' : bt ? 'Blocked by the tech cap' : 'Not blocked by the tech cap' + (r.theme ? ' (' + r.theme + ')' : '') },
       { s: bc === null ? 'u' : bc ? 'f' : 'p', t: bc === null ? 'No cluster-cap list in the file' : bc ? 'Blocked by a cluster cap' : 'Not blocked by a cluster cap' + (r.cluster ? ' (' + r.cluster + ')' : '') },
       { s: w !== null ? 'p' : 'u', t: w !== null ? 'Sized at ' + w + '% of equity' : 'No size in the file' }
@@ -229,12 +229,12 @@
     else {
       h += '<div class="ll-gatehead" aria-hidden="true">' + GATE_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
       h += picks.map(function (r) {
-        var segs = gateSegs(c, r), w = T.targets && num(T.targets[r.sym]);
-        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, num(r.rr) !== null ? 'R/R ' + (+r.rr).toFixed(2) : null, w !== null ? w + '% size' : null].filter(Boolean).join(' · ');
+        var segs = gateSegs(c, r), rr = c.A.displayEntryRR(r), w = T.targets && num(T.targets[r.sym]);
+        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% size' : null].filter(Boolean).join(' · ');
         return '<div class="ll-pick" data-sym="' + esc(r.sym) + '"><div><b>' + esc(r.sym) + '</b><small>' + esc(line || '—') + '</small></div><div class="ll-gates" role="img" aria-label="' + esc(r.sym + ': ' + segs.map(function (s, i) { return GATE_LABELS[i] + ' ' + (s.s === 'p' ? 'passed' : s.s === 'f' ? 'failed' : 'not in the file'); }).join(', ')) + '">' +
           segs.map(function (s) { return '<i class="' + (s.s === 'p' ? '' : s.s) + '" title="' + esc(s.t) + '"></i>'; }).join('') + '</div></div>';
       }).join('');
-      h += '<details class="ll-note"><summary>How the gates are read</summary><p>Dark = the file shows the name passed; red = it shows the name failed; hatched = the file does not say. Each gate reads only fields in data/apex-targets.json: score, R/R (against the app\'s own R/R minimum), the blocked-by-theme and blocked-by-cap lists, the scan size and the sized weight. Nothing is re-scored here.</p></details>';
+      h += '<details class="ll-note"><summary>How the gates are read</summary><p>Dark = the file shows the name passed; red = it shows the name failed; hatched = the file does not say. Each gate reads only fields in data/apex-targets.json: score, R/R (recalculated from the limit, stop and target when available), the blocked-by-theme and blocked-by-cap lists, the scan size and the sized weight. Nothing is re-scored here.</p></details>';
     }
     return h + ledgerHtml(c);
   }
