@@ -3,6 +3,36 @@
 Implemented in the dashboard in v216. Applies only to the self-directed Apex
 model. The separate agentic model and brokerage execution are outside this change.
 
+## Entry review in v284
+
+The ticket groups research by distance, condition and review status. A plain
+limit at least 10% below either a verified original prior close or the fresh
+quote is a deep pullback while above the limit. At or below the limit, check
+execution. A quote at a stop or target calls for immediate review. No label
+proves a fill, changes the order book or tells the broker to cancel.
+
+- Preserve optional `top5[].firstRecommendedAt` with its zone across unchanged
+  carryovers. Without it the clock uses scan time and may understate age.
+  Include `priorClose` only with verified original regular-session evidence
+  and redistribution rights. Retain entry rationale, source times and revisions privately.
+- In the private account feed preserve actual trade timestamps with zones
+  (`last_trade_at` and/or `last_extended_hours_trade_at`) beside their matching
+  prices. Never substitute download time or quote-record update time. The
+  adapter requires this run's fetch stamp and a timely trade and snapshot.
+  Missing evidence displays an unknown gap. Dated receipt gaps remain historical.
+- Review after the fifth regular session close if still unfilled. Count the
+  scan session when published before its close. Verify broker duration and
+  expiry independently. Preserve the original date and review record privately
+  across new weekly exports. The screen follows the displayed scan only.
+- Check the [NYSE calendar](https://www.nyse.com/trade/hours-calendars) every
+  January and on exceptional closures. Maintain ui/apex-entry.js alongside
+  producer/market.mjs and rerun tests/apex-entry.test.cjs. Review dates
+  beyond verified coverage (currently 2028) are unavailable.
+- Follow [alternative publication](APEX-ALTERNATIVES.md) for the optional
+  same-scan list and [private prospective comparisons](APEX-FORWARD.md) for
+  frozen paper decisions. Both need original scanner evidence. Keep incomplete
+  coverage explicit. Neither changes production ranks or the locked comparison.
+
 ## Decision rules
 
 | Situation | Dashboard behavior |

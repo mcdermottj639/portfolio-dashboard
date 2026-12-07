@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=283"></script>
-<script src="ui/experience-model.js?v=283"></script>
+<script src="ui/theme.js?v=284"></script>
+<script src="ui/experience-model.js?v=284"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -763,14 +763,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=283">
-<link rel="stylesheet" href="ui/journey.css?v=283">
-<link rel="stylesheet" href="ui/apex-paper.css?v=283">
-<link rel="stylesheet" href="ui/ticker.css?v=283">
-<link rel="stylesheet" href="ui/today.css?v=283">
-<link rel="stylesheet" href="ui/book.css?v=283">
-<link rel="stylesheet" href="ui/duo.css?v=283">
-<link rel="stylesheet" href="ui/living.css?v=283">
+<link rel="stylesheet" href="ui/experience.css?v=284">
+<link rel="stylesheet" href="ui/journey.css?v=284">
+<link rel="stylesheet" href="ui/apex-paper.css?v=284">
+<link rel="stylesheet" href="ui/ticker.css?v=284">
+<link rel="stylesheet" href="ui/today.css?v=284">
+<link rel="stylesheet" href="ui/book.css?v=284">
+<link rel="stylesheet" href="ui/duo.css?v=284">
+<link rel="stylesheet" href="ui/living.css?v=284">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -838,10 +838,13 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=283"></script>
-<script src="ui/apex.js?v=283"></script>
-<script src="ui/business.js?v=283"></script>
-<script src="ui/apex-paper.js?v=283"></script>
+<script src="ui/sd-rules.js?v=284"></script>
+<script src="ui/apex.js?v=284"></script>
+<script src="ui/apex-entry.js?v=284"></script>
+<script src="ui/apex-alternatives.js?v=284"></script>
+<script src="ui/apex-review.js?v=284"></script>
+<script src="ui/business.js?v=284"></script>
+<script src="ui/apex-paper.js?v=284"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -962,7 +965,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v283'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v284'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -2165,9 +2168,13 @@ function recheckApexWeek(){
   const cfg=window.__PF_APEX_REVIEW?.cfg;
   if(!cfg||document.hidden)return false;
   const next=apexEntryStatus(), old=cfg.researchStatus;
-  const changed=next.state!==old?.state||next.dueDate!==old?.dueDate;
+  const book=window.__PF_APEX_REVIEW;
+  const timing=apexReviewContext(window.__APEX_TGT,cfg,book.st,book.out,window.__SNAP?.earn);
+  const cycleChanged=next.state!==old?.state||next.dueDate!==old?.dueDate;
+  const changed=cycleChanged||
+    JSON.stringify(timing)!==cfg.reviewSignature||apexReviewClock(apexReceiptCache?.doc)!==cfg.receiptClock;
   if(changed)renderApexCard(window.__SNAP);
-  if(changed||Date.now()-apexChecked>=5*60000)loadApexTargets();
+  if(cycleChanged||Date.now()-apexChecked>=5*60000)loadApexTargets();
   return changed;
 }
 document.addEventListener('visibilitychange',recheckApexWeek);
@@ -2181,6 +2188,14 @@ document.addEventListener('click',e=>{
 // A dated receipt can explain a missed export. Keep it out of the model,
 // order prompts, held exits and official paper grading, even on refresh.
 let apexReceiptCache=null;
+function apexReviewContext(scan,cfg,st,out,earn){
+  try{return ApexReview.context(scan,window.__DATA,cfg,st,out,earn||{});}
+  catch(_){return {entryReviews:{},alternatives:null};}
+}
+function apexReviewClock(doc){
+  if(!doc||!window.ApexReview||!Array.isArray(doc.selections))return '';
+  return JSON.stringify(doc.selections.filter(Boolean).map(r=>ApexReview.review(r,doc.scanAsOfReported,window.__DATA)));
+}
 function showApexReceipt(el,status){
   const warning=el?.querySelector('[data-apex-ticket-empty]');
   const day=status?.dueDate;
@@ -2194,19 +2209,54 @@ function showApexReceipt(el,status){
     if(!warning.isConnected||warning.querySelector('[data-apex-receipt]')||doc?.schema!==1||
        doc.scanAsOfReported?.slice(0,10)!==day||!doc.completeSelectionListReported||
        !Array.isArray(doc.selections)||!doc.selections.length)return;
+    if(apexReceiptCache?.day!==day)return;
+    apexReceiptCache.doc=doc;
+    const cfg=window.__PF_APEX_REVIEW?.cfg;
+    if(cfg)cfg.receiptClock=apexReviewClock(doc);
     const block=document.createElement('details');
     block.dataset.apexReceipt=day;
+    block.style.cssText='margin-top:10px;line-height:1.45';
+    block.open=true;
     const heading=document.createElement('summary');
     heading.textContent='Scan summary · '+day+' · review only';
+    heading.style.cssText='cursor:pointer;padding:11px 0';
     block.append(heading);
+    const observed=Date.parse(doc.reportedDistance?.observedAt);
+    const dated=Number.isFinite(observed)&&observed>=Date.parse(doc.scanAsOfReported)&&observed<=Date.now()+300000;
+    const fmt=ms=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(ms);
+    let clock=null;
     for(const row of doc.selections){
       if(!/^[A-Z][A-Z0-9.-]{0,9}$/.test(row?.sym)||![row.limit,row.stop,row.target].every(Number.isFinite)||
          !(0<row.stop&&row.stop<row.limit&&row.limit<row.target))return;
       const line=document.createElement('div');
-      line.textContent=row.sym+' · reported limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · target $'+row.target.toFixed(2);
+      line.style.cssText='border-top:1px solid currentColor;padding:9px 0;font-weight:400';
+      const title=document.createElement('strong');
+      title.textContent=row.sym+' · '+(row.setup||'Reported selection');
+      const levels=document.createElement('div');
+      levels.textContent='Reported limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · target $'+row.target.toFixed(2);
+      line.append(title,levels);
+      const review=window.ApexReview?.review({...row,orderType:'limit'},doc.scanAsOfReported,window.__DATA);
+      clock=clock||review;
+      const historical=doc.reportedDistance?.declinePct?.[row.sym];
+      const initial=doc.reportedDistance?.scanApproxPct?.[row.sym];
+      const detail=document.createElement('div');
+      if(review?.gapPct!=null){
+        const gap=review.gapPct;
+        detail.textContent=(gap>0?gap.toFixed(2)+'% decline to limit':'At or below the limit')+' · quote $'+review.quote.toFixed(2)+' on '+fmt(Date.parse(review.quoteAsOf));
+        if(review.targetReached||review.quote<=row.stop)detail.textContent+=' · Recheck the setup now';
+      }else detail.textContent='Current gap unavailable.';
+      line.append(detail);
+      if(dated&&Number.isFinite(historical)){
+        const past=document.createElement('div');
+        past.textContent=(Number.isFinite(initial)?'About '+initial+'% below the scan quote. ':'')+'Reported gap on '+fmt(observed)+' was '+historical.toFixed(2)+'%.';
+        line.append(past);
+      }
       block.append(line);
     }
-    block.append('The full export is unavailable. Verify the original calculations, held levels and broker orders separately.');
+    const due=document.createElement('div');
+    due.style.marginBottom='6px';
+    due.textContent=clock?.reviewDate?(clock.reviewDue?'Review due':'Review at the close')+' · '+clock.reviewDate+' · Check broker expiry separately.':'Review date unavailable.';
+    block.append(due,'The full export is unavailable. Verify calculations, held levels and broker orders. No alternative list has been verified.');
     warning.append(block);
   }).catch(()=>{});
 }
@@ -2258,6 +2308,8 @@ function renderApexCard(S,opts){
      Apex card only: the cross-account ledger itself, the old plan and the ••3900 executor are untouched. */
   try{ if(typeof sdWashMap==='function'){ const w=sdWashMap(), ig=sdWashIgnore(); cfg.wash={}; Object.keys(w).forEach(s=>{ if(w[s]&&w[s].clear&&ig.indexOf(s)<0)cfg.wash[s]={clear:w[s].clear}; }); } }catch(_){}
   const out=Apex.rules(state,{cfg,smaMap:sma,earningsMap:S.earn||{},review});
+  const timing=apexReviewContext(T,cfg,state,out,S.earn);
+  Object.assign(cfg,timing,{reviewSignature:JSON.stringify(timing),receiptClock:apexReviewClock(apexReceiptCache?.doc)});
   /* v188 research tiles: the SD momentum lens (freshness-gated sdMomentum) over SD_BENCH + holdings. */
   let research=null;
   try{
@@ -2268,7 +2320,7 @@ function renderApexCard(S,opts){
       const ranked=T.top5.filter(r=>r&&r.sym&&isFinite(+r.composite)).slice().sort((a,b)=>((tg[b.sym]?1:0)-(tg[a.sym]?1:0))||((+b.composite)-(+a.composite)));
       research={rows:ranked.slice(0,5).map(r=>({sym:r.sym,score:+r.composite,px:+r.entry||null,held:held.has(r.sym),target:tg[r.sym]||null,why:r.why||'',rr:r.rr,vol:r.vol,extended:!!r.extended,name:r.name||null,trigger:+r.trigger||null,limit:+r.limit||null,tp1:+r.tp1||null,stop:+r.stop||null,atr:+r.atr||null,stopBasis:r.stopBasis||null,wash:(cfg.wash&&cfg.wash[r.sym])?cfg.wash[r.sym].clear:null})),record:T.record||null,vetoed:T.vetoed||[],opps:(typeof Apex.opportunities==='function')?Apex.opportunities(T):null
         ,asOf:T.asOf||'',source:`Weekly research · ${T.gatedCount||'?'}/${T.universeCount||'?'} passed the gates`,
-        note:'Score 0–10 = momentum 40% · fundamentals 35% · reward/risk 25%. 🎯 = target this week, sized by volatility. 🚫 = tax hold (wash sale). ⏳ = near its 20-day high (half size). News is a veto only. Buy lines are in the Confirm list on Actions.'};
+        note:'Score 0–10 = momentum 40% · fundamentals 35% · reward/risk 25%. 🎯 = target this week, sized by volatility. 🚫 = tax hold (wash sale). ⏳ = extended at the scan (half size). News is a veto only. Buy lines are in the Confirm list on Actions.'};
     } else if(typeof sdMomentum==='function'&&typeof SD_BENCH==='object'){
       const held=new Set(positions.map(p=>p.symbol));
       const uni=[...new Set([...Object.keys(SD_BENCH),...held])];
@@ -9305,15 +9357,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=283"></script>
-<script src="ui/today.js?v=283"></script>
-<script src="ui/experience.js?v=283"></script>
-<script src="ui/ticker.js?v=283"></script>
-<script src="ui/duo.js?v=283"></script>
-<script src="ui/compact.js?v=283"></script>
-<script src="ui/journey.js?v=283"></script>
-<script src="ui/book.js?v=283"></script>
-<script src="ui/living.js?v=283"></script>
+<script src="ui/today-model.js?v=284"></script>
+<script src="ui/today.js?v=284"></script>
+<script src="ui/experience.js?v=284"></script>
+<script src="ui/ticker.js?v=284"></script>
+<script src="ui/duo.js?v=284"></script>
+<script src="ui/compact.js?v=284"></script>
+<script src="ui/journey.js?v=284"></script>
+<script src="ui/book.js?v=284"></script>
+<script src="ui/living.js?v=284"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9659,7 +9711,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=283">
-<script src="ui/cleanup.js?v=283"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=284">
+<script src="ui/cleanup.js?v=284"></script>
 </body>
 </html>

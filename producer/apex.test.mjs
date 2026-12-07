@@ -676,7 +676,7 @@ ok('v212 the Confirm button lists the trades it is about to send — same set it
   const cfg2 = Object.assign({}, cfg, { levels: Object.assign({}, cfg.levels, { PLTR: { limit: 168.43, tp1: 212.94, stop: 152.6, stopBasis: 'swing low' } }) });
   const out2 = A.rules(st2, { cfg: cfg2, smaMap: {}, earningsMap: {} });
   const l2 = A.bookLines(st2, out2, cfg2);
-  assert.deepEqual(l2.map((l) => [l.side, l.text, l.px]), [['buy', 'Buy 7 NET', 'limit $294.90 · GTC'], ['sell', 'Sell 13.10 PLTR', 'limit $213.93 · Day']]);
+  assert.deepEqual(l2.map((l) => [l.side, l.text, l.px]), [['buy', 'Buy 7 NET', 'limit $294.90 · verify duration and expiry'], ['sell', 'Sell 13.10 PLTR', 'limit $213.93 · Day']]);
   assert.match(l2[1].sub, /research target/); assert.ok(!l2.some(l=>l.sym==='ZS'), 'owner stop cannot authorize an entry');
   assert.equal(A.bookLines(st, [], Object.assign({}, cfg, { targets: { IREN: 20, PLTR: 20 } })).filter((l) => l.side === 'sell').map((l) => l.text).join(), '', 'omitting targets never sells holdings');
   A.render(el, st2, out2, cfg2, null);
@@ -1006,7 +1006,7 @@ ok('v267 morning ticket: a buy placed since the research date is marked and fold
   assert.ok(!/undefined|NaN/.test(h));
   // every buy placed: the header and one summary row, no buy to-do rows
   const all = Object.assign({}, cfg, { placedBuys: { asOf: null, bySym: Object.fromEntries(base.buys.map((r) => [r.sym, { at: '2026-11-24T14:00:00.000Z', state: 'filled' }])) } });
-  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('🟢 Buys'), ha.indexOf('🔴 Sells'));
+  const Ta = A.ticket(st, out, all), ha = A.ticketHtml(Ta, (s) => String(s)), buysPart = ha.slice(ha.indexOf('Buys <span'), ha.indexOf('🔴 Sells'));
   assert.ok(/Buys <span[^>]*>\(0\) <span data-apex-ticket-placed-count[^>]*>· \d+ placed/.test(ha) && (buysPart.match(/data-apex-placed-fold="buy"/g) || []).length === 1);
   assert.equal((buysPart.match(/data-apex-ticket-row="[^"]+"(?![^>]*data-placed)/g) || []).length, 0, 'no to-do buy row left');
   // the rules and Confirm lines never read the orders

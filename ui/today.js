@@ -34,7 +34,7 @@
       const lines = window.Apex.bookLines(context.st, context.out, context.cfg);
       const reviews = window.Apex.bookReviews(context.st, context.out, context.cfg);
       const fresh = window.Apex.priceIsFresh(context.cfg);
-      const signature = JSON.stringify([data?.generatedAt, context.cfg.researchAsOf, fresh, lines, reviews, context.st, context.cfg.targets, context.cfg.levels, context.cfg.exitLevels, context.cfg.themeMap, context.cfg.themeCap]);
+      const signature = JSON.stringify([data?.generatedAt, context.cfg.researchAsOf, context.cfg.reviewSignature, fresh, lines, reviews, context.st, context.cfg.targets, context.cfg.levels, context.cfg.exitLevels, context.cfg.themeMap, context.cfg.themeCap]);
       return {context, lines, reviews, fresh, signature};
     } catch (_) { return null; }
   }
@@ -56,10 +56,16 @@
     };
     // lab6: one compact block per order. The R/R chip repeats the figure already inside line.sub (display only); the sub line shows on one row and opens on tap.
     const rr = line => { const m = /R\/R\s*([\d.]+)/.exec(line.sub || ''); return m ? '<span class="lab-td-rr">R/R ' + esc(m[1]) + '</span>' : ''; };
-    const rows = lines.map(line => '<div class="td-trade-row lab-td-row" data-td-trade="' + esc(line.sym) + '"><strong>' + label(line) + '</strong><span class="td-price">' + esc(line.px || 'Price unavailable') + '</span>' + rr(line) + '<p class="td-muted" data-lab-sub title="Tap to show the full line">' + esc(line.sub || '') + '</p></div>' + rail(line, book)).join('');
+    const status = line => {
+      if(line.side!=='buy'||!window.ApexReview)return '';
+      const r=book.context.cfg.entryReviews?.[line.sym];
+      const text=window.ApexReview.label(r,book.context.cfg.levels?.[line.sym]?.stop);
+      return '<div style="grid-column:1/-1;font-size:12px;font-weight:650;white-space:normal" data-td-entry-status>'+esc(text+(r?.reviewDate?' · Review '+r.reviewDate:''))+'</div>';
+    };
+    const rows = lines.map(line => '<div class="td-trade-row lab-td-row" data-td-trade="' + esc(line.sym) + '">' + status(line) + '<strong>' + label(line) + '</strong><span class="td-price">' + esc(line.px || 'Price unavailable') + '</span>' + rr(line) + '<p class="td-muted" data-lab-sub title="Tap to show the full line">' + esc(line.sub || '') + '</p></div>' + rail(line, book)).join('');
     const priceNote = book.fresh
-      ? 'Quotes ' + age(state.options.data?.generatedAt) + '. Claude re-checks every line live.'
-      : 'Reprice required · these are estimates from ' + age(state.options.data?.generatedAt) + ' quotes, not current order prices.';
+      ? 'Account refresh ' + age(state.options.data?.generatedAt) + '. Verify each quote and open order.'
+      : 'Reprice required · account refresh ' + age(state.options.data?.generatedAt) + '. Verify current prices.';
     return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span>' +
       (book.context.cfg.researchReady === false ? '<p role="status" data-td-research-warning>⚠ ' + esc(book.context.cfg.researchStatus.reason) + ' New buys paused. Held exits still apply.</p>' : '') +
       (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No proposed Apex trades in the current plan.</p>') +
