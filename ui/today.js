@@ -61,6 +61,7 @@
       ? 'Quotes ' + age(state.options.data?.generatedAt) + '. Claude re-checks every line live.'
       : 'Reprice required · these are estimates from ' + age(state.options.data?.generatedAt) + ' quotes, not current order prices.';
     return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span>' +
+      (book.context.cfg.researchReady === false ? '<p role="status" data-td-research-warning>⚠ ' + esc(book.context.cfg.researchStatus.reason) + ' New buys paused. Held exits still apply.</p>' : '') +
       (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No proposed Apex trades in the current plan.</p>') +
       '<div class="lab-td-foot">' + (reviews.length ? '<details data-td-details="reviews"><summary class="td-link">' + reviews.length + ' review-only · no orders</summary>' + reviews.map(r => '<p class="td-muted"><strong>' + esc(r.sym) + '</strong> · ' + esc(r.why) + '</p>').join('') + '</details>' : '') + jump('plan','Open plan','main') + '</div>' +
       '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p></div>';

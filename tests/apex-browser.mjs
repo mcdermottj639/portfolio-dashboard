@@ -50,7 +50,51 @@ try {
     assert.ok(tk.rows.some(x => x.sym === 'X' && x.side === 'stop'), 'held X shows its research stop'); assert.ok(!tk.rows.some(x => x.sym === 'IREN'), 'no IREN row'); }
   r = await render('stale');
   assert.equal(await page.evaluate(() => document.querySelector('#apex-ticket').dataset.apexTicket), 'stale');
-  assert.match(r.text, /No ticket for today — research last updated/);
+  assert.match(r.text, /Stale weekly research/);
+  assert.match(r.text, /Held exits still apply/);
+  assert.equal(await page.locator('#apex-ticket [data-side="stop"][data-apex-ticket-row="X"]').count(), 1);
+  assert.match(r.prompt || 'No orders', /WAIT on all buys|No orders/);
+  assert.doesNotMatch(r.prompt, /^• BUY/m);
+  // The optional receipt explains missing publication without becoming a trade.
+  const day = await page.evaluate(()=>apexEntryStatus().dueDate);
+  await page.route('**/apex-receipts/*.json', route=>route.fulfill({json:{
+    schema:1,scanAsOfReported:day+'T07:13:00-05:00',completeSelectionListReported:true,
+    selections:[{sym:'DEMO',limit:100,stop:90,target:120}]
+  }}));
+  await page.evaluate(()=>{apexReceiptCache=null;});
+  r=await render('stale');
+  await page.locator('[data-apex-receipt]').waitFor({state:'attached'});
+  assert.match(await page.locator('[data-apex-receipt]').textContent(),/DEMO.*review|review.*DEMO/);
+  assert.doesNotMatch(r.prompt,/DEMO/);
+  assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
+  await render('normal');
+  assert.equal(await page.locator('[data-apex-receipt]').count(),0);
+  // A failed refresh must stop new entries without discarding validated exit
+  // levels. Recovery needs no new account snapshot or page reload.
+  await render('normal');
+  const target = await page.evaluate(() => window.__APEX_TGT);
+  const url = /\/data\/apex-targets\.json(?:\?.*)?$/;
+  await page.route(url, route => route.fulfill({status:503,body:'unavailable'}));
+  await page.evaluate(() => loadApexTargets());
+  assert.match(await page.locator('#apex-ticket').innerText(), /refresh failed/);
+  assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
+  assert.equal(await page.locator('#apex-ticket [data-side="stop"][data-apex-ticket-row="X"]').count(),1);
+  for (const [width,height] of [[320,640],[390,844],[466,677],[678,453],[951,669],[960,676]]) {
+    await page.setViewportSize({width,height});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true,'warning fits '+width);
+  }
+  await page.route(url, route => route.fulfill({json:target}));
+  await page.evaluate(() => loadApexTargets());
+  assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),1);
+  for(const bad of [{...target,asOf:new Date(Date.parse(target.asOf)-60000).toISOString()},{...target,heldLevels:null}]){
+    await page.route(url, route => route.fulfill({json:bad}));
+    await page.evaluate(() => loadApexTargets());
+    assert.equal(await page.locator('#apex-ticket [data-side="buy"]').count(),0);
+    assert.equal(await page.locator('#apex-ticket [data-side="stop"][data-apex-ticket-row="X"]').count(),1);
+    await page.route(url, route => route.fulfill({json:target}));
+    await page.evaluate(() => loadApexTargets());
+  }
+  await page.unroute(url);
   r = await render('stop');
   assert.equal(r.trades.filter(t => t.sym === 'X').length, 1);
   assert.match(r.trades.find(t => t.sym === 'X').text, /Sell 10 X/);

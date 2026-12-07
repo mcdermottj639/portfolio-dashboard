@@ -107,6 +107,19 @@ test('empty lists read as empty, with real zero counts kept',()=>{
   assert.match(h,/data-apx-nocohort>No paper cohort yet\./);
   assert.equal(A.model({ranked:{qualified:[row('AAA')]}},0).counts.qualified,1,'a listed row is a real count when the funnel is absent');
 });
+test('old fixed-stop hints never appear as qualifying prices in saved paper details',()=>{
+  const d=doc(),r=d.ranked.near[0];
+  r.unlock='entry at $177.96 (-2.2% from last) with target and stop held; price at or above $187.27';
+  r.fails=['R/R 0.84 under 1.5','7.7% off the high'];
+  const original=JSON.stringify(d);
+  const h=A.detailHtml(A.model(d,at(MON_RUN)+1),'row:near:CCC');
+  assert.match(h,/same scan/);
+  assert.match(h,/R\/R 0.84 under 1.5/);assert.match(h,/7.7% off the high/);
+  assert.doesNotMatch(h,/177\.96|187\.27/);
+  assert.equal(JSON.stringify(d),original);
+  r.unlock='R/R entry ceiling is $100.00 only if stop and target stay fixed';
+  assert.equal(A.model(d,at(MON_RUN)+1).ranked.near[0].unlock,r.unlock);
+});
 test('a row with nulls shows dashes, keeps entry and target visible, and escapes text',()=>{
   const r=row('<b>X',{name:null,sector:null,theme:null,setup:'Q',rank:null,composite:null,rr:null,last:null,entry:null,entryType:null,stop:null,tp1:null,atr:null,rsi:null,rs3:null,rs6:null,relVol:null,revGrowthPct:null,pe:null,peType:null,marketCapB:null,earningsDate:null,status:'??',statusReason:null,fails:null,unlock:null,why:'<script>x</script>'});
   const d=doc({ranked:{qualified:[r],near:[],emerging:[]}}),m=A.model(d,at(MON_RUN)+1),h=A.html(d,at(MON_RUN)+1);

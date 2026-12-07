@@ -170,5 +170,49 @@ class AccountIndependenceTests(unittest.TestCase):
             self.check(self.doc('v2.8.3', 'held >= $250 in 3900 SECRETSYM'))
         self.assertNotIn('SECRETSYM', str(ctx.exception))
 
+class FrozenControlsTests(unittest.TestCase):
+    def ledger(self, **changes):
+        row = dict(gate='live-pick', sym='SYN', source='live', composite=8, entryRule='open', status='pending')
+        cohort = dict(asOf='2026-11-30T07:52:00-05:00', rulesVersion='paper', liveRulesVersion='v2',
+                      liveIncluded=True, liveStatus='added-late', liveAddedAt='2026-12-01T08:03:00-05:00',
+                      picks=[row, dict(row, gate='live-rr', sym='TEST')])
+        return {'shadow': {'cohorts': [dict(cohort, **changes)]}}
+
+    def test_grading_and_reordering_are_allowed(self):
+        current = self.ledger()
+        picks = current['shadow']['cohorts'][0]['picks']
+        picks.reverse()
+        picks[0].update(entryPx=17, entryDate='2026-12-01', status='entered')
+        VALIDATOR.preserve_controls(self.ledger(), current)
+
+    def test_unmerged_capture_survives_even_if_main_was_pending(self):
+        pending = self.ledger(picks=[], liveIncluded=False, liveStatus='pending', liveAddedAt=None)
+        missing = self.ledger(picks=[], liveIncluded=False, liveStatus='missing', liveAddedAt=None)
+        VALIDATOR.preserve_controls(pending, missing)
+        VALIDATOR.preserve_controls(pending, self.ledger())
+        with self.assertRaises(VALIDATOR.DataError):
+            VALIDATOR.preserve_controls(self.ledger(), missing)
+
+    def test_captured_zero_is_distinct_from_missing(self):
+        with self.assertRaises(VALIDATOR.DataError):
+            VALIDATOR.preserve_controls(self.ledger(picks=[]), {'shadow': {'cohorts': []}})
+
+    def test_drop_change_or_duplicate_is_rejected(self):
+        picks = self.ledger()['shadow']['cohorts'][0]['picks']
+        for change in (dict(picks=picks[:1]), dict(picks=picks[1:]), dict(picks=picks + picks),
+                       dict(picks=[dict(picks[0], sym='OTHER'), picks[1]]),
+                       dict(liveAddedAt=None), dict(liveRulesVersion='different'), dict(liveIncluded=False)):
+            with self.subTest(change=change), self.assertRaises(VALIDATOR.DataError):
+                VALIDATOR.preserve_controls(self.ledger(), self.ledger(**change))
+
+    def test_bad_structure_or_duplicate_cohort_fails_without_payload(self):
+        duplicated = self.ledger()
+        duplicated['shadow']['cohorts'] *= 2
+        for bad in ([], {'shadow': {'cohorts': None}}, self.ledger(picks=[{'secret': True}]), duplicated):
+            with self.assertRaises(VALIDATOR.DataError) as error:
+                VALIDATOR.preserve_controls(self.ledger(), bad)
+            self.assertNotIn('secret', str(error.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

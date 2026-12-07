@@ -349,7 +349,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   // source for this account is not drawn. Stale ones keep the freshness bar's warning colours and a ⚠.
   function wsStamps(ws) {
     const box=$('ws-stamps'); if(!box)return; box.hidden=!ws; if(!ws){stampList=[];return;}
-    stampList=M.freshnessStamps(window.__DATA,account(),{apexTarget:window.__APEX_TGT});
+    stampList=M.freshnessStamps(window.__DATA,account(),{apexTarget:window.__APEX_TGT,apexStatus:window.__PF_APEX_REVIEW?.cfg?.researchStatus});
     const html=stampList.map(s=>'<span class="ws-stamp" data-stamp="'+s.key+'" data-state="'+s.state+'"><i>'+esc(s.label)+'</i> <b>'+(s.state==='stale'?'⚠ ':'')+esc(s.text)+(s.dateOnly?' <em>(date only)</em>':'')+'</b></span>').join('');
     if(box.innerHTML!==html)box.innerHTML=html;
   }

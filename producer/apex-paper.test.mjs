@@ -54,9 +54,38 @@ t('thresholds hold: R/R floor, P/E cap, negative growth, pullback growth, earnin
   assert.ok(!one({ 'Earnings date': 20261116 }).failKeys.includes('earnings'), 'a past report is not a block');
   assert.equal(C.RR_MIN, 1.5); assert.equal(C.TECH_BATCH_MAX, 0.4); assert.equal(RULES_VERSION, 'v2.9-paper-1');
 });
-t('R/R unlock price reaches exactly 1.5 with target and stop held', () => {
-  const s = one({ h63: 103 }); const m = /entry at \$([\d.]+)/.exec(s.unlock); assert.ok(m);
-  const e = Number(m[1]); assert.ok(Math.abs((s.tp1 - e) / (e - s.stop) - 1.5) < 0.02);
+t('a single R/R miss with fixed levels shows a conditional ceiling rounded down', () => {
+  const s = one({ h63: 103.02 }); const m = /ceiling is \$([\d.]+)/.exec(s.unlock); assert.ok(m);
+  const e = Number(m[1]);
+  assert.ok((s.tp1 - e) / (e - s.stop) >= C.RR_MIN);
+  assert.ok((s.tp1 - e - 0.01) / (e + 0.01 - s.stop) < C.RR_MIN);
+  assert.match(s.unlock, /if stop and target stay fixed/);
+  assert.match(s.unlock, /Recheck all tests/);
+});
+t('breakout distance and R/R must pass together on recalculated levels', () => {
+  const base = { RSI: 73.2, Last: 182.04, h63: 197.13, h20: 197.13, 'Average true range': 8.71 };
+  const s = one(base);
+  assert.deepEqual(s.failKeys, ['rr', 'not-near-high']);
+  assert.deepEqual([s.entry, s.stop, s.tp1], [182.59, 165.17, 197.13]);
+  assert.match(s.unlock, /1.5/);
+  assert.match(s.unlock, /same scan/);
+  assert.match(s.unlock, /within 5%.*tight range/);
+  assert.doesNotMatch(s.unlock, /\$/);
+  // Neither old single-test suggestion solves both conditions.
+  assert.ok(one({ ...base, Last: 177.96 / 1.003 }).failKeys.includes('rr'));
+  const near = one({ ...base, Last: 187.28 });
+  assert.deepEqual(near.failKeys, ['rr']);
+  assert.doesNotMatch(near.unlock, /\$/);
+});
+t('an entry-relative target or another failed gate suppresses a fixed-price ceiling', () => {
+  const moving = one({ h63: 90, sma50: 90 });
+  assert.ok(moving.failKeys.includes('rr'));
+  assert.equal(moving.tp1Basis, 'entry + 2xATR (no resistance above)');
+  assert.doesNotMatch(moving.unlock, /ceiling/);
+  const multi = one({ h63: 103, 'P/E': 140 });
+  assert.deepEqual(multi.failKeys, ['rr', 'pe']);
+  assert.match(multi.unlock, /P\/E/);
+  assert.doesNotMatch(multi.unlock, /ceiling/);
 });
 t('a reversal fails closed until its growth trend is checked, and is half size', () => {
   const c = { Last: 78, sma200: 80, sma50: 74, sma20: 76, sma70: 72, RSI: 58, l63: 60, h63: 95, c63: 70 };

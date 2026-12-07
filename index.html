@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=282"></script>
-<script src="ui/experience-model.js?v=282"></script>
+<script src="ui/theme.js?v=283"></script>
+<script src="ui/experience-model.js?v=283"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -763,14 +763,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=282">
-<link rel="stylesheet" href="ui/journey.css?v=282">
-<link rel="stylesheet" href="ui/apex-paper.css?v=282">
-<link rel="stylesheet" href="ui/ticker.css?v=282">
-<link rel="stylesheet" href="ui/today.css?v=282">
-<link rel="stylesheet" href="ui/book.css?v=282">
-<link rel="stylesheet" href="ui/duo.css?v=282">
-<link rel="stylesheet" href="ui/living.css?v=282">
+<link rel="stylesheet" href="ui/experience.css?v=283">
+<link rel="stylesheet" href="ui/journey.css?v=283">
+<link rel="stylesheet" href="ui/apex-paper.css?v=283">
+<link rel="stylesheet" href="ui/ticker.css?v=283">
+<link rel="stylesheet" href="ui/today.css?v=283">
+<link rel="stylesheet" href="ui/book.css?v=283">
+<link rel="stylesheet" href="ui/duo.css?v=283">
+<link rel="stylesheet" href="ui/living.css?v=283">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -838,10 +838,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=282"></script>
-<script src="ui/apex.js?v=282"></script>
-<script src="ui/business.js?v=282"></script>
-<script src="ui/apex-paper.js?v=282"></script>
+<script src="ui/sd-rules.js?v=283"></script>
+<script src="ui/apex.js?v=283"></script>
+<script src="ui/business.js?v=283"></script>
+<script src="ui/apex-paper.js?v=283"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -962,7 +962,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v282'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v283'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -2128,6 +2128,88 @@ function apexTicketJump(){
   setTimeout(go,150); setTimeout(go,900);
 }
 window.addEventListener('hashchange',()=>{ window.__apexTicketJumped=false; apexTicketJump(); });
+// Recheck the weekly file independently of account updates. A failed recheck
+// preserves the last held exits for review but cannot authorize new entries.
+let apexLoad=null, apexChecked=0, apexLoadFailed=false;
+function apexEntryStatus(){
+  const status=Apex.researchStatus(window.__APEX_TGT);
+  if(apexLoadFailed)return {...status,state:'missing',ready:false,reason:'Weekly research refresh failed. Retry refresh.'};
+  return status;
+}
+function loadApexTargets(){
+  if(apexLoad)return apexLoad;
+  if(window.__APEX_TGT===undefined)window.__APEX_TGT=null;
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
+  const previous=window.__APEX_TGT, failed=apexLoadFailed;
+  apexLoad=fetch('data/apex-targets.json?t='+Date.now(),{cache:'no-store',signal:controller.signal})
+    .then(r=>{if(!r.ok)throw Error('targets unavailable');return r.json();})
+    .then(j=>{
+      if(!j||!j.targets||typeof j.targets!=='object'||Array.isArray(j.targets))throw Error('targets invalid');
+      if(['invalid','future'].includes(Apex.researchStatus(j).state))throw Error('invalid research time');
+      if(Date.parse(j.asOf)<Date.parse(previous?.asOf))throw Error('research timestamp regressed');
+      for(const key of ['heldLevels','top5']){
+        if(Array.isArray(previous?.[key])&&!Array.isArray(j[key]))throw Error('incomplete research refresh');
+      }
+      window.__APEX_TGT=j; apexLoadFailed=false;
+    })
+    .catch(()=>{apexLoadFailed=true;})
+    .finally(()=>{
+      clearTimeout(timeout); apexChecked=Date.now(); apexLoad=null;
+      if(failed!==apexLoadFailed||JSON.stringify(previous)!==JSON.stringify(window.__APEX_TGT))
+        renderApexCard(window.__SNAP);
+      else showApexReceipt(document.getElementById('apex-content'),apexEntryStatus());
+    });
+  return apexLoad;
+}
+function recheckApexWeek(){
+  const cfg=window.__PF_APEX_REVIEW?.cfg;
+  if(!cfg||document.hidden)return false;
+  const next=apexEntryStatus(), old=cfg.researchStatus;
+  const changed=next.state!==old?.state||next.dueDate!==old?.dueDate;
+  if(changed)renderApexCard(window.__SNAP);
+  if(changed||Date.now()-apexChecked>=5*60000)loadApexTargets();
+  return changed;
+}
+document.addEventListener('visibilitychange',recheckApexWeek);
+window.addEventListener('pageshow',recheckApexWeek);
+setInterval(recheckApexWeek,60000);
+document.addEventListener('click',e=>{
+  if(e.target.closest?.('[data-apex-confirm] a')&&recheckApexWeek()){
+    e.preventDefault(); e.stopImmediatePropagation();
+  }
+},true);
+// A dated receipt can explain a missed export. Keep it out of the model,
+// order prompts, held exits and official paper grading, even on refresh.
+let apexReceiptCache=null;
+function showApexReceipt(el,status){
+  const warning=el?.querySelector('[data-apex-ticket-empty]');
+  const day=status?.dueDate;
+  if(!warning||status.ready||!/^\d{4}-\d{2}-\d{2}$/.test(day)||apexLoad)return;
+  if(!apexReceiptCache||apexReceiptCache.day!==day||Date.now()-apexReceiptCache.at>=300000){
+    const result=fetch('producer/research/apex-receipts/'+day+'.json',{cache:'no-store'})
+      .then(r=>r.ok?r.json():null).catch(()=>null);
+    apexReceiptCache={day,at:Date.now(),result};
+  }
+  apexReceiptCache.result.then(doc=>{
+    if(!warning.isConnected||warning.querySelector('[data-apex-receipt]')||doc?.schema!==1||
+       doc.scanAsOfReported?.slice(0,10)!==day||!doc.completeSelectionListReported||
+       !Array.isArray(doc.selections)||!doc.selections.length)return;
+    const block=document.createElement('details');
+    block.dataset.apexReceipt=day;
+    const heading=document.createElement('summary');
+    heading.textContent='Scan summary · '+day+' · review only';
+    block.append(heading);
+    for(const row of doc.selections){
+      if(!/^[A-Z][A-Z0-9.-]{0,9}$/.test(row?.sym)||![row.limit,row.stop,row.target].every(Number.isFinite)||
+         !(0<row.stop&&row.stop<row.limit&&row.limit<row.target))return;
+      const line=document.createElement('div');
+      line.textContent=row.sym+' · reported limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · target $'+row.target.toFixed(2);
+      block.append(line);
+    }
+    block.append('The full export is unavailable. Verify the original calculations, held levels and broker orders separately.');
+    warning.append(block);
+  }).catch(()=>{});
+}
 function renderApexCard(S,opts){
   const el=document.getElementById('apex-content');
   if(!S||!S.stats||!Array.isArray(S.enriched)){ window.__PF_APEX_REVIEW=null; return; }
@@ -2137,17 +2219,13 @@ function renderApexCard(S,opts){
   const st=(S&&S.stats)||{};
   const positions=(S.enriched||[]).filter(p=>p.val>0&&p.px>0).map(p=>({symbol:p.symbol,qty:p.qty,px:p.px,avg:p.avg}));
   const cfg=Object.assign({},window.__APEX_CFG||{});
-  /* v189 (Jack, 2026-11-05 20:40: "PICK FROM RESEARCH"): there is NO fixed target list. The 4 non-core
-     targets come from the Friday research scan, published to data/apex-targets.json. Until that file
-     exists the card shows the IREN core only — never the retired hand-typed list. */
+  if(window.__APEX_TGT===undefined)loadApexTargets();
   const T=window.__APEX_TGT;
-  if(T===undefined){ window.__APEX_TGT=null; fetch('data/apex-targets.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.targets&&typeof j.targets==='object'){ window.__APEX_TGT=j; try{ renderApexCard(window.__SNAP||S); }catch(_){} } }).catch(()=>{}); }
   cfg.targets=Object.assign({IREN:20},(T&&T.targets)||{});
-  // Entry research and quote freshness are different clocks. A weekly research
-  // source can cover a weekend, but missing/invalid/old research cannot add risk.
-  const researchAge=T&&T.asOf?(Date.now()-Date.parse(T.asOf))/60000:NaN;
-  cfg.researchReady=!!(T&&T.targets&&Number.isFinite(researchAge)&&researchAge>=-5&&researchAge<=8*24*60);
+  cfg.researchStatus=apexEntryStatus();
+  cfg.researchReady=cfg.researchStatus.ready;
   cfg.researchAsOf=(T&&T.asOf)||null;
+  cfg.researchVersion=typeof T?.rulesVersion==='string'?T.rulesVersion:null;
   /* v226 (rules v2.8): the scan's versioned theme map, when present, overrides the card's built-in map per name. */
   if(T&&T.themeMap&&typeof T.themeMap==='object') cfg.themeMap=T.themeMap;
   /* v214: minutes since the snapshot — past Apex.C.PRICE_FRESH_MIN the Recommended-trades list shows estimates, never an order price. */
@@ -2198,12 +2276,13 @@ function renderApexCard(S,opts){
         .map(m=>({sym:m.sym,score:m.score,px:m.px,rs3:m.rs3,fromHi:m.fromHi,s50:m.s50,held:held.has(m.sym)}));
       const nScored=uni.filter(s=>{const m=sdMomentum(s);return m&&m.score!=null;}).length;
       research={rows,asOf:(_snapETDate&&_snapETDate())||'',source:`momentum lens · ${nScored}/${uni.length} names scored`,
-        note:'Preview only — price-trend score. Targets are picked by the Friday 7:12 AM research scan (chart + fundamentals + reward/risk); until its first run the book is the IREN core alone.',
+        note:'Preview only — price-trend score. Targets are picked by the Monday research scan (chart + fundamentals + reward/risk); until its first run the book is the IREN core alone.',
         empty:'No fresh scores yet — needs today\'s daily bars.'};
     }
   }catch(e){ research={rows:[],empty:'Research lens failed: '+(e&&e.message||e)}; }
   window.__PF_APEX_REVIEW={st:state,out,cfg,research,sourceData:window.__DATA,sourceSnap:S,generatedAt:window.__DATA?.generatedAt};
   if(el)Apex.render(el,state,out,cfg,research);
+  showApexReceipt(el,cfg.researchStatus);
   apexTicketJump();
   /* v216: Plan step 1 ("Cut what's broken") names the sells the Apex card recommends, so "Nothing is broken" no longer
      reads as contradicting a research-dropped exit. The plan renders first; this fills its slot on every Apex render. */
@@ -8139,7 +8218,7 @@ function labAzModelsInner(sym){
 function labAzModelsFill(){ const el=document.getElementById('lab-az-models'); if(!el)return; try{ el.innerHTML=labAzModelsInner(el.getAttribute('data-sym')); }catch(e){} }
 function labAzModels(sym){
   try{
-    if(window.__APEX_TGT===undefined){ window.__APEX_TGT=null; fetch('data/apex-targets.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.targets&&typeof j.targets==='object'){ window.__APEX_TGT=j; try{ renderApexCard(window.__SNAP); }catch(_){} } }).catch(()=>{}).finally(()=>{ window.__LAB_TGT_DONE=1; labAzModelsFill(); }); }
+    if(window.__APEX_TGT===undefined){ loadApexTargets().finally(()=>{ window.__LAB_TGT_DONE=1; labAzModelsFill(); }); }
     else if(window.__APEX_TGT===null&&!window.__LAB_TGT_DONE){ let n=0; const iv=setInterval(()=>{ if(window.__APEX_TGT||++n>20){ clearInterval(iv); window.__LAB_TGT_DONE=1; labAzModelsFill(); } },500); }
     if(window.__APEX_PAPER===undefined){ try{ apexPaperLoad(); }catch(_){} let n=0; const iv=setInterval(()=>{ if(window.__APEX_PAPER!==undefined||++n>34){ clearInterval(iv); labAzModelsFill(); } },500); }
     return '<div class="card lab-az-models" id="lab-az-models" data-sym="'+labAzEsc(sym)+'" aria-label="Where '+labAzEsc(sym)+' stands in my models">'+labAzModelsInner(sym)+'</div>';
@@ -9226,15 +9305,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=282"></script>
-<script src="ui/today.js?v=282"></script>
-<script src="ui/experience.js?v=282"></script>
-<script src="ui/ticker.js?v=282"></script>
-<script src="ui/duo.js?v=282"></script>
-<script src="ui/compact.js?v=282"></script>
-<script src="ui/journey.js?v=282"></script>
-<script src="ui/book.js?v=282"></script>
-<script src="ui/living.js?v=282"></script>
+<script src="ui/today-model.js?v=283"></script>
+<script src="ui/today.js?v=283"></script>
+<script src="ui/experience.js?v=283"></script>
+<script src="ui/ticker.js?v=283"></script>
+<script src="ui/duo.js?v=283"></script>
+<script src="ui/compact.js?v=283"></script>
+<script src="ui/journey.js?v=283"></script>
+<script src="ui/book.js?v=283"></script>
+<script src="ui/living.js?v=283"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9580,7 +9659,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=282">
-<script src="ui/cleanup.js?v=282"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=283">
+<script src="ui/cleanup.js?v=283"></script>
 </body>
 </html>

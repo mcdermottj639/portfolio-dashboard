@@ -6,7 +6,7 @@
      - data.json: network-first with cache fallback (freshest snapshot; offline → last snapshot)
      - other shell assets (manifest, icons, Chart.js CDN): cache-first (instant, offline-capable)
    Bump CACHE_VERSION when the shell changes. */
-const CACHE_VERSION = 'pf-v282';
+const CACHE_VERSION = 'pf-v283';
 /* v171: the snapshot lives in its OWN cache that survives version bumps. It used to sit in the
    versioned cache, so every app update deleted the only offline copy — and the first fetch after
    an update failing (a flaky network, a stalled 6 MB download) left the app with NOTHING: the
@@ -17,31 +17,31 @@ const DATA_TIMEOUT_MS = 20000;
 const SHELL = [
   './',
   './index.html',
-  './ui/experience.css?v=282',
-  './ui/sd-rules.js?v=282',
-  './ui/apex.js?v=282',
-  './ui/business.js?v=282',
-  './ui/apex-paper.js?v=282',
-  './ui/apex-paper.css?v=282',
-  './ui/experience-model.js?v=282',
-  './ui/theme.js?v=282',
-  './ui/today-model.js?v=282',
-  './ui/today.js?v=282',
-  './ui/today.css?v=282',
-  './ui/experience.js?v=282',
-  './ui/ticker.js?v=282',
-  './ui/duo.js?v=282',
-  './ui/compact.js?v=282',
-  './ui/journey.js?v=282',
-  './ui/book.js?v=282',
-  './ui/journey.css?v=282',
-  './ui/ticker.css?v=282',
-  './ui/book.css?v=282',
-  './ui/duo.css?v=282',
-  './ui/living.css?v=282',
-  './ui/living.js?v=282',
-  './ui/cleanup.css?v=282',
-  './ui/cleanup.js?v=282',
+  './ui/experience.css?v=283',
+  './ui/sd-rules.js?v=283',
+  './ui/apex.js?v=283',
+  './ui/business.js?v=283',
+  './ui/apex-paper.js?v=283',
+  './ui/apex-paper.css?v=283',
+  './ui/experience-model.js?v=283',
+  './ui/theme.js?v=283',
+  './ui/today-model.js?v=283',
+  './ui/today.js?v=283',
+  './ui/today.css?v=283',
+  './ui/experience.js?v=283',
+  './ui/ticker.js?v=283',
+  './ui/duo.js?v=283',
+  './ui/compact.js?v=283',
+  './ui/journey.js?v=283',
+  './ui/book.js?v=283',
+  './ui/journey.css?v=283',
+  './ui/ticker.css?v=283',
+  './ui/book.css?v=283',
+  './ui/duo.css?v=283',
+  './ui/living.css?v=283',
+  './ui/living.js?v=283',
+  './ui/cleanup.css?v=283',
+  './ui/cleanup.js?v=283',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -71,6 +71,10 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // The weekly target check handles failure explicitly and retains held exits in
+  // memory. Do not cache a new query-string copy on every check.
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/data/apex-targets.json') || url.pathname.includes('/producer/research/apex-receipts/'))) return;
 
   // Public prediction snapshots must stay network-first and retain a real JSON fallback.
   if ((url.origin === self.location.origin && url.pathname.endsWith('/data/predictions.json'))

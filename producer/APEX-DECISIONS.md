@@ -11,7 +11,7 @@ model. The separate agentic model and brokerage execution are outside this chang
 | Underweight target | Same entry gates as a build; combined additions cannot exceed cruise room or the smaller of target weight and the 20% name cap |
 | Held name absent from targets | Review / no add. Omission is not an exit instruction |
 | Held name fails entry R/R | No add; independently evaluate its held exit plan |
-| Missing/stale entry research | No new entry; retain independent protective rules. The adapter allows a weekly source up to eight days old, with five minutes of clock skew |
+| Missing/stale entry research | No new entry; retain independent protective rules. Monday at 09:30 Eastern the adapter requires this week’s publication, including holiday Mondays. The eight-day ceiling and five-minute skew check also apply |
 | Genuine hard stop, held research stop/target or maintenance trigger | One sell proposal per symbol, no opposing buy; quantity capped at the holding. Full exits supersede smaller optional sells |
 | Mechanical +25%/+50% profit milestone | Review only until execution-backed milestone state is available. Position quantity alone cannot establish whether a trim already filled |
 | Owner-managed core | No automated sell, trim or add proposal |
@@ -93,3 +93,31 @@ cancellation/replacement, additions, and full exit/re-entry before enabling tick
 
 The browser suites use synthetic data. They do not submit orders, access live
 accounts, or overwrite the encrypted production snapshot.
+
+
+## Weekly publication recovery
+
+The account refresh, weekly research, website deployment and paper comparison
+are separate steps. Run `node producer/apex-publication.cjs` from current main
+to check Apex publication evidence. It reads the public
+site, exits nonzero on discrepancies and never changes data. The existing hourly
+watchdog uses the same check. A passing result cannot verify broker execution,
+market inputs or calculations.
+
+1. Recover the original dated scan from the Monday owner. Check the actual
+   run log and publishing step before enabling another writer. Preserve the
+   source, receipt timestamp and rules version in private storage. Record each
+   setup, quote time, bar dates, formula, support or trigger, ATR, stop, target,
+   rounding and eligibility. Separate a verified empty scan from a failed run.
+2. Validate the public export, open a data-only PR, verify checks and merge.
+   Verify served bytes against main. Never refresh an old timestamp to clear
+   an alert. Retry the same dated export after a transient copy failure.
+3. Check the paper cohort on main before the next session opens. If pending,
+   the paper owner must ingest the genuine same-day export before that open,
+   publish, then verify inclusion and names. A targets merge alone is insufficient.
+   Review open paper PRs before each refresh. Preserve pre-open captures by
+   gate and symbol, retain later grades, and document any recovery with the
+   original commit and receipt time. Without pre-open evidence leave it missing.
+4. Recheck the dashboard, including an already open tab. Missing research
+   pauses new entries. Keep independently validated held exits under review.
+   For actual execution measurement see [the private ledger](APEX-EXECUTION.md).
