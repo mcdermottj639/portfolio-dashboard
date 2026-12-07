@@ -4711,11 +4711,471 @@
    {
     "asOf": "2026-12-07T07:55:19-05:00",
     "rulesVersion": "v2.9-paper-1",
-    "liveRulesVersion": null,
-    "liveIncluded": false,
-    "liveStatus": "pending",
+    "liveRulesVersion": "v2.8.5",
+    "liveIncluded": true,
+    "liveStatus": "added-late",
     "spyAt": 725.96,
     "picks": [
+     {
+      "sym": "FTNT",
+      "gate": "live-pick",
+      "source": "live v2.8",
+      "composite": 8.12,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "PANW",
+      "gate": "live-pick",
+      "source": "live v2.8",
+      "composite": 7.1,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "TSLA",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 4.63,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "REGN",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.47,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "CRWD",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.5,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ZS",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.3,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "NET",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.9,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "S",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.23,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "IDXX",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.89,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "MCK",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.07,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "URI",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.65,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "COST",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.67,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "RCL",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.64,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "LNG",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.56,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "AHR",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.37,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "EW",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.79,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "AMGN",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.05,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "CUBE",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.27,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "WTRG",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.76,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "PTC",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.83,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "MO",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.17,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "CCEP",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.73,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "MAS",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.82,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "SN",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.89,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "PG",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.5,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "FROG",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.84,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ED",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.36,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "DEO",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.81,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ROIV",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.8,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "FTV",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.4,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ADP",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.12,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ECL",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.46,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "FWONK",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.71,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "ITT",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.22,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "IBN",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.64,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "BBY",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.15,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "EXR",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.35,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "AWK",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.51,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "OMC",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.27,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "VLTO",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.89,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "TW",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.86,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "WM",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.47,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "DIS",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 6.95,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "DD",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 5.49,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "MA",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.43,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
+     {
+      "sym": "NTSK",
+      "gate": "live-rr",
+      "source": "live v2.8",
+      "composite": 7.34,
+      "entryRule": "next session open",
+      "entryPx": null,
+      "entryDate": null,
+      "status": "pending"
+     },
      {
       "sym": "FLYW",
       "gate": "paper-rr",
@@ -4967,7 +5427,8 @@
       "status": "pending"
      }
     ],
-    "liveNote": "Live v2.8 names wait for this morning's targets copy; any run before the next session opens adds them."
+    "liveNote": null,
+    "liveAddedAt": "2026-12-07T21:27:42.930Z"
    }
   ],
   "marks": [
@@ -5270,8 +5731,8 @@
   },
   "live": {
    "asOf": "2026-12-07T07:55:19-05:00",
-   "status": "pending",
-   "note": "Live v2.8 names wait for this morning's targets copy; any run before the next session opens adds them."
+   "status": "added-late",
+   "note": null
   },
   "note": "Rejected-names ledger, PAPER ONLY. Each Monday it freezes the live v2.8 picks as a control arm and the names a single rule turned away (live v2.8: 40% tech cap, reward/risk under 1.5; paper v2.9: the top 5 by score per failed test) and grades them against SPY from the next session's open. avgAlphaNet takes 0.20 points off for slippage; margin interest is not modelled. Descriptive only until 12 Monday cohorts; no rule changes on this evidence alone."
  },
