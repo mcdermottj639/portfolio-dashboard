@@ -435,6 +435,8 @@ try{
  }
  // ── v242 Apex / Agentic workspace: one header + tab row, stamps, position cards, action list (lean; reuses this browser) ──
  {
+  const {runApexAccountChecks}=await import('./apex-account-browser.mjs');
+  await runApexAccountChecks({browser,base,sample,stub});
   const {runWorkspaceChecks}=await import('./workspace-checks.mjs');
   await runWorkspaceChecks({browser,base,sample,stub,writes,
    apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});

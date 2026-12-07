@@ -440,6 +440,15 @@ html[data-ws-tab="positions"] #app>:not(.ws-block):not([data-sec="holdings"]):no
 html.ws-on #app>.header,html.ws-on #agentic-app>.header{margin-bottom:8px!important}
 html[data-ws-tab="overview"] #app>.header,html[data-ws-tab="overview"] #agentic-app>.header{padding-top:10px!important;padding-bottom:10px!important}
 .ws-block{font-variant-numeric:tabular-nums;color:var(--ex-text)}
+/* Keep the recorded return separate from the modeled holdings comparison.
+   In Book mode the facing page already shows this account's return. */
+.ws-ticket-account{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:2px 0 6px}
+.ws-ticket-account .ws-ticket-return{flex:1 1 15rem;font-size:12px;line-height:1.45;white-space:pre-line}
+.ws-ticket-return::first-line{font-size:14px;font-weight:650}
+html[data-book="on"] .ws-ticket-return{display:none}
+.ws-ticket-account .ex-link{min-height:44px;margin:0;padding:0 4px}
+#app #perf-content [data-apex-recorded-return]{flex-basis:100%;padding:10px 12px;border-radius:10px;background:var(--ex-soft)}
+#app #perf-content [data-apex-recorded-return] .pm-l{color:var(--ex-text)}
 .ws-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .ws-strip .snap{padding:8px 12px;min-width:0}.ws-strip .snap-val{font-size:18px;margin-top:2px}.ws-strip .snap-sub{margin-top:1px}.ws-strip .gauge{margin-top:4px}
 #agentic-app .ws-strip{grid-template-columns:minmax(0,1fr)}

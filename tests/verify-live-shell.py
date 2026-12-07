@@ -5,7 +5,7 @@ import time
 import urllib.request
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://mcdermottj639.github.io/portfolio-dashboard/'
-ASSETS=['index.html','sw.js','ui/experience.js','ui/experience-model.js','ui/journey.js','ui/journey.css','ui/duo.css','ui/duo.js',
+ASSETS=['index.html','sw.js','ui/experience.js','ui/experience.css','ui/experience-model.js','ui/journey.js','ui/journey.css','ui/duo.css','ui/duo.js',
         'ui/apex.js','ui/apex-entry.js','ui/apex-alternatives.js','ui/apex-review.js','ui/theme.js','ui/today-model.js','ui/today.js','ui/today.css']
 expected={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ASSETS}
 last={}

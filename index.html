@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=284"></script>
-<script src="ui/experience-model.js?v=284"></script>
+<script src="ui/theme.js?v=285"></script>
+<script src="ui/experience-model.js?v=285"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -234,6 +234,7 @@ html { overflow-x: clip; }
 .acct-mask { color:#9ca3af; font-weight:600; font-size:11px; }
 
 /* Performance */
+.pf-private .apex-return-line { visibility:hidden!important }
 .perf-head { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
 .perf-metric { }
 .perf-metric .pm-l { font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; }
@@ -763,14 +764,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=284">
-<link rel="stylesheet" href="ui/journey.css?v=284">
-<link rel="stylesheet" href="ui/apex-paper.css?v=284">
-<link rel="stylesheet" href="ui/ticker.css?v=284">
-<link rel="stylesheet" href="ui/today.css?v=284">
-<link rel="stylesheet" href="ui/book.css?v=284">
-<link rel="stylesheet" href="ui/duo.css?v=284">
-<link rel="stylesheet" href="ui/living.css?v=284">
+<link rel="stylesheet" href="ui/experience.css?v=285">
+<link rel="stylesheet" href="ui/journey.css?v=285">
+<link rel="stylesheet" href="ui/apex-paper.css?v=285">
+<link rel="stylesheet" href="ui/ticker.css?v=285">
+<link rel="stylesheet" href="ui/today.css?v=285">
+<link rel="stylesheet" href="ui/book.css?v=285">
+<link rel="stylesheet" href="ui/duo.css?v=285">
+<link rel="stylesheet" href="ui/living.css?v=285">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -838,13 +839,13 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=284"></script>
-<script src="ui/apex.js?v=284"></script>
-<script src="ui/apex-entry.js?v=284"></script>
-<script src="ui/apex-alternatives.js?v=284"></script>
-<script src="ui/apex-review.js?v=284"></script>
-<script src="ui/business.js?v=284"></script>
-<script src="ui/apex-paper.js?v=284"></script>
+<script src="ui/sd-rules.js?v=285"></script>
+<script src="ui/apex.js?v=285"></script>
+<script src="ui/apex-entry.js?v=285"></script>
+<script src="ui/apex-alternatives.js?v=285"></script>
+<script src="ui/apex-review.js?v=285"></script>
+<script src="ui/business.js?v=285"></script>
+<script src="ui/apex-paper.js?v=285"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -965,7 +966,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v284'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v285'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -1855,10 +1856,33 @@ function acctYTDStats(AG){
 window.acctYTDStats=acctYTDStats;
 window.agenticYTDStats=acctYTDStats;     // legacy name, same function
 
+// Main account only. Use its recorded, flow-adjusted series for both the
+// headline and the small chart. The holdings comparison below is modeled.
+function apexRecordedMetric(spy){
+  const st=acctPerfStats(window.__DATA?.main,null);
+  if(!st||!Number.isFinite(st.ret)||!st.mult.every(Number.isFinite))
+    return '<div class="perf-metric" data-apex-recorded-return>Apex return unavailable</div>';
+  const key=t=>String(t).slice(0,10);
+  const dates=st.EH.map(e=>key(e.t));
+  const start=dates[0],end=dates[dates.length-1];
+  const label=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date unavailable';
+  const close=d=>(spy||[]).find(b=>key(b.t)===d)?.c;
+  const a=close(start),b=close(end),compare=start!==end&&a>0&&b>0?fmtP((b/a-1)*100):null;
+  const lo=Math.min(1,...st.mult),hi=Math.max(1,...st.mult);
+  const y=v=>hi===lo?25:4+42*(hi-v)/(hi-lo);
+  const ts=dates.map(Date.parse),span=ts.every(Number.isFinite)?ts.at(-1)-ts[0]:0;
+  const points=st.mult.map((v,i)=>((span>0)?200*(ts[i]-ts[0])/span:200*i/(st.mult.length-1)).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+  const color=st.ret<0?'#d85c52':'#079777';
+  return `<div class="perf-metric" data-apex-recorded-return>
+    <div class="pm-l">Apex account return</div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="pm-v ${sc(st.ret)}">${fmtP(st.ret)}</div>
+    <svg class="apex-return-line" aria-hidden="true" viewBox="-2 0 204 50" style="width:160px;max-width:100%;height:42px"><path d="M0 ${y(1)}H200" stroke="currentColor" opacity=".28" stroke-dasharray="4 4"/><polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" points="${points}"/></svg></div>
+    <div style="font-size:12px;line-height:1.5">${label(start)} – ${label(end)} · Deposit-adjusted${compare?'<br>SPY price return '+compare:''}</div></div>`;
+}
 function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
   const el=document.getElementById('perf-content'); if(!el)return;
   const spy=histMap['SPY'], qqq=histMap['QQQ'];
-  if(!spy||spy.length<2){ el.innerHTML=`<div class="tech-empty">Benchmark history unavailable.</div>`; return; }
+  if(!spy||spy.length<2){ el.innerHTML=apexRecordedMetric(null)+`<div class="tech-empty">Benchmark history unavailable.</div>`; return; }
   const axis=spy.map(b=>b.t);
   // portfolio normalized series from covered holdings, weighted by current value
   const wsyms=coveredSyms.filter(s=>histMap[s]&&histMap[s].length>1);
@@ -1909,29 +1933,23 @@ function renderPerformance(histMap, enriched, coveredSyms, macroData, stats){
     grid:_thm==='gold'?'rgba(210,180,120,0.10)':_thm==='dark'?'rgba(255,255,255,0.06)':'#f3f4f6',
     tick:_thm==='gold'?'#b9ad92':'#9ca3af', ag:_thm==='gold'?'#3fcf94':'#0891b2' };
   const agDateLbl=agSince?(()=>{ try{ return new Date(dkey(agSince.since)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }catch(e){ return dkey(agSince.since); } })():'';
-  /* The self-directed account's OWN recorded return, on the same footing as the agentic one. It sits
-     beside the modelled "Your holdings YTD" deliberately: the two answer different questions and the
-     card is where that difference should be visible, rather than leaving the snapshot tile above
-     silently disagreeing with the figure here (the v117 lesson). */
-  const mdSince=(typeof acctPerfStats==='function')?acctPerfStats((window.__DATA&&window.__DATA.main)||null,spy):null;
-  const mdDateLbl=mdSince?(()=>{ try{ return new Date(dkey(mdSince.since)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }catch(e){ return dkey(mdSince.since); } })():'';
   el.innerHTML=`
     <div class="perf-head">
-      <div class="perf-metric"><div class="pm-l">Your holdings YTD*</div><div class="pm-v ${sc(portYTD)}">${portYTD!=null?fmtP(portYTD):'—'}</div></div>
+      ${apexRecordedMetric(spy)}
+      <div class="perf-metric"><div class="pm-l">Modeled holdings YTD*</div><div class="pm-v ${sc(portYTD)}">${portYTD!=null?fmtP(portYTD):'—'}</div></div>
       <div class="perf-metric"><div class="pm-l">S&P 500 (SPY)</div><div class="pm-v ${sc(spyYTD)}">${fmtP(spyYTD)}</div></div>
       <div class="perf-metric"><div class="pm-l">Nasdaq-100 (QQQ)</div><div class="pm-v ${sc(qqqYTD)}">${fmtP(qqqYTD)}</div></div>
       <div class="perf-metric"><div class="pm-l">Total return since cost</div><div class="pm-v ${sc(stats.totalPnL)}">${fmtP(stats.totalRet)}</div></div>
-      ${mdSince?`<div class="perf-metric"><div class="pm-l">This account since ${mdDateLbl}</div><div class="pm-v ${sc(mdSince.ret)}">${fmtP(mdSince.ret)}</div>${mdSince.spy!=null?`<div class="pm-sub" style="font-size:11px;color:var(--nx-muted,#9ca3af);margin-top:2px">SPY ${fmtP(mdSince.spy)} same window</div>`:''}</div>`:''}
       ${agSince?`<div class="perf-metric"><div class="pm-l">Agentic since ${agDateLbl}</div><div class="pm-v ${sc(agSince.ret)}">${fmtP(agSince.ret)}</div>${agSince.spy!=null?`<div class="pm-sub" style="font-size:11px;color:var(--nx-muted,#9ca3af);margin-top:2px">SPY ${fmtP(agSince.spy)} same window</div>`:''}</div>`:''}
     </div>
     <div class="legend-row" style="margin:0 0 8px">
-      <span class="legend-item"><span class="legend-dot" style="background:${C.port}"></span>Your holdings*</span>
+      <span class="legend-item"><span class="legend-dot" style="background:${C.port}"></span>Modeled holdings*</span>
       <span class="legend-item"><span class="legend-dot" style="background:${C.spy}"></span>SPY</span>
       <span class="legend-item"><span class="legend-dot" style="background:${C.qqq}"></span>QQQ</span>
       ${agModeled?`<span class="legend-item"><span class="legend-dot" style="background:${C.ag}"></span>Agentic${agReal?' (— real · ⋯ modeled)':' (⋯ modeled)'}</span>`:''}
     </div>
     <div class="chart-wrap"><canvas id="perf-chart"></canvas></div>
-    <div class="fund-note">*Price-return of your <b>current</b> holdings held at today's weights from Jan 1 — a like-for-like comparison vs the index, not a time-weighted account return (purchase history isn't available from the broker). <b>It says nothing about your entry prices</b> — a name can be well up on the year and still be a loss for you if you bought it after the run. Covers ${fmt(wsum>0?(wsum/enriched.reduce((s,p)=>s+Math.max(p.val,0),0)*100):0,0)}% of equity. Every line's final point is today's live price, so the daily bars lagging a session can't quietly age this card.${mdSince?` <b>This account since ${mdDateLbl}</b> is the different, harder number: your real account equity, deposit-adjusted and time-weighted, including everything you traded and any leverage you carried — which is why it can differ sharply from the modelled figure. It only runs from ${mdDateLbl} because the broker publishes no account-equity history, so it can't be backfilled.`:''}${agModeled?` <b style="color:${C.ag}">Agentic</b> overlays the agentic account (••••3900): <b>⋯ dotted</b> = modeled (its current holdings priced back to Jan 1); ${agReal?`<b>— solid</b> = real tracked return since ${agDateLbl}, <b>deposit-adjusted</b> (cash you add or withdraw isn't counted as a gain — this is a time-weighted return, not the raw account balance).`:`real tracking begins once a few daily snapshots accumulate.`}`:''}</div>
+    <details class="fund-note"><summary style="cursor:pointer;min-height:44px;padding-top:10px">How returns are measured</summary>Recorded returns include trades and leverage. Deposits and withdrawals are adjusted where recorded. Older untagged transfers are estimated. The dashed line on the Apex chart marks zero. *The comparison models today’s holdings at current weights since January. Coverage is ${fmt(wsum>0?(wsum/enriched.reduce((s,p)=>s+Math.max(p.val,0),0)*100):0,0)}%. ${agModeled?'The Agentic dotted line is modeled. Any solid Agentic segment follows recorded returns.':''}</details>
     ${macroData?`<div class="macro-strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--surface-2)">
       <div><div class="snap-lbl">10yr Treasury</div><div style="font-size:16px;font-weight:700">${macroData.tenYrYield?fmt(macroData.tenYrYield,2)+'%':'—'}</div></div>
       <div><div class="snap-lbl">Fed Funds</div><div style="font-size:16px;font-weight:700">${macroData.fedFunds?fmt(macroData.fedFunds,2)+'%':'—'}</div></div>
@@ -2127,7 +2145,7 @@ function apexTicketJump(){
   const card=document.getElementById('apex-card');
   try{ if(card&&window.__pfFold)window.__pfFold.open(card); }catch(_){}
   const b=document.getElementById('b-apex'); if(b&&b.style.display==='none'&&typeof toggleSection==='function')toggleSection('b-apex');
-  const go=()=>{ try{ const t=document.getElementById('apex-ticket'); if(t)t.scrollIntoView({block:'start',behavior:'smooth'}); }catch(_){} };
+  const go=()=>{ try{ const X=window.PFExperience; if(location.hash!=='#apex-ticket'||(X&&(X.route!=='plan'||X.account!=='main')))return; const t=document.getElementById('apex-ticket'); if(t)t.scrollIntoView({block:'start',behavior:'smooth'}); }catch(_){} };
   setTimeout(go,150); setTimeout(go,900);
 }
 window.addEventListener('hashchange',()=>{ window.__apexTicketJumped=false; apexTicketJump(); });
@@ -2213,13 +2231,11 @@ function showApexReceipt(el,status){
     apexReceiptCache.doc=doc;
     const cfg=window.__PF_APEX_REVIEW?.cfg;
     if(cfg)cfg.receiptClock=apexReviewClock(doc);
-    const block=document.createElement('details');
+    const block=document.createElement('section');
     block.dataset.apexReceipt=day;
     block.style.cssText='margin-top:10px;line-height:1.45';
-    block.open=true;
-    const heading=document.createElement('summary');
-    heading.textContent='Scan summary · '+day+' · review only';
-    heading.style.cssText='cursor:pointer;padding:11px 0';
+    const heading=document.createElement('strong');
+    heading.textContent='Unverified scan · '+day+' · review only';
     block.append(heading);
     const observed=Date.parse(doc.reportedDistance?.observedAt);
     const dated=Number.isFinite(observed)&&observed>=Date.parse(doc.scanAsOfReported)&&observed<=Date.now()+300000;
@@ -2233,7 +2249,7 @@ function showApexReceipt(el,status){
       const title=document.createElement('strong');
       title.textContent=row.sym+' · '+(row.setup||'Reported selection');
       const levels=document.createElement('div');
-      levels.textContent='Reported limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · target $'+row.target.toFixed(2);
+      levels.textContent='Limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · take-profit $'+row.target.toFixed(2);
       line.append(title,levels);
       const review=window.ApexReview?.review({...row,orderType:'limit'},doc.scanAsOfReported,window.__DATA);
       clock=clock||review;
@@ -2256,7 +2272,7 @@ function showApexReceipt(el,status){
     const due=document.createElement('div');
     due.style.marginBottom='6px';
     due.textContent=clock?.reviewDate?(clock.reviewDue?'Review due':'Review at the close')+' · '+clock.reviewDate+' · Check broker expiry separately.':'Review date unavailable.';
-    block.append(due,'The full export is unavailable. Verify calculations, held levels and broker orders. No alternative list has been verified.');
+    block.append(due,'Incomplete scan. Check orders in Robinhood.');
     warning.append(block);
   }).catch(()=>{});
 }
@@ -8520,7 +8536,7 @@ function renderPicksStatic(){
     <div class="card" style="text-align:center"><span class="dp-link" onclick="setPlanAccount('agentic')">🤖 Agentic account (••••3900) — its target, deferrals &amp; guardrails →</span><div style="font-size:11px;color:#9ca3af;margin-top:4px">The <b>Agentic</b> toggle above holds that account's <i>plan</i>. Its <b>holdings, drift, performance and rebalance log</b> live on the Accounts tab's Agentic side, along with 🏛️ Flow &amp; Positioning.</div></div>
 `;
   const pApex=`
-    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>🪜 Apex <span class="card-hint">(leverage loop · margin book)</span></span><span class="chevron">▼</span></div><div id="b-apex">
+    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>Apex</span><span class="chevron">▼</span></div><div id="b-apex">
       <div id="apex-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:10px 0"><span class="spin-sm"></span> Reading the book…</div></div>
     </div></div>
 `;
@@ -9357,15 +9373,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=284"></script>
-<script src="ui/today.js?v=284"></script>
-<script src="ui/experience.js?v=284"></script>
-<script src="ui/ticker.js?v=284"></script>
-<script src="ui/duo.js?v=284"></script>
-<script src="ui/compact.js?v=284"></script>
-<script src="ui/journey.js?v=284"></script>
-<script src="ui/book.js?v=284"></script>
-<script src="ui/living.js?v=284"></script>
+<script src="ui/today-model.js?v=285"></script>
+<script src="ui/today.js?v=285"></script>
+<script src="ui/experience.js?v=285"></script>
+<script src="ui/ticker.js?v=285"></script>
+<script src="ui/duo.js?v=285"></script>
+<script src="ui/compact.js?v=285"></script>
+<script src="ui/journey.js?v=285"></script>
+<script src="ui/book.js?v=285"></script>
+<script src="ui/living.js?v=285"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9711,7 +9727,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=284">
-<script src="ui/cleanup.js?v=284"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=285">
+<script src="ui/cleanup.js?v=285"></script>
 </body>
 </html>
