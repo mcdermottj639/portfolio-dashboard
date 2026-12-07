@@ -2,6 +2,12 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## Dec 7, 2026 · Private Apex monitoring (producer only, shell stays v291)
+- Jack requested background entry checks and one timely phone alert per eligible setup.
+- Add a private five-minute watcher, a scoped refresh trigger, authenticated publication checks and a reservation protocol. Tighten regular-trade, order, account and closing-time checks.
+- Synthetic tests cover earlier touches, expiry, gaps, duplicate suppression, sender changes, encrypted publication and uncertain delivery.
+- See producer/APEX-PROACTIVE.md for commissioning. Code publication alone does not activate the feed, prove broker coverage, transfer ownership or confirm a phone receipt.
+
 ## v291 — Dec 7, 2026 · Proactive Apex
 - Keep waiting entries in Watchlist. Require a fresh private account review, matching size, in-range ask and current session evidence across proposals, Today and confirmation. Preserve independent holding exits.
 - Add private producer evidence intake, expiring candidates, withdrawal tracking and a separate delivery filter. See producer/APEX-PROACTIVE.md. No order authority or research rule changes.

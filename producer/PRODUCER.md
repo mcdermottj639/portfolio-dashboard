@@ -227,7 +227,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    | `Robinhood · get_equity_positions` | `{ account_number: <account> }` | `producer/raw/positions.json` | EVERY-RUN |
    | `Robinhood · get_portfolio` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-portfolio.json` | EVERY-RUN |
    | `Robinhood · get_equity_positions` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-positions.json` | EVERY-RUN |
-   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the Daily Picks quote list**] }` | `producer/raw/quotes.json` | EVERY-RUN |
+   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the Daily Picks quote list + every current tradable Apex target, including unheld names**] }` | `producer/raw/quotes.json` | EVERY-RUN |
    | `Robinhood · get_equity_quotes` | `{ symbols: [each QUOTES batch `hist-plan.mjs` prints] }` | `producer/raw/quotes-bench-<n>.json` | **FETCH_ALL only** |
    | `Robinhood · get_equity_historicals` | `{ symbols: […], interval, start_time }` — **exactly the batches `node producer/hist-plan.mjs` prints** | `producer/raw/hist-day-tail-<n>.json`, `hist-day-pick-<n>.json`, `hist-day-full-<n>.json`, `hist-month-<n>.json` | **FETCH_ALL only** |
 
@@ -599,6 +599,12 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
       falls back to a flat 0.55/0.60 default and is NAMED in a `WARNING` line; that warning means the
       fix is upstream, in keeping that symbol's daily bars in the fetch.
 
+   **Apex before step 4, both fetch modes.** Follow [private readiness](APEX-PROACTIVE.md).
+   Preserve actual regular trade timestamps. Recheck in-range names against the whole
+   book immediately before building. The ordinary incremental order file alone cannot
+   prove complete coverage. Withhold unverified rows. Write confirmed withdrawals
+   even with no approvals. Missing entry evidence must never interrupt the normal build.
+
 4. **Build + validate + publish — ONE command.** Once every raw file from steps 2–3c is in
    `producer/raw/`, run the orchestrator. It does everything deterministically (optional AV
    fetch → picks → options → encrypted build → validate → commit → push) with **no improvised
@@ -786,6 +792,12 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    Best-effort like steps 5–7: the crossing detection is transition-based so nothing needs retrying —
    if delivery fails, the moment has passed; just end the session. Never gates the publish. (The
    Railway producer has no push channel — its runs only log alerts, so pushes fire on agent runs.)
+
+9. **Private Apex entries, only after a verified publication.** Follow
+   [the separate dispatch procedure](apex-dispatch.md) only after all commissioning
+   gates and sender ownership pass. Otherwise keep shadow results private. Never
+   forward these candidates through step 8. Continue tracking actual executions and
+   missed touches as described in [private readiness](APEX-PROACTIVE.md).
 
 ## Failure handling
 - `run.mjs` aborts (no commit) if core `portfolio.json`/`positions.json` are missing, the build or
