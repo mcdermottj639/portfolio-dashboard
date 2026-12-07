@@ -74,7 +74,7 @@ self.addEventListener('fetch', (e) => {
 
   // The weekly target check handles failure explicitly and retains held exits in
   // memory. Do not cache a new query-string copy on every check.
-  if (url.origin === self.location.origin && url.pathname.endsWith('/data/apex-targets.json')) return;
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/data/apex-targets.json') || url.pathname.includes('/producer/research/apex-receipts/'))) return;
 
   // Public prediction snapshots must stay network-first and retain a real JSON fallback.
   if ((url.origin === self.location.origin && url.pathname.endsWith('/data/predictions.json'))
