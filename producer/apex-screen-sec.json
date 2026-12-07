@@ -1,0 +1,86 @@
+[
+  {
+    "symbol": "IDXX",
+    "acceptedAt": "2026-11-02T06:30:38-05:00",
+    "filing": "https://www.sec.gov/Archives/edgar/data/874716/000110465926120892/0001104659-26-120892-index.htm",
+    "exhibit": "https://www.sec.gov/Archives/edgar/data/874716/000110465926120892/tm2628647d1_ex99-1.htm",
+    "basis": "quarterly-reported-GAAP-USD",
+    "current": {
+      "year": 2026,
+      "quarter": 3,
+      "end": "2026-09-30",
+      "revenueMillions": 1214.237,
+      "dilutedEps": 4.01
+    },
+    "prior": {
+      "year": 2025,
+      "quarter": 3,
+      "end": "2025-09-30",
+      "revenueMillions": 1105.239,
+      "dilutedEps": 3.4
+    }
+  },
+  {
+    "symbol": "EW",
+    "acceptedAt": "2026-11-04T16:21:25-05:00",
+    "filing": "https://www.sec.gov/Archives/edgar/data/1099800/000109980026000053/0001099800-26-000053-index.htm",
+    "exhibit": "https://www.sec.gov/Archives/edgar/data/1099800/000109980026000053/ex-991q32026.htm",
+    "basis": "quarterly-reported-GAAP-USD",
+    "current": {
+      "year": 2026,
+      "quarter": 3,
+      "end": "2026-09-30",
+      "revenueMillions": 1715.5,
+      "dilutedEps": 0.53
+    },
+    "prior": {
+      "year": 2025,
+      "quarter": 3,
+      "end": "2025-09-30",
+      "revenueMillions": 1553.1,
+      "dilutedEps": 0.5
+    }
+  },
+  {
+    "symbol": "PTC",
+    "acceptedAt": "2026-11-04T16:03:52-05:00",
+    "filing": "https://www.sec.gov/Archives/edgar/data/857005/000119312526447186/0001193125-26-447186-index.htm",
+    "exhibit": "https://www.sec.gov/Archives/edgar/data/857005/000119312526447186/ptc-ex99_1.htm",
+    "basis": "quarterly-reported-GAAP-USD",
+    "current": {
+      "year": 2026,
+      "quarter": 4,
+      "end": "2026-09-30",
+      "revenueMillions": 673.254,
+      "dilutedEps": 1.44
+    },
+    "prior": {
+      "year": 2025,
+      "quarter": 4,
+      "end": "2025-09-30",
+      "revenueMillions": 893.795,
+      "dilutedEps": 2.88
+    }
+  },
+  {
+    "symbol": "VLTO",
+    "acceptedAt": "2026-10-29T16:31:44-04:00",
+    "filing": "https://www.sec.gov/Archives/edgar/data/1967680/000196768026000047/0001967680-26-000047-index.htm",
+    "exhibit": "https://www.sec.gov/Archives/edgar/data/1967680/000196768026000047/vlto-20261029xex991.htm",
+    "basis": "quarterly-reported-GAAP-USD",
+    "current": {
+      "year": 2026,
+      "quarter": 3,
+      "end": "2026-10-02",
+      "revenueMillions": 1509,
+      "dilutedEps": 1.03
+    },
+    "prior": {
+      "year": 2025,
+      "quarter": 3,
+      "end": "2025-10-03",
+      "revenueMillions": 1404,
+      "dilutedEps": 0.95
+    }
+  }
+]

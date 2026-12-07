@@ -3,6 +3,9 @@
 Implemented in the dashboard in v216. Applies only to the self-directed Apex
 model. The separate agentic model and brokerage execution are outside this change.
 
+For weekly coverage, missed candidates and quarterly evidence, run the private
+[screen audit](APEX-SCREEN.md). It has no effect on the live rules.
+
 ## Entry review in v284
 
 The ticket groups research by distance, condition and review status. A plain
