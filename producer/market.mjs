@@ -25,6 +25,24 @@ const HALF_DAYS = new Set([
   '2027-11-26',
 ]);
 
+// Strict evidence consumers must not inherit the scheduler's weekday fallback.
+// Verified against https://www.nyse.com/trade/hours-calendars (2026-12-07).
+// Scheduled closures only: add any exceptional exchange closure when announced.
+export const CALENDAR_COVERAGE = Object.freeze({ from: '2026-01-01', through: '2027-12-31',
+  source: 'https://www.nyse.com/trade/hours-calendars', revision: 'nyse-2026-2027-verified-2026-12-07' });
+export function strictSession(day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
+  const noon = new Date(day + 'T12:00:00Z');
+  if (!Number.isFinite(+noon) || noon.toISOString().slice(0, 10) !== day ||
+      day < CALENDAR_COVERAGE.from || day > CALENDAR_COVERAGE.through) return undefined;
+  if (!isWeekday(noon) || isHoliday(noon)) return null;
+  // Resolve this date's Eastern offset, including daylight-saving transitions.
+  const offset = 720 - etMinutes(noon);
+  const midnight = Date.parse(day + 'T00:00:00Z');
+  return { day, openAt: midnight + (570 + offset) * 60000,
+    closeAt: midnight + (closeMinutes(noon) + offset) * 60000 };
+}
+
 function etParts(now = new Date()) {
   const p = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,

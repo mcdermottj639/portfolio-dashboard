@@ -9,6 +9,13 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## Paper validation — Dec 7, 2026 · Owner-approved safety handoff
+- Require independently enumerated NYSE sessions for every held name and SPY through the observed stop or horizon; missing evidence cannot produce a completed portfolio grade.
+- Version evidence admission as `session-validation-1`; separate pending, incomplete, excluded and complete cohorts while retaining the existing economic conventions.
+- Reject malformed/conflicting prices and ambiguous selections without repairing frozen records. Normal and failure CLI paths preserve unreadable prior output.
+- Add synthetic calendar, gap, stop, benchmark, malformed-record and CLI preservation regressions; existing scheduling helpers and investment rules are unchanged.
+- No committed data is rewritten. Raw-mark source/exit-date provenance, future exceptional exchange closures and the next unattended producer run remain unverified.
+
 ## Deployment monitoring — Dec 7, 2026
 - Treat unavailable verification and deployments still within grace as unknown; keep existing alerts open.
 - Recovery requires valid matching blob IDs and a completed Pages build. Existing cadence, alert identity and rebuild behavior are preserved.

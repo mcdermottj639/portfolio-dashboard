@@ -14,6 +14,9 @@
 // Thresholds are the approved v2.9-paper-1 starting points. Never loosen one without
 // bumping RULES_VERSION.
 
+import { strictSession, CALENDAR_COVERAGE, etDate } from './market.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
 export const RULES_VERSION = 'v2.9-paper-1';
 export const FILTERS = { minMarketCap: 2e9, minAvgVolume: 500000, minPrice: 10 };
 export const C = {
@@ -376,7 +379,7 @@ export const EVAL = Object.freeze({
 });
 const median = a => { const b = [...a].sort((x, y) => x - y); const k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
 /** Raw per-arm record from stored marks only (eval-1). Simulated portfolio results stay null until daily paths exist. */
-export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = null) {
+export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = null, options = {}) {
   const rows = []; // {arm-gate, cohort, sym}
   for (const c of cohorts || []) for (const p of (c && c.picks) || []) if (p && p.status === 'entered') rows.push({ gate: 'paper-pick', asOf: c.asOf, sym: p.sym, marks });
   for (const c of shadowCohorts || []) for (const p of (c && c.picks) || []) if (p && p.status === 'entered') rows.push({ gate: p.gate, asOf: c.asOf, sym: p.sym, marks: shadowMarks });
@@ -392,7 +395,7 @@ export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = nul
     for (const [hz, v] of Object.entries(by)) { const avg = v.reduce((s, x) => s + x, 0) / v.length; h[hz] = { n: v.length, hit: r2(v.filter(x => x > 0).length / v.length), avgAlpha: r2(avg), medianAlpha: r2(median(v)), avgAlphaNet: r2(avg - EVAL.costPctRoundTrip) }; }
     arms[a.key] = { label: a.label, cohorts: coh.size, entered: mine.length, horizons: h, descriptive: coh.size < EVAL.minCohorts };
   }
-  const simulated = simulate(cohorts, shadowCohorts, paths);
+  const simulated = simulate(cohorts, shadowCohorts, paths, SIM.holdDays, options);
   return { version: EVAL.version, spec: 'producer/APEX-PAPER-EVAL.md', arms, simulated,
     simulatedNote: simulated ? simulated.note : 'Simulated portfolio results (weights, stops, drawdown, exposure, financing) are not measured yet: they need a daily price path per entered name.',
     note: `Raw per-name results vs SPY, equal weight, ${EVAL.costPctRoundTrip} points round-trip cost. Descriptive only until ${EVAL.minCohorts} Monday cohorts per arm; no live rule changes on this evidence.` };
@@ -407,45 +410,185 @@ export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = nul
  */
 export const SIM = Object.freeze({ version: 'sim-1', holdDays: 30, costPctRoundTrip: 0.20, arms: Object.freeze(['paper', 'live']), keepCohorts: 26,
   stopFill: 'the stop, or the open when the day opens below it', weighting: 'paper: frozen cohort weights, rest cash; live: equal weight', financing: 'margin interest not modelled' });
+// Economic conventions stay sim-1. New computations explicitly identify stricter evidence admission;
+// existing published results without this marker are not retrospectively certified or relabelled.
+export const SIM_VALIDATION = 'session-validation-1';
 
-const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-/** Merge stored and new daily rows. A stored day is never overwritten; malformed rows are dropped; only the newest 26 cohort keys are kept. */
-export function mergePaths(prior, fresh) {
-  const out = {};
-  for (const src of [prior, fresh]) for (const [k, syms] of Object.entries(src && typeof src === 'object' ? src : {})) {
-    for (const [sym, rows] of Object.entries(syms && typeof syms === 'object' ? syms : {})) {
-      if (!Array.isArray(rows)) continue;
-      const m = new Map((((out[k] || {})[sym]) || []).map(r => [r[0], r]));
-      for (const r of rows) if (Array.isArray(r) && isDay(r[0]) && r.slice(1, 4).every(v => typeof v === 'number' && v > 0) && !m.has(r[0])) m.set(r[0], r.slice(0, 4));
-      if (m.size) { out[k] = out[k] || {}; out[k][sym] = [...m.values()].sort((a, b) => (a[0] < b[0] ? -1 : 1)); }
+class PathValidationError extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+const pathError = code => { throw new PathValidationError(code); };
+const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const positive = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
+const sameRow = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+function pathCutoff(asOf) {
+  if (asOf === undefined) return Infinity; // Pure helpers can validate historical rows without a run clock.
+  if (typeof asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(asOf) ||
+      !Number.isFinite(Date.parse(asOf)) || new Date(asOf.slice(0, 10) + 'T12:00:00Z').toISOString().slice(0, 10) !== asOf.slice(0, 10)) pathError('INVALID_ASOF');
+  return Date.parse(asOf);
+}
+function validateRow(row, cutoff) {
+  if (!Array.isArray(row) || row.length !== 4 || !row.slice(1).every(positive)) pathError('INVALID_PRICE_ROW');
+  const session = strictSession(row[0]);
+  if (session === undefined) pathError('UNKNOWN_SESSION');
+  if (session === null) pathError('CLOSED_SESSION');
+  if (session.closeAt > cutoff) pathError('UNFINISHED_SESSION');
+  if (row[2] > row[1] || row[2] > row[3]) pathError('IMPOSSIBLE_LOW');
+}
+function validateStoredRows(rows, cutoff) {
+  if (!Array.isArray(rows)) pathError('INVALID_PATH');
+  let previous = null;
+  for (const row of rows) {
+    validateRow(row, cutoff);
+    if (previous !== null && row[0] <= previous) pathError('UNORDERED_STORED_PATH');
+    previous = row[0];
+  }
+}
+function nextSessionDay(day) {
+  const d = new Date(day + 'T12:00:00Z');
+  for (;;) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const date = d.toISOString().slice(0, 10), session = strictSession(date);
+    if (session === undefined) return null;
+    if (session) return date;
+  }
+}
+/** Admit new rows atomically. Frozen records are never repaired or replaced on conflict. */
+export function mergePaths(prior, fresh, { asOf } = {}) {
+  const cutoff = pathCutoff(asOf), out = new Map();
+  for (const [which, src] of [['stored', prior], ['new', fresh]]) {
+    if (src == null) continue;
+    if (!record(src)) pathError('INVALID_PATHS');
+    for (const [k, syms] of Object.entries(src)) {
+      if (!record(syms)) pathError('INVALID_COHORT_PATHS');
+      const cohort = out.get(k) || new Map();
+      out.set(k, cohort);
+      for (const [sym, rows] of Object.entries(syms)) {
+        if (!Array.isArray(rows)) pathError('INVALID_PATH');
+        if (which === 'stored') validateStoredRows(rows, cutoff);
+        const days = cohort.get(sym) || new Map();
+        for (const row of rows) {
+          validateRow(row, cutoff);
+          if (days.has(row[0]) && !sameRow(days.get(row[0]), row)) pathError('FROZEN_PRICE_CONFLICT');
+          if (!days.has(row[0])) days.set(row[0], row.slice());
+        }
+        cohort.set(sym, days);
+      }
     }
   }
-  const keep = Object.keys(out).sort().slice(-SIM.keepCohorts);
-  return Object.fromEntries(keep.map(k => [k, out[k]]));
+  const keep = [...out.keys()].sort().slice(-SIM.keepCohorts);
+  return Object.fromEntries(keep.map(k => [k, Object.fromEntries([...out.get(k)].map(([sym, days]) =>
+    [sym, [...days.values()].sort((a, b) => a[0].localeCompare(b[0]))]))]));
 }
 
 /** One name: entry at its open, out at the stop or after holdDays. Null until the path starts on the entry day. */
-export function simName(pick, rows, holdDays = SIM.holdDays) {
-  if (!pick || pick.status !== 'entered' || !(pick.entryPx > 0) || !isDay(pick.entryDate)) return null;
+export function simName(pick, rows, holdDays = SIM.holdDays, { asOf } = {}) {
+  if (!pick || pick.status !== 'entered' || !positive(pick.entryPx) || !strictSession(pick.entryDate) ||
+      !Number.isInteger(holdDays) || holdDays < 0) return null;
+  try { validateStoredRows(rows, pathCutoff(asOf)); } catch (e) { if (e instanceof PathValidationError) return null; throw e; }
   const days = (rows || []).filter(r => r[0] >= pick.entryDate);
   if (!days.length || days[0][0] !== pick.entryDate) return null;
   const e = pick.entryPx; const stop = pick.stop > 0 && pick.stop < e ? pick.stop : null;
   let minPx = e, exitPx = null, exitDate = null, stopped = false; const curve = [];
   for (let i = 0; i < days.length && i <= holdDays; i++) {
     const [d, o, l, c] = days[i];
+    if (i > 0 && d !== nextSessionDay(days[i - 1][0])) return null;
     if (stop && l <= stop) { exitPx = i === 0 ? stop : Math.min(o, stop); exitDate = d; stopped = true; minPx = Math.min(minPx, exitPx); curve.push([d, exitPx / e - 1, false]); break; }
     minPx = Math.min(minPx, l);
     if (i === holdDays) { exitPx = c; exitDate = d; }
     curve.push([d, c / e - 1, i < holdDays]);
   }
-  return { sym: pick.sym, complete: exitPx != null, stopped, exitDate, retPct: r2(curve[curve.length - 1][1] * 100), maxDrawdownPct: r2((minPx / e - 1) * 100), curve };
+  const retPct = r2(curve[curve.length - 1][1] * 100), maxDrawdownPct = r2((minPx / e - 1) * 100);
+  if (!Number.isFinite(retPct) || !Number.isFinite(maxDrawdownPct) || curve.some(x => !Number.isFinite(x[1]))) return null;
+  return { sym: pick.sym, complete: exitPx != null, stopped, exitDate, retPct, maxDrawdownPct, curve };
 }
 
-function simCohort(asOf, picks, weightOf, paths, holdDays) {
-  const p = (paths && paths[asOf]) || {}; const names = [];
-  for (const pk of picks) { const s = simName(pk, p[pk.sym], holdDays); if (s) names.push({ ...s, w: weightOf(pk) }); }
-  if (!names.length) return null;
+function assessName(pick, rows, holdDays, options, cohortDate) {
+  const result = (state, reason, value = null) => ({ sym: pick?.sym || null, state, reason, value });
+  if (pick?.status === 'dropped') return result('excluded', 'recorded_no_fill');
+  let cutoff;
+  try { cutoff = pathCutoff(options.asOf); } catch { return result('incomplete', 'invalid_run_clock'); }
+  if (!Number.isFinite(cutoff)) return result('incomplete', 'run_clock_unavailable');
+  if (pick?.status === 'pending') {
+    const day = typeof cohortDate === 'string' ? cohortDate.slice(0, 10) : '';
+    if (strictSession(day) === undefined) return result('incomplete', 'calendar_unavailable');
+    let next = nextSessionDay(day);
+    for (let i = 0; i < EVAL.noFillDays; i++) {
+      if (!next) return result('incomplete', 'calendar_unavailable');
+      if (strictSession(next).closeAt > cutoff) return result('pending', 'entry_unresolved');
+      if (i === EVAL.noFillDays - 1) return result('incomplete', 'entry_evidence_overdue');
+      next = nextSessionDay(next);
+    }
+  }
+  if (pick?.status !== 'entered' || !positive(pick.entryPx) || !strictSession(pick.entryDate)) return result('incomplete', 'invalid_entry');
+  if (!Number.isInteger(holdDays) || holdDays < 0) return result('incomplete', 'invalid_horizon');
+  const stored = rows === undefined ? [] : rows;
+  try { validateStoredRows(stored, cutoff); } catch (e) { return result('incomplete', e.code || 'invalid_path'); }
+  const byDay = new Map(stored.map(r => [r[0], r]));
+  let day = pick.entryDate;
+  for (let i = 0; i <= holdDays; i++) {
+    if (!day) return result('incomplete', 'calendar_unavailable');
+    const session = strictSession(day);
+    if (!session) return result('incomplete', 'calendar_unavailable');
+    if (session.closeAt > cutoff) {
+      const value = simName(pick, stored, holdDays, options);
+      if (i > 0 && !value) return result('incomplete', 'invalid_path_result');
+      return result('pending', 'awaiting_session_close', value);
+    }
+    const r = byDay.get(day);
+    if (!r) return result('incomplete', 'missing_required_session');
+    const stopped = positive(pick.stop) && pick.stop < pick.entryPx && r[2] <= pick.stop;
+    if (stopped || i === holdDays) {
+      const value = simName(pick, stored, holdDays, options);
+      return value?.complete ? result('complete', stopped ? 'stop_observed' : 'horizon_observed', value) : result('incomplete', 'invalid_path');
+    }
+    day = nextSessionDay(day);
+  }
+}
+function benchmarkReturn(rows, start, end, options) {
+  try { validateStoredRows(rows, pathCutoff(options.asOf)); } catch { return null; }
+  const byDay = new Map(rows.map(r => [r[0], r]));
+  for (let day = start; day && day <= end; day = nextSessionDay(day)) {
+    if (!byDay.has(day)) return null;
+    if (day === end) {
+      const value = (byDay.get(end)[3] / byDay.get(start)[1] - 1) * 100;
+      return Number.isFinite(r2(value)) ? value : null;
+    }
+  }
+  return null;
+}
+const canonicalSymbol = sym => typeof sym === 'string' && /^[A-Z0-9][A-Z0-9.-]*$/.test(sym);
+function simCohort(asOf, picks, weightOf, paths, holdDays, options, controlState = null, invalidReason = null) {
+  const p = (paths && paths[asOf]) || {};
+  let evidence = [];
+  const empty = (state, reason) => ({ asOf, state, reason, complete: false, portfolioComplete: false,
+    benchmarkComplete: false, names: 0, stops: 0, investedPct: null, days: 0, retNetPct: null,
+    spyRetPct: null, alphaNetPct: null, maxDrawdownPct: null, avgExposurePct: null,
+    worstNameDrawdownPct: null, evidence });
+  if (invalidReason) return empty('incomplete', invalidReason);
+  if (typeof asOf !== 'string' || !asOf.trim()) return empty('incomplete', 'invalid_cohort_identity');
+  if (!Array.isArray(picks)) return empty('incomplete', 'invalid_selections');
+  const weights = new Map();
+  for (const pk of picks) {
+    if (!record(pk) || !canonicalSymbol(pk.sym)) return empty('incomplete', 'invalid_selection');
+    if (weights.has(pk.sym)) return empty('incomplete', 'duplicate_selection');
+    const weight = weightOf(pk);
+    if (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0) return empty('incomplete', 'invalid_frozen_weight');
+    if (pk.stop != null && !positive(pk.stop)) return empty('incomplete', 'invalid_frozen_stop');
+    weights.set(pk.sym, weight);
+  }
+  const assessed = picks.map(pk => assessName(pk, p[pk.sym], holdDays, options, asOf));
+  evidence = assessed.map(({ sym, state, reason }) => ({ sym, state, reason }));
+  if (controlState === 'missing') return empty('incomplete', 'live_control_missing');
+  if (controlState === 'pending') return empty('pending', 'live_control_pending');
+  if (!picks.length || assessed.every(x => x.state === 'excluded')) return empty('excluded', 'no_entered_selections');
+  if (assessed.some(x => x.state === 'incomplete')) return empty('incomplete', 'held_name_evidence_incomplete');
+  // An unresolved entry or missing current observation must never become cash.
+  if (assessed.some(x => x.state === 'pending' && !x.value)) return empty('pending', 'awaiting_entry_or_first_close');
+  const names = assessed.filter(x => x.value).map(x => ({ ...x.value, w: weights.get(x.sym) }));
+  if (!names.length) return empty('incomplete', 'held_name_evidence_incomplete');
   const dates = [...new Set(names.flatMap(n => n.curve.map(x => x[0])))].sort();
+  if (names.some(n => !n.complete && n.curve.at(-1)[0] !== dates.at(-1))) return empty('incomplete', 'held_name_dates_mismatch');
   const total = names.reduce((t, n) => t + n.w, 0);
   let peak = 100, dd = 0, expo = 0, v = 100;
   for (const d of dates) {
@@ -457,31 +600,62 @@ function simCohort(asOf, picks, weightOf, paths, holdDays) {
     }
     peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); expo += inv;
   }
-  const entered = picks.filter(x => x && x.status === 'entered').length;
-  const complete = names.length === entered && names.every(n => n.complete);
+  const portfolioComplete = assessed.every(n => n.state === 'complete' || n.state === 'excluded');
   const net = (v - 100) - SIM.costPctRoundTrip * total / 100;
-  const spy = p.SPY || []; const s0 = spy.find(r => r[0] === dates[0]); const s1 = spy.find(r => r[0] === dates[dates.length - 1]);
-  const spyRet = s0 && s1 ? (s1[3] / s0[1] - 1) * 100 : null;
-  return { asOf, complete, names: names.length, stops: names.filter(n => n.stopped).length, investedPct: r1(total), days: dates.length,
+  const spyRet = benchmarkReturn(p.SPY, dates[0], dates.at(-1), options);
+  const benchmarkComplete = spyRet !== null;
+  const complete = portfolioComplete && benchmarkComplete;
+  const state = !benchmarkComplete ? 'incomplete' : complete ? 'complete' : 'pending';
+  const computed = { asOf, state, reason: !benchmarkComplete ? 'benchmark_evidence_incomplete' : complete ? 'graded' : 'awaiting_horizon',
+    complete, portfolioComplete, benchmarkComplete, evidence, names: names.length, stops: names.filter(n => n.stopped).length, investedPct: r1(total), days: dates.length,
     retNetPct: r2(net), spyRetPct: spyRet == null ? null : r2(spyRet), alphaNetPct: spyRet == null ? null : r2(net - spyRet),
     maxDrawdownPct: r2(dd * 100), avgExposurePct: r1(expo / dates.length), worstNameDrawdownPct: Math.min(...names.map(n => n.maxDrawdownPct)) };
+  if (Object.values(computed).some(x => typeof x === 'number' && !Number.isFinite(x))) return empty('incomplete', 'nonfinite_portfolio_result');
+  return computed;
 }
 
-/** Simulated results per arm, from stored daily paths only. Null until any path is stored. */
-export function simulate(cohorts, shadowCohorts, paths, holdDays = SIM.holdDays) {
-  if (!paths || !Object.keys(paths).length) return null;
-  const avg = a => (a.length ? r2(a.reduce((t, x) => t + x, 0) / a.length) : null);
+function cohortList(value, paths, holdDays, options, live) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) return [simCohort(null, null, null, paths, holdDays, options, null, 'invalid_cohort_list')];
+  // A calendar cohort is frozen once per Eastern date, not once per timestamp spelling.
+  const key = c => {
+    if (!record(c) || typeof c.asOf !== 'string' || !c.asOf.trim()) return null;
+    if (/T.*(?:Z|[+-]\d\d:\d\d)$/.test(c.asOf) && Number.isFinite(Date.parse(c.asOf))) return etDate(new Date(c.asOf));
+    return c.asOf.slice(0, 10);
+  };
+  const counts = new Map();
+  for (const c of value) { const k = key(c); if (k !== null) counts.set(k, (counts.get(k) || 0) + 1); }
+  return value.map(c => {
+    const k = key(c), asOf = record(c) ? c.asOf ?? null : null;
+    let invalid = k === null ? 'invalid_cohort_identity' : counts.get(k) > 1 ? 'duplicate_cohort_day' : null;
+    let picks = record(c) ? c.picks : null;
+    if (live) {
+      if (!Array.isArray(picks) || picks.some(p => !record(p) || !canonicalSymbol(p.sym) || typeof p.gate !== 'string')) invalid ||= 'invalid_selections';
+      else picks = picks.filter(x => x.gate === 'live-pick');
+    }
+    return simCohort(asOf, picks, pk => live ? 100 / picks.length : pk.w, paths, holdDays, options,
+      live && record(c) ? c.liveStatus : null, invalid);
+  });
+}
+
+/** Versioned evidence assessment. No clock or missing evidence is never a completed grade. */
+export function simulate(cohorts, shadowCohorts, paths, holdDays = SIM.holdDays, options = {}) {
+  if ((cohorts == null || (Array.isArray(cohorts) && !cohorts.length)) &&
+      (shadowCohorts == null || (Array.isArray(shadowCohorts) && !shadowCohorts.length)) && (!paths || !Object.keys(paths).length)) return null;
+  const avg = a => (a.length ? r2(a.reduce((t, x) => t + x / a.length, 0)) : null);
   const arm = list => {
-    const all = list.filter(Boolean); const done = all.filter(c => c.complete);
-    return { cohorts: done.length, inProgress: all.length - done.length, names: done.reduce((t, c) => t + c.names, 0), stops: done.reduce((t, c) => t + c.stops, 0),
+    const all = list.filter(Boolean); const done = all.filter(c => c.state === 'complete');
+    const states = Object.fromEntries(['pending', 'incomplete', 'excluded', 'complete'].map(s => [s, all.filter(c => c.state === s).length]));
+    return { cohorts: done.length, inProgress: states.pending, states, names: done.reduce((t, c) => t + c.names, 0), stops: done.reduce((t, c) => t + c.stops, 0),
       avgRetNetPct: avg(done.map(c => c.retNetPct)), avgAlphaNetPct: avg(done.map(c => c.alphaNetPct).filter(x => x != null)),
       worstDrawdownPct: done.length ? Math.min(...done.map(c => c.maxDrawdownPct)) : null, avgExposurePct: avg(done.map(c => c.avgExposurePct)),
       descriptive: done.length < EVAL.minCohorts, perCohort: all };
   };
-  const paper = (cohorts || []).map(c => simCohort(c.asOf, c.picks || [], pk => (pk.w > 0 ? pk.w : 0), paths, holdDays));
-  const live = (shadowCohorts || []).map(c => { const ps = (c.picks || []).filter(x => x.gate === 'live-pick'); return ps.length ? simCohort(c.asOf, ps, () => 100 / ps.length, paths, holdDays) : null; });
-  return { version: SIM.version, spec: 'producer/APEX-PAPER-EVAL.md', holdDays, arms: { paper: arm(paper), live: arm(live) },
-    note: `Simulated from stored daily prices: hold ${holdDays} trading days or until the frozen stop (paper picks; live picks carry no stored stop), ${SIM.costPctRoundTrip} points round trip per position, margin interest not modelled. Descriptive only until ${EVAL.minCohorts} completed cohorts per arm.` };
+  const paper = cohortList(cohorts, paths, holdDays, options, false);
+  const live = cohortList(shadowCohorts, paths, holdDays, options, true);
+  return { version: SIM.version, validationVersion: SIM_VALIDATION, asOf: options.asOf || null,
+    calendar: CALENDAR_COVERAGE, spec: 'producer/APEX-PAPER-EVAL.md', holdDays, arms: { paper: arm(paper), live: arm(live) },
+    note: `Simulated from stored daily prices (${SIM_VALIDATION}): hold ${holdDays} trading days or until the frozen stop (paper picks; live picks carry no stored stop), ${SIM.costPctRoundTrip} points round trip per position, margin interest not modelled. Only complete portfolio-and-benchmark observations enter averages; pending, incomplete and excluded cohorts are counted separately. Descriptive only until ${EVAL.minCohorts} completed cohorts per arm.` };
 }
 
 export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null }) {
@@ -542,7 +716,24 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   let skipped = Array.isArray(prior && prior.skipped) ? prior.skipped.slice() : [];
   if (cohort && !frozen && today && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: status === 'ok' ? 'no complete run' : 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
   const marks = mergeMarks(prior && prior.marks, newMarks);
-  const paths = mergePaths(prior && prior.paths, newPaths);
+  // Fresh prices can extend only existing frozen evidence. Unknown keys must not
+  // consume the retention window and evict historical paths, even if their rows are valid.
+  if (newPaths != null) {
+    if (!record(newPaths)) pathError('INVALID_PATHS');
+    const allowed = new Map();
+    for (const c of [...cohorts, ...shadowCohorts]) {
+      if (!c || typeof c.asOf !== 'string') continue;
+      const symbols = allowed.get(c.asOf) || new Set(['SPY']);
+      for (const pk of Array.isArray(c.picks) ? c.picks : []) if (canonicalSymbol(pk?.sym)) symbols.add(pk.sym);
+      allowed.set(c.asOf, symbols);
+    }
+    for (const [key, symbols] of Object.entries(newPaths)) {
+      if (!allowed.has(key)) pathError('UNKNOWN_PATH_COHORT');
+      if (!record(symbols)) pathError('INVALID_COHORT_PATHS');
+      for (const sym of Object.keys(symbols)) if (!allowed.get(key).has(sym)) pathError('UNKNOWN_PATH_SYMBOL');
+    }
+  }
+  const paths = mergePaths(prior && prior.paths, newPaths, { asOf });
   const bad = m.batches.filter(b => b.total == null || b.rows !== b.total);
   const doc = {
     schema: 1, paper: true, rulesVersion: RULES_VERSION, asOf, status,
@@ -577,7 +768,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     cohortNote: cohorts.length ? `${cohorts.length} Monday cohort(s) logged; descriptive only until 12 exist. Review, not verdict.` : 'No paper cohort yet. The first one is frozen on the next Monday run; results stay descriptive until 12 Monday cohorts exist.',
     backtest: backtest || (prior && prior.backtest) || null,
     paths,
-    evaluation: evaluate(cohorts, marks, shadowCohorts, shadowMarksAll, paths),
+    evaluation: evaluate(cohorts, marks, shadowCohorts, shadowMarksAll, paths, { asOf }),
     notes: [
       'PAPER ONLY. No ticket, alert, order or live rule reads this file. Live Apex stays on rules v2.8.',
       'Thresholds are the approved v2.9-paper-1 starting points under test; none was loosened to produce picks.',
@@ -604,11 +795,31 @@ export function markFailed(prior, asOf, reason, nextRun) {
 }
 
 // ---- CLI: node producer/apex-paper.mjs --in <dir> --spy last,c63,c126 --asof ISO --next ISO [--checks file] [--out file]
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const fs = await import('node:fs'); const path = await import('node:path');
   const arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : null; };
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dir = arg('in'); const out = arg('out') || path.join(root, 'data/apex-paper-v29.json');
+  const readPrior = () => {
+    let stat;
+    try { stat = fs.lstatSync(out); }
+    catch (e) { if (e.code === 'ENOENT') return null; pathError('UNREADABLE_PRIOR'); }
+    if (!stat.isFile() || stat.isSymbolicLink()) pathError('UNREADABLE_PRIOR');
+    let raw;
+    try { raw = fs.readFileSync(out, 'utf8'); } catch { pathError('UNREADABLE_PRIOR'); }
+    let doc;
+    try { doc = JSON.parse(raw); } catch { pathError('MALFORMED_PRIOR'); }
+    if (!record(doc)) pathError('INVALID_PRIOR');
+    if (doc.paths != null) mergePaths(doc.paths, null, { asOf: arg('asof') });
+    return doc;
+  };
+  const priorOrExit = () => {
+    try { return readPrior(); } catch (e) {
+      if (!(e instanceof PathValidationError)) throw e;
+      console.error(`APEX_PAPER_INVALID_PATHS: ${e.code}; previous output left in place`);
+      process.exit(4);
+    }
+  };
   if (process.argv.includes('--print-batches')) {
     // Prints one JSON line per batch: {label, filters, columns} exactly as preview_scan takes them, then the SPY benchmark call.
     const spec = JSON.parse(fs.readFileSync(path.join(root, 'producer/apex-paper-scan.json'), 'utf8')); const u = spec.universe;
@@ -626,7 +837,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   if (arg('fail')) {
     if (!arg('asof')) { console.error('--fail needs --asof'); process.exit(2); }
-    const doc = markFailed((() => { try { return JSON.parse(fs.readFileSync(out, 'utf8')); } catch { return null; } })(), arg('asof'), arg('fail'), arg('next'));
+    const doc = markFailed(priorOrExit(), arg('asof'), arg('fail'), arg('next'));
     fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n'); console.log(JSON.stringify({ status: 'failed', lastSuccessAsOf: doc.lastSuccessAsOf })); process.exit(0);
   }
   if (!dir || !arg('spy') || !arg('asof')) { console.error('usage: --in <dir of saved preview_scan results> --spy last,c63,c126 --asof <ISO> [--next ISO] [--checks file] [--backtest file] [--note text] [--out file]'); process.exit(2); }
@@ -634,18 +845,31 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const batches = files.map(f => ({ label: f.replace(/\.(json|txt)$/, ''), payload: fs.readFileSync(path.join(dir, f), 'utf8') }));
   const [last, c63, c126] = arg('spy').split(',').map(Number);
   const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
-  const v28 = rd(path.join(root, 'data/apex-targets.json')); const prior = rd(out);
+  const v28 = rd(path.join(root, 'data/apex-targets.json')); const prior = priorOrExit();
   const asOf = arg('asof');
-  const doc = build({
+  let doc;
+  try {
+  let newPaths = null;
+  if (arg('paths')) {
+    try { newPaths = JSON.parse(fs.readFileSync(arg('paths'), 'utf8')); }
+    catch { pathError('UNREADABLE_PATHS'); }
+    if (!record(newPaths)) pathError('INVALID_PATHS');
+  }
+  doc = build({
     batches, bench: { last, c63, c126 }, today: asOf.slice(0, 10), asOf, nextRun: arg('next'), themeMap: v28 && v28.themeMap,
     checks: arg('checks') ? rd(arg('checks')) : null, v28, prior, backtest: arg('backtest') ? rd(arg('backtest')) : null,
     cohort: process.argv.includes('--cohort'), vols: arg('vols') ? rd(arg('vols')) : null, fills: arg('fills') ? rd(arg('fills')) : null, newMarks: arg('marks') ? rd(arg('marks')) : null,
     shadowFills: arg('shadow-fills') ? rd(arg('shadow-fills')) : null, shadowMarks: arg('shadow-marks') ? rd(arg('shadow-marks')) : null,
-    newPaths: arg('paths') ? rd(arg('paths')) : null,
+    newPaths,
     quoteBasis: arg('quote') || 'Robinhood scanner last trade at the time of the run',
     extraNotes: arg('note') ? [arg('note')] : [],
     sources: [`Robinhood market scanner (preview_scan), ${files.length} batches, ${asOf}`, 'SPY benchmark from the same scanner', 'data/apex-targets.json (live v2.8 result, read-only)'],
   });
+  } catch (e) {
+    if (!(e instanceof PathValidationError)) throw e;
+    console.error(`APEX_PAPER_INVALID_PATHS: ${e.code}; previous output left in place`);
+    process.exit(4);
+  }
   if (doc.universe.scanned === 0) { console.error('APEX_PAPER_UNREADABLE: no scanner rows parsed; the previous file is left in place'); process.exit(3); }
   fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n');
   console.log(JSON.stringify({ status: doc.status, eligible: doc.universe.eligible, scanned: doc.universe.scanned, dup: doc.universe.duplicatesRemoved, setups: doc.funnel.setupMatches, qualified: doc.ranked.qualified.map(q => `${q.sym}:${q.setup}:${q.composite}`), near: doc.funnel.near, emerging: doc.funnel.emerging, batch: doc.batch.picks, blocked: doc.batch.blocked.length, shadowCohorts: doc.shadow.cohorts.length, shadowPending: doc.shadow.cohorts.flatMap(c => c.picks).filter(p => p.status === 'pending').length, statusNote: doc.statusNote }));

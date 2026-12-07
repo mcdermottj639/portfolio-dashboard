@@ -41,6 +41,60 @@ until daily prices are stored:
   exposure (% of capital invested per day), stop hits. Costs 0.20 pt per position; margin interest not modelled.
 - Only completed cohorts are averaged; descriptive until 12 completed cohorts per arm.
 
+### Price-path intake and coverage
+New price rows must contain exactly a valid session date and finite positive open,
+low and close prices; the low cannot exceed the open or close. Exact replay is
+idempotent. A conflicting frozen price, malformed legacy row or invalid new input
+stops publication and leaves the previous file intact. Stored prices and raw marks
+are never repaired or recalculated by this validation.
+New path keys must identify a frozen paper or shadow cohort and one of its frozen
+symbols (or SPY). Unknown keys/symbols reject the whole input before retention, so
+unrelated price payloads cannot evict history from the existing 26-cohort window.
+
+Simulation requires consecutive verified sessions from entry through its observation
+or stop. Missing sessions cannot advance a holding horizon; missing held-name data
+cannot turn into cash or a smaller substitute portfolio. An incompletely evidenced
+cohort with missing held-name evidence has no calculated portfolio return. Missing
+benchmark coverage leaves alpha unknown and excludes the cohort from completed-grade
+averages; an independently evidenced portfolio return is labelled `portfolioComplete`
+separately. The existing sim-1 convention (entry at index zero, final close at index 30),
+frozen weights/stops, fees and raw-mark calculations remain unchanged.
+
+New computations carry `validationVersion: session-validation-1`, the explicit run
+`asOf`, and the calendar source/revision/coverage. Historical results without that
+marker remain historical; this change does not rewrite or relabel committed data.
+The economic model remains `sim-1`, while evidence admission is separately versioned.
+Every cohort has one of four states, also counted in `arms.*.states`:
+
+- `pending`: an entry is unresolved within its recorded waiting period, or a required
+  future session has not closed. Only this state counts as `inProgress`.
+- `incomplete`: required closed-session evidence, benchmark, run clock, entry or
+  calendar coverage is missing/invalid. A pending entry overdue for its existing
+  ten-session window is incomplete; validation does not invent a no-fill record.
+- `excluded`: no selections, or all selections explicitly recorded `dropped`.
+- `complete`: every non-excluded selection and the matched benchmark are evidenced.
+
+Only `complete` cohorts enter the completed counts and aggregate returns. Missing
+live controls retain their recorded pending/missing state, never become empty
+completed comparisons. Both normal publication and `--fail` refuse an existing
+unreadable, malformed or non-object prior file instead of replacing its history.
+
+Malformed selection arrays, duplicate symbols within a selected arm, duplicate
+cohort days within an arm, nonnumeric/nonfinite frozen weights or stops, and
+nonfinite computed values are incomplete evidence. Validation never coerces or
+repairs them. The same symbol/day may legitimately occur in both paper and live
+arms. Existing valid frozen values and economic conventions remain unchanged.
+
+The strict calendar reuses `producer/market.mjs`'s NYSE 2026–2027 closures and
+early closes, verified against https://www.nyse.com/trade/hours-calendars. Unknown
+years stay unavailable. Each early close counts as one session; a new daily row
+cannot be final before its Eastern close at the run's `asOf` time. Existing
+scheduling helpers retain their original behavior. Exceptional closures require
+an exchange-source calendar update. Date-only rows do not establish source
+authenticity, capture time or provider finality; the supplying owner must verify
+those facts. Raw marks still lack exit-date/source evidence and are not certified
+by price-path validation.
+
 ## Not decided here
 Promotion thresholds (what result would justify changing a live rule) are Jack's call with GPT,
 written before 12 cohorts exist. Preliminary results never loosen a live rule.
