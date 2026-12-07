@@ -32,5 +32,11 @@
     "primarySessions": 30,
     "roundTripCostPercentagePoints": 0.20,
     "limits": "Grade reported resting limits separately. Never count this receipt twice if the complete original export qualifies. No retrospective promotion to the locked study."
+  },
+  "reportedDistance": {
+    "source": "Owner-supplied scan and subsequent quote summary. Historical context only.",
+    "scanApproxPct": {"FTNT":15,"PANW":15},
+    "observedAt":"2026-12-07T10:54:00-05:00",
+    "declinePct":{"FTNT":11.33,"PANW":9.26}
   }
 }
