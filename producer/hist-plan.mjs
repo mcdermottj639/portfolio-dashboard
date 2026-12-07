@@ -211,6 +211,26 @@ export function spyHistoryDirective(prior, today) {
     `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z" } → Write the VERBATIM result to producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
 }
 
+// An otherwise current series can have a hole on an older recorded order day.
+// Fetch at most one additional SPY window in the full plan, using a month
+// boundary so the request never prints individual orders. Limit to a normal
+// single-symbol year of bars. Older missing closes stay explicitly unavailable.
+export function spyPurchaseRepair(snap, today, planned = []) {
+  const log = snap?.main?.decisions?.decisions;
+  if (!Array.isArray(log)) return [];
+  const bars = snap?.hist?.day?.SPY;
+  const have = new Set((Array.isArray(bars) ? bars : [])
+    .filter(b => b && !b.interpolated && !b.live && Number.isFinite(Number(b.c ?? b.close_price)) && Number(b.c ?? b.close_price)>0)
+    .map(b => String(b.t ?? b.begins_at ?? '').slice(0,10)));
+  const dates = log.filter(d => d?.source === 'orders' && /^\d{4}-\d\d-\d\d$/.test(d.date) &&
+    d.date >= '2026-11-06' && daysBetween(d.date,today)>SPY_CHECK_DAYS &&
+    daysBetween(d.date.slice(0,7)+'-01',today)<=365 && isSession(d.date) && !have.has(d.date) &&
+    Array.isArray(d.trades) && d.trades.some(t => t?.sym && t.sym!=='IREN' && ['BUY','SELL'].includes(t.side)))
+    .map(d=>d.date).sort();
+  if (!dates.length || planned.some(b=>b.syms.includes('SPY') && b.st<=dates[0])) return [];
+  return [{st:dates[0].slice(0,7)+'-01',syms:['SPY']}];
+}
+
 /** Chunk a symbol list into fetch batches. */
 export function batches(rows, size) {
   const out = [];
@@ -253,6 +273,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Pinned (open-pick) fetches group by start date so each call has one window; ≤3 per call like FULL.
   const pinByStart = {}; for (const r of plan.pin) (pinByStart[r.start] = pinByStart[r.start] || []).push(r.sym);
   const pinBatches = Object.keys(pinByStart).sort().flatMap((st) => batches(pinByStart[st], symbolsPerCall(st, today)).map((syms) => ({ st, syms })));
+  const repair = spyPurchaseRepair(snap,today,[...pinBatches,{st:fullStart.slice(0,10),syms:plan.full.map(r=>r.sym)}]);
+  pinBatches.push(...repair);
   const calls = tailBatches.length + pinBatches.length + fullBatches.length + monthBatches.length + quoteBatches.length;
 
   const out = {
@@ -260,7 +282,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     snapshot: snap ? 'read' : 'unavailable',
     universe: universe.length,
     counts: {
-      fresh: plan.fresh.length, tail: plan.tail.length, pin: plan.pin.length, full: plan.full.length,
+      fresh: plan.fresh.length, tail: plan.tail.length, pin: plan.pin.length + repair.length, full: plan.full.length,
       fullDeferred: plan.fullDeferred.length, month: plan.month.length, monthDeferred: plan.monthDeferred.length,
     },
     calls,
@@ -289,7 +311,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`     next up: ${plan.fullDeferred.slice(0, 12).map((r) => `${r.sym}(${tierOf(r.sym, { positions, target })})`).join(', ')}${plan.fullDeferred.length > 12 ? ', …' : ''}`);
   }
   if (plan.monthDeferred.length) console.log(`  ⏳ ${plan.monthDeferred.length} symbol(s) queued for a later monthly refresh (cap ${HIST_MONTH_CAP}/run).`);
-  console.log(`\nSUMMARY bench=${universe.length} fresh=${plan.fresh.length} tail=${plan.tail.length} pick=${plan.pin.length} ` +
+  console.log(`\nSUMMARY bench=${universe.length} fresh=${plan.fresh.length} tail=${plan.tail.length} pick=${plan.pin.length + repair.length} ` +
     `full=${plan.full.length} full-deferred=${plan.fullDeferred.length} month=${plan.month.length} ` +
     `month-deferred=${plan.monthDeferred.length} · calls=${calls} ` +
     `(tail ${tailBatches.length} + pick ${pinBatches.length} + full ${fullBatches.length} + month ${monthBatches.length} + quotes ${quoteBatches.length})`);

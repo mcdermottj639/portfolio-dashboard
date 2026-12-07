@@ -1,6 +1,6 @@
 // producer/hist-plan.test.mjs — the historicals planner's grouping, caps and batching.
 // Pure: no snapshot, no network, no raw files. Run: node producer/hist-plan.test.mjs
-import { planHistoricals, batches, lastBarDate, HIST_TAIL_DAYS, HIST_TAIL_LOOKBACK,
+import { spyPurchaseRepair, planHistoricals, batches, lastBarDate, HIST_TAIL_DAYS, HIST_TAIL_LOOKBACK,
   HIST_TAIL_BATCH, HIST_FULL_BATCH, HIST_FULL_CAP, HIST_MONTH_CAP, HIST_MONTH_STALE_DAYS } from './hist-plan.mjs';
 
 let pass = 0, fail = 0;
@@ -175,6 +175,19 @@ ok('the caps are the ones the runbook quotes', HIST_FULL_CAP === 30 && HIST_MONT
   const sd = spyHistoryDirective({ hist: { day: {} } }, '2026-11-30');
   ok2(sd.includes('symbols:["SPY"]') && sd.includes('2026-11-16T00:00:00Z') && sd.includes('hist-day-spy-1.json'), 'the SPY directive names one call and a hist-day file');
   eq2(spyHistoryDirective({ hist: full }, '2026-11-30'), '', 'no SPY gap, no directive');
+}
+
+{
+  const trade = (date,sym='TEST') => ({date,source:'orders',trades:[{sym,side:'BUY'}]});
+  const snap = {main:{decisions:{decisions:[trade('2026-11-06'),trade('2026-11-09'),trade('2026-11-10','IREN')]}},
+    hist:{day:{SPY:[bar('2026-11-06',{live:true}),bar('2026-11-09',{interpolated:true}),bar('2026-12-04')]}}};
+  const date='2026-12-07';
+  eq('one bounded monthly SPY repair for older missing trade closes',spyPurchaseRepair(snap,date),[{st:'2026-11-01',syms:['SPY']}]);
+  eq('reuse a planned request with coverage',spyPurchaseRepair(snap,date,[{st:'2026-11-05',syms:['SPY']}]),[]);
+  eq('outside the single-symbol fetch window',spyPurchaseRepair(snap,'2028-01-03'),[]);
+  eq('missing snapshot',spyPurchaseRepair(null,date),[]);
+  snap.hist.day.SPY.push(bar('2026-11-06'),bar('2026-11-09'));
+  eq('no repeat after coverage, core ignored',spyPurchaseRepair(snap,date),[]);
 }
 
 console.log(`\nhist-plan.test: ${pass} passed, ${fail} failed`);
