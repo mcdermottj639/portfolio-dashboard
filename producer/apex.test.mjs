@@ -865,11 +865,15 @@ ok('v233 ranked opportunities: display-only re-sort of the scan rows, with what 
   assert.deepEqual(JSON.stringify(A.rules(st, { cfg, smaMap: {}, earningsMap: {} })), JSON.stringify(A.rules(st, { cfg: Object.assign({}, cfg, { opps: O }), smaMap: {}, earningsMap: {} })));
 });
 
-ok('v233 ranked opportunities render: four counts, grouped rows, real Nov 16 file', () => {
-  const fs = require('node:fs');
-  const T = JSON.parse(fs.readFileSync(new URL('../data/apex-targets.json', import.meta.url), 'utf8'));
+// A valid weekly scan may be empty. Test all four groups independently of that moving input.
+ok('v233 ranked opportunities render: four counts and grouped synthetic rows', () => {
+  const T = { asOf: '2026-11-16T07:13:00-05:00', targets: { TEST: 15 },
+    top5: [{sym:'TEST',composite:7,limit:100,stop:90,tp1:120,rr:2}],
+    blockedByTheme: [{sym:'CAP',composite:7,why:'tech cap'}], blockedByCap: [],
+    vetoed: [{sym:'NEAR',limit:100,stop:90,tp1:112,rr:1.2,why:'R/R at entry 1.2 < 1.5'},
+      {sym:'WAIT',why:'3-month RS not in top 40%'}] };
   const O = A.opportunities(T);
-  assert.ok(O.qualified.length + O.restricted.length + O.near.length + O.watch.length > 0);
+  assert.deepEqual([O.qualified,O.restricted,O.near,O.watch].map(rows=>rows.length),[1,1,1,1]);
   const el = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
   const st = A.state({ positions: [ { symbol: 'IREN', qty: 500, px: 17, avg: 41 }, { symbol: 'ZS', qty: 11, px: 188, avg: 198 } ], cash: -3000 });
   const cfg = Object.assign({}, A.DEFAULT_CFG, { targets: Object.assign({ IREN: 20 }, T.targets) });

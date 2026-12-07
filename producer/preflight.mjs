@@ -17,7 +17,7 @@ import { needsResearchRefresh } from './refresh-check.mjs';
 import { decryptEnvelope } from './emit.mjs';
 import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
 import { isMarketOpen, isWeekday, isHoliday, closeMinutes, etDate, etMinutes } from './market.mjs';
-import { PICKS_DIRECTIVE, picksCatchup } from './preflight-directives.mjs';
+import { PICKS_DIRECTIVE, picksCatchup, apexRecoveryDirective } from './preflight-directives.mjs';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', 'data.json');
 // Step 2e (Predict payout emails) is EVERY-RUN, but the producer Routine's prompt (http_api — not
@@ -36,6 +36,10 @@ function decide(mode, code, msg) {
   if (mode === 'FETCH_ALL') console.log(PICKS_DIRECTIVE);
   if (mode === 'FETCH_LIGHT' && extraDirective) console.log(extraDirective);
   if (mode === 'FETCH_LIGHT') { if (catchup.note) console.log(`[preflight] ${catchup.note}`); if (catchup.directive) console.log(catchup.directive); }
+  // Independent, optional follow-up. Never inspect the account snapshot for weekly research.
+  const recovery = apexRecoveryDirective(mode, now, () =>
+    JSON.parse(readFileSync(join(dirname(DATA), 'data', 'apex-targets.json'), 'utf8')));
+  if (recovery) console.log(recovery);
   process.exit(code);
 }
 
