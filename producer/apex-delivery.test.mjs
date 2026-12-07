@@ -161,3 +161,42 @@ test('tech and AI checks use projected totals and retain separate limits',t=>{
   s.clusterCap.ai.planned=45;
   assert.equal(run(s),'READY_REVIEW');
 });
+
+function resting(){
+  const s=scan();
+  Object.assign(s.top5[0],{entryState:'overextended',extended:true,multiplier:0.5,
+    entry:112,trigger:100,maxPx:null,atr:5,tradableAt:'2026-12-07 07:20 ET',stopBasis:'2xATR',why:'Wait for documented support below the scan price.'});
+  return s;
+}
+test('a half-size overextended plain limit stages unchanged at the sole executable price',t=>{
+  const {run,files}=fixture(t),s=resting();
+  for(const patch of [{maxPx:undefined},{entryState:'normal'},{entryState:'breakout'},{orderType:'stop_limit'},
+    {extended:false},{multiplier:1},{trigger:99},{atr:0},{atr:3},{entry:99},{tradableAt:undefined},
+    {tradableAt:'2026-12-07 99:20 ET'},{tradableAt:'2026-12-06T15:00Z'},{why:''},{stopBasis:''},{rr:null},
+    {tp1:114.99,rr:1.5}]){
+    assert.equal(run({...s,top5:[{...s.top5[0],...patch}]}),'REJECTED');
+  }
+  assert.equal(run({...s,targets:{TEST:25}}),'REJECTED');
+  const raw=JSON.stringify(s,null,2)+'\n';
+  assert.equal(run(raw),'READY_REVIEW');
+  assert.equal(fs.readFileSync(files[2],'utf8'),raw);
+});
+test('independent support stop and projected whole-account share retain their own meaning',t=>{
+  const {run}=fixture(t),s=resting();
+  Object.assign(s.top5[0],{stopBasis:'support',atr:7});
+  s.themeMap.TEST='tech';
+  s.themeCap.planned=39;
+  for(const wholeAccountPlanned of [105,-1,null,'50',{}])
+    assert.equal(run({...s,themeCap:{...s.themeCap,wholeAccountPlanned}}),'REJECTED');
+  s.themeCap.wholeAccountPlanned=65;
+  assert.equal(run({...s,themeCap:{...s.themeCap,planned:45}}),'REJECTED');
+  assert.equal(run(s),'READY_REVIEW');
+});
+test('allow aggregate study measures and reviewed notes only in historical horizon records',t=>{
+  const {run}=fixture(t),s=scan();
+  const stats={n:3,avgLeverage:1.1,marginCostPp:0.3,maxDrawdown:-5,turnoverPct:20,note:'Estimated aggregate'};
+  const withStats=x=>({...s,record:{byVersion:{'v2.8':{v2:{30:x}}}}});
+  for(const patch of [{note:{private:true}},{note:'password'},{avgLeverage:'hidden'},{balance:1}])
+    assert.equal(run(withStats({...stats,...patch})),'REJECTED');
+  assert.equal(run(withStats(stats)),'READY_REVIEW');
+});

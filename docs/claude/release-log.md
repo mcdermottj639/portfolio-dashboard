@@ -4,6 +4,10 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## Producer — Dec 7, 2026 · Weekly intake compatibility
+- Recognize an explicit fixed pullback limit on documented half-size overextended entries. Keep the original limit and validate risk there. Missing ceilings on ordinary orders still fail.
+- Check the separate whole-account projection and historical aggregate fields. No change to live prices, risk rules or order authority.
+
 ## v288 — Compare recorded Apex stock purchases with SPY
 - Match each purchase in SPY at the close on its recorded date. Sell the same fraction on each recorded sale date and value open shares at a common close.
 - Show gross dollar estimates. Exclude distributions, fees and financing. Preserve partial coverage and leave the comparison unavailable when an exact close is missing.

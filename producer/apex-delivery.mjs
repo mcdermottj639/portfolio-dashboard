@@ -112,7 +112,9 @@ function record(r){
       check(object(v)&&depth<=3);
       for(const [k,x] of Object.entries(v)){
         if(depth===3){
-          check(['n','hit','avgAlpha','avgAlphaQQQ','medianAlpha','techShare'].includes(k)&&(x===null||Number.isFinite(x)));
+          if(k==='note')check(x===null||text(x));
+          else check(['n','hit','avgAlpha','avgAlphaQQQ','medianAlpha','techShare',
+            'avgLeverage','marginCostPp','maxDrawdown','turnoverPct'].includes(k)&&(x===null||Number.isFinite(x)));
         }else{
           check((depth<2?/^v[0-9]+(?:[.][0-9]+)*$/:/^(5|30|60|90)$/).test(k));
           walk(x,depth+1);
@@ -139,9 +141,9 @@ function validate(s,now) {
   check(s.themeMapVersion===Apex.THEME_MAP_VERSION && object(s.themeMap));
   for(const [k,v] of Object.entries(s.themeMap))check(ticker(k)&&text(v));
   const cap=s.themeCap;
-  flat(cap,strings('theme max current planned wholeAccount'));
+  flat(cap,strings('theme max current planned wholeAccount wholeAccountPlanned'));
   check(cap.theme===Apex.C.THEME_CAPPED && cap.max===100*Apex.C.THEME_MAX);
-  for(const k of ['current','planned','wholeAccount'])if(k in cap)check(percent(cap[k]));
+  for(const k of ['current','planned','wholeAccount','wholeAccountPlanned'])if(k in cap)check(percent(cap[k]));
   // Existing excess exposure can remain while the strategy avoids adding
   // to the capped group. A plan cannot create or increase an excess.
   if(cap.planned>cap.max)check(cap.current>=cap.planned);
@@ -195,7 +197,26 @@ function validate(s,now) {
     check(r&&r.tradable===true&&!r.blocked&&!r.vetoed&&text(r.stopBasis));
     check(['limit','stop_limit','stop-limit'].includes(r.orderType));
     if(r.orderType!=='limit')check(positive(r.trigger)&&r.trigger<=r.limit);
-    check([r.stop,r.limit,r.tp1,r.maxPx].every(positive)&&r.stop<r.limit&&r.limit<r.tp1&&r.limit<=r.maxPx);
+    // In the overextended half-size setup an explicit null allows no price
+    // increase. Keep the source export unchanged. The resting limit is the
+    // ceiling and is still subject to the same unrounded risk test below.
+    let ceiling=r.maxPx;
+    if(ceiling===null){
+      check(r.entryState==='overextended'&&r.extended===true&&r.orderType==='limit'&&
+        r.multiplier===0.5&&r.trigger===r.limit&&positive(r.entry)&&r.entry>r.limit&&
+        positive(r.atr)&&positive(r.rr)&&text(r.why));
+      // The trade check can follow the scan. Require the same Eastern date.
+      check(text(r.tradableAt));
+      if(/^\d{4}-\d\d-\d\d (?:[01]\d|2[0-3]):[0-5]\d ET$/.test(r.tradableAt))
+        check(r.tradableAt.slice(0,10)===day);
+      else check(eastern(instant(r.tradableAt))===day);
+      // Allow cent rounding in the printed ATR and prices. A support-based
+      // stop can differ from the ATR distance.
+      if(/^2\s*(?:x|×)\s*ATR$/i.test(r.stopBasis.trim()))
+        check(Math.abs((r.limit-r.stop)-2*r.atr)<=0.020000001);
+      ceiling=r.limit;
+    }
+    check([r.stop,r.limit,r.tp1,ceiling].every(positive)&&r.stop<r.limit&&r.limit<r.tp1&&r.limit<=ceiling);
     const lv=Apex.levelsFor({levels:{[sym]:r}},sym);
     check(!lv.ownerStop&&Number.isFinite(lv.rr)&&lv.rr>=Apex.C.RR_MIN);
     // Printed ratios can differ by a hundredth after level rounding. The
