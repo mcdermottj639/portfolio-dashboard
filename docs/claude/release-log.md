@@ -10,6 +10,10 @@
 - Add synthetic state/reconciliation regressions. No shell, account records, research rules or scheduler changes.
 - Live scheduled recovery remains unverified until the workflow consumes this release.
 
+## Producer — Dec 7, 2026 · Weekly intake compatibility
+- Recognize an explicit fixed pullback limit on documented half-size overextended entries. Keep the original limit and validate risk there. Missing ceilings on ordinary orders still fail.
+- Check the separate whole-account projection and historical aggregate fields. No change to live prices, risk rules or order authority.
+
 ## v288 — Compare recorded Apex stock purchases with SPY
 - Match each purchase in SPY at the close on its recorded date. Sell the same fraction on each recorded sale date and value open shares at a common close.
 - Show gross dollar estimates. Exclude distributions, fees and financing. Preserve partial coverage and leave the comparison unavailable when an exact close is missing.

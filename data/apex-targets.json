@@ -1,34 +1,33 @@
 {
- "asOf": "2026-11-30T07:13:00-05:00",
- "rulesVersion": "v2.8.2",
+ "asOf": "2026-12-07T07:13:00-05:00",
+ "rulesVersion": "v2.8.5",
  "core": "IREN",
  "coreOwner": true,
  "targets": {
-  "ISRG": 20
+  "FTNT": 7.97,
+  "PANW": 7.97
  },
- "pickBudget": 80,
- "emptySlots": 3,
+ "pickBudget": 72.8,
+ "emptySlots": 2,
  "themeMapVersion": "themes-v1.1",
  "themeCap": {
-  "theme": "tech",
+  "current": 26.9,
   "max": 40,
-  "current": 24.2,
-  "planned": 19,
-  "wholeAccount": 53.4
+  "planned": 39.6,
+  "theme": "tech",
+  "wholeAccount": 54.4,
+  "wholeAccountPlanned": 59.6
  },
  "themeMap": {
-  "AAPL": "tech",
   "ABNB": "consumer",
   "ADBE": "tech",
-  "ADP": "industrial",
-  "AHR": "real-estate",
-  "AJG": "finance",
-  "ALLE": "industrial",
+  "ADP": "tech",
+  "AHR": "finance",
   "AMAT": "tech",
   "AMD": "tech",
+  "AMGN": "health",
   "AMZN": "tech",
   "ANET": "tech",
-  "APD": "basic-materials",
   "APP": "tech",
   "ARM": "tech",
   "ASML": "tech",
@@ -37,57 +36,63 @@
   "AWK": "utilities",
   "AXON": "tech",
   "AXP": "finance",
-  "BDX": "health",
-  "BIIB": "health",
+  "BBY": "consumer",
   "BKNG": "consumer",
   "BSX": "health",
   "BX": "finance",
-  "CAH": "health",
   "CB": "finance",
+  "CCEP": "consumer",
   "CDNS": "tech",
-  "CDW": "tech",
   "CEG": "power",
   "CIFR": "tech",
   "CMG": "consumer",
   "COIN": "crypto",
   "CORZ": "tech",
   "COST": "consumer",
+  "CP": "tech",
   "CRWD": "tech",
+  "CUBE": "finance",
+  "DD": "process-industries",
   "DDOG": "tech",
   "DEO": "consumer",
-  "DIS": "tech",
+  "DIS": "consumer",
   "DXCM": "health",
+  "ECL": "process-industries",
+  "ED": "utilities",
   "ETN": "industrial",
   "EW": "health",
-  "EXR": "real-estate",
+  "EXPD": "tech",
+  "EXR": "finance",
+  "FROG": "tech",
   "FTNT": "tech",
+  "FTV": "tech",
+  "FWONK": "consumer",
   "GE": "industrial",
   "GEV": "power",
-  "GKOS": "health",
   "GOOGL": "tech",
   "GS": "finance",
-  "GSAT": "tech",
   "HOOD": "crypto",
   "HUT": "tech",
   "HWM": "industrial",
   "IBN": "finance",
-  "ICE": "finance",
   "IDXX": "health",
   "INTC": "tech",
   "IREN": "tech",
   "ISRG": "health",
-  "JAN": "real-estate",
+  "ITT": "industrial",
   "KKR": "finance",
   "KLAC": "tech",
+  "LNG": "industrial",
   "LRCX": "tech",
-  "LTH": "consumer",
   "LUNR": "space",
+  "LYV": "tech",
+  "MA": "finance",
   "MAS": "industrial",
   "MCK": "health",
   "MELI": "tech",
-  "MRSH": "finance",
+  "META": "tech",
+  "MO": "consumer",
   "MRVL": "tech",
-  "MSI": "tech",
   "MSTR": "crypto",
   "MU": "tech",
   "NET": "tech",
@@ -97,12 +102,11 @@
   "NVDA": "tech",
   "OGE": "utilities",
   "OKLO": "power",
-  "OMC": "tech",
+  "OMC": "commercial-services",
   "ON": "tech",
   "ORLY": "consumer",
   "PANW": "tech",
   "PG": "consumer",
-  "PGR": "finance",
   "PH": "industrial",
   "PLTR": "tech",
   "PTC": "tech",
@@ -112,32 +116,27 @@
   "REGN": "health",
   "RKLB": "space",
   "ROIV": "health",
-  "RPRX": "health",
-  "RSG": "industrial",
   "S": "tech",
-  "SAIL": "tech",
   "SCHW": "finance",
   "SMCI": "tech",
   "SN": "consumer",
   "SNPS": "tech",
-  "SPG": "real-estate",
   "SPGI": "finance",
   "SYK": "health",
-  "TAK": "health",
-  "TECH": "health",
   "TJX": "consumer",
+  "TRGP": "tech",
   "TSLA": "tech",
   "TSM": "tech",
   "TT": "industrial",
   "TTD": "tech",
+  "TW": "finance",
   "URI": "industrial",
-  "USFD": "consumer",
   "VLTO": "industrial",
-  "VRSN": "tech",
   "VRT": "tech",
   "VRTX": "health",
   "VST": "power",
-  "WRB": "finance",
+  "WELL": "tech",
+  "WM": "industrial",
   "WTRG": "utilities",
   "WULF": "tech",
   "ZS": "tech"
@@ -145,1553 +144,1708 @@
  "blockedByTheme": [],
  "clusterCap": {
   "ai": {
-   "current": 42,
+   "asShareOfStock": 38.4,
    "cap": 45,
-   "room": 3,
-   "asShareOfStock": 41.3
+   "current": 44.1,
+   "room": 0.9
   }
  },
  "blockedByCap": [],
- "added": [],
- "removed": [],
+ "added": [
+  "FTNT",
+  "PANW"
+ ],
+ "removed": [
+  {
+   "composite": 7.92,
+   "rr": 3.12,
+   "sym": "META",
+   "why": "off the buy list (below SMA200 $627.15; 3-mo RS +6.9pp not top 40%) — hold, no add"
+  }
+ ],
  "top5": [
   {
-   "sym": "ISRG",
-   "name": "Intuitive Surgical",
-   "theme": "health",
-   "cluster": "health",
-   "tradable": true,
-   "tradableAt": "2026-11-30 07:20 ET",
-   "composite": 6.9,
-   "momentum": 7.41,
-   "rsi": 49.6,
-   "fwdPE": 52,
-   "peSource": "trailing",
-   "revGrowth": 21.8,
-   "rr": 1.77,
-   "rrAtStopLimit": 4.54,
-   "vol": 0.368,
-   "entryState": "pullback",
+   "atr": 8.71,
+   "cluster": "cyber",
+   "composite": 8.12,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": "2027-02-04 (tentative)",
+   "entry": 178.25,
+   "entryState": "overextended",
+   "extended": true,
+   "fwdPE": 58.04,
+   "limit": 152.61,
+   "maxPx": null,
+   "momentum": 8.19,
+   "multiplier": 0.5,
+   "name": "Fortinet",
+   "newsStatus": "noise",
    "orderType": "limit",
-   "multiplier": 1,
-   "newsStatus": "no-new-news",
-   "entry": 431.38,
-   "trigger": 432.67,
-   "limit": 432.67,
-   "maxPx": 435.88,
-   "tp1": 485.85,
-   "stop": 402.57,
-   "stopBasis": "2xATR",
-   "atr": 15.05,
-   "earnings": "2027-01-21 (tentative; none in Robinhood calendar through Dec 30)",
-   "extended": false,
+   "peSource": "trailing",
    "picked": true,
-   "wideNet": false,
-   "why": "Only name passing every gate with R/R ≥ 1.5 · no new news since Oct 20 2026 Q3 rev $3.05B +22% · https://www.morningstar.com/news/globe-newswire/9849716/intuitive-announces-third-quarter-earnings"
-  },
-  {
-   "sym": "QCOM",
-   "name": "QCOM",
-   "theme": "tech",
-   "composite": null,
-   "momentum": 4.2,
-   "rsi": 56.3,
-   "rr": 1.3,
-   "rrAtStopLimit": 3.22,
-   "vol": 0.607,
-   "entryState": "normal",
-   "entry": 179.27,
-   "limit": 179.81,
-   "maxPx": 178.23,
-   "tp1": 205.85,
-   "stop": 159.81,
+   "revGrowth": 20.5,
+   "rr": 2.56,
+   "rrAtStopLimit": null,
+   "rsi": 73.2,
+   "stop": 135.2,
    "stopBasis": "2xATR",
-   "atr": 10,
-   "picked": false,
-   "wideNet": false,
-   "why": "R/R at entry 1.3 < 1.5 — not a buy"
+   "sym": "FTNT",
+   "theme": "tech",
+   "tp1": 197.13,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 152.61,
+   "vol": 0.72,
+   "why": "Overextended (ext 4.94 ATR) → half size, resting limit at SMA20+2xATR · Dec 3 2026: +12% after UBS conference — subscription growth seen accelerating in 2027; no cut/offering (unusualwhales.com, Dec 3 2026)",
+   "wideNet": false
   },
   {
-   "sym": "ZS",
+   "atr": 8.68,
+   "cluster": "industrial",
+   "composite": 7.56,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": null,
+   "entry": 324.61,
+   "entryState": "normal",
+   "extended": false,
+   "fwdPE": 22.63,
+   "limit": 325.58,
+   "maxPx": 317.22,
+   "momentum": 9.28,
+   "multiplier": 1,
+   "name": "Cheniere Energy",
+   "newsStatus": null,
+   "orderType": "limit",
+   "peSource": "trailing",
+   "picked": false,
+   "revGrowth": 27.2,
+   "rr": 0.3,
+   "rrAtStopLimit": null,
+   "rsi": 66.7,
+   "stop": 308.22,
+   "stopBasis": "2xATR",
+   "sym": "LNG",
+   "theme": "industrial",
+   "tp1": 330.73,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 325.58,
+   "vol": 0.35,
+   "why": "news not checked: dropped on R/R at entry",
+   "wideNet": true
+  },
+  {
+   "atr": 13.78,
+   "cluster": "finance",
+   "composite": 7.43,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": null,
+   "entry": 668.06,
+   "entryState": "breakout",
+   "extended": false,
+   "fwdPE": 34.94,
+   "limit": 686.72,
+   "maxPx": null,
+   "momentum": 9.47,
+   "multiplier": 1,
+   "name": "Mastercard",
+   "newsStatus": null,
+   "orderType": "stop-limit",
+   "peSource": "trailing",
+   "picked": false,
+   "revGrowth": 14,
+   "rr": 1,
+   "rrAtStopLimit": null,
+   "rsi": 61,
+   "stop": 659.15,
+   "stopBasis": "2xATR",
+   "sym": "MA",
+   "theme": "finance",
+   "tp1": 714.29,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 679.92,
+   "vol": 0.227,
+   "why": "news not checked: dropped on R/R at entry",
+   "wideNet": true
+  },
+  {
+   "atr": 2.43,
+   "cluster": "tech-other",
+   "composite": 7.34,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": null,
+   "entry": 36.91,
+   "entryState": "overextended",
+   "extended": true,
+   "fwdPE": -34.26,
+   "limit": 30.43,
+   "maxPx": null,
+   "momentum": 9.91,
+   "multiplier": 0.5,
+   "name": "Netskope",
+   "newsStatus": "change-confirmed",
+   "orderType": "limit",
+   "peSource": "trailing",
+   "picked": false,
+   "revGrowth": 26.7,
+   "rr": 1.499,
+   "rrAtStopLimit": null,
+   "rsi": 80,
+   "stop": 25.58,
+   "stopBasis": "2xATR",
+   "sym": "NTSK",
+   "theme": "tech",
+   "tp1": 37.7,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 30.43,
+   "vol": 0.905,
+   "why": "Overextended (ext 4.67 ATR) → half size, resting limit at SMA20+2xATR · Dec 2 2026 8-K: CFO transition (internal promotion) with Q3 FY27 results, guidance raised — not a thesis break (unusualwhales.com, Dec 2 2026)",
+   "wideNet": true
+  },
+  {
+   "atr": 17.4,
+   "cluster": "cyber",
+   "composite": 7.3,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": null,
+   "entry": 296.94,
+   "entryState": "overextended",
+   "extended": true,
+   "fwdPE": -605.75,
+   "limit": 257.79,
+   "maxPx": null,
+   "momentum": 9.82,
+   "multiplier": 0.5,
    "name": "Zscaler",
+   "newsStatus": "change-confirmed",
+   "orderType": "limit",
+   "peSource": "trailing",
+   "picked": false,
+   "revGrowth": 20.5,
+   "rr": 1.49,
+   "rrAtStopLimit": null,
+   "rsi": 74.7,
+   "stop": 222.99,
+   "stopBasis": "2xATR",
+   "sym": "ZS",
    "theme": "tech",
-   "composite": null,
-   "momentum": 9.49,
-   "rsi": 63,
-   "rr": 1.12,
-   "rrAtStopLimit": 0.87,
-   "vol": 0.738,
-   "entryState": "normal",
-   "entry": 239.49,
-   "limit": 240.21,
-   "maxPx": 236.48,
-   "tp1": 267.87,
-   "stop": 215.55,
+   "tp1": 309.58,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 257.79,
+   "vol": 0.783,
+   "why": "Overextended (ext 4.25 ATR) → half size, resting limit at SMA20+2xATR · Nov 23 2026: CrowdStrike to acquire Zscaler, all-stock (SEC Form 425 filings) — deal target",
+   "wideNet": false
+  },
+  {
+   "atr": 25.12,
+   "cluster": "cyber",
+   "composite": 7.1,
+   "dataGap": "fwd P/E unavailable",
+   "earnings": "2027-02-16 (tentative)",
+   "entry": 466.61,
+   "entryState": "overextended",
+   "extended": true,
+   "fwdPE": 756.75,
+   "limit": 409.49,
+   "maxPx": null,
+   "momentum": 9.34,
+   "multiplier": 0.5,
+   "name": "Palo Alto Networks",
+   "newsStatus": "noise",
+   "orderType": "limit",
+   "peSource": "trailing",
+   "picked": true,
+   "revGrowth": 39.2,
+   "rr": 1.68,
+   "rrAtStopLimit": null,
+   "rsi": 74.6,
+   "stop": 370.84,
    "stopBasis": "SMA50",
-   "atr": 15.18,
-   "picked": false,
-   "wideNet": false,
-   "why": "R/R at entry 1.12 < 1.5 — not a buy"
-  },
-  {
-   "sym": "IDXX",
-   "name": "IDXX",
-   "theme": "health",
-   "composite": null,
-   "momentum": 9.77,
-   "rsi": 68,
-   "rr": 1.11,
-   "rrAtStopLimit": 0.89,
-   "vol": 0.493,
-   "entryState": "normal",
-   "entry": 719.23,
-   "limit": 721.39,
-   "maxPx": 714.56,
-   "tp1": 769.98,
-   "stop": 677.61,
-   "stopBasis": "2xATR",
-   "atr": 21.89,
-   "picked": false,
-   "wideNet": false,
-   "why": "R/R at entry 1.11 < 1.5 — not a buy"
-  },
-  {
-   "sym": "RCL",
-   "name": "Royal Caribbean Group",
-   "theme": "consumer",
-   "composite": null,
-   "momentum": 7.99,
-   "rsi": 53.3,
-   "rr": 1.04,
-   "rrAtStopLimit": 0.83,
-   "vol": 0.441,
-   "entryState": "pullback",
-   "entry": 315.35,
-   "limit": 316.3,
-   "maxPx": 311.71,
-   "tp1": 342.32,
-   "stop": 291.31,
-   "stopBasis": "2xATR",
-   "atr": 12.5,
-   "picked": false,
-   "wideNet": false,
-   "why": "R/R at entry 1.04 < 1.5 — not a buy"
+   "sym": "PANW",
+   "theme": "tech",
+   "tp1": 474.29,
+   "tradable": true,
+   "tradableAt": "2026-12-07 07:15 ET",
+   "trigger": 409.49,
+   "vol": 0.692,
+   "why": "Overextended (ext 4.27 ATR) → half size, resting limit at SMA20+2xATR · Nov 18 2026: FQ1 rev +39%, FY guide raised to $14.52–14.57B; Dec 3 2026 +13.8% to 52-wk high (unusualwhales.com, Dec 3 2026)",
+   "wideNet": false
   }
  ],
  "heldLevels": [
   {
-   "sym": "ZS",
-   "name": "Zscaler",
+   "asOf": "2026-12-07",
+   "atr": 24.41,
+   "carriedForward": true,
+   "composite": 7.92,
+   "entry": 631.7,
+   "gate": "SMA200; RS",
+   "levelsSetAt": "2026-12-03T07:30:00-05:00",
+   "limit": 627.58,
+   "name": "Meta Platforms",
+   "newsStatus": "no-new-news",
+   "review": "off the buy list (below SMA200 $627.15; 3-mo RS +6.9pp not top 40%) — hold, no add",
+   "rr": 3.12,
    "status": "held-not-target",
+   "stop": 584.87,
+   "stopBasis": "2xATR",
+   "sym": "META",
    "theme": "tech",
-   "asOf": "2026-11-30",
-   "levelsSetAt": "2026-11-11",
-   "carriedForward": true,
-   "composite": 6.93,
-   "entry": 242.6,
-   "limit": 234.22,
-   "stop": 173.86,
-   "stopBasis": "2xATR",
-   "tp1": 267.87,
-   "rr": 1.73,
-   "atr": 15.36,
-   "newsStatus": "change-confirmed",
-   "review": "off the buy list (CRWD all-stock deal target, change-confirmed Nov 23; R/R at entry 1.12) — hold, no add"
+   "tp1": 779.82,
+   "levelsNote": "Carried research levels kept (set 2026-12-03); Dec 7 research recomputed stop $578.77 / target $779.82, Monday raise not applied"
   },
   {
-   "sym": "DXCM",
-   "name": "DexCom",
+   "asOf": "2026-12-07",
+   "atr": 13.99,
+   "carriedForward": true,
+   "composite": 7.46,
+   "entry": 421.5,
+   "gate": "SMA200",
+   "levelsSetAt": "2026-11-30T07:13:00-05:00",
+   "limit": 422.89,
+   "name": "Intuitive Surgical",
+   "newsStatus": "no-new-news",
+   "review": "off the buy list (below SMA200 $424.61) — hold, no add",
+   "rr": 2.25,
    "status": "held-not-target",
+   "stop": 402.57,
+   "stopBasis": "2xATR",
+   "sym": "ISRG",
    "theme": "health",
-   "asOf": "2026-11-30",
-   "levelsSetAt": "2026-11-16T07:13:00-05:00",
-   "carriedForward": true,
-   "composite": 5.78,
-   "entry": 85.3,
-   "limit": 85.83,
-   "stop": 77.65,
-   "stopBasis": "2xATR",
-   "tp1": 92.59,
-   "rr": 1.09,
-   "atr": 2.99,
-   "newsStatus": "no-new-news",
-   "review": "off the buy list (3-mo RS not top 40%) — hold, no add"
+   "tp1": 485.85,
+   "levelsNote": "Carried research levels kept (set 2026-11-30); Dec 7 research recomputed stop $394.9 / target $485.85, Monday raise not applied"
   },
   {
-   "sym": "URI",
-   "name": "United Rentals",
-   "status": "held-not-target",
-   "theme": "industrial",
-   "asOf": "2026-11-30",
+   "asOf": "2026-12-07",
+   "atr": 6.08,
+   "carriedForward": true,
+   "composite": 7.36,
+   "entry": 181.25,
+   "gate": "RS",
    "levelsSetAt": "2026-11-27T07:12:00-05:00",
-   "carriedForward": true,
-   "composite": 6.23,
-   "entry": 1044.16,
-   "limit": 1038.1,
-   "stop": 937.5,
-   "stopBasis": "2xATR",
-   "tp1": 1202.12,
-   "rr": 1.63,
-   "atr": 50.3,
-   "newsStatus": "no-new-news",
-   "review": "off the buy list (3-mo RS not top 40%) — hold, no add"
-  },
-  {
-   "sym": "ABNB",
+   "limit": 181,
    "name": "Airbnb",
+   "newsStatus": "no-new-news",
+   "review": "off the buy list (3-mo RS +4.7pp not top 40%) — hold, no add",
+   "rr": 1.97,
    "status": "held-not-target",
-   "theme": "consumer",
-   "asOf": "2026-11-30",
-   "levelsSetAt": "2026-11-27T07:12:00-05:00",
-   "carriedForward": true,
-   "composite": 6.73,
-   "entry": 179.11,
-   "limit": 174.83,
    "stop": 161.42,
    "stopBasis": "2xATR",
+   "sym": "ABNB",
+   "theme": "consumer",
    "tp1": 197.87,
-   "rr": 1.72,
-   "atr": 6.71,
-   "newsStatus": "noise",
-   "review": "off the buy list (3-mo RS not top 40%) — hold, no add"
+   "levelsNote": "Carried research levels kept (set 2026-11-27); Dec 7 research recomputed stop $172.45 / target $197.87, Monday raise not applied"
+  },
+  {
+   "asOf": "2026-12-07",
+   "atr": 49.08,
+   "carriedForward": true,
+   "composite": 6.65,
+   "entry": 1149.62,
+   "gate": null,
+   "levelsSetAt": "2026-11-27T07:12:00-05:00",
+   "limit": 1141.14,
+   "name": "United Rentals",
+   "newsStatus": "no-new-news",
+   "review": "off the buy list (R/R at entry 1.07 < 1.5) — hold, no add",
+   "rr": 1.07,
+   "status": "held-not-target",
+   "stop": 937.5,
+   "stopBasis": "2xATR",
+   "sym": "URI",
+   "theme": "industrial",
+   "tp1": 1202.12,
+   "levelsNote": "Carried research levels kept (set 2026-11-27); Dec 7 research recomputed stop $1084.13 / target $1202.12, Monday raise not applied"
   }
  ],
  "vetoed": [
   {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
    "sym": "NVDA",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
+   "why": "gate: price below SMA200; 3-mo RS -34.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
   },
   {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
    "sym": "AMZN",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
+   "why": "gate: 3-mo RS +3.9pp not top 40% (cutoff +16.5pp)"
   },
   {
-   "sym": "GOOGL",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "TSLA",
-   "composite": null,
-   "entry": 400,
-   "limit": 401.2,
-   "tp1": 414.23,
-   "stop": 377.84,
-   "stopBasis": "SMA50",
-   "atr": 19.68,
-   "momentum": 6.92,
-   "rr": 0.56,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.56 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AVGO",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "NFLX",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "AMD",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ADBE",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "QCOM",
-   "composite": null,
-   "entry": 179.27,
-   "limit": 179.81,
-   "tp1": 205.85,
-   "stop": 159.81,
-   "stopBasis": "2xATR",
-   "atr": 10,
-   "momentum": 4.2,
-   "rr": 1.3,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.3 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AMAT",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "VRTX",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "REGN",
-   "composite": null,
-   "entry": 992.14,
-   "limit": 995.12,
-   "tp1": 1054.86,
-   "stop": 935.38,
-   "stopBasis": "2xATR",
-   "atr": 29.87,
-   "momentum": 9.85,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "PANW",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "LRCX",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "MU",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "MELI",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "KLAC",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "SNPS",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CDNS",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CRWD",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ASML",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "MRVL",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "FTNT",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ARM",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "PLTR",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "APP",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "DDOG",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ZS",
-   "composite": null,
-   "entry": 239.49,
-   "limit": 240.21,
-   "tp1": 267.87,
-   "stop": 215.55,
-   "stopBasis": "SMA50",
-   "atr": 15.18,
-   "momentum": 9.49,
-   "rr": 1.12,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.12 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "TTD",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ON",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CEG",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "AXON",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "SMCI",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "INTC",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "RKLB",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ASTS",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "LUNR",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "VRT",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "VST",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "NRG",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "OKLO",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "GEV",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CIFR",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "WULF",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CORZ",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "HUT",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "NET",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "S",
-   "composite": null,
-   "entry": 25.29,
-   "limit": 25.37,
-   "tp1": 26.5,
-   "stop": 23.72,
-   "stopBasis": "SMA50",
-   "atr": 1.48,
-   "momentum": 9.42,
-   "rr": 0.68,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.68 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "TSM",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ANET",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "COIN",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "HOOD",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "MSTR",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "BSX",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "SYK",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "DXCM",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "IDXX",
-   "composite": null,
-   "entry": 719.23,
-   "limit": 721.39,
-   "tp1": 769.98,
-   "stop": 677.61,
-   "stopBasis": "2xATR",
-   "atr": 21.89,
-   "momentum": 9.77,
-   "rr": 1.11,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.11 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "MCK",
-   "composite": null,
-   "entry": 1075.66,
-   "limit": 1078.89,
-   "tp1": 1121.5,
-   "stop": 1029.66,
-   "stopBasis": "2xATR",
-   "atr": 24.62,
-   "momentum": 9.6,
-   "rr": 0.87,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.87 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AXP",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "GS",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "KKR",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "BX",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "SCHW",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "SPGI",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "GE",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ETN",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "PWR",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "URI",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "HWM",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "TT",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "PH",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "COST",
-   "composite": null,
-   "entry": 1097.81,
-   "limit": 1140.58,
-   "tp1": 1178.33,
-   "stop": 1102.83,
-   "stopBasis": "2xATR",
-   "atr": 18.88,
-   "momentum": 8.84,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "TJX",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "BKNG",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ABNB",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "CMG",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ORLY",
-   "composite": null,
-   "entry": 96.28,
-   "limit": 98.84,
-   "tp1": 102.45,
-   "stop": 94.64,
-   "stopBasis": "2xATR",
-   "atr": 2.1,
-   "momentum": 7.84,
-   "rr": 0.86,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.86 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "RCL",
-   "composite": null,
-   "entry": 315.35,
-   "limit": 316.3,
-   "tp1": 342.32,
-   "stop": 291.31,
-   "stopBasis": "2xATR",
-   "atr": 12.5,
-   "momentum": 7.99,
-   "rr": 1.04,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.04 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "TECH",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "ROIV",
-   "composite": null,
-   "entry": 43.25,
-   "limit": 43.38,
-   "tp1": 46.49,
-   "stop": 40.27,
-   "stopBasis": "2xATR",
-   "atr": 1.56,
-   "momentum": 9.48,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "MSI",
-   "composite": null,
-   "entry": 544.83,
-   "limit": 544.58,
-   "tp1": 548.28,
-   "stop": 521.16,
-   "stopBasis": "2xATR",
-   "atr": 11.71,
-   "momentum": 9.46,
-   "rr": 0.16,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.16 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "LTH",
-   "composite": null,
-   "entry": 48.39,
-   "limit": 49.44,
-   "tp1": 52.68,
-   "stop": 46.2,
-   "stopBasis": "2xATR",
-   "atr": 1.62,
-   "momentum": 9.19,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "SN",
-   "composite": null,
-   "entry": 236.98,
-   "limit": 237.69,
-   "tp1": 256.68,
-   "stop": 218.7,
-   "stopBasis": "2xATR",
-   "atr": 9.5,
-   "momentum": 9.99,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "IBN",
-   "composite": null,
-   "entry": 36.29,
-   "limit": 35.49,
-   "tp1": 36.82,
-   "stop": 33.95,
-   "stopBasis": "2xATR",
-   "atr": 0.77,
-   "momentum": 9.58,
-   "rr": 0.86,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.86 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "SAIL",
-   "composite": null,
-   "entry": 23.52,
-   "limit": 23.59,
-   "tp1": 23.95,
-   "stop": 20.89,
-   "stopBasis": "2xATR",
-   "atr": 1.35,
-   "momentum": 9.74,
-   "rr": 0.13,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.13 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "OMC",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "PTC",
-   "composite": null,
-   "entry": 196.85,
-   "limit": 200.04,
-   "tp1": 202.95,
-   "stop": 197.13,
-   "stopBasis": "2xATR",
-   "atr": 1.45,
-   "momentum": 9.8,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "JAN",
-   "why": "price under SMA200",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "WTRG",
-   "composite": null,
-   "entry": 46.64,
-   "limit": 47.41,
-   "tp1": 49.42,
-   "stop": 45.4,
-   "stopBasis": "2xATR",
-   "atr": 1.01,
-   "momentum": 9.43,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AWK",
-   "composite": null,
-   "entry": 153.76,
-   "limit": 156.38,
-   "tp1": 163.3,
-   "stop": 149.46,
-   "stopBasis": "2xATR",
-   "atr": 3.46,
-   "momentum": 9.08,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "MRSH",
-   "composite": null,
-   "entry": 218.04,
-   "limit": 222.28,
-   "tp1": 231.6,
-   "stop": 212.96,
-   "stopBasis": "2xATR",
-   "atr": 4.66,
-   "momentum": 9.47,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "GKOS",
-   "composite": null,
-   "entry": 264.06,
-   "limit": 264.85,
-   "tp1": 265.18,
-   "stop": 242.01,
-   "stopBasis": "2xATR",
-   "atr": 11.42,
-   "momentum": 9.95,
-   "rr": 0.01,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.01 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "RPRX",
-   "composite": null,
-   "entry": 70.86,
-   "limit": 72.88,
-   "tp1": 75.89,
-   "stop": 69.87,
-   "stopBasis": "2xATR",
-   "atr": 1.5,
-   "momentum": 9.65,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "DIS",
-   "composite": null,
-   "entry": 127.24,
-   "limit": 127.62,
-   "tp1": 133.87,
-   "stop": 121.37,
-   "stopBasis": "2xATR",
-   "atr": 3.12,
-   "momentum": 9.64,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "CDW",
-   "composite": null,
-   "entry": 179.1,
-   "limit": 179.64,
-   "tp1": 180.43,
-   "stop": 163.16,
-   "stopBasis": "2xATR",
-   "atr": 8.24,
-   "momentum": 9.72,
-   "rr": 0.05,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.05 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "BDX",
-   "composite": null,
-   "entry": 219.36,
-   "limit": 220.02,
-   "tp1": 222.78,
-   "stop": 210.8,
-   "stopBasis": "2xATR",
-   "atr": 4.61,
-   "momentum": 9.79,
-   "rr": 0.3,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.3 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "ADP",
-   "composite": null,
-   "entry": 319.43,
-   "limit": 324.74,
-   "tp1": 338.12,
-   "stop": 311.36,
-   "stopBasis": "2xATR",
-   "atr": 6.69,
-   "momentum": 9.37,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "EXR",
-   "composite": null,
-   "entry": 161.78,
-   "limit": 165.64,
-   "tp1": 171.72,
-   "stop": 159.56,
-   "stopBasis": "2xATR",
-   "atr": 3.04,
-   "momentum": 8.5,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "WRB",
-   "composite": null,
-   "entry": 79.31,
-   "limit": 80.98,
-   "tp1": 83.97,
-   "stop": 77.99,
-   "stopBasis": "2xATR",
-   "atr": 1.49,
-   "momentum": 9.29,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "NTSK",
-   "composite": null,
-   "entry": 28.5,
-   "limit": 27.21,
-   "tp1": 28.84,
-   "stop": 23.27,
-   "stopBasis": "2xATR",
-   "atr": 1.97,
-   "momentum": 9.95,
-   "rr": 0.41,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.41 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "PG",
-   "composite": null,
-   "entry": 172.86,
-   "limit": 177.18,
-   "tp1": 183.33,
-   "stop": 171.03,
-   "stopBasis": "2xATR",
-   "atr": 3.08,
-   "momentum": 9.25,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "RSG",
-   "composite": null,
-   "entry": 253.26,
-   "limit": 260.65,
-   "tp1": 270.51,
-   "stop": 250.79,
-   "stopBasis": "2xATR",
-   "atr": 4.93,
-   "momentum": 9.43,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "VLTO",
-   "composite": null,
-   "entry": 120.06,
-   "limit": 122.87,
-   "tp1": 127.75,
-   "stop": 117.99,
-   "stopBasis": "2xATR",
-   "atr": 2.44,
-   "momentum": 9.81,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "GSAT",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "PGR",
-   "composite": null,
-   "entry": 239.14,
-   "limit": 244.65,
-   "tp1": 254.87,
-   "stop": 234.43,
-   "stopBasis": "2xATR",
-   "atr": 5.11,
-   "momentum": 8.83,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "CB",
-   "composite": null,
-   "entry": 381.02,
-   "limit": 390.04,
-   "tp1": 403.04,
-   "stop": 377.04,
-   "stopBasis": "2xATR",
-   "atr": 6.5,
-   "momentum": 8.85,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "CAH",
-   "composite": null,
-   "entry": 282.86,
-   "limit": 283.71,
-   "tp1": 286.29,
-   "stop": 271.34,
-   "stopBasis": "2xATR",
-   "atr": 6.18,
-   "momentum": 9.71,
-   "rr": 0.21,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.21 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "EW",
-   "composite": null,
-   "entry": 106,
-   "limit": 106.32,
-   "tp1": 108,
-   "stop": 100.74,
-   "stopBasis": "2xATR",
-   "atr": 2.79,
-   "momentum": 9.41,
-   "rr": 0.3,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.3 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AHR",
-   "composite": null,
-   "entry": 60.3,
-   "limit": 60.48,
-   "tp1": 60.69,
-   "stop": 57.88,
-   "stopBasis": "2xATR",
-   "atr": 1.3,
-   "momentum": 8.66,
-   "rr": 0.08,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 0.08 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "SPG",
-   "composite": null,
-   "entry": 235.27,
-   "limit": 240.84,
-   "tp1": 249.24,
-   "stop": 232.44,
-   "stopBasis": "2xATR",
-   "atr": 4.2,
-   "momentum": 8.18,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "ICE",
-   "composite": null,
-   "entry": 178.49,
-   "limit": 184.11,
-   "tp1": 191.8,
-   "stop": 176.42,
-   "stopBasis": "2xATR",
-   "atr": 3.84,
-   "momentum": 8.8,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "AJG",
-   "composite": null,
-   "entry": 292.5,
-   "limit": 299.05,
-   "tp1": 314.27,
-   "stop": 283.83,
-   "stopBasis": "2xATR",
-   "atr": 7.61,
-   "momentum": 9.11,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "VRSN",
-   "composite": null,
-   "entry": 320.2,
-   "limit": 329.52,
-   "tp1": 345.91,
-   "stop": 313.13,
-   "stopBasis": "2xATR",
-   "atr": 8.19,
-   "momentum": 8.04,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "BIIB",
-   "composite": null,
-   "entry": 264.2,
-   "limit": 273.95,
-   "tp1": 289.82,
-   "stop": 258.08,
-   "stopBasis": "2xATR",
-   "atr": 7.94,
-   "momentum": 9.74,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
-   "sym": "APD",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "USFD",
-   "why": "3-month RS vs SPY not in top 40%",
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30"
-  },
-  {
-   "sym": "MAS",
-   "composite": null,
-   "entry": 87.23,
-   "limit": 89.18,
-   "tp1": 94.22,
-   "stop": 84.14,
-   "stopBasis": "2xATR",
-   "atr": 2.52,
-   "momentum": 9.48,
-   "rr": 1,
-   "date": "2026-11-30",
-   "source": "Robinhood get_equity_historicals 1y daily, computed 2026-11-30",
-   "why": "R/R at entry 1.0 < 1.5",
-   "note": "fundamentals not pulled — failed R/R floor first"
-  },
-  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
    "sym": "META",
-   "why": "held ≥ $250 in ••3900",
-   "date": "2026-11-30",
-   "source": "get_equity_positions ••3900"
+   "why": "gate: price below SMA200; 3-mo RS +6.9pp not top 40% (cutoff +16.5pp)"
   },
   {
-   "sym": "AAPL",
-   "why": "held ≥ $250 in ••3900 (wide net)",
-   "date": "2026-11-30",
-   "source": "get_equity_positions ••3900"
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "GOOGL",
+   "why": "gate: price below SMA200; 3-mo RS -10.2pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 17.97,
+   "composite": 4.63,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 410.65,
+   "limit": 411.88,
+   "rr": 0.63,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 382.28,
+   "stopBasis": "SMA50",
+   "sym": "TSLA",
+   "tp1": 430.5,
+   "why": "R/R at entry 0.63 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "AVGO",
+   "why": "gate: price below SMA200; 3-mo RS -5.9pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "NFLX",
+   "why": "gate: price below SMA200; 3-mo RS -20.4pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "AMD",
+   "why": "gate: 3-mo RS -0.1pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ADBE",
+   "why": "gate: price below SMA200; 3-mo RS -12.5pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "QCOM",
+   "why": "gate: price below SMA200; 3-mo RS +1.5pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "AMAT",
+   "why": "gate: price below SMA200; 3-mo RS -23.8pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ISRG",
+   "why": "gate: price below SMA200"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "VRTX",
+   "why": "gate: 3-mo RS +5.7pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 28.19,
+   "composite": 6.47,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 1018.84,
+   "limit": 1021.9,
+   "rr": 0.01,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 965.52,
+   "stopBasis": "2xATR",
+   "sym": "REGN",
+   "tp1": 1022.69,
+   "why": "R/R at entry 0.01 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "LRCX",
+   "why": "gate: price below SMA200; 3-mo RS -30.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "MU",
+   "why": "gate: price below SMA200; 3-mo RS -23.0pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "MELI",
+   "why": "gate: price below SMA200; 3-mo RS -19.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "KLAC",
+   "why": "gate: price below SMA200; 3-mo RS -16.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "SNPS",
+   "why": "gate: price below SMA200; 3-mo RS +8.7pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CDNS",
+   "why": "gate: price below SMA200; 3-mo RS +5.4pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 16.3,
+   "composite": 6.5,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 267.31,
+   "limit": 268.11,
+   "rr": 0.8,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 244.42,
+   "stopBasis": "SMA50",
+   "sym": "CRWD",
+   "tp1": 286.99,
+   "why": "R/R at entry 0.80 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ASML",
+   "why": "gate: price below SMA200; 3-mo RS -17.4pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "MRVL",
+   "why": "gate: price below SMA200; 3-mo RS -26.6pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ARM",
+   "why": "gate: price below SMA200; 3-mo RS -30.5pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "PLTR",
+   "why": "gate: 3-mo RS +7.5pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "APP",
+   "why": "gate: price below SMA200; SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "DDOG",
+   "why": "gate: price below SMA200; 3-mo RS -6.9pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 17.4,
+   "composite": 7.3,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 296.94,
+   "limit": 257.79,
+   "rr": 1.49,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 222.99,
+   "stopBasis": "2xATR",
+   "sym": "ZS",
+   "tp1": 309.58,
+   "why": "R/R at entry 1.49 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "TTD",
+   "why": "gate: price below SMA200; 3-mo RS +9.2pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ON",
+   "why": "gate: price below SMA200; 3-mo RS -5.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CEG",
+   "why": "gate: price below SMA200; 3-mo RS -11.6pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "AXON",
+   "why": "gate: price below SMA200; 3-mo RS -23.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "SMCI",
+   "why": "gate: price below SMA200; 3-mo RS -32.6pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "INTC",
+   "why": "gate: price below SMA200; 3-mo RS -33.5pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "RKLB",
+   "why": "gate: price below SMA200; 3-mo RS -7.5pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ASTS",
+   "why": "gate: price below SMA200; 3-mo RS -49.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "LUNR",
+   "why": "gate: price below SMA200; 3-mo RS -23.8pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "VRT",
+   "why": "gate: price below SMA200; 3-mo RS -26.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "VST",
+   "why": "gate: price below SMA200; 3-mo RS -8.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "NRG",
+   "why": "gate: price below SMA200; 3-mo RS -11.0pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "OKLO",
+   "why": "gate: price below SMA200; 3-mo RS -46.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "GEV",
+   "why": "gate: price below SMA200; 3-mo RS -11.2pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CIFR",
+   "why": "gate: price below SMA200; 3-mo RS -55.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "WULF",
+   "why": "gate: price below SMA200; 3-mo RS -27.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CORZ",
+   "why": "gate: price below SMA200; 3-mo RS -29.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "HUT",
+   "why": "gate: price below SMA200; 3-mo RS -31.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 23.72,
+   "composite": 6.9,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 384.01,
+   "limit": 356.24,
+   "rr": 0.82,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 316.39,
+   "stopBasis": "SMA50",
+   "sym": "NET",
+   "tp1": 389,
+   "why": "R/R at entry 0.82 < 1.5 — no new buy"
+  },
+  {
+   "atr": 1.76,
+   "composite": 7.23,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 31.89,
+   "limit": 27.73,
+   "rr": 1.3,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 24.21,
+   "stopBasis": "2xATR",
+   "sym": "S",
+   "tp1": 32.3,
+   "why": "R/R at entry 1.30 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "TSM",
+   "why": "gate: price below SMA200; 3-mo RS -11.0pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ANET",
+   "why": "gate: 3-mo RS +6.6pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "COIN",
+   "why": "gate: price below SMA200; 3-mo RS -45.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "HOOD",
+   "why": "gate: price below SMA200; 3-mo RS -38.0pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "MSTR",
+   "why": "gate: price below SMA200; 3-mo RS -49.4pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "BSX",
+   "why": "gate: price below SMA200; 3-mo RS -0.5pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "SYK",
+   "why": "gate: price below SMA200; 3-mo RS +9.8pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "DXCM",
+   "why": "gate: price below SMA200; 3-mo RS -12.0pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 20.97,
+   "composite": 5.89,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 721.02,
+   "limit": 745.18,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 703.23,
+   "stopBasis": "2xATR",
+   "sym": "IDXX",
+   "tp1": 787.13,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 24.27,
+   "composite": 7.07,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 1073.8,
+   "limit": 1077.02,
+   "rr": 0.92,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 1028.49,
+   "stopBasis": "2xATR",
+   "sym": "MCK",
+   "tp1": 1121.5,
+   "why": "R/R at entry 0.92 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "AXP",
+   "why": "gate: price below SMA200; 3-mo RS +0.2pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "GS",
+   "why": "gate: price below SMA200; 3-mo RS -15.6pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "KKR",
+   "why": "gate: price below SMA200; 3-mo RS -6.6pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "BX",
+   "why": "gate: 3-mo RS -5.0pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "SCHW",
+   "why": "gate: price below SMA200; 3-mo RS -12.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "SPGI",
+   "why": "gate: 3-mo RS +11.3pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "GE",
+   "why": "gate: 3-mo RS +5.4pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ETN",
+   "why": "gate: price below SMA200; 3-mo RS -11.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "PWR",
+   "why": "gate: 3-mo RS +10.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 49.08,
+   "composite": 6.65,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 1137.73,
+   "limit": 1141.14,
+   "rr": 1.07,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 1084.13,
+   "stopBasis": "SMA50",
+   "sym": "URI",
+   "tp1": 1202.12,
+   "why": "R/R at entry 1.07 < 1.5 — no new buy"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "HWM",
+   "why": "gate: price below SMA200; 3-mo RS -6.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "TT",
+   "why": "gate: price below SMA200; 3-mo RS -0.2pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "PH",
+   "why": "gate: 3-mo RS +4.3pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 18.88,
+   "composite": 6.67,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 1105.04,
+   "limit": 1140.58,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 1102.82,
+   "stopBasis": "2xATR",
+   "sym": "COST",
+   "tp1": 1178.34,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "TJX",
+   "why": "gate: price below SMA200; 3-mo RS +10.6pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "BKNG",
+   "why": "gate: price below SMA200; 3-mo RS -16.7pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ABNB",
+   "why": "gate: 3-mo RS +4.7pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CMG",
+   "why": "gate: 3-mo RS +10.0pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "ORLY",
+   "why": "gate: 3-mo RS +9.1pp not top 40% (cutoff +16.5pp); SMA50 below SMA200, no catalyst checked"
+  },
+  {
+   "atr": 11.71,
+   "composite": 6.64,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 329.62,
+   "limit": 330.61,
+   "rr": 0.5,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 307.18,
+   "stopBasis": "2xATR",
+   "sym": "RCL",
+   "tp1": 342.32,
+   "why": "R/R at entry 0.50 < 1.5 — no new buy"
+  },
+  {
+   "atr": 8.68,
+   "composite": 7.56,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 324.61,
+   "limit": 325.58,
+   "rr": 0.3,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 308.22,
+   "stopBasis": "2xATR",
+   "sym": "LNG",
+   "tp1": 330.73,
+   "why": "R/R at entry 0.30 < 1.5 — no new buy"
+  },
+  {
+   "atr": 1.37,
+   "composite": 5.37,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 61.99,
+   "limit": 63.42,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 60.69,
+   "stopBasis": "2xATR",
+   "sym": "AHR",
+   "tp1": 66.15,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.76,
+   "composite": 5.79,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 107.67,
+   "limit": 110.57,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 105.05,
+   "stopBasis": "2xATR",
+   "sym": "EW",
+   "tp1": 116.09,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 12.6,
+   "composite": 7.05,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 485.35,
+   "limit": 495.88,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 470.68,
+   "stopBasis": "2xATR",
+   "sym": "AMGN",
+   "tp1": 521.08,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 0.82,
+   "composite": 5.27,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 45.03,
+   "limit": 46.44,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 44.81,
+   "stopBasis": "2xATR",
+   "sym": "CUBE",
+   "tp1": 48.07,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 0.96,
+   "composite": 5.76,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 47.57,
+   "limit": 48.68,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 46.77,
+   "stopBasis": "2xATR",
+   "sym": "WTRG",
+   "tp1": 50.59,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "WELL",
+   "why": "gate: 3-mo RS +13.1pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "LYV",
+   "why": "gate: 3-mo RS +15.9pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 1.2,
+   "composite": 5.83,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 196.5,
+   "limit": 200.04,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 197.65,
+   "stopBasis": "2xATR",
+   "sym": "PTC",
+   "tp1": 202.43,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 1.71,
+   "composite": 6.17,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 79.28,
+   "limit": 81.17,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 77.74,
+   "stopBasis": "2xATR",
+   "sym": "MO",
+   "tp1": 84.6,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.47,
+   "composite": 5.73,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 121.01,
+   "limit": 124.16,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 119.21,
+   "stopBasis": "2xATR",
+   "sym": "CCEP",
+   "tp1": 129.11,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.24,
+   "composite": 5.82,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 87.93,
+   "limit": 89.84,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 85.35,
+   "stopBasis": "2xATR",
+   "sym": "MAS",
+   "tp1": 94.33,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 9.33,
+   "composite": 5.89,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 262.71,
+   "limit": 250.26,
+   "rr": 0.74,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 231.6,
+   "stopBasis": "2xATR",
+   "sym": "SN",
+   "tp1": 264.04,
+   "why": "R/R at entry 0.74 < 1.5 — no new buy"
+  },
+  {
+   "atr": 2.85,
+   "composite": 6.5,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 175.88,
+   "limit": 180.92,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 175.22,
+   "stopBasis": "2xATR",
+   "sym": "PG",
+   "tp1": 186.62,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 8.04,
+   "composite": 6.84,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 120.1,
+   "limit": 120.46,
+   "rr": 0.14,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 104.38,
+   "stopBasis": "2xATR",
+   "sym": "FROG",
+   "tp1": 122.67,
+   "why": "R/R at entry 0.14 < 1.5 — no new buy"
+  },
+  {
+   "atr": 2.18,
+   "composite": 5.36,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 121.69,
+   "limit": 124.45,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 120.09,
+   "stopBasis": "2xATR",
+   "sym": "ED",
+   "tp1": 128.81,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.14,
+   "composite": 5.81,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 105.04,
+   "limit": 108.34,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 104.05,
+   "stopBasis": "2xATR",
+   "sym": "DEO",
+   "tp1": 112.63,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 1.51,
+   "composite": 5.8,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 47.19,
+   "limit": 44.73,
+   "rr": 0.96,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 41.7,
+   "stopBasis": "2xATR",
+   "sym": "ROIV",
+   "tp1": 47.64,
+   "why": "R/R at entry 0.96 < 1.5 — no new buy"
+  },
+  {
+   "atr": 1.46,
+   "composite": 5.4,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 68.43,
+   "limit": 69.91,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 66.98,
+   "stopBasis": "2xATR",
+   "sym": "FTV",
+   "tp1": 72.84,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 6.63,
+   "composite": 7.12,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 320.06,
+   "limit": 329.34,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 316.09,
+   "stopBasis": "2xATR",
+   "sym": "ADP",
+   "tp1": 342.59,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 6.38,
+   "composite": 5.46,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 313.33,
+   "limit": 321.69,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 308.94,
+   "stopBasis": "2xATR",
+   "sym": "ECL",
+   "tp1": 334.44,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.66,
+   "composite": 5.71,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 110.75,
+   "limit": 113.34,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 108.02,
+   "stopBasis": "2xATR",
+   "sym": "FWONK",
+   "tp1": 118.66,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 7.17,
+   "composite": 5.22,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 231.1,
+   "limit": 231.79,
+   "rr": 0.13,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 217.45,
+   "stopBasis": "2xATR",
+   "sym": "ITT",
+   "tp1": 233.71,
+   "why": "R/R at entry 0.13 < 1.5 — no new buy"
+  },
+  {
+   "atr": 0.8,
+   "composite": 5.64,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 37.42,
+   "limit": 37.09,
+   "rr": 0.29,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 35.49,
+   "stopBasis": "2xATR",
+   "sym": "IBN",
+   "tp1": 37.55,
+   "why": "R/R at entry 0.29 < 1.5 — no new buy"
+  },
+  {
+   "atr": 3.58,
+   "composite": 7.15,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 105.61,
+   "limit": 108.52,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 101.36,
+   "stopBasis": "2xATR",
+   "sym": "BBY",
+   "tp1": 115.68,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CP",
+   "why": "gate: 3-mo RS +10.4pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 2.91,
+   "composite": 5.35,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 161.63,
+   "limit": 165.46,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 159.63,
+   "stopBasis": "2xATR",
+   "sym": "EXR",
+   "tp1": 171.29,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "OGE",
+   "why": "gate: 3-mo RS +16.5pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "TRGP",
+   "why": "gate: 3-mo RS +13.1pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 3.27,
+   "composite": 6.51,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 157.04,
+   "limit": 161.04,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 154.5,
+   "stopBasis": "2xATR",
+   "sym": "AWK",
+   "tp1": 167.58,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.42,
+   "composite": 7.27,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 93.47,
+   "limit": 96.59,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 91.74,
+   "stopBasis": "2xATR",
+   "sym": "OMC",
+   "tp1": 101.44,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.4,
+   "composite": 5.89,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 120.33,
+   "limit": 123.84,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 119.04,
+   "stopBasis": "2xATR",
+   "sym": "VLTO",
+   "tp1": 128.64,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.88,
+   "composite": 5.86,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 131.32,
+   "limit": 136.61,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 130.85,
+   "stopBasis": "2xATR",
+   "sym": "TW",
+   "tp1": 142.37,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "CB",
+   "why": "gate: 3-mo RS +15.9pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "date": "2026-12-07",
+   "source": "Robinhood get_equity_historicals daily bars to 2026-12-04",
+   "sym": "EXPD",
+   "why": "gate: 3-mo RS +15.1pp not top 40% (cutoff +16.5pp)"
+  },
+  {
+   "atr": 4.48,
+   "composite": 6.47,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 244.42,
+   "limit": 253.68,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 244.72,
+   "stopBasis": "2xATR",
+   "sym": "WM",
+   "tp1": 262.64,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.89,
+   "composite": 6.95,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 130.03,
+   "limit": 130.42,
+   "rr": 0.21,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 124.64,
+   "stopBasis": "2xATR",
+   "sym": "DIS",
+   "tp1": 131.64,
+   "why": "R/R at entry 0.21 < 1.5 — no new buy"
+  },
+  {
+   "atr": 4.28,
+   "composite": 5.49,
+   "dataGap": "growth missing, fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 160.72,
+   "limit": 165.04,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 156.48,
+   "stopBasis": "2xATR",
+   "sym": "DD",
+   "tp1": 173.6,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 13.78,
+   "composite": 7.43,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 668.06,
+   "limit": 686.72,
+   "rr": 1,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 659.15,
+   "stopBasis": "2xATR",
+   "sym": "MA",
+   "tp1": 714.29,
+   "why": "R/R at entry 1.00 < 1.5 — no new buy (TP1 = entry + 2xATR, no resistance above)"
+  },
+  {
+   "atr": 2.43,
+   "composite": 7.34,
+   "dataGap": "fwd P/E unavailable",
+   "date": "2026-12-07",
+   "entry": 36.91,
+   "limit": 30.43,
+   "rr": 1.499,
+   "source": "Robinhood historicals + get_equity_fundamentals",
+   "stop": 25.58,
+   "stopBasis": "2xATR",
+   "sym": "NTSK",
+   "tp1": 37.7,
+   "why": "R/R at entry 1.499 < 1.5 — no new buy (overextended resting limit $30.43)"
   }
  ],
- "gatedCount": 44,
- "universeCount": 118,
+ "gatedCount": 46,
+ "universeCount": 120,
  "record": {
-  "rulesVersion": "v2.8.1",
+  "rulesVersion": "v2.8.2",
   "n5": 1,
-  "hit5": 1,
-  "avgAlpha5": 4.93,
+  "hit5": 0,
+  "avgAlpha5": -1.97,
   "n30": 0,
-  "hit30": null,
-  "avgAlpha30": null,
   "n90": 0,
-  "hit90": null,
-  "avgAlpha90": null,
   "control": {
-   "n5": 2,
-   "hit5": 0.5,
-   "avgAlpha5": 2.15,
+   "n5": 1,
+   "hit5": 0,
+   "avgAlpha5": -1.97,
    "n30": 0,
    "n90": 0
   },
   "controlV1": {
-   "n5": 4,
-   "hit5": 0.5,
-   "avgAlpha5": 3.2,
+   "n5": 3,
+   "hit5": 0.67,
+   "avgAlpha5": 19.27,
    "n30": 0,
    "n90": 0
   },
-  "note": "live v2.8.1 cohort at 5 days vs SPY: 1 pick graded, +4.93pp (v2.7 paper control +2.15pp n=2; v1 control +3.20pp n=4). Per-pick fixed-horizon alpha, descriptive only; earlier rule versions are in byVersion",
   "byVersion": {
    "v2.1": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0.25,
       "avgAlpha": -3.52,
       "avgAlphaQQQ": -5.69,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.25,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 4,
-      "hit": 0.25,
       "avgAlpha": -2.86,
       "avgAlphaQQQ": -5.02,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.25,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.2": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0.25,
       "avgAlpha": -1.93,
       "avgAlphaQQQ": -2.15,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.25,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 4,
-      "hit": 0,
       "avgAlpha": -2.72,
       "avgAlphaQQQ": -2.95,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.4": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0,
       "avgAlpha": -3.36,
       "avgAlphaQQQ": -2.75,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 3,
-      "hit": 0,
       "avgAlpha": -2.65,
       "avgAlphaQQQ": -2.05,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 3,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.5": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0.5,
       "avgAlpha": 0.53,
       "avgAlphaQQQ": 0.81,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.5,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 4,
-      "hit": 0.5,
       "avgAlpha": 2.53,
       "avgAlphaQQQ": 2.81,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.5,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.7": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0.5,
       "avgAlpha": 2.59,
       "avgAlphaQQQ": 3.07,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.5,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 4,
-      "hit": 0.5,
       "avgAlpha": 2.98,
       "avgAlphaQQQ": 3.45,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.5,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.8": {
     "v1": {
      "5": {
-      "n": 8,
-      "hit": 0.5,
       "avgAlpha": 4.96,
       "avgAlphaQQQ": 6.12,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.5,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 8,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     },
     "v2": {
      "5": {
-      "n": 2,
-      "hit": 1,
       "avgAlpha": 3.19,
       "avgAlphaQQQ": 4.34,
-      "techShare": 0
+      "avgLeverage": null,
+      "hit": 1,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 2,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 0,
+      "turnoverPct": null
      }
     },
     "v27": {
      "5": {
-      "n": 8,
-      "hit": 0.62,
       "avgAlpha": 6.68,
       "avgAlphaQQQ": 7.84,
-      "techShare": 100
+      "avgLeverage": null,
+      "hit": 0.62,
+      "marginCostPp": null,
+      "maxDrawdown": null,
+      "n": 8,
+      "note": "per-pick fixed-horizon alpha; book-level drawdown/leverage/turnover/margin cost not computed (no daily paper-book series yet)",
+      "techShare": 100,
+      "turnoverPct": null
      }
     }
    },
    "v2.8.1": {
     "v1": {
      "5": {
-      "n": 4,
-      "hit": 0.5,
-      "avgAlpha": 3.2,
-      "avgAlphaQQQ": 5.92
+      "avgAlpha": 1.39,
+      "avgAlphaQQQ": 1.27,
+      "hit": 0.38,
+      "n": 8,
+      "note": "per-pick fixed-horizon alpha; descriptive only (v2.8.1 cohorts Nov 18 + Nov 23 cohorts)"
      }
     },
     "v2": {
      "5": {
-      "n": 1,
-      "hit": 1,
-      "avgAlpha": 4.93,
-      "avgAlphaQQQ": 7.66
+      "avgAlpha": 0.93,
+      "avgAlphaQQQ": -0.62,
+      "hit": 0.5,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; descriptive only (v2.8.1 cohorts Nov 18 + Nov 23 cohorts)"
      }
     },
     "v27": {
      "5": {
-      "n": 2,
-      "hit": 0.5,
-      "avgAlpha": 2.15,
-      "avgAlphaQQQ": 4.88
+      "avgAlpha": 4.91,
+      "avgAlphaQQQ": 4.78,
+      "hit": 0.75,
+      "n": 4,
+      "note": "per-pick fixed-horizon alpha; descriptive only (v2.8.1 cohorts Nov 18 + Nov 23 cohorts)"
+     }
+    }
+   },
+   "v2.8.2": {
+    "v1": {
+     "5": {
+      "avgAlpha": 19.27,
+      "avgAlphaQQQ": 18.19,
+      "hit": 0.67,
+      "n": 3
+     }
+    },
+    "v2": {
+     "5": {
+      "avgAlpha": -1.97,
+      "avgAlphaQQQ": -3.05,
+      "hit": 0,
+      "n": 1
+     }
+    },
+    "v27": {
+     "5": {
+      "avgAlpha": -1.97,
+      "avgAlphaQQQ": -3.05,
+      "hit": 0,
+      "n": 1
      }
     }
    }
-  }
+  },
+  "note": "Latest graded: Nov 27 2026 cohorts, 5-day marks Dec 4; descriptive only, review after 12 Monday cohorts"
  },
  "notes": [
-  "Copied 2026-11-30 ~9:00 AM ET by hand from Task storage os/apex-targets (v11, Mon Nov 30 07:13 ET v2.8.2 research run). The scheduled 8:30 AM copy did not land in the repo.",
-  "2026-11-30: ISRG the only name passing every gate with R/R ≥ 1.5; 3 slots stay in cash. DXCM, URI, ABNB off the buy list (3-mo RS not top 40%) — hold, no add.",
-  "Held levels carried forward; Monday check: no raise.",
-  "Wide net (saved Robinhood scan 9eb61c9a): 204 matches, 40 closest to 52-week high checked, none picked."
+  "2026-12-07: only FTNT and PANW clear R/R ≥ 1.5 at entry; both overextended → half size, resting limits at SMA20+2xATR; tech cap scales each to 7.97%; 2 slots cash",
+  "2026-12-07: NTSK R/R 1.499 (just under 1.5) — no buy; most near-high names are breakouts with no resistance above → R/R 1.0",
+  "thresholds are starting points pending the paper test"
  ]
 }
