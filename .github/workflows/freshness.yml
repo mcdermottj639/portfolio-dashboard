@@ -113,55 +113,12 @@ jobs:
           COMMIT_AGE: ${{ steps.live.outputs.commit_age }}
         with:
           script: |
-            const { owner, repo } = context.repo;
-            const GRACE = 15; // min — lets a normal deploy finish before the mismatch counts
-            const commitAge = parseInt(process.env.COMMIT_AGE, 10);
-            const mismatch = process.env.LIVE !== process.env.COMMITTED;
-
-            // 1. Authoritative signal: the latest branch Pages build status.
-            let build = null;
-            try { build = (await github.rest.repos.getLatestPagesBuild({ owner, repo })).data; } catch (e) {}
-            const staleBuilding = build && build.status === 'building'
-              && (Date.now() - Date.parse(build.updated_at)) > GRACE * 60000;
-            const errored = build && (build.status === 'errored' || staleBuilding);
-
-            // 2. Catch-all: deployed bytes still behind HEAD after the grace window. (A
-            //    fetch-failed live read only alarms via signal 1 — Pages being unreachable from
-            //    a runner is usually transient and shouldn't page on its own.)
-            const deployLag = mismatch && process.env.LIVE !== 'fetch-failed' && commitAge > GRACE;
-
-            const unhealthy = errored || deployLag;
-            const TITLE = '⚠️ Dashboard deploy is stale — Pages is serving an old data.json';
-            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: 'pages-watchdog', per_page: 50 });
-            const existing = open.data.find(i => i.title === TITLE);
-
-            if (!unhealthy) {
-              if (existing) {
-                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Recovered ✅ — live data.json matches HEAD (Pages build status \`${build?.status || 'unknown'}\`). Closing.` });
-                await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
-              }
-              core.info(`Deploy healthy (status=${build?.status || 'unknown'}, mismatch=${mismatch}, commit age ${commitAge}m).`);
-              return;
-            }
-
-            // Self-heal: request a fresh branch Pages build (the same thing a new push triggers).
-            let retried = 'skipped';
-            try { await github.rest.repos.requestPagesBuild({ owner, repo }); retried = 'requested ✅'; }
-            catch (e) { retried = 'FAILED: ' + e.message; }
-
-            const body = `Live \`data.json\` on GitHub Pages is behind \`main\`.\n\n` +
-              `- latest Pages build status: **${build?.status || 'unknown'}**${build?.error?.message ? ` (${build.error.message})` : ''}\n` +
-              `- committed blob: \`${process.env.COMMITTED}\` · live blob: \`${process.env.LIVE}\`\n` +
-              `- newest data.json commit age: **${commitAge}m** (grace ${GRACE}m)\n\n` +
-              `Auto-retrigger of \`POST /pages/builds\`: **${retried}**.\n\n` +
-              `If this keeps recurring, check the repo's "pages build and deployment" runs — the failure mode this catches is the deploy sitting in \`deployment_queued\` until timeout while the producer keeps committing fine.\n\n_This issue auto-closes when the live file matches \`main\` again._`;
-            if (existing) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
-              core.warning(`Deploy still unhealthy — commented on #${existing.number}; rebuild ${retried}.`);
-            } else {
-              const created = await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: ['pages-watchdog'] });
-              core.warning(`Deploy unhealthy — opened #${created.data.number}; rebuild ${retried}.`);
-            }
+            const monitor = require(process.cwd() + '/producer/deploy-health.cjs');
+            await monitor.run({github, context, core}, {
+              committed: process.env.COMMITTED,
+              live: process.env.LIVE,
+              commitAge: process.env.COMMIT_AGE
+            });
 
   apex-publication:
     if: github.ref == 'refs/heads/main'

@@ -9,6 +9,12 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## Deployment monitoring — Dec 7, 2026
+- Treat unavailable verification and deployments still within grace as unknown; keep existing alerts open.
+- Recovery requires valid matching blob IDs and a completed Pages build. Existing cadence, alert identity and rebuild behavior are preserved.
+- Add synthetic state/reconciliation regressions. No shell, account records, research rules or scheduler changes.
+- Live scheduled recovery remains unverified until the workflow consumes this release.
+
 ## Producer — Dec 7, 2026 · Weekly intake compatibility
 - Recognize an explicit fixed pullback limit on documented half-size overextended entries. Keep the original limit and validate risk there. Missing ceilings on ordinary orders still fail.
 - Check the separate whole-account projection and historical aggregate fields. No change to live prices, risk rules or order authority.
