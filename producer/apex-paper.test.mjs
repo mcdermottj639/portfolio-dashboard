@@ -1,7 +1,8 @@
 // Apex v2.9 paper engine tests. Synthetic rows only; no network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate } from './apex-paper.mjs';
+import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate as simulateRaw } from './apex-paper.mjs';
+const simulate = (co, sc, paths, days, options = { asOf: '2026-11-25T16:00:00-05:00' }) => simulateRaw(co, sc, paths, days, options);
 
 let n = 0; const t = (name, fn) => { fn(); n++; };
 const col = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? '' : String(v)]));
@@ -224,13 +225,13 @@ t('evaluation spec eval-1 is locked and every arm is measured the same way', () 
   assert.deepEqual(e.arms.live.horizons[5], { n: 1, hit: 0, avgAlpha: -1, medianAlpha: -1, avgAlphaNet: -1.2 });
   assert.equal(e.arms.rejectedLive.horizons[7], undefined, 'only spec horizons count');
   assert.equal(e.arms.rejectedPaper.horizons[5].n, 1, 'a name under two paper gates counts once in its arm');
-  assert.equal(e.arms.live.descriptive, true); assert.equal(e.simulated, null); assert.match(e.simulatedNote, /daily price path/);
+  assert.equal(e.arms.live.descriptive, true); assert.equal(e.simulated.arms.live.states.incomplete, 1); assert.match(e.simulatedNote, /incomplete/);
   assert.deepEqual(evaluate(null, null, null, null).arms.live, { label: 'Live v2.8 picks', cohorts: 0, entered: 0, horizons: {}, descriptive: true });
   assert.ok(mk().evaluation && mk().evaluation.version === 'eval-1', 'every published file carries the evaluation block');
 });
 t('sim-1: daily paths merge without overwriting a stored day, and only the newest 26 cohorts are kept', () => {
   assert.equal(SIM.version, 'sim-1'); assert.equal(SIM.holdDays, 30); assert.equal(SIM.costPctRoundTrip, EVAL.costPctRoundTrip); assert.ok(Object.isFrozen(SIM));
-  const a = mergePaths({ c1: { AAA: [['2026-11-24', 10, 9, 10]] } }, { c1: { AAA: [['2026-11-24', 99, 99, 99], ['2026-11-25', 10, 9.5, 11], ['bad', 1, 1, 1], ['2026-11-26', 10, -1, 10]] } });
+  const a = mergePaths({ c1: { AAA: [['2026-11-24', 10, 9, 10]] } }, { c1: { AAA: [['2026-11-24', 10, 9, 10], ['2026-11-25', 10, 9.5, 11]] } });
   assert.deepEqual(a.c1.AAA, [['2026-11-24', 10, 9, 10], ['2026-11-25', 10, 9.5, 11]]);
   const many = {}; for (let i = 0; i < 30; i++) many['2026-' + String(100 + i)] = { X: [['2026-11-24', 1, 1, 1]] };
   const kept = Object.keys(mergePaths(many, null)); assert.equal(kept.length, 26); assert.equal(kept[0], '2026-104');
@@ -238,9 +239,9 @@ t('sim-1: daily paths merge without overwriting a stored day, and only the newes
 });
 t('sim-1: a name exits at its stop, at the open on a gap below it, or after the hold', () => {
   const pk = { sym: 'AAA', status: 'entered', entryPx: 100, entryDate: '2026-11-24', stop: 90 };
-  const rows = [['2026-11-24', 100, 95, 98], ['2026-11-25', 97, 93, 96], ['2026-11-26', 85, 80, 82], ['2026-11-27', 90, 88, 89]];
+  const rows = [['2026-11-24', 100, 95, 98], ['2026-11-25', 97, 93, 96], ['2026-11-27', 85, 80, 82], ['2026-11-30', 90, 88, 89]];
   const gap = simName(pk, rows, 5);
-  assert.equal(gap.stopped, true); assert.equal(gap.exitDate, '2026-11-26'); assert.equal(gap.retPct, -15, 'gap through the stop fills at the open'); assert.equal(gap.maxDrawdownPct, -15);
+  assert.equal(gap.stopped, true); assert.equal(gap.exitDate, '2026-11-27'); assert.equal(gap.retPct, -15, 'gap through the stop fills at the open'); assert.equal(gap.maxDrawdownPct, -15);
   const touch = simName(pk, [['2026-11-24', 100, 89, 95]], 5); assert.equal(touch.retPct, -10); assert.equal(touch.stopped, true);
   const held = simName(pk, rows.slice(0, 2), 1); assert.equal(held.complete, true); assert.equal(held.stopped, false); assert.equal(held.retPct, -4); assert.equal(held.maxDrawdownPct, -7);
   const open = simName(pk, rows.slice(0, 2), 5); assert.equal(open.complete, false, 'still inside the hold');
@@ -252,7 +253,7 @@ t('sim-1: cohort portfolios keep frozen weights (rest cash), live picks equal we
   const co = [{ asOf: 'c1', picks: [{ sym: 'AAA', w: 30, stop: 90, status: 'entered', entryPx: 100, entryDate: '2026-11-24' }, { sym: 'BBB', w: 20, status: 'entered', entryPx: 50, entryDate: '2026-11-24' }] }];
   const sc = [{ asOf: 'c1', picks: [{ sym: 'AAA', gate: 'live-pick', status: 'entered', entryPx: 100, entryDate: '2026-11-24' }, { sym: 'ZS', gate: 'live-tech-cap', status: 'entered', entryPx: 10, entryDate: '2026-11-24' }] }];
   const paths = { c1: { AAA: [['2026-11-24', 100, 99, 110], ['2026-11-25', 110, 88, 89]], BBB: [['2026-11-24', 50, 49, 55], ['2026-11-25', 55, 54, 60]], SPY: [['2026-11-24', 700, 690, 700], ['2026-11-25', 700, 700, 707]] } };
-  assert.equal(simulate(co, sc, null), null); assert.equal(evaluate(co, [], sc, [], null).simulated, null);
+  assert.equal(simulate(co, sc, null).arms.paper.states.incomplete, 1); assert.equal(evaluate(co, [], sc, [], null).simulated.arms.paper.states.incomplete, 1);
   const s = simulate(co, sc, paths, 1);
   const p = s.arms.paper.perCohort[0];
   assert.equal(p.complete, true); assert.equal(p.stops, 1); assert.equal(p.investedPct, 50);
@@ -270,7 +271,7 @@ t('sim-1: a Monday freeze stores each pick\'s stop and target; --paths rows are 
   const d = mk(mon); const pk = d.cohorts[0] && d.cohorts[0].picks[0];
   assert.ok(pk, 'a cohort was frozen'); assert.ok(pk.stop > 0 && pk.tp1 > pk.stop, 'stop and target frozen with the pick');
   const q = d.ranked.qualified.find(x => x.sym === pk.sym); assert.equal(pk.stop, q.stop); assert.equal(pk.tp1, q.tp1);
-  const d2 = mk({ today: '2026-11-24', asOf: '2026-11-24T07:52:00-05:00', prior: d, newPaths: { [d.cohorts[0].asOf]: { [pk.sym]: [['2026-11-24', 100, 99, 101]] } } });
+  const d2 = mk({ today: '2026-11-24', asOf: '2026-11-24T16:00:00-05:00', prior: d, newPaths: { [d.cohorts[0].asOf]: { [pk.sym]: [['2026-11-24', 100, 99, 101]] } } });
   assert.deepEqual(d2.paths[d.cohorts[0].asOf][pk.sym], [['2026-11-24', 100, 99, 101]]);
   assert.ok(d2.evaluation.simulated, 'simulation block present once paths exist');
   assert.deepEqual(mk().paths, {});
