@@ -4,6 +4,11 @@
 
 > HISTORICAL record of every release, newest first, exactly as it stood in `CLAUDE.md`. Use it for "why is it like this?" questions: `grep -n "^## v2[45]" docs/claude/release-log.md`, or grep a ticker / file / function name. New releases add a SHORT entry at the top (see root `CLAUDE.md` § Writing to these docs).
 
+## v288 — Compare recorded Apex stock purchases with SPY
+- Match each purchase in SPY at the close on its recorded date. Sell the same fraction on each recorded sale date and value open shares at a common close.
+- Show gross dollar estimates. Exclude distributions, fees and financing. Preserve partial coverage and leave the comparison unavailable when an exact close is missing.
+- The full history plan can request one additional SPY window for older gaps. No changes to trading authority, signals or orders.
+
 ## Producer — Dec 7, 2026 · Weekly research delivery
 - Add private intake and staging checks and an optional stale-research recovery step after the normal refresh.
 - See producer/APEX-DELIVERY.md. No changes to orders, signals, grades or dashboard assets.

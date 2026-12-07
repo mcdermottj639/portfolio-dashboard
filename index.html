@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=287"></script>
-<script src="ui/experience-model.js?v=287"></script>
+<script src="ui/theme.js?v=288"></script>
+<script src="ui/experience-model.js?v=288"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -252,6 +252,11 @@ html { overflow-x: clip; }
 .apex-result table { width:100%; white-space:normal; font-size:inherit; border-collapse:collapse }
 .apex-result :is(th,td) { padding:7px 3px; text-align:right; white-space:normal; border-bottom:1px solid var(--surface-2) }
 .apex-result :is(th,td):first-child { text-align:left }
+.apex-net { margin-top:5px; font-size:13px }
+.apex-benchmark { border-top:1px solid var(--surface-2); margin-top:8px }
+.apex-benchmark summary span { font-size:13px; font-weight:400 }
+.apex-benchmark .apex-split { margin:4px 0 8px; gap:6px 24px }
+.apex-benchmark p { font-size:13px; margin:6px 0 }
 .apex-split { display:flex; flex-wrap:wrap; align-items:center; gap:5px 18px; margin-top:7px }
 .apex-hidden-label,.pf-private .apex-figures { display:none!important }
 .pf-private .apex-hidden-label { display:block!important }
@@ -785,14 +790,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=287">
-<link rel="stylesheet" href="ui/journey.css?v=287">
-<link rel="stylesheet" href="ui/apex-paper.css?v=287">
-<link rel="stylesheet" href="ui/ticker.css?v=287">
-<link rel="stylesheet" href="ui/today.css?v=287">
-<link rel="stylesheet" href="ui/book.css?v=287">
-<link rel="stylesheet" href="ui/duo.css?v=287">
-<link rel="stylesheet" href="ui/living.css?v=287">
+<link rel="stylesheet" href="ui/experience.css?v=288">
+<link rel="stylesheet" href="ui/journey.css?v=288">
+<link rel="stylesheet" href="ui/apex-paper.css?v=288">
+<link rel="stylesheet" href="ui/ticker.css?v=288">
+<link rel="stylesheet" href="ui/today.css?v=288">
+<link rel="stylesheet" href="ui/book.css?v=288">
+<link rel="stylesheet" href="ui/duo.css?v=288">
+<link rel="stylesheet" href="ui/living.css?v=288">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -860,17 +865,18 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=287"></script>
-<script src="ui/apex.js?v=287"></script>
-<script src="ui/apex-entry.js?v=287"></script>
-<script src="ui/apex-alternatives.js?v=287"></script>
-<script src="ui/apex-review.js?v=287"></script>
-<script src="ui/apex-reference.js?v=287"></script>
-<script src="ui/apex-reference-view.js?v=287"></script>
-<script src="ui/apex-stock-results.js?v=287"></script>
-<script src="ui/apex-performance.js?v=287"></script>
-<script src="ui/business.js?v=287"></script>
-<script src="ui/apex-paper.js?v=287"></script>
+<script src="ui/sd-rules.js?v=288"></script>
+<script src="ui/apex.js?v=288"></script>
+<script src="ui/apex-entry.js?v=288"></script>
+<script src="ui/apex-alternatives.js?v=288"></script>
+<script src="ui/apex-review.js?v=288"></script>
+<script src="ui/apex-reference.js?v=288"></script>
+<script src="ui/apex-reference-view.js?v=288"></script>
+<script src="ui/apex-stock-results.js?v=288"></script>
+<script src="ui/apex-performance.js?v=288"></script>
+<script src="ui/apex-benchmark.js?v=288"></script>
+<script src="ui/business.js?v=288"></script>
+<script src="ui/apex-paper.js?v=288"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -991,7 +997,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v287'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v288'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
     // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
     // while offline and reload into a blank page.
@@ -1903,6 +1909,27 @@ function apexHeadline(result=apexStockResult()){
     caption:ok?'Nov 6, 2026 – '+apexStockDate()+' · Excludes IREN · '+(result.status==='partial'?'Partial estimate':'Estimate'):'See Performance for coverage'};
 }
 window.apexHeadline=apexHeadline;
+// Compare both legs at the same close. Never subtract a closing SPY
+// result from the newer account snapshot at the top of the card.
+function apexBenchmarkCard(r){
+  let b;
+  try { b=window.ApexBenchmark?.calculate(window.__DATA,r); }
+  catch (_) { /* A missing comparison must leave the stock result intact. */ }
+  const ok=['matched','partial'].includes(b?.status) && window.ApexPerformance?.day(b.asOf) &&
+    [b.stock,b.spy,b.difference,b.cost].every(Number.isFinite) && b.cost>0;
+  const reason=apexText(b?.reason);
+  if(!ok)return `<details class="apex-benchmark" data-apex-benchmark="unavailable">
+    <summary>SPY comparison unavailable</summary><p>${reason||'Both sides need matching prices and dates.'}</p></details>`;
+  const partial=b.status==='partial'?'Partial · ':'';
+  const comparison=b.difference===0?'Even with SPY':(b.difference>0?'Ahead of SPY by ':'Behind SPY by ')+fmtD(Math.abs(b.difference));
+  const date=(b.fallback?'Prior session · ':'')+apexDay(b.asOf)+' close';
+  return `<details class="apex-benchmark" data-apex-benchmark="${b.status}">
+    <summary>${partial}${comparison} · Est.<br><span>${date}</span></summary>
+    <div class="apex-split"><span>Stocks <b>${apexDollars(b.stock)}</b></span><span>SPY <b>${apexDollars(b.spy)}</b></span></div>
+    ${b.fallback?'<p>The latest close was incomplete, so both sides use the preceding session.</p>':''}
+    <p>The comparison puts the same ${fmtD(b.cost)} into SPY and sells the same fraction on each recorded trade date. It uses closing prices for SPY trades and both portfolios’ open shares.</p>
+    <p>Excludes IREN, distributions, fees and financing. Net P&amp;L needs complete cost records.</p></details>`;
+}
 function apexStockCard(){
   const r=apexStockResult(),label=apexHeadline(r);
   const ok=r.status!=='unavailable'&&Number.isFinite(r.total);
@@ -1911,14 +1938,16 @@ function apexStockCard(){
     <div class="apex-hidden-label">Stock P&amp;L hidden</div>
     <div class="apex-figures">
     <div class="pm-v ${ok?sc(r.total):''}">${apexText(label.headline)}</div>
+    <div class="apex-net" data-apex-net>${ok?'Gross at last update · Net unavailable':'Gross and net unavailable'}</div>
     ${ok?`<div>${label.caption}</div>
     <div class="apex-split"><span>Realized <b>${apexDollars(r.closed)}</b></span><span>Open <b>${r.omittedOpen&&!rows.some(x=>x.qty>0)?'—':apexDollars(r.open)}</b></span></div>
     <details><summary>${rows.length} stock${rows.length===1?'':'s'} · View breakdown</summary>
     <p>Recorded purchases during this period include manual trades when present. Both totals cover only the stocks listed here. Missing fills can change the result.</p>
     <table><thead><tr><th>Stock</th><th>Realized</th><th>Open</th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row">${apexText(x.sym)}</th><td>${apexDollars(x.closed)}</td><td>${x.qty>0?apexDollars(x.open):'—'}</td></tr>`).join('')}</tbody></table>
     ${r.cost>0?`<p>${fmtP(100*r.total/r.cost)} on ${fmtD(r.cost)} of purchases. Each reinvestment counts again.</p>`:''}
-    <p>Uses average purchase cost. Excludes IREN, earlier lots, options, dividends, fees and financing. Individual trades cannot be reliably linked to a specific scan.</p></details>`:''}
-    ${r.reason?`<div>${apexText(r.reason)}</div>`:''}</div></section>`;
+    <p>Uses average purchase cost. Excludes IREN, earlier lots, options, dividends, fees and financing. Net P&amp;L needs complete cost records. Individual trades cannot be reliably linked to a specific scan.</p></details>`:''}
+    ${r.reason?`<div>${apexText(r.reason)}</div>`:''}
+    ${apexBenchmarkCard(r)}</div></section>`;
 }
 function apexAccountLine(p){
   const values=p.points.map(x=>x.growth);
@@ -9454,15 +9483,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=287"></script>
-<script src="ui/today.js?v=287"></script>
-<script src="ui/experience.js?v=287"></script>
-<script src="ui/ticker.js?v=287"></script>
-<script src="ui/duo.js?v=287"></script>
-<script src="ui/compact.js?v=287"></script>
-<script src="ui/journey.js?v=287"></script>
-<script src="ui/book.js?v=287"></script>
-<script src="ui/living.js?v=287"></script>
+<script src="ui/today-model.js?v=288"></script>
+<script src="ui/today.js?v=288"></script>
+<script src="ui/experience.js?v=288"></script>
+<script src="ui/ticker.js?v=288"></script>
+<script src="ui/duo.js?v=288"></script>
+<script src="ui/compact.js?v=288"></script>
+<script src="ui/journey.js?v=288"></script>
+<script src="ui/book.js?v=288"></script>
+<script src="ui/living.js?v=288"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9808,7 +9837,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=287">
-<script src="ui/cleanup.js?v=287"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=288">
+<script src="ui/cleanup.js?v=288"></script>
 </body>
 </html>

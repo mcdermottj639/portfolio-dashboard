@@ -23,6 +23,11 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
       trades:[{sym:'TEST',side,shares:2,dollars:2*priceAt,priceAt}]});
     data.main.decisions={decisions:[fill('2026-11-06','BUY',100),fill('2026-11-09','SELL',187.5)]};
     data.main.positions=[];
+    // A $200 stock purchase matched in SPY gains $20. Same investment and sale dates.
+    data.hist.day.SPY=[
+      {begins_at:'2026-11-06T00:00:00Z',close_price:'100.00'},
+      {begins_at:'2026-11-09T00:00:00Z',close_price:'110.00'}
+    ];
     data.main.orderHistoryRefresh={status:'fetched',historicalCoverage:'fetched',coveredFrom:'2026-11-06',attemptedAt:data.generatedAt};
     data.agentic.equityHistory=[{t:'2026-03-02',equity:1000,cumFlow:0},{t:'2026-03-03',equity:900,cumFlow:0}];
     await p.addInitScript(stub);
@@ -67,6 +72,7 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     }),[true,true]);
     assert.doesNotMatch(await line.innerText(),/12\.50?%/);
     assert.equal(await nav.count(),1);
+    assert.equal(await nav.locator('[data-apex-benchmark]').count(),0);
     assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await p.evaluate(()=>setPrivacy(true));
     assert.doesNotMatch(await nav.innerHTML(),/\$\d|0741|3900|1625/);
@@ -77,6 +83,59 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     assert.doesNotMatch(await recorded.innerText(),/\$\d/);
     await p.evaluate(()=>setPrivacy(false));
     assert.match(await recorded.innerText(),headline);
+    assert.match(await recorded.locator('[data-apex-net]').innerText(),/Gross at last update.*Net unavailable/);
+    const matched=recorded.locator('[data-apex-benchmark]');
+    assert.equal(await matched.getAttribute('data-apex-benchmark'),'matched');
+    assert.equal(await matched.evaluate(el=>el.open),false);
+    assert.match(await matched.innerText(),/Ahead of SPY by \$155\.00.*Dec 4, 2026 close/s);
+    await matched.locator('summary').click();
+    assert.match(await matched.innerText(),/Stocks\s+\+\$175\.00.*SPY\s+\+\$20\.00/s);
+    assert.match(await matched.innerText(),/\$200\.00.*fraction.*closing prices/s);
+    assert.match(await matched.innerText(),/Net P&L needs complete cost records/);
+    for(const width of [320,390]){
+      await p.setViewportSize({width,height:844});
+      assert.ok(await matched.evaluate(el=>[el,el.closest('[data-apex-recorded-return]')].every(e=>e.scrollWidth<=e.clientWidth+1)),'comparison fits '+width);
+    }
+    const cases=await p.evaluate(()=>{
+      const bars=__DATA.hist.day.SPY, refresh=__DATA.main.orderHistoryRefresh;
+      function render(){
+        const host=document.createElement('div');
+        host.innerHTML=apexStockCard();
+        return [host.querySelector('[data-apex-benchmark]').dataset.apexBenchmark,host.textContent];
+      }
+      try {
+        __DATA.main.orderHistoryRefresh={...refresh,status:'missing'};
+        const partial=render();
+        __DATA.main.orderHistoryRefresh=refresh;
+        __DATA.hist.day.SPY=bars.slice(0,1);
+        return [partial,render()];
+      } finally {__DATA.main.orderHistoryRefresh=refresh;__DATA.hist.day.SPY=bars;}
+    });
+    assert.equal(cases[0][0],'partial');
+    assert.match(cases[0][1],/Partial · Ahead of SPY by/);
+    assert.equal(cases[1][0],'unavailable');
+    assert.match(cases[1][1],headline,'a missing comparison leaves stock P&L intact');
+    assert.match(cases[1][1],/SPY comparison unavailable/);
+    assert.doesNotMatch(cases[1][1],/Ahead of SPY by/);
+    // Monday's intraday gain is $60. Friday's matched gain is $40, compared
+    // with $10 for SPY. If Friday is missing, use Thursday for both sides.
+    const [friday,thursday]=await p.evaluate(()=>{
+      const d=window.__DATA, at=d.generatedAt;
+      const spy=[...d.hist.day.SPY,{t:'2026-12-03',c:101},{t:'2026-12-04',c:105}];
+      const stock=[{t:'2026-12-03',c:108},{t:'2026-12-04',c:120}];
+      const main={...d.main,positions:[{symbol:'TEST',qty:2}],decisions:{decisions:d.main.decisions.decisions.slice(0,1)}};
+      const quotes={TEST:{last_trade_price:'130',last_trade_at:at,_fetchedAt:at}};
+      try{
+        return [stock,stock.slice(0,1)].map(TEST=>{
+          window.__DATA={...d,main,quotes,hist:{day:{SPY:spy,TEST}}};
+          const host=document.createElement('div');
+          host.innerHTML=apexStockCard();
+          return host.textContent;
+        });
+      } finally {window.__DATA=d;}
+    });
+    assert.match(friday,/Stock P&L \+\$60\.00.*Ahead of SPY by \$30\.00.*Dec 4, 2026 close/s);
+    assert.match(thursday,/Partial · Ahead of SPY by \$14\.00.*Prior session · Dec 3, 2026 close/s);
     const period=p.locator('#app #perf-content [data-apex-account-period]');
     await period.waitFor();
     assert.match(await period.innerText(),/12\.50?%/);
@@ -92,6 +151,8 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     await p.evaluate(()=>setPrivacy(true));
     assert.ok(await recorded.evaluate(el=>el===el.parentElement.firstElementChild));
     assert.doesNotMatch(await p.locator('#ex-context').innerText(),/0741|3900/);
+    assert.equal(await matched.isVisible(),false,'privacy hides even an expanded comparison');
+    assert.doesNotMatch(await recorded.innerText(),/155\.00|20\.00|175\.00/);
     assert.equal(await period.locator('.apex-return-line').isVisible(),false);
     assert.equal(await history.isVisible(),false);
     const visibleReturn=()=>p.waitForFunction(()=>{const r=document.querySelector('#app [data-apex-recorded-return]')?.getBoundingClientRect();return r&&r.top>=0&&r.bottom<=innerHeight;});

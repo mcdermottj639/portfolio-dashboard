@@ -150,6 +150,8 @@ XOM                         (Energy)
 ```
 (`producer/leaders.mjs` `LEADER_SYMBOLS` is the source of truth. No historicals needed — quotes only.)
 
+The full historicals plan can add one SPY-only daily request to the existing pinned batches when a recorded stock trade lacks a close beyond the 14-day repair window. It uses a month boundary and at most a year of bars. A missing older price leaves the matched comparison unavailable. Never fill gaps with a nearby trading date.
+
 **Historicals symbols are NOT hand-computed any more (v141).** Run `node producer/hist-plan.mjs` and
 fetch exactly the batches it prints. **Run it AFTER the positions rows have been written** — it reads
 `raw/positions.json` + `raw/agentic-positions.json` for the live half of the bench (a missing file only
