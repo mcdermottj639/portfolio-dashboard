@@ -659,12 +659,12 @@
   "quarters": [
    {
     "periodEnd": "2026-09-27",
-    "source": "mcp:FMP-statements/income-statement/SBUX",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/12b9b1d4-8ea8-479f-9cba-abc3a5a1da24",
+    "fetchedAt": "2026-12-07",
     "filingDate": "2026-11-12",
-    "revenue": 9141200000,
+    "revenue": 9141300000,
     "grossProfit": 6216700000,
-    "netIncome": 677200000,
+    "netIncome": 677100000,
     "totalDebt": 22413600000,
     "totalEquity": -7669100000,
     "operatingCashFlow": 1384300000,
@@ -743,7 +743,7 @@
    {
     "periodEnd": "2026-06-30",
     "source": "mcp:Robinhood-get_sec_filing/d48b4b05-3964-403c-89aa-7887a02a5848",
-    "fetchedAt": "2026-12-03",
+    "fetchedAt": "2026-12-07",
     "filingDate": "2026-07-22",
     "revenue": 31558000000,
     "grossProfit": 19511000000,
@@ -855,8 +855,8 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/V",
-    "fetchedAt": "2026-12-02",
+    "source": "mcp:Robinhood-get_sec_filing/5a6ffc18-c7c4-4f8b-a21e-002a2d0fe06e",
+    "fetchedAt": "2026-12-07",
     "filingDate": "2026-11-05",
     "revenue": 12139000000,
     "grossProfit": 9975000000,
@@ -979,7 +979,7 @@
    {
     "periodEnd": "2026-06-30",
     "source": "mcp:Robinhood-get_sec_filing/66416792-bc54-4222-bd14-a079b4afd97e",
-    "fetchedAt": "2026-12-03",
+    "fetchedAt": "2026-12-07",
     "filingDate": "2026-08-03",
     "revenue": 116017000000,
     "grossProfit": 25634000000,
