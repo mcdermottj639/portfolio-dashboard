@@ -57,6 +57,14 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     const caption=/Nov(?:ember)? 6.*Excludes IREN/is;
     assert.match(await line.innerText(),headline);
     assert.match(await line.innerText(),caption);
+    assert.match(await line.innerText(),/Dec(?:ember)? 7, 2026/);
+    // The holdings benchmark can be missing independently of recorded trades.
+    assert.deepEqual(await p.evaluate(()=>{
+      const host=document.createElement('div');
+      host.innerHTML=apexRecordedMetric();
+      return [host.querySelector('[data-apex-recorded-return]').textContent.includes('+$175.00'),
+        host.querySelector('[data-apex-account-period]').textContent.includes('12.50%')];
+    }),[true,true]);
     assert.doesNotMatch(await line.innerText(),/12\.50?%/);
     assert.equal(await nav.count(),1);
     assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

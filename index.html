@@ -1893,26 +1893,28 @@ function apexStockResult(){
   const d=window.__DATA||{};
   return window.ApexStockResults?.calculate(d.main,d.quotes,d.generatedAt)||{status:'unavailable'};
 }
+function apexStockDate(){
+  const stamp=window.__DATA?.generatedAt;
+  return Number.isFinite(Date.parse(stamp))?new Date(stamp).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}):'date unknown';
+}
 function apexHeadline(result=apexStockResult()){
   const ok=result.status!=='unavailable'&&Number.isFinite(result.total);
   return {headline:ok?'Stock P&L '+apexDollars(result.total)+(result.omittedOpen?' · Incomplete':''):'Stock P&L unavailable',
-    caption:ok?'Since Nov 6, 2026 · Excludes IREN · '+(result.status==='partial'?'Partial estimate':'Estimate'):'See Performance for coverage'};
+    caption:ok?'Nov 6, 2026 – '+apexStockDate()+' · Excludes IREN · '+(result.status==='partial'?'Partial estimate':'Estimate'):'See Performance for coverage'};
 }
 window.apexHeadline=apexHeadline;
 function apexStockCard(){
   const r=apexStockResult(),label=apexHeadline(r);
   const ok=r.status!=='unavailable'&&Number.isFinite(r.total);
   const rows=ok?r.rows.slice().sort((a,b)=>(b.closed+b.open)-(a.closed+a.open)):[];
-  const stamp=window.__DATA?.generatedAt;
-  const date=Number.isFinite(Date.parse(stamp))?new Date(stamp).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}):'unknown';
   return `<section class="perf-metric apex-result" data-apex-recorded-return data-priv="on">
     <div class="apex-hidden-label">Stock P&amp;L hidden</div>
     <div class="apex-figures">
     <div class="pm-v ${ok?sc(r.total):''}">${apexText(label.headline)}</div>
     ${ok?`<div>${label.caption}</div>
     <div class="apex-split"><span>Realized <b>${apexDollars(r.closed)}</b></span><span>Open <b>${r.omittedOpen&&!rows.some(x=>x.qty>0)?'—':apexDollars(r.open)}</b></span></div>
-    <details><summary>${rows.length} stock${rows.length===1?'':'s'} · How this adds up</summary>
-    <p>Recorded purchases through the ${date} update. Manual trades can count too. Both totals cover only the stocks listed here. Missing fills can change the result.</p>
+    <details><summary>${rows.length} stock${rows.length===1?'':'s'} · View breakdown</summary>
+    <p>Recorded purchases during this period include manual trades when present. Both totals cover only the stocks listed here. Missing fills can change the result.</p>
     <table><thead><tr><th>Stock</th><th>Realized</th><th>Open</th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row">${apexText(x.sym)}</th><td>${apexDollars(x.closed)}</td><td>${x.qty>0?apexDollars(x.open):'—'}</td></tr>`).join('')}</tbody></table>
     ${r.cost>0?`<p>${fmtP(100*r.total/r.cost)} on ${fmtD(r.cost)} of purchases. Each reinvestment counts again.</p>`:''}
     <p>Uses average purchase cost. Excludes IREN, earlier lots, options, dividends, fees and financing. Individual trades cannot be reliably linked to a specific scan.</p></details>`:''}
@@ -1930,7 +1932,7 @@ function apexHistory(main){
   const old=acctPerfStats(main,null);
   if(!old||!Number.isFinite(old.ret))return '';
   const moves=window.ApexPerformance.largest(old);
-  return `<details data-apex-all-history class="apex-result apex-figures" data-priv="on"><summary>Full history and largest moves</summary>
+  return `<details data-apex-all-history class="apex-result apex-figures" data-priv="on"><summary>Full account history and largest moves</summary>
     <b>Full account history · ${fmtP(old.ret)} estimated</b>
     <div>${apexDay(old.since)} – ${apexDay(old.EH.at(-1).t)}</div>
     <p>The old headline used every available date, including any activity before Apex began on Nov 5, 2026. These are the largest changes between readings.</p>
