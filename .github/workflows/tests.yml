@@ -40,12 +40,18 @@ jobs:
       - name: Run dashboard model tests
         run: node --test tests/*.test.cjs
 
+      - name: Verify committed offline shell integrity
+        run: node scripts/generate-shell.mjs --check
+
       - name: Install browser test runtime
         run: |
           npm install --no-save --no-package-lock playwright@1.57.0
           # The pinned hosted image already has Chromium's shared libraries.
           # Do not depend on apt mirrors merely to install extra font packages.
           npx playwright install chromium
+
+      - name: Verify real service worker updates and offline recovery
+        run: node tests/offline-browser.mjs
 
       - name: Check synthetic dashboard in Chromium
         run: |
