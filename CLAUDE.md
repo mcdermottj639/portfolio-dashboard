@@ -123,7 +123,11 @@ with no file the book is the core alone and the build rule writes nothing. Contr
 2. One branch + one PR per bounded scope. No force push, no direct overwrite of `main`.
 3. **Release markers:** any change to `index.html` or `sw.js` bumps **both** `APP_VERSION` (index.html
    `boot()`) and `CACHE_VERSION` (`sw.js`, `pf-vNNN`) together, plus the version assertion in
-   `tests/journey.test.cjs`. New UI files go in the `sw.js` precache. Docs-only and data-only PRs bump nothing.
+   `tests/journey.test.cjs`. New UI files must be included by `scripts/generate-shell.mjs` in the
+   `sw.js` shell manifest. Stage all shell inputs, run `node scripts/generate-shell.mjs --staged`,
+   then stage `sw.js`. After committing, `node scripts/generate-shell.mjs --check` verifies exact Git
+   blob bytes (including on Windows). Regenerate after any shell edit or merge that changes inputs.
+   Docs-only and data-only PRs bump nothing and do not change the shell manifest.
 4. Local checks for what you touched (§8 map), then the full set on the final head:
    ```sh
    for t in producer/*.test.mjs; do node "$t" || exit 1; done
@@ -134,7 +138,8 @@ with no file the book is the core alone and the build rule writes nothing. Contr
    Browser suites (synthetic data; start `node tests/preview.mjs` first, port 8767; Playwright 1.57.0):
    `brief-browser`, `sd-plan-browser`, `apex-browser`, `journey-browser` (also runs workspace, nav-b, book,
    duo, apex-paper, ticket-status, research-folds, foldbar, analyze-account checks), `holdings-duo-browser`,
-   `today-viewport-browser`; WebKit: today checks in the `webkit-layout` job. Inline-script parse check for
+   `today-viewport-browser`; `node tests/offline-browser.mjs` runs its own synthetic server and real
+   service worker (no preview server). WebKit: today checks in the `webkit-layout` job. Inline-script parse check for
    `index.html`. Privacy audit when account figures render.
 5. Required CI on the PR head: **`test`** (Producer tests) and **`data-integrity`**. Never merge on a failed,
    missing or cancelled check; never merge to dodge a failure.

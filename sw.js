@@ -1,162 +1,367 @@
-/* Portfolio Dashboard — service worker
-   Strategy:
-     - HTML navigations (index.html / './'): NETWORK-FIRST with cache fallback, so the app
-       always loads the newest UI when online and still works offline. (Previously cache-first,
-       which left installed PWAs stuck a version behind after each update.)
-     - data.json: network-first with cache fallback (freshest snapshot; offline → last snapshot)
-     - other shell assets (manifest, icons, Chart.js CDN): cache-first (instant, offline-capable)
-   Bump CACHE_VERSION when the shell changes. */
-const CACHE_VERSION = 'pf-v289';
-/* v171: the snapshot lives in its OWN cache that survives version bumps. It used to sit in the
-   versioned cache, so every app update deleted the only offline copy — and the first fetch after
-   an update failing (a flaky network, a stalled 6 MB download) left the app with NOTHING: the
-   fallback found no data.json, resolved undefined, and iOS reported "FetchEvent.respondWith
-   received an error: TypeError: Load failed" (Jack's phone, 2026-10-30 21:38 ET). */
-const DATA_CACHE = 'pf-data';
-const DATA_TIMEOUT_MS = 20000;
-const SHELL = [
-  './',
-  './index.html',
-  './ui/experience.css?v=289',
-  './ui/sd-rules.js?v=289',
-  './ui/apex.js?v=289',
-  './ui/apex-entry.js?v=289',
-  './ui/apex-alternatives.js?v=289',
-  './ui/apex-review.js?v=289',
-  './ui/apex-reference.js?v=289',
-  './ui/apex-reference-view.js?v=289',
-  './ui/apex-stock-results.js?v=289',
-  './ui/apex-performance.js?v=289',
-  './ui/apex-benchmark.js?v=289',
-  './ui/business.js?v=289',
-  './ui/apex-paper.js?v=289',
-  './ui/apex-paper.css?v=289',
-  './ui/experience-model.js?v=289',
-  './ui/theme.js?v=289',
-  './ui/today-model.js?v=289',
-  './ui/today.js?v=289',
-  './ui/today.css?v=289',
-  './ui/experience.js?v=289',
-  './ui/ticker.js?v=289',
-  './ui/duo.js?v=289',
-  './ui/compact.js?v=289',
-  './ui/journey.js?v=289',
-  './ui/book.js?v=289',
-  './ui/journey.css?v=289',
-  './ui/ticker.css?v=289',
-  './ui/book.css?v=289',
-  './ui/duo.css?v=289',
-  './ui/living.css?v=289',
-  './ui/living.js?v=289',
-  './ui/cleanup.css?v=289',
-  './ui/cleanup.js?v=289',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js'
-];
+/* Complete, immutable shells; normal waiting protects open tabs during updates.
+   Cache ownership includes the exact registration scope. Legacy/sibling caches are read-only. */
+const CACHE_VERSION = 'pf-v290';
+// BEGIN GENERATED SHELL INTEGRITY
+const SHELL_MANIFEST = {
+  "build": "1cc28857a7f40d761cb0c4f82d2730548a10e45349023d4d9c2689cc160ccec0",
+  "assets": [
+    {
+      "url": "./icons/apple-touch-icon.png",
+      "integrity": "sha256-8DaThy//m56Ok9CRoJ54UN2YNrGNj7ccMxCii26uSgY=",
+      "kind": "image"
+    },
+    {
+      "url": "./icons/icon-192.png",
+      "integrity": "sha256-3lTLkausvxbpEKr0nNS/lc+DVBQ5dGOxD7q36JQN9Zo=",
+      "kind": "image"
+    },
+    {
+      "url": "./icons/icon-512.png",
+      "integrity": "sha256-QLADrLgiWSBer4vBypB2KNsCNpEgYKJ4VVUp/0bdW90=",
+      "kind": "image"
+    },
+    {
+      "url": "./icons/icon-maskable-512.png",
+      "integrity": "sha256-TjkyDbTJFb4XZvqi3FwgzjWJxFGki/H8YVwHc605Uhc=",
+      "kind": "image"
+    },
+    {
+      "url": "./index.html",
+      "integrity": "sha256-r0ckME/ZuNfy8Jz3w12Uh7dYg1e23t5OKNgsq9E4vhY=",
+      "kind": "html"
+    },
+    {
+      "url": "./manifest.webmanifest",
+      "integrity": "sha256-iwQf/3LqRLDK0ELgX40AEHE7jZw4eDRkA7504hjlHlI=",
+      "kind": "json"
+    },
+    {
+      "url": "./ui/apex-alternatives.js?v=290",
+      "integrity": "sha256-VURwcsUU2Y49Hr6YqEFP4ix7QLxm73Co5t7B2KtYvow=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-benchmark.js?v=290",
+      "integrity": "sha256-Mer+J/hMJfPqR4+oIwGQhuhuNNa1TsBc3LYgK6aobNE=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-entry.js?v=290",
+      "integrity": "sha256-cPLQtbvh2FYAljySOBIZ8I/NInMaGwEHna0nodqIDwE=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-paper.css?v=290",
+      "integrity": "sha256-eNUpEBe1d3u1DlTAM8/BznX4fam8uAITPAy+6eY1VeI=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/apex-paper.js?v=290",
+      "integrity": "sha256-HvI0KIgZRBjV09B7MHx9IadF8UtNbU8CfgP8HwDZjrk=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-performance.js?v=290",
+      "integrity": "sha256-png3ffcOa7TapKzBe4GBIBED2Thylla6EniakO4oye4=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-reference-view.js?v=290",
+      "integrity": "sha256-LnsRFc+E+sZr8LpFgU0JGj+nwwN0rd5aTXN7L/daaAM=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-reference.js?v=290",
+      "integrity": "sha256-INJahq7WEgc7Z53oDiptTLqGlREIFqkSdwNbY5jd8jg=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-review.js?v=290",
+      "integrity": "sha256-FHftSwnls2bYWk/9KcSe7FGDq8ZQrf32vcYEGuqA76E=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex-stock-results.js?v=290",
+      "integrity": "sha256-Ou/f6/z9aLqQTumcv8T6XjEXkkZBwKL3n+0fOQ8mi1E=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/apex.js?v=290",
+      "integrity": "sha256-+Geg2SmIG3fGWs9aMraAyD/07uMYiuckPmBGmNYV9AI=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/book.css?v=290",
+      "integrity": "sha256-wqRZ9ylwd9lQ0YKfu9JZlFTcipvGZoEovUVUqtQTNNM=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/book.js?v=290",
+      "integrity": "sha256-u5goNtJYnCJCrFCX/qkYReenO7muIc+YJicqwzaCeSo=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/business.js?v=290",
+      "integrity": "sha256-bjkIVpxp6vL1twVQXGsI5vNqHm8Py16ba6nBeF8Hp0Q=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/cleanup.css?v=290",
+      "integrity": "sha256-9P8F42FvLyniIFB3cBqD2WkqpbcIjUYXpUZp7ZJbtgY=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/cleanup.js?v=290",
+      "integrity": "sha256-eKZHpEaFSavaMC8HULHESKx4/kZFL95IuMBedlMeeNo=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/compact.js?v=290",
+      "integrity": "sha256-GECRSqABzWP6OV88oH20k/YdlYl5QbPEaAWX5nwUwCI=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/duo.css?v=290",
+      "integrity": "sha256-teB7gYZKdgcF28o2cR3qeYmxAZbdHqOjnZ3CCmiiQ7M=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/duo.js?v=290",
+      "integrity": "sha256-PBAzZiKhhCmn6tMFOllcjs2pr0z7+v0qS2KD8/DOyt0=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/experience-model.js?v=290",
+      "integrity": "sha256-CtpT4IsrW5Y7KlcBB19texDzsEEGPnpVfw7cwNt3P90=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/experience.css?v=290",
+      "integrity": "sha256-h1/ZDbH7r51gIw8uKwpLgd2PWHENLRaNXk3EOF/LbYU=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/experience.js?v=290",
+      "integrity": "sha256-aKjHj20t+3oUhnHEO7xca/AByufy7o+raTBZ7sSOqgk=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/journey.css?v=290",
+      "integrity": "sha256-alItXIwqlZxagxK+dTdYlDQ2DJO/BHQNXSaEZ1gLh3U=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/journey.js?v=290",
+      "integrity": "sha256-GQe9y3tp4KcEVITJ5gVIKH7Bi9YyYVlIZlgfJfUdjVs=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/living.css?v=290",
+      "integrity": "sha256-oDJ7/3hLtPvxJFELbjOhd49BolcMukkZHUTEswneziw=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/living.js?v=290",
+      "integrity": "sha256-D59slnfrQqK2vZ4z7PiW0Q+EfGdwBBxe6lqNQRIfjBU=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/sd-rules.js?v=290",
+      "integrity": "sha256-g79F4dbzgDYWSlAZBPzhuL0JPz0IV+kMi8kfuHOTGCE=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/theme.js?v=290",
+      "integrity": "sha256-l/guvFAIsvqH1sZniaP9BvGx35SRS5vUM2NT7jAU8Wk=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/ticker.css?v=290",
+      "integrity": "sha256-IAjWq8u/0i06Ck3Zw51DmuonD0I74xTOljF//8ygXKc=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/ticker.js?v=290",
+      "integrity": "sha256-m1mAM1omthabEYvMTLXmFH7Xd7XZgyVu8qCtgIcWna0=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/today-model.js?v=290",
+      "integrity": "sha256-bCpZIjTpJHunQ9MK2haYcnZi9TSdnMKQ13WYn/xDWO4=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/today.css?v=290",
+      "integrity": "sha256-LABSxgkycz4Luvw786VnYmhKfKD1th4Heq82iJVJ4oc=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/today.js?v=290",
+      "integrity": "sha256-eMO6BW28Cl3n0Rd4TctZ1EJKHuYcYhJIfodH0AH0nWE=",
+      "kind": "script"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js",
+      "integrity": "sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi",
+      "kind": "script"
+    }
+  ]
+};
+// END GENERATED SHELL INTEGRITY
+const SCOPE = self.registration.scope;
+const OWNER = 'portfolio-cache-v1:' + encodeURIComponent(SCOPE) + ':';
+const SHELL_PREFIX = OWNER + 'shell:';
+const SHELL_CACHE = SHELL_PREFIX + SHELL_MANIFEST.build;
+const DATA_CACHE = OWNER + 'data';
+const COMPLETE = new URL('./__shell-complete__', SCOPE).href;
+const HOME = new URL('./index.html', SCOPE).href;
+const DATA = new URL('./data.json', SCOPE).href;
+const FETCH_TIMEOUT_MS = 20000;
+const ASSETS = new Map(SHELL_MANIFEST.assets.map(asset => [new URL(asset.url, SCOPE).href, asset]));
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE_VERSION).then((c) =>
-      // Don't let one failed CDN fetch abort the whole install.
-      Promise.allSettled(SHELL.map((u) => c.add(u)))
-    )
-  );
-});
-
-self.addEventListener('activate', (e) => {
-  // CacheStorage spans the entire origin. Preserve older shells, the saved
-  // account snapshot and sibling apps even if this install was incomplete.
-  e.waitUntil(self.clients.claim());
-});
-
-async function shellMatch(req) {
-  const hit = await caches.match(req, { cacheName: CACHE_VERSION }).catch(() => null);
-  return hit && hit.ok ? hit : null;
+function mimeMatches(response, kind) {
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  return kind === 'html' ? mime === 'text/html' : kind === 'style' ? mime === 'text/css' :
+    kind === 'script' ? /^(?:text|application)\/(?:java|ecma)script$/.test(mime) :
+    kind === 'image' ? mime === 'image/png' : /^application\/(?:manifest\+)?json$/.test(mime);
 }
 
-function saveShell(e, res) {
-  if (res.ok) {
-    const copy = res.clone();
-    e.waitUntil(caches.open(CACHE_VERSION).then(c => c.put(e.request, copy)).catch(() => {}));
-  }
-  return res;
+async function verified(response, asset) {
+  if (!response || response.status !== 200 || response.type === 'opaque' || response.redirected || !mimeMatches(response, asset.kind)) return false;
+  const match = /^(sha256|sha384)-([A-Za-z0-9+/=]+)$/.exec(asset.integrity);
+  if (!match) return false;
+  const digest = new Uint8Array(await crypto.subtle.digest(match[1] === 'sha256' ? 'SHA-256' : 'SHA-384', await response.clone().arrayBuffer()));
+  return btoa(String.fromCharCode(...digest)) === match[2];
 }
 
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
+async function complete(name, expectedBuild) {
+  const cache = await caches.open(name), marker = await cache.match(COMPLETE);
+  if (!marker) return null;
+  const meta = await marker.json();
+  if (!meta || meta.build !== expectedBuild || !Number.isFinite(meta.installedAt) || !Array.isArray(meta.assets) || !meta.assets.length)
+    throw new Error('Saved shell metadata unavailable');
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(meta.assets))));
+  const identity = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  if (identity !== expectedBuild) throw new Error('Saved shell manifest mismatch');
+  for (const asset of meta.assets) if (!await verified(await cache.match(new URL(asset.url, SCOPE).href), asset))
+    throw new Error('Saved shell verification unavailable');
+  return meta;
+}
 
-  // The weekly target check handles failure explicitly and retains held exits in
-  // memory. Do not cache a new query-string copy on every check.
-  if (url.origin === self.location.origin && (url.pathname.endsWith('/data/apex-targets.json') || url.pathname.includes('/producer/research/apex-receipts/'))) return;
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    // A same-content retry must never mutate or remove a working complete shell.
+    const preexisting = (await caches.keys()).includes(SHELL_CACHE);
+    if (await complete(SHELL_CACHE, SHELL_MANIFEST.build)) return;
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    const tasks = [];
+    try {
+      const cache = await caches.open(SHELL_CACHE);
+      for (const [url, asset] of ASSETS) tasks.push((async () => {
+        const response = await fetch(url, {cache: 'no-store', mode: 'cors', credentials: new URL(url).origin === self.location.origin ? 'same-origin' : 'omit', signal: controller.signal});
+        if (!await verified(response, asset)) throw new Error('Shell integrity unavailable');
+        await cache.put(url, response);
+      })());
+      await Promise.all(tasks);
+      await cache.put(COMPLETE, new Response(JSON.stringify({...SHELL_MANIFEST, installedAt: Date.now()}), {headers: {'Content-Type': 'application/json'}}));
+    } catch (error) {
+      controller.abort();
+      await Promise.allSettled(tasks);
+      if (!preexisting) await caches.delete(SHELL_CACHE).catch(() => {});
+      throw error; // Reject installation; the previous worker and its caches stay usable.
+    } finally { clearTimeout(timer); }
+  })());
+});
 
-  // Public prediction snapshots must stay network-first and retain a real JSON fallback.
-  if ((url.origin === self.location.origin && url.pathname.endsWith('/data/predictions.json'))
-    || (url.hostname === 'raw.githubusercontent.com' && url.pathname === '/mcdermottj639/portfolio-dashboard/main/data/predictions.json')) {
-    e.respondWith(fetch(req).then(res => {
-      if (!res.ok) throw new Error('Prediction feed unavailable');
-      return saveShell(e, res);
-    }).catch(async () => (await shellMatch(req)) || new Response('{"error":"offline"}', {
-      status: 503, headers: {'Content-Type':'application/json'}
-    })));
-    return;
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    // No skipWaiting/claim: activation happens after the previous clients have closed.
+    const current = await complete(SHELL_CACHE, SHELL_MANIFEST.build);
+    if (!current) return;
+    const older = [];
+    for (const name of await caches.keys()) {
+      if (!name.startsWith(SHELL_PREFIX) || name === SHELL_CACHE) continue;
+      const meta = await complete(name, name.slice(SHELL_PREFIX.length));
+      // Leave incomplete/newer installs alone; a subsequent update may be staging already.
+      if (meta && meta.installedAt <= current.installedAt) older.push({name, time: meta.installedAt});
+    }
+    older.sort((a, b) => b.time - a.time);
+    await Promise.all(older.slice(1).map(item => caches.delete(item.name).catch(() => {})));
+  })().catch(() => {})); // Storage trouble never triggers broader cache deletion.
+});
+
+async function envelope(response) {
+  try {
+    if (!response || response.status !== 200) return false;
+    const value = await response.clone().json();
+    // One character-class scan avoids regex stack exhaustion on multi-megabyte snapshots.
+    const bytes = text => typeof text === 'string' && text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(text) ? atob(text).length : 0;
+    return value?.enc === 1 && value.v === 1 && Number.isSafeInteger(value.iter) && value.iter > 0 &&
+      bytes(value.salt) === 16 && bytes(value.iv) === 12 && bytes(value.ct) >= 16;
+  } catch { return false; }
+}
+
+async function savedSnapshot() {
+  // Enumerate only our cache and known legacy names, and match this exact resource path.
+  // Legacy names have ambiguous ownership: never write to or delete them.
+  const names = await caches.keys().catch(() => []);
+  const legacy = names.filter(name => /^pf-v\d+$/.test(name)).sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)));
+  for (const name of [DATA_CACHE, 'pf-data', ...legacy]) {
+    if (!names.includes(name)) continue;
+    try {
+      const response = await (await caches.open(name)).match(DATA, {ignoreSearch: true});
+      if (!await envelope(response)) continue;
+      if (name !== DATA_CACHE) await caches.open(DATA_CACHE).then(cache => cache.put(DATA, response.clone())).catch(() => {});
+      return response;
+    } catch { /* keep trying exact-scope legacy snapshots */ }
   }
+  return null;
+}
 
-  // data.json — network-first with a timeout; on failure serve the last snapshot from the
-  // version-independent DATA_CACHE (any cache as a last resort), and if there is none return a
-  // real JSON 503 so the page shows a clear error instead of a broken response.
-  if (url.pathname.endsWith('/data.json')) {
-    const key = new Request(new URL('./data.json', self.registration.scope).href);
-    if (url.origin + url.pathname !== key.url) return;
-    e.respondWith((async () => {
-      try {
-        const res = await Promise.race([
-          fetch(req),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), DATA_TIMEOUT_MS))
-        ]);
-        if (!res || !res.ok) throw new Error('http ' + (res && res.status));
-        const copy = res.clone();
-        caches.open(DATA_CACHE).then((c) => c.put(key, copy)).catch(() => {});
-        return res;
-      } catch (err) {
-        const hit = (await caches.open(DATA_CACHE).then((c) => c.match(key)).catch(() => null))
-          || (await caches.match(key, { ignoreSearch: true }).catch(() => null));
-        if (hit && hit.ok) return hit;
-        return new Response(JSON.stringify({ error: 'offline — no saved snapshot on this device yet' }), {
-          status: 503, headers: { 'Content-Type': 'application/json' }
-        });
-      }
+async function snapshot(request) {
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(request, {cache: 'no-store', signal: controller.signal});
+    if (!await envelope(response)) throw new Error('Invalid snapshot envelope');
+    await caches.open(DATA_CACHE).then(cache => cache.put(DATA, response.clone())).catch(() => {});
+    return response;
+  } catch {
+    return await savedSnapshot() || new Response('{"error":"offline — no saved snapshot on this device yet"}', {status: 503, headers: {'Content-Type': 'application/json'}});
+  } finally { clearTimeout(timer); }
+}
+
+async function shellResponse(url) {
+  const asset = ASSETS.get(url);
+  try {
+    const response = await (await caches.open(SHELL_CACHE)).match(url);
+    if (response && await verified(response, asset)) return response;
+  } catch { /* unavailable storage is not permission to mix releases */ }
+  // Repair evicted/corrupt entries only with this worker's exact manifest bytes.
+  // A newer network index.html cannot enter an older shell, even with HTTP 200.
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {cache: 'no-store', mode: 'cors', credentials: new URL(url).origin === self.location.origin ? 'same-origin' : 'omit', signal: controller.signal});
+    if (await verified(response, asset)) {
+      await caches.open(SHELL_CACHE).then(cache => cache.put(url, response.clone())).catch(() => {});
+      return response;
+    }
+  } catch { /* keep any saved bytes and offer recovery without mixing releases */ }
+  finally { clearTimeout(timer); }
+  return new Response('Saved app unavailable. Reconnect, close Portfolio and reopen it.', {status: 503, headers: {'Content-Type': 'text/plain'}});
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url), page = url.origin + url.pathname;
+  if (page === DATA) { event.respondWith(snapshot(request)); return; }
+  if (page === SCOPE || page === HOME) { event.respondWith(shellResponse(HOME)); return; }
+  if (!ASSETS.has(url.href)) return; // Includes /lab/, sibling apps and fresh research feeds.
+  if (url.origin !== self.location.origin) {
+    event.respondWith((async () => {
+      const client = event.clientId && await self.clients.get(event.clientId);
+      const clientURL = client && new URL(client.url), clientPage = clientURL && clientURL.origin + clientURL.pathname;
+      return clientPage === SCOPE || clientPage === HOME ? shellResponse(url.href) : fetch(request);
     })());
-    return;
-  }
-
-  // HTML navigations — network-first so the newest UI always loads when online; cache offline.
-  const isNav = req.mode === 'navigate'
-    || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-  if (isNav) {
-    e.respondWith((async () => {
-      const res = await fetch(req).catch(() => null);
-      if (res && res.ok) return saveShell(e, res);
-      const hit = await shellMatch(req);
-      if (hit) return hit;
-      const scope = self.registration.scope;
-      const page = url.origin + url.pathname;
-      if (page === scope || page === new URL('./index.html', scope).href) {
-        const home = await shellMatch('./index.html') || await shellMatch('./');
-        if (home) return home;
-      }
-      return res || new Response('Offline', { status: 503 });
-    })());
-    return;
-  }
-
-  // Everything else (icons, manifest, Chart.js) — cache-first in this shell only.
-  e.respondWith(shellMatch(req).then(hit =>
-    hit || fetch(req).then(res => saveShell(e, res)).catch(() => new Response('Offline', { status: 503 }))
-  ));
+  } else event.respondWith(shellResponse(url.href));
 });

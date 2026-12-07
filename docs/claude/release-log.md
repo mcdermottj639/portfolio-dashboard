@@ -2,6 +2,13 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v290 — Dec 7, 2026 · Safe offline updates (owner-approved safety handoff)
+- Verify every shell download against committed-byte integrity before installation succeeds; retain the working release on interrupted, invalid or failed downloads.
+- Use normal worker waiting so open tabs stay on their release. Manual update checks never purge storage, force activation or reload the page.
+- Scope caches to this app; preserve encrypted snapshots, legacy and sibling caches, and one previous complete shell. Recover lost files only from matching verified bytes.
+- Add manifest generation, real Chromium worker regression coverage and full-manifest served-file verification to the release process and CI.
+- Tests cover failed/valid upgrades, two tabs, offline reopening, invalid responses, quota/timeouts and cache preservation. Physical iPhone/Safari and decrypted accounts remain unverified.
+
 ## v289 — Show rejected Apex entries accurately
 - Recognize current and older weekly rejection messages. Show extra precision near the reward/risk floor and flag missing growth data.
 - Show a conservative whole-cent estimate that passes the app’s calculation with the scan stop and target fixed. This estimate changes no rules, tickets or orders.
