@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-23T13:48:18.000Z",
+  "updated": "2026-12-02T20:44:40.267Z",
   "about": "Business check — one frozen assessment per symbol: is the company doing what it promised? Read by ui/business.js for display ONLY, on both books (Apex card + Agentic plan). No stop, trim, weight, leverage, ticket or executor logic reads this file. Written weekly by the 'Business check writer' scheduled task (and by hand in Jack's chat). To change a verdict, add a NEW assessment and move the current one into history[] unchanged — never edit a past one, so forward paper tests can grade what was known at the time. Funds (SPY, VTI…) get no record.",
   "names": {
     "IREN": {
@@ -726,6 +726,121 @@
           "title": "Reuters: PepsiCo cuts profit forecast as recovery drags",
           "url": "https://www.reuters.com/business/retail-consumer/pepsico-cuts-annual-core-profit-forecast-higher-costs-hurt-margins-2026-10-08/",
           "date": "2026-10-08"
+        }
+      ],
+      "history": []
+    },
+    "ABNB": {
+      "thesis": "Airbnb grows its travel marketplace and turns rising booking demand into profitable, cash-generative revenue.",
+      "status": "intact",
+      "summary": "Revenue, profit and cash flow expand.",
+      "asOf": "2026-11-05",
+      "frozenAt": "2026-12-02T20:44:40.267Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 170.13,
+        "date": "2026-11-05",
+        "source": "Stock Analysis, historical unadjusted NASDAQ close; https://stockanalysis.com/stocks/abnb/history/"
+      },
+      "milestones": [
+        {
+          "name": "Recognized revenue growth",
+          "state": "met",
+          "metric": "Q3 2026 revenue $4.9B, issuer-reported growth 19% year over year.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Profitable growth",
+          "state": "met",
+          "metric": "Q3 2026 net income $1.9B, up $516M year over year; revenue grew 19% and costs and expenses 15%.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Positive free cash flow",
+          "state": "met",
+          "metric": "Q3 2026 free cash flow $1.4B versus $1.3B in Q3 2025.",
+          "asOf": "2026-11-05"
+        }
+      ],
+      "changed": "Initial assessment: growth and cash generation support the marketplace thesis; full-year revenue growth outlook was raised. Part of net income improvement reflects a lower tax provision, not just operating improvement.",
+      "invalidators": [
+        "Quarterly revenue and nights and seats booked both contract year over year.",
+        "Quarterly free cash flow turns negative while costs grow faster than revenue."
+      ],
+      "nextReview": {
+        "date": "2027-02-03",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "Airbnb Q3 2026 results",
+          "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+          "date": "2026-11-05"
+        },
+        {
+          "title": "Airbnb Q3 2026 SEC Form 10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1559720/000155972026000032/abnb-20260930.htm",
+          "date": "2026-11-05"
+        },
+        {
+          "title": "Reuters: Airbnb raises annual revenue growth outlook",
+          "url": "https://www.reuters.com/business/airbnb-lifts-annual-revenue-growth-forecast-resilient-global-travel-demand-2026-11-05/",
+          "date": "2026-11-05"
+        }
+      ],
+      "history": []
+    },
+    "URI": {
+      "thesis": "United Rentals grows equipment rental demand and fleet productivity while converting capital-intensive operations into cash.",
+      "status": "intact",
+      "summary": "Rental productivity rises; annual guidance raised.",
+      "asOf": "2026-10-21",
+      "frozenAt": "2026-12-02T20:44:40.267Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 1068.98,
+        "date": "2026-10-21",
+        "source": "Stock Analysis, historical unadjusted NYSE close; https://stockanalysis.com/stocks/uri/history/"
+      },
+      "milestones": [
+        {
+          "name": "Rental demand and fleet productivity",
+          "state": "met",
+          "metric": "Q3 2026 rental revenue $4.316B; rental revenue growth 17.8% and fleet productivity growth 6.5% year over year.",
+          "asOf": "2026-10-21"
+        },
+        {
+          "name": "Cash generation",
+          "state": "met",
+          "metric": "Nine months ended September 30, 2026 free cash flow $1.421B and operating cash flow $4.934B.",
+          "asOf": "2026-10-21"
+        },
+        {
+          "name": "Annual earnings delivery",
+          "state": "on-track",
+          "metric": "FY2026 adjusted EBITDA outlook raised to $8.3B–$8.4B from $7.975B–$8.125B.",
+          "asOf": "2026-10-21"
+        }
+      ],
+      "changed": "Initial assessment: rental demand and fleet productivity expanded, cash generation remained positive and full-year guidance increased. Full-year delivery remains pending; fleet spending and cyclical project demand remain risks.",
+      "invalidators": [
+        "Quarterly rental revenue and fleet productivity both contract year over year.",
+        "Full-year adjusted EBITDA falls below $8.3B while free cash flow turns negative."
+      ],
+      "nextReview": {
+        "date": "2027-01-19",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "United Rentals Q3 2026 issuer results",
+          "url": "https://investors.unitedrentals.com/press-releases/press-releases-details/2026/United-Rentals-Announces-Record-Third-Quarter-Results-and-Raises-Full-Year-2026-Guidance/",
+          "date": "2026-10-21"
+        },
+        {
+          "title": "Investing.com: United Rentals Q3 results and outlook",
+          "url": "https://www.investing.com/news/earnings/united-rentals-beats-q3-estimates-raises-guidance-on-strong-demand-93CH-4964128",
+          "date": "2026-10-21"
         }
       ],
       "history": []
