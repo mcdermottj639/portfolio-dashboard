@@ -226,6 +226,32 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${w}: open fits`);
     }
     await page.setViewportSize({ width: 390, height: 844 }); }
+  // A rejected limit just below the floor must stay out of the ticket on every screen.
+  await render('normal');
+  await page.locator('#ex-subnav [data-ws-tab="research"]').click();
+  await page.evaluate(() => {
+    const row = {sym:'EDGE', composite:7, limit:100.02, trigger:100.02, stop:90, tp1:115.04, rr:1.50,
+      dataGap:'growth missing', why:'R/R at entry 1.50 < 1.5 — no new buy (resting limit)'};
+    window.__APEX_TGT.vetoed = [row];
+    window.__APEX_TGT.top5.push(row);
+    renderApexCard(window.__SNAP);
+  });
+  const near = page.locator('#apex-content [data-apex-opp="near"]');
+  assert.match(await near.textContent(), /1 also missing growth data/);
+  assert.match(await near.textContent(), /1\.499.*\$100\.01/);
+  assert.equal(await page.locator('[data-apex-trade="EDGE"]').count(), 0);
+  const analyze = await page.evaluate(() => labAzModelsInner('EDGE'));
+  assert.match(analyze, /Rejected/);
+  assert.match(analyze, /R\/R at entry 1\.499/);
+  assert.doesNotMatch(analyze, /1\.50/);
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({width, height:844});
+    assert.ok(await near.evaluate(el => {
+      for (let node = el; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true;
+      el.querySelector('details').open = true;
+      return el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1;
+    }), width + 'px expanded R/R review fits');
+  }
   // v258 deep link: #apex-ticket opens the Apex Plan page and the Apex card with the ticket on screen
   { const p2 = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
     const e2 = []; p2.on('pageerror', e => e2.push(e.message));

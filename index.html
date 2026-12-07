@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=288"></script>
-<script src="ui/experience-model.js?v=288"></script>
+<script src="ui/theme.js?v=289"></script>
+<script src="ui/experience-model.js?v=289"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -790,14 +790,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=288">
-<link rel="stylesheet" href="ui/journey.css?v=288">
-<link rel="stylesheet" href="ui/apex-paper.css?v=288">
-<link rel="stylesheet" href="ui/ticker.css?v=288">
-<link rel="stylesheet" href="ui/today.css?v=288">
-<link rel="stylesheet" href="ui/book.css?v=288">
-<link rel="stylesheet" href="ui/duo.css?v=288">
-<link rel="stylesheet" href="ui/living.css?v=288">
+<link rel="stylesheet" href="ui/experience.css?v=289">
+<link rel="stylesheet" href="ui/journey.css?v=289">
+<link rel="stylesheet" href="ui/apex-paper.css?v=289">
+<link rel="stylesheet" href="ui/ticker.css?v=289">
+<link rel="stylesheet" href="ui/today.css?v=289">
+<link rel="stylesheet" href="ui/book.css?v=289">
+<link rel="stylesheet" href="ui/duo.css?v=289">
+<link rel="stylesheet" href="ui/living.css?v=289">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -865,18 +865,18 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=288"></script>
-<script src="ui/apex.js?v=288"></script>
-<script src="ui/apex-entry.js?v=288"></script>
-<script src="ui/apex-alternatives.js?v=288"></script>
-<script src="ui/apex-review.js?v=288"></script>
-<script src="ui/apex-reference.js?v=288"></script>
-<script src="ui/apex-reference-view.js?v=288"></script>
-<script src="ui/apex-stock-results.js?v=288"></script>
-<script src="ui/apex-performance.js?v=288"></script>
-<script src="ui/apex-benchmark.js?v=288"></script>
-<script src="ui/business.js?v=288"></script>
-<script src="ui/apex-paper.js?v=288"></script>
+<script src="ui/sd-rules.js?v=289"></script>
+<script src="ui/apex.js?v=289"></script>
+<script src="ui/apex-entry.js?v=289"></script>
+<script src="ui/apex-alternatives.js?v=289"></script>
+<script src="ui/apex-review.js?v=289"></script>
+<script src="ui/apex-reference.js?v=289"></script>
+<script src="ui/apex-reference-view.js?v=289"></script>
+<script src="ui/apex-stock-results.js?v=289"></script>
+<script src="ui/apex-performance.js?v=289"></script>
+<script src="ui/apex-benchmark.js?v=289"></script>
+<script src="ui/business.js?v=289"></script>
+<script src="ui/apex-paper.js?v=289"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -997,15 +997,15 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v288'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
-    // Force-update: re-download the shell FIRST and only wipe caches once a fresh copy is known
-    // to be fetchable — the old order (wipe → reload) could delete the only working cached shell
-    // while offline and reload into a blank page.
+    var APP_VERSION='v289'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    // CacheStorage is shared by every app on this origin. A cached response
+    // can look successful offline, so never purge caches before a reload.
     window.pfForceUpdate=function(){
-      fetch('./index.html',{cache:'reload'}).then(function(r){
-        if(!r.ok) throw new Error('http '+r.status);
-        if(window.caches&&caches.keys) return caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); });
-      }).then(function(){ location.reload(); }, function(){ location.reload(); });
+      return Promise.resolve().then(function(){
+        if(navigator.serviceWorker) return navigator.serviceWorker.getRegistration();
+      }).then(function(reg){
+        if(reg) return reg.update();
+      }).then(function(){ location.reload(); },function(){ window.alert('Update unavailable. This page will stay open.'); });
     };
     window.__dataReady.then(function(d){
       var locked=d&&d.locked, err=d&&d.error;
@@ -2443,7 +2443,7 @@ function renderApexCard(S,opts){
       /* v202: this week's TARGETS first (by score), then the best of the rest — a 14% target (PLTR, 6th by score) used to
          lose its tile to two names the cluster cap had already blocked. */
       const ranked=T.top5.filter(r=>r&&r.sym&&isFinite(+r.composite)).slice().sort((a,b)=>((tg[b.sym]?1:0)-(tg[a.sym]?1:0))||((+b.composite)-(+a.composite)));
-      research={rows:ranked.slice(0,5).map(r=>({sym:r.sym,score:+r.composite,px:+r.entry||null,held:held.has(r.sym),target:tg[r.sym]||null,why:r.why||'',rr:r.rr,vol:r.vol,extended:!!r.extended,name:r.name||null,trigger:+r.trigger||null,limit:+r.limit||null,tp1:+r.tp1||null,stop:+r.stop||null,atr:+r.atr||null,stopBasis:r.stopBasis||null,wash:(cfg.wash&&cfg.wash[r.sym])?cfg.wash[r.sym].clear:null})),record:T.record||null,vetoed:T.vetoed||[],opps:(typeof Apex.opportunities==='function')?Apex.opportunities(T):null
+      research={rows:ranked.slice(0,5).map(r=>({sym:r.sym,status:r.status,carriedForward:r.carriedForward,score:+r.composite,px:+r.entry||null,held:held.has(r.sym),target:tg[r.sym]||null,why:r.why||'',rr:r.rr,vol:r.vol,extended:!!r.extended,name:r.name||null,trigger:+r.trigger||null,limit:+r.limit||null,tp1:+r.tp1||null,stop:+r.stop||null,atr:+r.atr||null,stopBasis:r.stopBasis||null,wash:(cfg.wash&&cfg.wash[r.sym])?cfg.wash[r.sym].clear:null})),record:T.record||null,vetoed:T.vetoed||[],opps:(typeof Apex.opportunities==='function')?Apex.opportunities(T):null
         ,asOf:T.asOf||'',source:`Weekly research · ${T.gatedCount||'?'}/${T.universeCount||'?'} passed the gates`,
         note:'Score 0–10 = momentum 40% · fundamentals 35% · reward/risk 25%. 🎯 = target this week, sized by volatility. 🚫 = tax hold (wash sale). ⏳ = extended at the scan (half size). News is a veto only. Buy lines are in the Confirm list on Actions.'};
     } else if(typeof sdMomentum==='function'&&typeof SD_BENCH==='object'){
@@ -8354,12 +8354,16 @@ function labAzModelsInner(sym){
     if(T===undefined||(T===null&&!window.__LAB_TGT_DONE)){ st='Loading…'; }
     else if(!T){ st='—'; why='Research file not available'; }
     else{ const t5=find(T.top5), hl=find(T.heldLevels), bt=find(T.blockedByTheme), bc=find(T.blockedByCap), vt=find(T.vetoed);
-      const sc=o=>o&&o.composite!=null?'Score '+o.composite+(o.rr!=null?' · R/R '+o.rr:''):'';
+      const sc=o=>{
+        if(!o||o.composite==null)return '';
+        const rr=o===hl?null:window.Apex.displayEntryRR(o);
+        return 'Score '+o.composite+(rr!=null?' · R/R '+window.Apex.formatRR(rr):'');
+      };
       if(sym===T.core){ st='Core holding'; col=G; why='Owner-managed'; }
       else if(T.targets&&T.targets[sym]!=null){ st='On the buy list · '+T.targets[sym]+'%'; col=G; why=sc(t5||hl); }
       else if(hl&&hl.status==='held-not-target'){ st='Off the buy list · review'; col=A_; why=hl.review||sc(hl); }
       else if(bt||bc){ st='Blocked by a cap'; col=A_; why=(bt||bc).why||''; }
-      else if(vt){ st='Rejected'; col=R; why=vt.why||''; }
+      else if(vt){ st='Rejected'; col=R; why=window.Apex.displayReason(vt); }
       else if(t5){ st='Scored, not picked'; col=A_; why=t5.why||sc(t5); }
       else if(T.themeMap&&T.themeMap[sym]){ st='Scanned · not picked'; }
       else{ st='Not in this week\'s scan'; }
@@ -9483,15 +9487,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=288"></script>
-<script src="ui/today.js?v=288"></script>
-<script src="ui/experience.js?v=288"></script>
-<script src="ui/ticker.js?v=288"></script>
-<script src="ui/duo.js?v=288"></script>
-<script src="ui/compact.js?v=288"></script>
-<script src="ui/journey.js?v=288"></script>
-<script src="ui/book.js?v=288"></script>
-<script src="ui/living.js?v=288"></script>
+<script src="ui/today-model.js?v=289"></script>
+<script src="ui/today.js?v=289"></script>
+<script src="ui/experience.js?v=289"></script>
+<script src="ui/ticker.js?v=289"></script>
+<script src="ui/duo.js?v=289"></script>
+<script src="ui/compact.js?v=289"></script>
+<script src="ui/journey.js?v=289"></script>
+<script src="ui/book.js?v=289"></script>
+<script src="ui/living.js?v=289"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9837,7 +9841,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=288">
-<script src="ui/cleanup.js?v=288"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=289">
+<script src="ui/cleanup.js?v=289"></script>
 </body>
 </html>
