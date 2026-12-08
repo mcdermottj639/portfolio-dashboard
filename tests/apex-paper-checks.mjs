@@ -63,7 +63,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     window.scrollTo(400,scrollY);const sx=scrollX;window.scrollTo(0,scrollY);
     return {sw:document.documentElement.scrollWidth,iw:innerWidth,bad:bad.slice(0,6),clipped:clipped.slice(0,6),sx};});
 
-  // ── 1. Reachable from Apex > Overview ("v2.9 Paper research" row) and the pointer under the live Apex card; no fifth tab (v245 workspace); never under Agentic; Apex always reopens a live page ──
+  // ── 1. Reachable from Apex > Overview ("v2.9 Paper research" row) and the primary research entry; no fifth tab (v245 workspace); never under Agentic; Apex always reopens a live page ──
   {
     const {ctx,p,hits}=await open();
     await p.locator(area('apex')).click();await settle(p);
@@ -75,11 +75,11 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     assert.equal(await p.locator('#picks-app').isVisible(),false,'the live plan is not on the paper page');
     assert.equal(await p.locator('#apexpaper-app [data-apex-confirm], #apexpaper-app a[href*="claude.ai"], #apexpaper-app button').count(),0,'no confirm, link-out or button on the paper page');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [aria-current="page"][data-ex-area]')].map(b=>b.dataset.exArea)),['apex'],'Apex stays highlighted on the paper page');
-    assert.match(await p.locator('#ex-context').innerText(),/^Apex v2\.9 · paper research · not live$/);
+    assert.match(await p.locator('#ex-context').innerText(),/^Apex v2\.9 · Primary research · Simulated trades$/);
     assert.equal(await p.locator('#ex-account-label').isVisible(),false,'no account picker on an Apex-only page');
     assert.match(p.url(),/#view=apexpaper$/,'route-only hash');
     const t=await pageText(p);
-    assert.match(t,/Apex v2\.9 · PAPER RESEARCH — not live/);assert.match(t,/v2\.9-paper-1/);assert.match(t,/Updated .* ET/);assert.match(t,/Next paper run .* ET/);
+    assert.match(t,/Apex v2\.9 · Primary research/);assert.match(t,/v2\.9-paper-1/);assert.match(t,/Updated .* ET/);assert.match(t,/Next paper run .* ET/);
     assert.equal(await p.locator('#apexpaper-app .apx').getAttribute('data-apx-state'),'fresh');
     assert.deepEqual(await p.locator('#apexpaper-app .apx-tile b').allInnerTexts(),['1,555','1,555','4','20'],'tiles: eligible, scanned, qualified, near');
     assert.match(t,/complete · 1,553 unique/);
@@ -115,14 +115,16 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     await ctx.close();
   }
 
-  // ── 2. Pointer row under the Apex card; the live card, its rules and Confirm are identical with and without the paper file ──
+  // ── 2. Primary research before the Apex card; the live card, its rules and Confirm are identical with and without the paper file ──
   {
     const {ctx,p}=await open();
     await p.locator(area('apex')).click();await settle(p);await p.locator('#ex-subnav [data-ws-tab="research"]').click();await settle(p);   // v253: the pointer is on the Research tab
     const link=p.locator('#picks-app [data-apex-paper-link]');
     assert.equal(await link.count(),1,'one pointer row');
     assert.match(await link.locator('[data-apx-pointer]').innerText(),/^(?:🧪 )?\s*v2\.9 paper research: 4 qualified of 1,555 scanned · updated .* ET →$/);
-    assert.equal(await p.evaluate(()=>{const c=document.getElementById('apex-content').closest('.card'),l=document.querySelector('[data-apex-paper-link]');return c.nextElementSibling===l&&!c.contains(l);}),true,'the row sits directly under the Apex card, outside it');
+    assert.equal(await p.evaluate(()=>{const c=document.getElementById('apex-content').closest('.card'),l=document.querySelector('[data-apex-paper-link]');return [document.getElementById('ws-analyze'),c].every(e=>!!(l.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)) && !c.contains(l);}),true,'primary research precedes Analyze and stays outside the live card');
+    assert.match(await link.innerText(),/Live targets, alerts and tickets still use v2\.8/);
+    assert.ok(await link.locator('button').evaluate(e=>e.getBoundingClientRect().height>=44),'touch target');
     const live=await p.evaluate(()=>{
       // renderApexCard hands Apex.rules its inputs and Apex.render the same state/out/cfg; bookLines is recomputed from those.
       const rec=[],keep={rules:Apex.rules,render:Apex.render};

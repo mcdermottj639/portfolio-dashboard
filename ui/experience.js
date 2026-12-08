@@ -144,7 +144,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     else sub.innerHTML=Object.entries(routes).filter(([k,v])=>inArea(k,area)&&!v.hidden).map(([k,v])=>'<button type="button" data-ex-route="'+k+'" aria-current="'+(k===routeKey?'page':'false')+'">'+esc(v.label)+'</button>'+(k==='accounts'&&(area==='apex'||area==='agentic')?'<button type="button" data-pj-go="analyze" data-ex-research aria-current="false">Research</button>':'')).join('')+(area==='more'?'<button type="button" id="ex-classic-more" class="ws-classic" title="Return to the classic tab layout">Classic view</button>':'');
     $('ex-context').textContent=routeKey==='predictions'?'Market research, watchlists, and recorded results':routeKey==='smartmoney'?'Politician and insider trades on your names · read-only':routeKey==='today'?'Self-directed + Agentic · your big picture':r.tab==='options'?'Options · self-directed source (existing contracts and ideas)':(r.scoped?(account()==='agentic'?'Agentic (automated)':'Apex (self-directed)'):(r.lab?'Lab · ':'')+(account()==='agentic'?'Agentic':'Self-directed'))+' · '+r.label;
     if(wsMode&&routeKey!=='apexpaper')$('ex-context').textContent=IDENT[account()];
-    if(routeKey==='apexpaper')$('ex-context').textContent='Apex v2.9 · paper research · not live';
+    if(routeKey==='apexpaper')$('ex-context').textContent='Apex v2.9 · Primary research · Simulated trades';
     wsChrome(area,wsMode);
   }
   function protect() { if(window.__privScan)window.__privScan(); }
@@ -417,7 +417,9 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   function moreHTML() {
     // v255 (Jack, Nov 18 2026: never uses What if, "can be removed everywhere"): the What if? row is gone, so Agentic has no rows left.
     const acct=account(); if(acct!=='main')return null;
-    return '<h2 class="ws-h">More in Overview</h2><div class="ws-rows">'+(acct==='main'?'<button type="button" class="ws-row" data-ws-card="Options Income &amp; History" data-ws-card-tab="options"><span>Options income &amp; history</span><span aria-hidden="true">›</span></button>':'')+(acct==='main'?'<button type="button" class="ws-row" '+dataAttr('apexpaper')+'><span>v2.9 Paper research</span><span aria-hidden="true">›</span></button>':'')+'</div>';
+    return '<h2 class="ws-h">More in Overview</h2><div class="ws-rows">'+
+      '<button type="button" class="ws-row" '+dataAttr('apexpaper')+'><span>Primary research · v2.9 paper picks</span><span aria-hidden="true">›</span></button>'+
+      '<button type="button" class="ws-row" data-ws-card="Options Income &amp; History" data-ws-card-tab="options"><span>Options income &amp; history</span><span aria-hidden="true">›</span></button></div>';
   }
   // ── Position card ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   function posCard(r, o) {
@@ -489,7 +491,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       if(!on||id!==(acct==='agentic'?'plan-agentic-app':'picks-app')||!root.children.length){ if(el)el.remove(); return; }
       if(!el){ el=document.createElement('section'); el.id='ws-analyze'; el.className='ws-block ws-analyze';
         el.innerHTML='<div class="ws-rows"><button type="button" class="ws-row" data-pj-go="analyze" data-ex-research><span>Analyze a stock <small>technical + fundamental read for one name</small></span><span aria-hidden="true">›</span></button></div>'; }
-      const hero=root.querySelector(':scope>.picks-hero');
+      const hero=root.querySelector(':scope>[data-apex-paper-link]') || root.querySelector(':scope>.picks-hero');
       if(hero){ if(hero.nextElementSibling!==el)hero.after(el); } else if(root.firstElementChild!==el)root.prepend(el);
     });
   }
