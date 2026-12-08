@@ -735,7 +735,7 @@
     const notesSec = '<section class="card apx-card" data-apx-sec="notes">' + fold('notes', 'Notes and sources <span>' + (m.notes.length + m.sources.length) + '</span>', notesBody || '<p>None recorded.</p>') + boundary + '</section>';
 
     const keys = listedRows(m).map((x) => x.key), sel = ui && ui.sel && keys.includes(ui.sel) ? ui.sel : defaultSelection(m);
-    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) + decisionHtml(m, d) +
+    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) + decisionHtml(m, d) + (ui?.comparison || '') +
       '<div class="apx-explore">' + rankedHtml(m, d) + detailHtml(m, sel) + '</div>' +
       sectorsHtml(m, d) + funnel + (function () { const r = research(doc, nowMs); return resultsHtml(r) + historyHtml(r) + rejectedHtml(r); })() + cohortsHtml(m) + compareSec + cover + notesSec + '</div>';
   }
@@ -806,7 +806,7 @@
     opts = opts || {};
     const open = new Set(), prev = el.__apx || {};
     try { el.querySelectorAll('details[open][data-apx-key]:not([data-apx-auto])').forEach((d) => open.add(d.getAttribute('data-apx-key'))); } catch (_) {}
-    el.innerHTML = html(doc, opts.now, opts.error, { sel: prev.sel });
+    el.innerHTML = html(doc, opts.now, opts.error, { sel: prev.sel, comparison: opts.comparison });
     if (open.size) el.querySelectorAll('details[data-apx-key]').forEach((d) => { if (open.has(d.getAttribute('data-apx-key'))) d.open = true; });
     const m = model(doc, opts.now, opts.error);
     if (!m.status.usable) { el.__apx = null; return; }

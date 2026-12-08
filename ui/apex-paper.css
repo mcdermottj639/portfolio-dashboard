@@ -302,3 +302,15 @@
 
 /* v282: 11px minimum header text must still fit at 320px — drop tracking and let long headers wrap */
 @media (max-width:360px){.apx-hist .apx-htable thead th{letter-spacing:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}}
+
+/* Hide the entire comparison in privacy mode, including relative leads. */
+.pc-match .pc-hidden,.pf-private .pc-match .pc-visible{display:none!important}
+.pf-private .pc-match .pc-hidden{display:block!important}
+.pc-match details{border-top:1px solid var(--apx-rule);margin-top:8px}
+.pc-match summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650}
+.pc-match table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:8px 0}
+.pc-match :is(th,td){text-align:right;padding:9px 3px;border-bottom:1px solid var(--apx-rule);overflow-wrap:anywhere}
+.pc-match th:first-child{text-align:left}
+.pc-match thead{font-size:12px;color:var(--apx-muted)}
+.pc-match tbody tr:first-child{background:var(--apx-soft);font-weight:750}
+.apx>.pc-match{order:1;grid-column:1/-1}
