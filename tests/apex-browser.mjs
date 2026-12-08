@@ -78,14 +78,30 @@ try {
     assert.ok(tk.rows.some(x => x.sym === 'X' && x.side === 'stop'), 'held X shows its research stop'); assert.ok(!tk.rows.some(x => x.sym === 'IREN'), 'no IREN row'); }
   // A current price without a private review must never display a proposal.
   await render('normal');
-  assert.match(await page.locator('#apex-ticket').innerText(),/Ready to act · 1/);
+  const pendingY=page.locator('#apex-ticket [data-apex-pending] [data-apex-selected="Y"]');
+  const watchY=page.locator('#apex-ticket [data-apex-watch="Y"]');
+  const checkPending=async()=>{
+    assert.match(await page.locator('#apex-ticket').innerText(),/Ready to buy · 0/);
+    assert.match(await page.locator('#apex-ticket [data-apex-pending]').innerText(),/Buy selected · verification pending/i);
+    assert.equal(await pendingY.isVisible(),true);
+    assert.match(await pendingY.innerText(),/100\.00/);
+    assert.equal(await watchY.count(),0,'a pending selection is not a price watch');
+    assert.equal(await page.locator('[data-apex-trade="Y"], [data-apex-confirm]').count(),0,'no action or confirmation without all checks');
+  };
+  assert.match(await page.locator('#apex-ticket').innerText(),/Ready to buy · 1/);
+  assert.match(await page.evaluate(()=>labAzModelsInner('Y')),/Ready to buy/);
+  assert.equal(await pendingY.count(),0);
+  assert.equal(await watchY.count(),0);
   await page.evaluate(()=>{delete window.__DATA.main.apexChecks;recheckApexWeek();});
-  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1);
-  assert.equal(await page.locator('[data-apex-trade="Y"]').count(),0);
-  assert.match(await page.locator('#apex-ticket').innerText(),/checks pending/);
+  await checkPending();
+  assert.match(await pendingY.innerText(),/account|order|broker/i);
+  assert.match(await page.evaluate(()=>labAzModelsInner('Y')),/Buy selected · verification pending/i);
+  await page.setViewportSize({width:320,height:640});
+  assert.ok(await pendingY.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth),'pending explanation fits a narrow phone');
+  await page.setViewportSize({width:390,height:844});
   await render('normal');
   await page.evaluate(()=>{window.__DATA.main.apexChecks.Y.ordersAt=new Date(Date.now()-300000).toISOString();recheckApexWeek();});
-  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1,'old order checks expire even with fresh prices');
+  await checkPending();
   // Legacy backups stay outside the order book. Aging a quote must update
   // an already open tab even when account and research bytes have not changed.
   await render('normal');
@@ -93,11 +109,13 @@ try {
     window.__DATA.quotes.Y={last_trade_price:'115',last_trade_at:window.__DATA.generatedAt,_fetchedAt:window.__DATA.generatedAt};
     renderApexCard(window.__SNAP);
   });
-  assert.match(await page.locator('#apex-ticket').textContent(),/Deep pullback/);
+  assert.equal(await watchY.getAttribute('data-apex-entry'),'deep','keep the size of the pullback in the watch classification');
   assert.equal(await page.locator('[data-apex-alternatives]').count(),0);
   assert.equal(await page.locator('[data-apex-ticket-row="ALT"]').count(),0);
   assert.equal(await page.locator('[data-apex-confirm]').count(),0,'no confirmation while waiting');
-  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1);
+  assert.equal(await watchY.isVisible(),true);
+  assert.match(await watchY.innerText(),/above|pullback|decline/i);
+  assert.equal(await pendingY.count(),0,'a current above-limit quote is a genuine watch');
   assert.equal(await page.locator('[data-apex-trade="Y"]').count(),0);
   assert.match(await page.locator('#apex-ticket').innerText(),/No new buys ready/);
   await page.locator('[data-apex-scan-details]').evaluate(e=>{e.open=true;});
@@ -110,7 +128,8 @@ try {
     recheckApexWeek();
     delete window.__DATA.quotes.Y;
   });
-  assert.match(await page.locator('#apex-ticket').textContent(),/Fresh quote needed|Quote missing or stale/);
+  await checkPending();
+  assert.match(await pendingY.innerText(),/quote|price|session/i);
   r = await render('stale');
   assert.equal(await page.evaluate(() => document.querySelector('#apex-ticket').dataset.apexTicket), 'stale');
   assert.match(r.text, /v2\.9/);
@@ -158,8 +177,10 @@ try {
   }
   // Fresh whole-book checks alone cannot substitute for private instrument proof.
   await page.evaluate(()=>{delete __DATA.main.apexLiveChecks;recheckApexWeek();});
-  assert.equal(await page.locator('[data-apex-trade="Y"]').count(),0);
-  assert.equal(await page.locator('[data-apex-watch="Y"]').count(),1);
+  await checkPending();
+  assert.match(await pendingY.innerText(),/Robinhood|tradability/i);
+  await page.evaluate(()=>{delete __DATA.main.apexChecks;delete __DATA.quotes.Y;renderApexCard(__SNAP);});
+  await checkPending();
   r = await render('stop');
   assert.equal(r.trades.filter(t => t.sym === 'X').length, 1);
   assert.match(r.trades.find(t => t.sym === 'X').text, /Sell 10 X/);
@@ -244,9 +265,10 @@ try {
     for (const [w, h] of [[390, 844], [466, 677], [960, 676]]) {
       await page.setViewportSize({ width: w, height: h });
       await renderBuy(0);
-      assert.equal(await bfold.count(), 0, `${w}: missing account checks keep entry on watch`); assert.equal(await page.locator('[data-apex-watch="Y"]').count(), 1);
+      assert.equal(await bfold.count(), 0, `${w}: missing account checks keep entry pending`); assert.equal(await pendingY.count(), 1);
       await renderBuy(-3600000);
       assert.equal(await bfold.count(), 1, `${w}: older open order still prevents a duplicate`);
+      assert.equal(await pendingY.count(),0,'placed buys stay out of pending');
       await renderBuy(60000);
       assert.equal(await bfold.count(), 1, `${w}: buy placed, folded`); assert.equal(await page.locator('#apex-ticket [data-side="buy"]:not([data-placed])').count(), 0);
       assert.match(await page.locator('#apex-ticket').innerText(), /1 on file/i);
@@ -260,7 +282,11 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); }
   // A rejected limit just below the floor must stay out of the ticket on every screen.
   await render('normal');
+  await page.evaluate(()=>{delete __DATA.main.apexChecks;recheckApexWeek();});
   await page.locator('#ex-subnav [data-ws-tab="research"]').click();
+  const selection=page.locator('#ll-research .ll-pick[data-sym="Y"]');
+  await selection.waitFor({state:'visible'});
+  assert.match(await selection.innerText(),/Buy selected · verification pending/i);
   await page.evaluate(() => {
     const row = {sym:'EDGE', score:7, composite:7, limit:100.02, trigger:100.02, stop:90, tp1:115.04, rr:1.50,
       dataGap:'growth missing', why:'R/R at entry 1.50 < 1.5 — no new buy (resting limit)'};

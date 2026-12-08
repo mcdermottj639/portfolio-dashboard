@@ -195,8 +195,8 @@
       nav=jumpRow('[data-apex-research]','Apex v2.9 research')+jumpRow('[data-apex-opps]','Ranked opportunities')+jumpRow('[data-apex-veto]','Screened out')
         +jumpRow('[data-apex-weights]','Weights vs target')+jumpRow('[data-apex-business]','Business check')
         +goRow('data-ex-route="apexpaper" data-ex-account="main"','Apex Simulation','','Compare account and simulated returns');
-      try{var T=G.__APEX_TGT||{};
-        Object.keys(T.targets&&typeof T.targets==='object'?T.targets:{}).forEach(function(k){add(k,'this week\u2019s target');});
+      try{var T=G.__APEX_TGT||{}, entries=G.PFExperience?.apexEntries?.()||[];
+        Object.keys(T.targets&&typeof T.targets==='object'?T.targets:{}).forEach(function(k){add(k,entries.find(r=>r.sym===k)?.entryLabel||'Weekly selection · see Actions');});
         (Array.isArray(T.top5)?T.top5:[]).forEach(function(r){if(r&&r.sym)add(r.sym,'weekly research');});
         (Array.isArray(T.heldLevels)?T.heldLevels:[]).forEach(function(r){if(r&&r.sym)add(r.sym,'held name');});}catch(_){}
     }
