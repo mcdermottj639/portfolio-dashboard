@@ -1,0 +1,75 @@
+/* Wide, single-scroll layouts only. Book and folded panes own their geometry. */
+@media screen and (min-width:740px) {
+  html.experience-on:not([data-duo-split="on"]) {
+    & [data-stack-grid] {
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      grid-template-areas:none !important;
+      grid-template-rows:var(--stack-tracks,auto) !important;
+      gap:0 12px !important;
+      align-items:start !important;
+      align-content:start;
+    }
+    & #page-ex-today .td-layout[data-stack-grid] {
+      grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) !important;
+    }
+    & [data-stack-grid] [data-stack-col] {
+      grid-column:var(--stack-col) !important;
+      grid-row:var(--stack-row,auto) !important;
+      align-self:start !important;
+      margin-block:0 !important;
+      min-width:0;
+      max-width:100% !important;
+      box-sizing:border-box;
+    }
+    &.ws-on[data-ws-tab="overview"] #page-portfolio[data-stack-grid]:not([style*="display: none"]):not([style*="display:none"]) {
+      display:grid !important;
+    }
+    & #page-portfolio[data-stack-grid] #ws-actions .ws-h {
+      min-height:44px;
+      padding-right:145px;
+      flex-wrap:wrap;
+      margin:0 0 4px;
+    }
+    & #page-portfolio[data-stack-grid] :is(.ws-acts,.ws-rows,.ws-strip,.ws-empty) {
+      max-width:none;
+      margin-bottom:0;
+    }
+    & #page-portfolio[data-stack-grid] .ws-acts {grid-template-columns:minmax(0,1fr)}
+    & #page-portfolio[data-stack-grid] .pf-foldbar[data-stack-col] {
+      justify-self:end;
+      z-index:1;
+    }
+    & #page-portfolio[data-stack-grid] .pf-foldall {min-height:44px}
+    & #page-portfolio[data-stack-summary] #ws-strip {display:none !important}
+    & #ws-analyze .ws-rows {max-width:none;grid-template-columns:minmax(0,1fr)}
+    & #ws-analyze .ws-row {grid-column:1/-1}
+    & #picks-app>.card, & #plan-agentic-app>.card {align-self:start}
+    & :is(#picks-cards,#opt-idea-grid .picks-grid2)>.card:last-child:nth-child(odd) {
+      grid-column:1/-1;
+    }
+    & #picks-cards, & #opt-idea-grid .picks-grid2 {grid-template-columns:repeat(2,minmax(0,1fr))}
+    /* Keep the single remaining idea's evidence alongside its summary.
+       Do not change the order of actionable links. */
+    & #picks-cards, & #opt-idea-grid .picks-grid2 {container:ideas / inline-size}
+    @container ideas (min-width:680px) {
+      & :is(#picks-cards,#opt-idea-grid .picks-grid2)>.card:last-child:nth-child(odd) {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        column-gap:18px;
+        align-items:start;
+        & > * {grid-column:1/-1;min-width:0}
+        & > .chat-btn {grid-column:1}
+        & > .rh-btn {grid-column:2}
+      }
+      & :is(#picks-cards,#opt-idea-grid .picks-grid2)>.card:last-child:nth-child(odd) {
+        & > .idea-facts {grid-column:1}
+        & > :is(.thesis2,.idea-payoff) {grid-column:2}
+        & > .idea-facts:not(:has(+ .idea-payoff,+ .thesis2)) {grid-column:1/-1}
+      }
+    }
+    & #page-portfolio[data-stack-grid] [data-sec="snapshot"][data-stack-col="half"] .snap-grid {
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+    & #page-portfolio[data-stack-grid] #ws-more .ws-rows {grid-template-columns:minmax(0,1fr)}
+  }
+}

@@ -481,6 +481,8 @@ try{
   const {runAnalyzeAccountChecks}=await import('./analyze-account-checks.mjs');
   await runAnalyzeAccountChecks({browser,base,sample,stub,writes,apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}]}});
  }
+ const {runLayoutChecks}=await import("./layout-checks.mjs");
+ await runLayoutChecks({browser,base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  console.log('journey-browser PASS: Back/Forward/reload, scroll, account-local selection, search/evidence filters, expansion, privacy, keyboard, 12 destinations × 5 widths, themes; Accounts default-fold, persistence and navigation; Options order, folds, Duo pairing and empty state; Plan/Screens/Predict folds (v239); ticket-status wording (v240); Apex v2.9 paper view (v244); Navigation B (five areas, 21 routes x both accounts, tap counts, deep links, stored prefs, Back/Forward, account sync, Classic, layouts); Book command panel (v248); no writes.');
 }finally{await browser.close();}

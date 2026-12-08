@@ -2,6 +2,20 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v296 — Dec 7, 2026 · Use the open Duo width
+
+Jack approved the dashboard layout review. Standard wide views keep a single
+scroll and the existing controls. Today pairs holdings with market and order
+status. Overview places actions beside account value and suppresses the copied
+tiles while the originals are visible. Longer queues leave room for metrics
+beneath the balance. Analysis, research and history use measured card heights.
+An odd final screen or option idea can use both columns. Narrow and split views
+keep their own layout. No model, broker, permissions or feed changes.
+
+The journey suite exercises reflow, folding and switching modes. Also check
+one versus many alerts, expanded analysis, privacy and real Duo rotation.
+For rollback revert this release only and regenerate a fresh versioned shell.
+
 ## v295 — Dec 7, 2026 · Primary Apex research
 - Jack designated v2.9 as the starting point for new ideas. Research, Overview and Book now lead their research links with the paper study.
 - The live v2.8 workflow, orders, alert ownership, risk rules, paper grading and Agentic are unchanged.

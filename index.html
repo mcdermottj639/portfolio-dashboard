@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=295"></script>
-<script src="ui/experience-model.js?v=295"></script>
+<script src="ui/theme.js?v=296"></script>
+<script src="ui/experience-model.js?v=296"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -790,14 +790,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=295">
-<link rel="stylesheet" href="ui/journey.css?v=295">
-<link rel="stylesheet" href="ui/apex-paper.css?v=295">
-<link rel="stylesheet" href="ui/ticker.css?v=295">
-<link rel="stylesheet" href="ui/today.css?v=295">
-<link rel="stylesheet" href="ui/book.css?v=295">
-<link rel="stylesheet" href="ui/duo.css?v=295">
-<link rel="stylesheet" href="ui/living.css?v=295">
+<link rel="stylesheet" href="ui/experience.css?v=296">
+<link rel="stylesheet" href="ui/journey.css?v=296">
+<link rel="stylesheet" href="ui/apex-paper.css?v=296">
+<link rel="stylesheet" href="ui/ticker.css?v=296">
+<link rel="stylesheet" href="ui/today.css?v=296">
+<link rel="stylesheet" href="ui/book.css?v=296">
+<link rel="stylesheet" href="ui/duo.css?v=296">
+<link rel="stylesheet" href="ui/living.css?v=296">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -865,21 +865,21 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=295"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=295">
-<script src="ui/price-alerts.js?v=295"></script>
-<script src="ui/apex.js?v=295"></script>
-<script src="ui/apex-entry.js?v=295"></script>
-<script src="ui/apex-alternatives.js?v=295"></script>
-<script src="ui/apex-review.js?v=295"></script>
-<script src="ui/apex-reference.js?v=295"></script>
-<script src="ui/apex-reference-view.js?v=295"></script>
-<script src="ui/apex-stock-results.js?v=295"></script>
-<script src="ui/apex-performance.js?v=295"></script>
-<script src="ui/apex-benchmark.js?v=295"></script>
-<script src="ui/business.js?v=295"></script>
-<script src="ui/apex-paper.js?v=295"></script>
-<script src="ui/paper-comparison.js?v=295"></script>
+<script src="ui/sd-rules.js?v=296"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=296">
+<script src="ui/price-alerts.js?v=296"></script>
+<script src="ui/apex.js?v=296"></script>
+<script src="ui/apex-entry.js?v=296"></script>
+<script src="ui/apex-alternatives.js?v=296"></script>
+<script src="ui/apex-review.js?v=296"></script>
+<script src="ui/apex-reference.js?v=296"></script>
+<script src="ui/apex-reference-view.js?v=296"></script>
+<script src="ui/apex-stock-results.js?v=296"></script>
+<script src="ui/apex-performance.js?v=296"></script>
+<script src="ui/apex-benchmark.js?v=296"></script>
+<script src="ui/business.js?v=296"></script>
+<script src="ui/apex-paper.js?v=296"></script>
+<script src="ui/paper-comparison.js?v=296"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1000,7 +1000,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v295'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v296'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -6874,10 +6874,10 @@ function ideaCard(i,cid){
   if(prem!=null||multi)_optCharts.push([cid,spec]);
   const sigCls=(i.direction==='Bullish')?'buy':'cautious';
   return '<div class="card" style="padding:16px 18px"><div class="pk-head" style="margin-bottom:10px"><div><div class="pk-tkr az-link" onclick="azConfirm(\''+i.underlying+'\')">'+i.underlying+'</div><div class="pk-meta"><span class="badge" style="background:'+dirC+'22;color:'+dirC+'">'+i.direction.toUpperCase()+'</span> <span style="color:#9ca3af">'+i.strategy+'</span> '+tag+' '+ivRankBadge(i.ivRank)+'</div></div><div class="pk-sig '+sigCls+'">'+(i.confidence||'')+'%</div></div>'+
-  '<div class="pk-metrics" style="grid-template-columns:repeat(3,1fr)">'+rows.map(function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';}).join('')+'</div>'+
+  '<div class="idea-facts"><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr)">'+rows.map(function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';}).join('')+'</div>'+
   (gkRows.length?'<details class="sd-more"><summary>Greeks'+(i.pop!=null?' · POP '+i.pop+'%':'')+'</summary><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr);margin-top:6px">'+gkRows.map(function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';}).join('')+'</div></details>':'')+
   ((i.thesis||[]).length?'<details class="sd-more"><summary>Why this trade</summary><ul class="thesis2" style="margin-top:6px">'+(i.thesis||[]).map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></details>':'')+
-  ((prem!=null||multi)?'<div style="font-size:11px;color:#9ca3af;margin:6px 0 2px">Payoff at expiration</div><div class="chart-wrap" style="height:120px"><canvas id="'+cid+'"></canvas></div>':'')+
+  '</div>'+((prem!=null||multi)?'<div class="idea-payoff"><div style="font-size:11px;color:#9ca3af;margin:6px 0 2px">Payoff at expiration</div><div class="chart-wrap" style="height:120px"><canvas id="'+cid+'"></canvas></div></div>':'')+
   chatBtn('opt-'+cid,optTradePrompt({underlying:i.underlying,strategy:i.strategy,optType:i.optType||'call',side:i.optSide,strike:i.strike,expiration:i.expiration,dte:i.dte,premium:prem,breakeven:i.breakeven,contracts:1,legs:i.legs}))+
   rhBtn(i.underlying,'📲 Open '+i.underlying+' in Robinhood → Options')+'</div>';
 }
@@ -8922,7 +8922,7 @@ function renderPicksCards(){
       +'<div class="pk-head"><div><div class="pk-tkr">'+p.ticker+ownBadge(p.ticker)+'</div><div class="pk-name">'+p.company+'</div><div class="pk-meta">'+p.sector+' · RSI '+rsiShown+' · Score '+p.composite+'</div></div>'
       +'<span class="pk-sig '+(p.signalClass==='sig-buy'?'buy':'cautious')+'">'+p.signal+'</span></div>'
       +notes
-      +'<div class="ladder2">'
+      +'<div class="idea-facts"><div class="ladder2">'
         +'<div class="ld-row"><div class="ld-lbl">TP2</div><div class="ld-bar" style="background:#065f46;width:'+scale(p.tp2.price)+'%">$'+p.tp2.price+'</div><div class="ld-pct">'+p.tp2.pct+'</div></div>'
         +'<div class="ld-row"><div class="ld-lbl">TP1</div><div class="ld-bar" style="background:#10b981;width:'+scale(p.tp1.price)+'%">$'+p.tp1.price+'</div><div class="ld-pct">'+p.tp1.pct+'</div></div>'
         +'<div class="ld-row"><div class="ld-lbl">'+(live?'Now':'Entry')+'</div><div class="ld-bar" style="background:#6366f1;width:'+scale(cur)+'%">$'+fmt(cur)+'</div><div class="ld-pct" style="color:#6366f1;font-weight:700">'+(live?'LIVE':'NOW')+'</div></div>'
@@ -8934,7 +8934,7 @@ function renderPicksCards(){
         +'<div class="pk-m"><div class="pk-m-l">Timeframe</div><div class="pk-m-v" style="font-size:11px;color:#444;line-height:1.3">'+p.timeframe+'</div></div>'
       +'</div>'
       +'<div class="conf2"><div class="conf2-lbl">Confidence</div><div class="conf2-track"><div class="conf2-fill" style="width:'+p.confidence+'%"></div></div><div class="conf2-pct" style="color:#6366f1">'+p.confidence+'%</div></div>'
-      +'<ul class="thesis2">'+thesis+'</ul>'
+      +'</div><ul class="thesis2">'+thesis+'</ul>'
       +'<a class="tv-link" href="https://www.tradingview.com/chart/?symbol='+p.tvSymbol+'&interval=W" target="_blank">📈 View 1Y Chart on TradingView →</a>'
       +chatBtn('pk-'+p.ticker,eqTradePrompt({sym:p.ticker,side:'Buy / long',entry:p.entry,limit:(rng?rng.hi:null),stop:p.sl.price,tp1:p.tp1.price,tp2:p.tp2.price,qty:(P&&P.totalVal&&(cur-p.sl.price)>0?Math.max(1,Math.floor(P.totalVal*0.01/(cur-p.sl.price))):null)}))
       +rhBtn(p.ticker)
@@ -9522,15 +9522,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=295"></script>
-<script src="ui/today.js?v=295"></script>
-<script src="ui/experience.js?v=295"></script>
-<script src="ui/ticker.js?v=295"></script>
-<script src="ui/duo.js?v=295"></script>
-<script src="ui/compact.js?v=295"></script>
-<script src="ui/journey.js?v=295"></script>
-<script src="ui/book.js?v=295"></script>
-<script src="ui/living.js?v=295"></script>
+<script src="ui/today-model.js?v=296"></script>
+<script src="ui/today.js?v=296"></script>
+<script src="ui/experience.js?v=296"></script>
+<script src="ui/ticker.js?v=296"></script>
+<script src="ui/duo.js?v=296"></script>
+<script src="ui/compact.js?v=296"></script>
+<script src="ui/journey.js?v=296"></script>
+<script src="ui/book.js?v=296"></script>
+<script src="ui/living.js?v=296"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9876,7 +9876,9 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=295">
-<script src="ui/cleanup.js?v=295"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=296">
+<script src="ui/cleanup.js?v=296"></script>
+<link rel="stylesheet" href="ui/layout.css?v=296">
+<script src="ui/layout.js?v=296"></script>
 </body>
 </html>
