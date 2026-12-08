@@ -1,5 +1,10 @@
 # Release log (v148 → newest) and dated producer entries
 
+## December 7, 2026 · Robinhood quote times
+
+- Jack asked why selected buys could remain pending. The account builder now reads the regular trade time supplied with the Robinhood price. See `producer/APEX-PROACTIVE.md`.
+- Synthetic build tests cover timestamp conversion, missing or conflicting evidence and stale trades. Live account verification still requires a fresh regular-session run. Approval rules and trading authority are unchanged.
+
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
 ## v297 — December 7, 2026 · Apex v2.9
