@@ -3,6 +3,7 @@
   "name": "apex-private-prices",
   "main": "worker.mjs",
   "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
