@@ -1,9 +1,9 @@
 /* Complete, immutable shells; normal waiting protects open tabs during updates.
    Cache ownership includes the exact registration scope. Legacy/sibling caches are read-only. */
-const CACHE_VERSION = 'pf-v295';
+const CACHE_VERSION = 'pf-v296';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "a3926f289b9d12062f49b74e74861ad58fff4deedd1270bbea359b23137d415d",
+  "build": "7b923f38861722703d586ba5ba1bfc5038e05b859a5f331a9b5cee45008e1e86",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-I5VXWcgr8kCNr3m/lgPnzJxl1bigqHlfPT2/GE6/l+c=",
+      "integrity": "sha256-Lu5q3pUxFlR7Q3CB3u65qSc0d5lcQgRyBgM4/0L/26g=",
       "kind": "html"
     },
     {
@@ -36,182 +36,192 @@ const SHELL_MANIFEST = {
       "kind": "json"
     },
     {
-      "url": "./ui/apex-alternatives.js?v=295",
+      "url": "./ui/apex-alternatives.js?v=296",
       "integrity": "sha256-VURwcsUU2Y49Hr6YqEFP4ix7QLxm73Co5t7B2KtYvow=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-benchmark.js?v=295",
+      "url": "./ui/apex-benchmark.js?v=296",
       "integrity": "sha256-Mer+J/hMJfPqR4+oIwGQhuhuNNa1TsBc3LYgK6aobNE=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-entry.js?v=295",
+      "url": "./ui/apex-entry.js?v=296",
       "integrity": "sha256-b6V8IKkOjLZEdVQcopTcf+SlV2AEGYDHXjPzLQ9bezA=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-paper.css?v=295",
+      "url": "./ui/apex-paper.css?v=296",
       "integrity": "sha256-W5HtUxupwgi5P3QlcmvmXWJ0a/31OBy3HiXsDyGu2hk=",
       "kind": "style"
     },
     {
-      "url": "./ui/apex-paper.js?v=295",
+      "url": "./ui/apex-paper.js?v=296",
       "integrity": "sha256-z5cFj5nmBmRFYpP2MGB42DCEmnt6hX+z91vLeOuIj1c=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-performance.js?v=295",
+      "url": "./ui/apex-performance.js?v=296",
       "integrity": "sha256-png3ffcOa7TapKzBe4GBIBED2Thylla6EniakO4oye4=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference-view.js?v=295",
+      "url": "./ui/apex-reference-view.js?v=296",
       "integrity": "sha256-LnsRFc+E+sZr8LpFgU0JGj+nwwN0rd5aTXN7L/daaAM=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference.js?v=295",
+      "url": "./ui/apex-reference.js?v=296",
       "integrity": "sha256-INJahq7WEgc7Z53oDiptTLqGlREIFqkSdwNbY5jd8jg=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-review.js?v=295",
+      "url": "./ui/apex-review.js?v=296",
       "integrity": "sha256-+ZzyVnwJgIVy8xBsha3tWOA3tqfHwTnx1xJve6afW70=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-stock-results.js?v=295",
+      "url": "./ui/apex-stock-results.js?v=296",
       "integrity": "sha256-Ou/f6/z9aLqQTumcv8T6XjEXkkZBwKL3n+0fOQ8mi1E=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex.js?v=295",
+      "url": "./ui/apex.js?v=296",
       "integrity": "sha256-loiozV8ORDrfk3Ub7GFb32F1nIEkJCaH6SlzgSsN7jw=",
       "kind": "script"
     },
     {
-      "url": "./ui/book.css?v=295",
+      "url": "./ui/book.css?v=296",
       "integrity": "sha256-wqRZ9ylwd9lQ0YKfu9JZlFTcipvGZoEovUVUqtQTNNM=",
       "kind": "style"
     },
     {
-      "url": "./ui/book.js?v=295",
+      "url": "./ui/book.js?v=296",
       "integrity": "sha256-4uJcAJ1fyp/bH3uKmyA8k5xfPnI9/eTwWD715NcK9bI=",
       "kind": "script"
     },
     {
-      "url": "./ui/business.js?v=295",
+      "url": "./ui/business.js?v=296",
       "integrity": "sha256-bjkIVpxp6vL1twVQXGsI5vNqHm8Py16ba6nBeF8Hp0Q=",
       "kind": "script"
     },
     {
-      "url": "./ui/cleanup.css?v=295",
+      "url": "./ui/cleanup.css?v=296",
       "integrity": "sha256-9P8F42FvLyniIFB3cBqD2WkqpbcIjUYXpUZp7ZJbtgY=",
       "kind": "style"
     },
     {
-      "url": "./ui/cleanup.js?v=295",
+      "url": "./ui/cleanup.js?v=296",
       "integrity": "sha256-eKZHpEaFSavaMC8HULHESKx4/kZFL95IuMBedlMeeNo=",
       "kind": "script"
     },
     {
-      "url": "./ui/compact.js?v=295",
+      "url": "./ui/compact.js?v=296",
       "integrity": "sha256-GECRSqABzWP6OV88oH20k/YdlYl5QbPEaAWX5nwUwCI=",
       "kind": "script"
     },
     {
-      "url": "./ui/duo.css?v=295",
+      "url": "./ui/duo.css?v=296",
       "integrity": "sha256-teB7gYZKdgcF28o2cR3qeYmxAZbdHqOjnZ3CCmiiQ7M=",
       "kind": "style"
     },
     {
-      "url": "./ui/duo.js?v=295",
+      "url": "./ui/duo.js?v=296",
       "integrity": "sha256-PBAzZiKhhCmn6tMFOllcjs2pr0z7+v0qS2KD8/DOyt0=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience-model.js?v=295",
+      "url": "./ui/experience-model.js?v=296",
       "integrity": "sha256-CtpT4IsrW5Y7KlcBB19texDzsEEGPnpVfw7cwNt3P90=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience.css?v=295",
+      "url": "./ui/experience.css?v=296",
       "integrity": "sha256-h1/ZDbH7r51gIw8uKwpLgd2PWHENLRaNXk3EOF/LbYU=",
       "kind": "style"
     },
     {
-      "url": "./ui/experience.js?v=295",
+      "url": "./ui/experience.js?v=296",
       "integrity": "sha256-TNFdcdMwg557xYCzXLiIn5HEyTT7y+b7gowcYC95tZU=",
       "kind": "script"
     },
     {
-      "url": "./ui/journey.css?v=295",
+      "url": "./ui/journey.css?v=296",
       "integrity": "sha256-alItXIwqlZxagxK+dTdYlDQ2DJO/BHQNXSaEZ1gLh3U=",
       "kind": "style"
     },
     {
-      "url": "./ui/journey.js?v=295",
+      "url": "./ui/journey.js?v=296",
       "integrity": "sha256-GQe9y3tp4KcEVITJ5gVIKH7Bi9YyYVlIZlgfJfUdjVs=",
       "kind": "script"
     },
     {
-      "url": "./ui/living.css?v=295",
+      "url": "./ui/layout.css?v=296",
+      "integrity": "sha256-EyqjsulAVw6duBksVG9koRlofoqjI7acbllLXjDyq1A=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/layout.js?v=296",
+      "integrity": "sha256-BOOCF3zSqIuAbKN/I5ImehPPHP8Ku01D1+KzDtTmtU4=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/living.css?v=296",
       "integrity": "sha256-oDJ7/3hLtPvxJFELbjOhd49BolcMukkZHUTEswneziw=",
       "kind": "style"
     },
     {
-      "url": "./ui/living.js?v=295",
+      "url": "./ui/living.js?v=296",
       "integrity": "sha256-uHCoAz/+u9q8KakWB9JbY9Yi4FbTDuvCfvCM5qnWEi0=",
       "kind": "script"
     },
     {
-      "url": "./ui/paper-comparison.js?v=295",
+      "url": "./ui/paper-comparison.js?v=296",
       "integrity": "sha256-7ZqJ6GMJJZmbxtAP0uH+k0oplmgARYYbSbp8P238qP8=",
       "kind": "script"
     },
     {
-      "url": "./ui/price-alerts.css?v=295",
+      "url": "./ui/price-alerts.css?v=296",
       "integrity": "sha256-SxgnT6+X9xq1rryoJmeDrhB3zgFuFIq/L1Lh+CYEvaU=",
       "kind": "style"
     },
     {
-      "url": "./ui/price-alerts.js?v=295",
+      "url": "./ui/price-alerts.js?v=296",
       "integrity": "sha256-xv+Xx8U1B4P/MTq3pQsUKrSpkXRpnTOTCTPEfWKi/f4=",
       "kind": "script"
     },
     {
-      "url": "./ui/sd-rules.js?v=295",
+      "url": "./ui/sd-rules.js?v=296",
       "integrity": "sha256-g79F4dbzgDYWSlAZBPzhuL0JPz0IV+kMi8kfuHOTGCE=",
       "kind": "script"
     },
     {
-      "url": "./ui/theme.js?v=295",
+      "url": "./ui/theme.js?v=296",
       "integrity": "sha256-l/guvFAIsvqH1sZniaP9BvGx35SRS5vUM2NT7jAU8Wk=",
       "kind": "script"
     },
     {
-      "url": "./ui/ticker.css?v=295",
+      "url": "./ui/ticker.css?v=296",
       "integrity": "sha256-IAjWq8u/0i06Ck3Zw51DmuonD0I74xTOljF//8ygXKc=",
       "kind": "style"
     },
     {
-      "url": "./ui/ticker.js?v=295",
+      "url": "./ui/ticker.js?v=296",
       "integrity": "sha256-m1mAM1omthabEYvMTLXmFH7Xd7XZgyVu8qCtgIcWna0=",
       "kind": "script"
     },
     {
-      "url": "./ui/today-model.js?v=295",
+      "url": "./ui/today-model.js?v=296",
       "integrity": "sha256-bCpZIjTpJHunQ9MK2haYcnZi9TSdnMKQ13WYn/xDWO4=",
       "kind": "script"
     },
     {
-      "url": "./ui/today.css?v=295",
+      "url": "./ui/today.css?v=296",
       "integrity": "sha256-LABSxgkycz4Luvw786VnYmhKfKD1th4Heq82iJVJ4oc=",
       "kind": "style"
     },
     {
-      "url": "./ui/today.js?v=295",
+      "url": "./ui/today.js?v=296",
       "integrity": "sha256-LL+PMlS7A8MCYI+8GFDmPRUJ7Fzrxge6LaY6rOSYO0s=",
       "kind": "script"
     },

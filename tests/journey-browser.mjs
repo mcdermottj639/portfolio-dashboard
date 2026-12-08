@@ -366,7 +366,8 @@ try{
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
   const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},4],[677,466,{left:85},2],[1280,800,{},4]];
-  const SIX={390:2,466:3,960:6,677:3,1280:5};
+  // v296 also keeps all six together on desktop, avoiding the old 5 + 1 row.
+  const SIX={390:2,466:3,960:6,677:3,1280:6};
   for(const [w,hh,ins,agCols] of VP){
    await page.setViewportSize({width:w,height:hh});await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:ins.right||0,left:ins.left||0}});await settle();
    for(const acct of ['agentic','main']){
@@ -481,6 +482,8 @@ try{
   const {runAnalyzeAccountChecks}=await import('./analyze-account-checks.mjs');
   await runAnalyzeAccountChecks({browser,base,sample,stub,writes,apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}]}});
  }
+ const {runLayoutChecks}=await import("./layout-checks.mjs");
+ await runLayoutChecks({browser,base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  console.log('journey-browser PASS: Back/Forward/reload, scroll, account-local selection, search/evidence filters, expansion, privacy, keyboard, 12 destinations × 5 widths, themes; Accounts default-fold, persistence and navigation; Options order, folds, Duo pairing and empty state; Plan/Screens/Predict folds (v239); ticket-status wording (v240); Apex v2.9 paper view (v244); Navigation B (five areas, 21 routes x both accounts, tap counts, deep links, stored prefs, Back/Forward, account sync, Classic, layouts); Book command panel (v248); no writes.');
 }finally{await browser.close();}
