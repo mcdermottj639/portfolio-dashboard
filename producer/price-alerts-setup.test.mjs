@@ -12,8 +12,17 @@ function fixture(answers=[account,'FREE','owner@example.org',key,secret]){
     show:s=>output.push(s),run:(...args)=>calls.push(args)};
 }
 
+const config=JSON.parse(readFileSync(new URL('./price-alerts/wrangler.jsonc',import.meta.url),'utf8'));
+
+test('the Worker configuration enables redirect rejection for price reads and Web Push',()=>{
+  // Before 2026-12-22, Workers reject redirect: 'error' before sending the
+  // initial request unless this flag is enabled. Keep credentials off redirects.
+  // https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch
+  assert.equal(config.compatibility_date,'2026-06-01');
+  assert.deepEqual(config.compatibility_flags,['fetch_redirect_error']);
+});
+
 test('Cloudflare schedules Monday through Friday across both Eastern time offsets',()=>{
-  const config=JSON.parse(readFileSync(new URL('./price-alerts/wrangler.jsonc',import.meta.url),'utf8'));
   // Cloudflare counts Sunday as 1, so a numeric 1-5 range skips Friday.
   assert.deepEqual(config.triggers.crons,['*/5 13-21 * * MON-FRI']);
   for(const stamp of ['2026-07-10T13:35Z','2026-07-10T20:05Z',
