@@ -1,9 +1,9 @@
 /* Complete, immutable shells; normal waiting protects open tabs during updates.
    Cache ownership includes the exact registration scope. Legacy/sibling caches are read-only. */
-const CACHE_VERSION = 'pf-v291';
+const CACHE_VERSION = 'pf-v292';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "9e7e9250fa7a06b820290e687e474e4c84d0310951c35ff7373e492915cbfddc",
+  "build": "4500d60c0c8d3ef133499b546ade86c35f3394b792b37e420d0a9a7650e92b71",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-magVCJ1Y8vQLlyz1L9pvgyYrzkIPIo1J+UeiI2k2YUA=",
+      "integrity": "sha256-9BcoDTsw25Q66Jq8wj7qfQE4PayqSMUPMqH4X6rdzMQ=",
       "kind": "html"
     },
     {
@@ -36,167 +36,177 @@ const SHELL_MANIFEST = {
       "kind": "json"
     },
     {
-      "url": "./ui/apex-alternatives.js?v=291",
+      "url": "./ui/apex-alternatives.js?v=292",
       "integrity": "sha256-VURwcsUU2Y49Hr6YqEFP4ix7QLxm73Co5t7B2KtYvow=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-benchmark.js?v=291",
+      "url": "./ui/apex-benchmark.js?v=292",
       "integrity": "sha256-Mer+J/hMJfPqR4+oIwGQhuhuNNa1TsBc3LYgK6aobNE=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-entry.js?v=291",
+      "url": "./ui/apex-entry.js?v=292",
       "integrity": "sha256-b6V8IKkOjLZEdVQcopTcf+SlV2AEGYDHXjPzLQ9bezA=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-paper.css?v=291",
+      "url": "./ui/apex-paper.css?v=292",
       "integrity": "sha256-eNUpEBe1d3u1DlTAM8/BznX4fam8uAITPAy+6eY1VeI=",
       "kind": "style"
     },
     {
-      "url": "./ui/apex-paper.js?v=291",
+      "url": "./ui/apex-paper.js?v=292",
       "integrity": "sha256-HvI0KIgZRBjV09B7MHx9IadF8UtNbU8CfgP8HwDZjrk=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-performance.js?v=291",
+      "url": "./ui/apex-performance.js?v=292",
       "integrity": "sha256-png3ffcOa7TapKzBe4GBIBED2Thylla6EniakO4oye4=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference-view.js?v=291",
+      "url": "./ui/apex-reference-view.js?v=292",
       "integrity": "sha256-LnsRFc+E+sZr8LpFgU0JGj+nwwN0rd5aTXN7L/daaAM=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference.js?v=291",
+      "url": "./ui/apex-reference.js?v=292",
       "integrity": "sha256-INJahq7WEgc7Z53oDiptTLqGlREIFqkSdwNbY5jd8jg=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-review.js?v=291",
+      "url": "./ui/apex-review.js?v=292",
       "integrity": "sha256-+ZzyVnwJgIVy8xBsha3tWOA3tqfHwTnx1xJve6afW70=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-stock-results.js?v=291",
+      "url": "./ui/apex-stock-results.js?v=292",
       "integrity": "sha256-Ou/f6/z9aLqQTumcv8T6XjEXkkZBwKL3n+0fOQ8mi1E=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex.js?v=291",
+      "url": "./ui/apex.js?v=292",
       "integrity": "sha256-loiozV8ORDrfk3Ub7GFb32F1nIEkJCaH6SlzgSsN7jw=",
       "kind": "script"
     },
     {
-      "url": "./ui/book.css?v=291",
+      "url": "./ui/book.css?v=292",
       "integrity": "sha256-wqRZ9ylwd9lQ0YKfu9JZlFTcipvGZoEovUVUqtQTNNM=",
       "kind": "style"
     },
     {
-      "url": "./ui/book.js?v=291",
+      "url": "./ui/book.js?v=292",
       "integrity": "sha256-u5goNtJYnCJCrFCX/qkYReenO7muIc+YJicqwzaCeSo=",
       "kind": "script"
     },
     {
-      "url": "./ui/business.js?v=291",
+      "url": "./ui/business.js?v=292",
       "integrity": "sha256-bjkIVpxp6vL1twVQXGsI5vNqHm8Py16ba6nBeF8Hp0Q=",
       "kind": "script"
     },
     {
-      "url": "./ui/cleanup.css?v=291",
+      "url": "./ui/cleanup.css?v=292",
       "integrity": "sha256-9P8F42FvLyniIFB3cBqD2WkqpbcIjUYXpUZp7ZJbtgY=",
       "kind": "style"
     },
     {
-      "url": "./ui/cleanup.js?v=291",
+      "url": "./ui/cleanup.js?v=292",
       "integrity": "sha256-eKZHpEaFSavaMC8HULHESKx4/kZFL95IuMBedlMeeNo=",
       "kind": "script"
     },
     {
-      "url": "./ui/compact.js?v=291",
+      "url": "./ui/compact.js?v=292",
       "integrity": "sha256-GECRSqABzWP6OV88oH20k/YdlYl5QbPEaAWX5nwUwCI=",
       "kind": "script"
     },
     {
-      "url": "./ui/duo.css?v=291",
+      "url": "./ui/duo.css?v=292",
       "integrity": "sha256-teB7gYZKdgcF28o2cR3qeYmxAZbdHqOjnZ3CCmiiQ7M=",
       "kind": "style"
     },
     {
-      "url": "./ui/duo.js?v=291",
+      "url": "./ui/duo.js?v=292",
       "integrity": "sha256-PBAzZiKhhCmn6tMFOllcjs2pr0z7+v0qS2KD8/DOyt0=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience-model.js?v=291",
+      "url": "./ui/experience-model.js?v=292",
       "integrity": "sha256-CtpT4IsrW5Y7KlcBB19texDzsEEGPnpVfw7cwNt3P90=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience.css?v=291",
+      "url": "./ui/experience.css?v=292",
       "integrity": "sha256-h1/ZDbH7r51gIw8uKwpLgd2PWHENLRaNXk3EOF/LbYU=",
       "kind": "style"
     },
     {
-      "url": "./ui/experience.js?v=291",
+      "url": "./ui/experience.js?v=292",
       "integrity": "sha256-LR8ocNt2lF0H4JLmrbnhM8ae9WFcl+4Ebqcufz1La+E=",
       "kind": "script"
     },
     {
-      "url": "./ui/journey.css?v=291",
+      "url": "./ui/journey.css?v=292",
       "integrity": "sha256-alItXIwqlZxagxK+dTdYlDQ2DJO/BHQNXSaEZ1gLh3U=",
       "kind": "style"
     },
     {
-      "url": "./ui/journey.js?v=291",
+      "url": "./ui/journey.js?v=292",
       "integrity": "sha256-GQe9y3tp4KcEVITJ5gVIKH7Bi9YyYVlIZlgfJfUdjVs=",
       "kind": "script"
     },
     {
-      "url": "./ui/living.css?v=291",
+      "url": "./ui/living.css?v=292",
       "integrity": "sha256-oDJ7/3hLtPvxJFELbjOhd49BolcMukkZHUTEswneziw=",
       "kind": "style"
     },
     {
-      "url": "./ui/living.js?v=291",
+      "url": "./ui/living.js?v=292",
       "integrity": "sha256-uHCoAz/+u9q8KakWB9JbY9Yi4FbTDuvCfvCM5qnWEi0=",
       "kind": "script"
     },
     {
-      "url": "./ui/sd-rules.js?v=291",
+      "url": "./ui/price-alerts.css?v=292",
+      "integrity": "sha256-uL4F9WCkwMYM7f5BJe9zyNotEd763omny1Dkw2jK9FY=",
+      "kind": "style"
+    },
+    {
+      "url": "./ui/price-alerts.js?v=292",
+      "integrity": "sha256-UeZpbp5/H7lQ9XXDI2EwwFM+01MgFDrFoeoTK34U/hs=",
+      "kind": "script"
+    },
+    {
+      "url": "./ui/sd-rules.js?v=292",
       "integrity": "sha256-g79F4dbzgDYWSlAZBPzhuL0JPz0IV+kMi8kfuHOTGCE=",
       "kind": "script"
     },
     {
-      "url": "./ui/theme.js?v=291",
+      "url": "./ui/theme.js?v=292",
       "integrity": "sha256-l/guvFAIsvqH1sZniaP9BvGx35SRS5vUM2NT7jAU8Wk=",
       "kind": "script"
     },
     {
-      "url": "./ui/ticker.css?v=291",
+      "url": "./ui/ticker.css?v=292",
       "integrity": "sha256-IAjWq8u/0i06Ck3Zw51DmuonD0I74xTOljF//8ygXKc=",
       "kind": "style"
     },
     {
-      "url": "./ui/ticker.js?v=291",
+      "url": "./ui/ticker.js?v=292",
       "integrity": "sha256-m1mAM1omthabEYvMTLXmFH7Xd7XZgyVu8qCtgIcWna0=",
       "kind": "script"
     },
     {
-      "url": "./ui/today-model.js?v=291",
+      "url": "./ui/today-model.js?v=292",
       "integrity": "sha256-bCpZIjTpJHunQ9MK2haYcnZi9TSdnMKQ13WYn/xDWO4=",
       "kind": "script"
     },
     {
-      "url": "./ui/today.css?v=291",
+      "url": "./ui/today.css?v=292",
       "integrity": "sha256-LABSxgkycz4Luvw786VnYmhKfKD1th4Heq82iJVJ4oc=",
       "kind": "style"
     },
     {
-      "url": "./ui/today.js?v=291",
+      "url": "./ui/today.js?v=292",
       "integrity": "sha256-LL+PMlS7A8MCYI+8GFDmPRUJ7Fzrxge6LaY6rOSYO0s=",
       "kind": "script"
     },
@@ -365,3 +375,40 @@ self.addEventListener('fetch', event => {
     })());
   } else event.respondWith(shellResponse(url.href));
 });
+
+// A push can arrive while the phone is locked. Never display remote copy,
+// symbols, prices, links or account fields. The inbox opens after app unlock.
+self.addEventListener('push', event => {
+  let p;
+  try { p = event.data.json(); } catch { return; }
+  if (!['test','touch'].includes(p?.type) || typeof p.id !== 'string' || !/^[a-zA-Z0-9_-]{8,128}$/.test(p.id)) return;
+  const test = p.type === 'test';
+  const shown = self.registration.showNotification(test ? 'Portfolio alert test' : 'Portfolio price alert', {
+    body: test ? 'This is a notification test. No action needed.' : 'Open Portfolio to review a price observation. Eligibility is unverified.',
+    icon: new URL('./icons/icon-192.png', SCOPE).href,
+    tag: 'portfolio-price-' + p.type + '-' + p.id
+  });
+  // Keep only the opaque test id. The user must explicitly confirm seeing it.
+  event.waitUntil(shown.then(() => test && rememberPriceTest(p.id)).catch(() => {}));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL('./?price-alert=1#apex-ticket', SCOPE).href;
+  event.waitUntil(self.clients.openWindow(target));
+});
+
+function rememberPriceTest(id) {
+  return new Promise((resolve,reject) => {
+    const r = indexedDB.open('pf-price:' + SCOPE, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('device');
+    r.onerror = () => reject(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      const tx = db.transaction('device','readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.objectStore('device').put(id,'test');
+      db.close();
+    };
+  });
+}

@@ -6,6 +6,8 @@
 
 ## Index
 
+- `producer/price-alerts/`, `ui/price-alerts.js` and `ui/price-alerts.css` — independent IEX observation and private Web Push inbox. See [setup and handover](../../producer/price-alerts/README.md).
+
 - `index.html`
 - `sw.js`
 - `producer/apex-ready.mjs`, `producer/apex-dispatch.mjs`, `producer/apex-dispatch-publication.mjs`, `producer/apex-watch.mjs`, `producer/apex-watch-claude.mjs` — private readiness, one-time delivery, publication verification and optional price monitoring. See [Apex procedures](../../producer/APEX-PROACTIVE.md).

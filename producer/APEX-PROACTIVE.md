@@ -94,6 +94,14 @@ and withhold. Use the synthetic tests for examples. Never copy fixture values in
   Measure shadow coverage, cost and latency before enabling wake-ups. A wake is a
   request for fresh validation only. Never run a full AI scan every five minutes.
 
+## Independent price-only option
+
+[Direct dashboard notifications](price-alerts/README.md) use an isolated IEX
+feed. They have no authority to approve an entry or wake the broker. Keep them
+in shadow until the documented single-sender handover. If this option is active,
+disable and verify it before restoring GPT or transferring to Claude. The existing
+ownership marker alone cannot control the independent Worker.
+
 ## Rollback
 
 Stop the optional watcher and private entry sender, restore the fallback ownership marker and

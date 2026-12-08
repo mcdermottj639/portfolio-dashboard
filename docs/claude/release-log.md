@@ -2,6 +2,13 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v292 — Dec 7, 2026 · Independent price alerts
+- Jack approved a separate price-only feed and direct dashboard notifications without AI polling or paid activation.
+- Add optional Apex pairing, generic Web Push and a private inbox. Update both shell markers and integrity.
+- The free-tier Worker checks weekly picks against IEX minute bars. No order, eligibility, strategy or broker changes.
+- Synthetic tests cover polling, gaps, delivery reservations, Web Push encryption, device pairing, privacy and receipt.
+- Separate deployment, authorized paper data, physical phone receipt and a coordinated handover are required. Keep GPT as the current hourly sender until then. See producer/price-alerts/README.md.
+
 ## Dec 7, 2026 · Private Apex monitoring (producer only, shell stays v291)
 - Jack requested background entry checks and one timely phone alert per eligible setup.
 - Add a private five-minute watcher, a scoped refresh trigger, authenticated publication checks and a reservation protocol. Tighten regular-trade, order, account and closing-time checks.
