@@ -7,8 +7,8 @@
 Jack approved the dashboard layout review. Standard wide views keep a single
 scroll and the existing controls. Today pairs holdings with market and order
 status. Overview places actions beside account value and suppresses the copied
-tiles while the originals are visible. Longer queues leave room for metrics
-beneath the balance. Analysis, research and history use measured card heights.
+tiles while the originals are visible. Longer queues use two columns. All six Apex metrics stay together
+on desktop and open Duo. Analysis, research and history use measured card heights.
 An odd final screen or option idea can use both columns. Narrow and split views
 keep their own layout. No model, broker, permissions or feed changes.
 

@@ -366,7 +366,8 @@ try{
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
   const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},4],[677,466,{left:85},2],[1280,800,{},4]];
-  const SIX={390:2,466:3,960:6,677:3,1280:5};
+  // v296 also keeps all six together on desktop, avoiding the old 5 + 1 row.
+  const SIX={390:2,466:3,960:6,677:3,1280:6};
   for(const [w,hh,ins,agCols] of VP){
    await page.setViewportSize({width:w,height:hh});await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:ins.right||0,left:ins.left||0}});await settle();
    for(const acct of ['agentic','main']){

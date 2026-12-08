@@ -45,17 +45,22 @@
         for(const e of children)watch.add(e);
         g.toggleAttribute('data-stack-summary',type==='account' && !!summary);
         const cards=children.filter(e=>e.getClientRects().length && !['absolute','fixed'].includes(getComputedStyle(e).position));
-        const order=e=>type==='today'?index(e):Number(getComputedStyle(e).order);
+        // Long action lists use both columns. Keep the account metrics together.
+        const busy=type==='account' && cards.some(e=>e.id==='ws-actions' && e.querySelector('.ws-act:nth-child(4)'));
+        g.toggleAttribute('data-stack-busy',busy);
+        const order=e=>type==='today'?index(e):busy && e.id==='ws-more'?15:Number(getComputedStyle(e).order);
         cards.sort((a,b)=>order(a)-order(b));
         const actions=cards.find(e=>e.id==='ws-actions');
         const bar=actions && cards.find(e=>e.classList.contains('pf-foldbar'));
         // Width only depends on whether an item spans both columns. Set all
         // widths first, then read heights in one pass, including expanded text.
         const lanes=cards.map(e=>e===bar?'right':lane(e,type));
-        // A busy queue can run much taller than the balance. Use that
-        // space for the original metrics instead of delaying them below it.
-        if(summary && actions?.querySelector('.ws-act:nth-child(4)') && cards.includes(summary))
-          lanes[cards.indexOf(summary)]='left';
+        if(busy){
+          const more=cards.find(e=>e.id==='ws-more');
+          lanes[cards.indexOf(actions)]='wide';
+          if(more)lanes[cards.indexOf(more)]='right';
+          else cards.forEach((e,i)=>{if(e.matches('.header,#ws-strip,#ws-selected'))lanes[i]='wide';});
+        }
         if(type==='research' && lanes.filter(l=>l==='auto').length%2)lanes[lanes.lastIndexOf('auto')]='wide';
         cards.forEach((e,i)=>{
           const full=lanes[i]==='wide';
@@ -86,7 +91,7 @@
       }
     }
     for(const g of active)if(!next.has(g)){
-      g.removeAttribute('data-stack-grid');g.removeAttribute('data-stack-summary');
+      g.removeAttribute('data-stack-grid');g.removeAttribute('data-stack-summary');g.removeAttribute('data-stack-busy');
       g.style.removeProperty('--stack-tracks');
       for(const e of g.querySelectorAll('[data-stack-col]')){
         e.removeAttribute('data-stack-col');e.style.removeProperty('--stack-col');e.style.removeProperty('--stack-row');
