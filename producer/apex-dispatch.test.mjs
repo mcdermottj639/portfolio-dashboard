@@ -1,3 +1,4 @@
+import {selection,instruments,legacyPlans} from './apex-alert-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,writeFileSync,readFileSync,existsSync,statSync} from 'node:fs';
@@ -64,14 +65,13 @@ test('a concurrent loser cannot use the winning reservation or a failed write',t
 });
 
 function evidence(at) {
-  const row={sym:'Y',picked:true,tradable:true,trigger:100,limit:100,stop:90,tp1:120,orderType:'limit'};
-  const scan={rulesVersion:'test',asOf:'2026-12-07T13:00:00Z',targets:{Y:20},themeMap:{Y:'health',X:'industrial'},top5:[row],heldLevels:[{sym:'X',stop:80,tp1:150}]};
-  const proof={schema:1,scan:scan.asOf,withdrawn:[],rows:[{...row,symbol:'Y',book:'Apex',version:'test',scan:scan.asOf,
+  const scan=selection(),row=scan.top5[0];
+  const proof={schema:1,scan:scan.asOf,instruments:instruments(scan,at),withdrawn:[],rows:[{...row,symbol:'Y',book:'Apex',version:scan.rulesVersion,scan:scan.asOf,
     qty:20,ask:100,askAt:at,ordersAt:at,accountAt:at,checkedAt:at,...Object.fromEntries(R.checks.map(k=>[k,true]))}]};
   const positions=['IREN','X'].map((symbol,i)=>({symbol,qty:i?10:50,px:100,average_cost:100}));
   const data={generatedAt:at,quotes:{Y:{last_trade_price:100,last_trade_at:at,_fetchedAt:at}},
     main:{asOf:at,equity:10000,cash:0,positions,positionsCarried:false,placedBuys:{asOf:at,bySym:{}},openOrders:{asOf:at,bySym:{}}}};
-  return {scan,data,positions,proof,open:{data:{orders:[]}},filled:{payload:{orders:[]}}};
+  return {scan,legacy:legacyPlans(),data,positions,proof,open:{data:{orders:[]}},filled:{payload:{orders:[]}}};
 }
 function live(t,a,age=5000) {
   const previous=evidence(iso(now-age));
@@ -80,7 +80,7 @@ function live(t,a,age=5000) {
   a.write('ready',batch);
   const ledger=empty();
   ledger.attempts[probe]={nonce:'f'.repeat(64),at:iso(now-60000),confirmedAt:iso(now-30000)};
-  const hash=createHash('sha256').update(JSON.stringify(previous.scan)).digest('hex');
+  const hash=createHash('sha256').update(JSON.stringify([previous.scan,previous.legacy])).digest('hex');
   const built='1'.repeat(64);
   const publication={generatedAt:batch.generatedAt,dashboardParity:true,builtHash:built,mainHash:built,servedHash:built,
     scanHash:hash,mainScanHash:hash,servedScanHash:hash};
@@ -126,7 +126,7 @@ test('ownership, publication, session and whole-book evidence must still pass af
   for (const mutate of [
     x=>x.ownerText=marker('GPT'),x=>x.readAt=iso(now-1),x=>x.publication.servedScanHash='3'.repeat(64),
     x=>x.fresh.proof.rows[0].askAt=iso(now-1),x=>x.fresh.data.quotes.Y.last_trade_at=iso(now-300000),
-    x=>x.fresh.scan.targets.Y=19,x=>x.fresh.proof.rows[0].earnings=false,x=>x.fresh.proof.rows[0].qty=1,
+    x=>delete x.fresh.legacy,x=>x.fresh.legacy.heldLevels=[],x=>x.fresh.scan.targets.Y=19,x=>x.fresh.proof.rows[0].earnings=false,x=>x.fresh.proof.rows[0].qty=1,
     x=>x.fresh.open.data.orders.push({symbol:'Y',side:'buy'}),x=>x.fresh.proof.rows[0].accountAt=iso(now-1),
     x=>x.fresh.proof.withdrawn=['Y'],x=>x.fresh.data.quotes.Y.last_trade_price=102,
     x=>{x.clock=now+295000;x.readAt=iso(x.clock);x.fresh=evidence(x.readAt);}

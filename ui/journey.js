@@ -143,12 +143,15 @@
       let host=$('pj-apex-evidence');
       if(!host){host=d.createElement('section');host.id='pj-apex-evidence';root.append(host);}
       const rows=new Map();
-      for(const r of (Array.isArray(t?.top5)?t.top5:[])){const k=symbol(r.sym);if(k)rows.set(k,{...r,kind:'New-entry research'});}
-      for(const r of (Array.isArray(t?.heldLevels)?t.heldLevels:[])){const k=symbol(r.sym);if(k&&!rows.has(k))rows.set(k,{...r,kind:'Held-name research record'});}
+      for(const r of (Array.isArray(t?.top5)?t.top5:[])){const k=symbol(r.sym);if(k)rows.set(k,{...r,kind:'v2.9 entry research · '+time(t.asOf)});}
+      for(const r of (Array.isArray(t?.heldLevels)?t.heldLevels:[])){const k=symbol(r.sym);if(!k)continue;
+        const existing=rows.get(k), held=M.heldStamp(r,t.heldAsOf);
+        rows.set(k,existing?{...existing,kind:existing.kind+' · '+held}:{...r,kind:held});
+      }
       const signature=JSON.stringify([t?.asOf,[...rows]]);
       if(host._pjSignature===signature)return;host._pjSignature=signature;
       const link=url=>{try{const u=new URL(url);return /^https?:$/.test(u.protocol)?u.href:null;}catch(_){return null;}};
-      host.innerHTML='<h2>Saved Apex evidence</h2><p class="ex-muted">Research dated '+esc(time(t?.asOf))+'. Entry research is not a held-exit instruction. Current eligibility and reconciled actions remain in the account plan.</p>'+
+      host.innerHTML='<h2>Saved Apex evidence</h2><p class="ex-muted">Review new entries and existing exit plans separately in Apex Actions.</p>'+
         (rows.size?'<div class="ex-grid">'+[...rows].map(([sym,r])=>'<section class="ex-card" data-evidence-symbol="'+esc(sym)+'"><h2>'+esc(sym)+'</h2><p class="ex-muted">'+esc(r.kind)+'</p><p>'+esc(r.why||r.thesis||r.note||'No explanatory thesis was supplied for this record.')+'</p><details><summary>Source record & limitations</summary><p>'+esc(r.news||r.stopBasis||'No additional source narrative was supplied.')+'</p>'+(link(r.newsUrl||r.sourceUrl)?'<a href="'+esc(link(r.newsUrl||r.sourceUrl))+'" target="_blank" rel="noopener noreferrer">Open recorded source ↗</a>':'<p>No direct source link was supplied for this row.</p>')+'<p>Saved research can be stale. Open the account plan for validated levels, review-only states and the unchanged whole-book confirmation.</p></details><button type="button" class="ex-link" data-pj-go="plan">Open account plan →</button></section>').join('')+'</div>':'<p class="ex-muted">No saved Apex research is loaded. Open the self-directed plan to load its published record; missing research is not a sell instruction.</p>');
     }
     function filterEvidence() {

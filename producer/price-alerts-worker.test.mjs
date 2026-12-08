@@ -20,7 +20,7 @@ function fixture(){
   f.restart=()=>{
     const a=f.actor=new PrivateAlerts({storage},f.env);
     a.clock=()=>f.now;
-    a.scan=async()=>({status:'ok',events:f.events});
+    a.scan=async()=>({strategy:'v2.9',scan:'2026-12-07T13:00:00Z',watched:['Y'],status:'ok',events:f.events});
     a.send=async(_,message)=>{sent.push(message);if(!f.status)throw Error();return f.status;};
   };
   f.restart();
@@ -74,6 +74,7 @@ test('receipt and explicit later cutover required, shadow events never replay',a
   assert.deepEqual(f.sent.map(x=>x.type),['test','touch']);
   assert.deepEqual(Object.keys(f.sent[1]).sort(),['id','type']);
   const inbox=await (await f.call('events')).json();
+  assert.equal(inbox.events[0].strategy,'v2.9');
   assert.equal(inbox.events.length,3);assert.equal(inbox.events[0].key,undefined);
   assert.equal((await (await f.call('status')).json()).mode,'live');
 });
@@ -108,4 +109,24 @@ test('previous sender suppressions persist and live retesting cannot revoke comm
   await f.tick();delete f.env.PRICE_SUPPRESS;f.now+=300000;await f.tick();
   assert.equal(f.sent.length,1);
   assert.equal((await (await f.call('events')).json()).events[0].observed,99.7);
+});
+
+test('an upgrade cannot certify a legacy check or send from an unversioned feed',async()=>{
+  const f=fixture();await f.pair();await f.confirm();
+  f.db.set('last',{at:new Date(start).toISOString(),health:'ok'});
+  const status=async()=>await (await f.call('status')).json();
+  const before=await status();
+  assert.equal(before.strategy,'v2.9');
+  assert.equal(before.checkedStrategy,null);
+  assert.deepEqual(before.watched,[]);
+  f.env.PRICE_OWNER_FROM=cut;f.now=Date.parse(cut)+300000;
+  f.actor.scan=async()=>({status:'ok',events:[f.event()]});
+  assert.equal((await f.tick()).status,503);
+  assert.equal(f.sent.length,1);
+  assert.equal((await status()).checkedStrategy,null);
+  f.restart();f.now+=300000;await f.tick();
+  const after=await status();
+  assert.equal(after.checkedStrategy,'v2.9');
+  assert.equal(after.lastScan,'2026-12-07T13:00:00Z');
+  assert.deepEqual(after.watched,['Y']);
 });

@@ -5,6 +5,7 @@
 // by Collapse all, yet a header tap still folds them; (d) a fold choice survives an ordinary refresh (re-render) for cards that had
 // no saved key before v256 (Risk & Diversification); (e) an opened empty card shows an empty state; (f) no horizontal overflow,
 // no clipped control and a ≥40px target at folded Duo (primary), 320, 390, folded sideways, Book, open Duo and desktop.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 
 const KEY='pf_card_fold_v1';
@@ -12,7 +13,7 @@ const KEY='pf_card_fold_v1';
 const VP=[[466,677,{right:84},'folded Duo'],[320,568,{},'320 phone'],[390,844,{},'390 phone'],[677,466,{left:85},'folded sideways'],
   [951,669,{},'Book'],[960,676,{right:100},'open Duo'],[1280,800,{},'desktop']];
 
-export async function runFoldbarChecks({browser,base,sample,stub,apex,writes=[]}){
+export async function runFoldbarChecks({browser,base,sample,stub,writes=[]}){
   const errors=[];
   const ctx=await browser.newContext({viewport:{width:466,height:677},timezoneId:'America/New_York',serviceWorkers:'block'});
   const page=await ctx.newPage();
@@ -22,7 +23,7 @@ export async function runFoldbarChecks({browser,base,sample,stub,apex,writes=[]}
   await page.addInitScript(()=>{if(!sessionStorage.getItem('fb-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','accounts');sessionStorage.setItem('fb-init','1');}});
   await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-  await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+  await mockApexFeeds(page, []);
   await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);
   const cdp=await ctx.newCDPSession(page);
   const inset=i=>cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:i.right||0,left:i.left||0}});

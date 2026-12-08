@@ -1,3 +1,4 @@
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 
 // Exercise the actual grid after a queue changes height, a fold, and a resize.
@@ -13,6 +14,7 @@ export async function runLayoutChecks({browser,base,sample,stub}){
       if(/\/data\.json(?:\?|$)/.test(url))return r.fulfill({json:sample});
       return url.startsWith(base)?r.continue():r.abort();
     });
+    await mockApexFeeds(p);
     await p.goto(base);
     await p.waitForFunction(()=>window.__SNAP&&window.PFExperience);
     const nav=async(route,account='main')=>{await p.evaluate(([r,a])=>PFExperience.navigate(r,{account:a}),[route,account]);await p.waitForTimeout(450);};

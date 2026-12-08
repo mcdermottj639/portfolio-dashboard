@@ -1,9 +1,8 @@
 // Apex v2.9 PAPER research engine (rules "v2.9-paper-1"). Pure functions + a CLI.
 //
-// PAPER ONLY. Nothing here is read by ui/apex.js, the live v2.8 targets, tickets or any
-// executor. It turns Robinhood market-scanner rows (one row per stock, with the price,
-// trend, range and fundamental columns the scan returns) into the published
-// data/apex-paper-v29.json that the dashboard's "v2.9 Paper" view reads.
+// This scanner supplies the original Monday selection to the separate, reviewed
+// apex-live.mjs publisher. Daily rankings, synthetic fills, paths and returns
+// stay in data/apex-paper-v29.json for research and independent measurement.
 //
 // Coverage rule: every row of the eligible universe is scored. The scanner returns at most
 // 200 rows per query, so the caller pulls the universe in batches (sector / market-cap
@@ -756,21 +755,21 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     sectors: { universe: count(scored), qualified: count(qualified), near: count(near) },
     concentration: {
       techBatchPct: batch.techBatchPct, v28TechOutsideCorePct: v28 && v28.themeCap && v28.themeCap.current != null ? v28.themeCap.current : null,
-      note: 'Tech share of this paper batch vs the 40% batch rule. The live v2.8 figure is tech as a share of the stock held outside the owner-managed core.',
+      note: 'Tech share of this paper batch vs the 40% batch rule. The legacy v2.8 figure is tech as a share of the stock held outside the owner-managed core.',
     },
     v28: v28 ? { asOf: v28.asOf || null, rulesVersion: v28.rulesVersion || null, universe: v28.universeCount ?? null, passed: v28.gatedCount ?? null, actionable: Object.keys(v28.targets || {}), targets: v28.targets || {} } : null,
     cohorts, marks, metrics: metricsOf(marks), skipped,
     shadow: {
       cohorts: shadowCohorts, marks: shadowMarksAll, metrics: shadowMetrics(shadowCohorts, shadowMarksAll),
       live: shadowCohorts.length ? (({ liveStatus, liveNote, asOf: a }) => ({ asOf: a, status: liveStatus || (shadowCohorts[shadowCohorts.length - 1].liveIncluded ? 'included' : 'pending'), note: liveNote || null }))(shadowCohorts[shadowCohorts.length - 1]) : null,
-      note: 'Rejected-names ledger, PAPER ONLY. Each Monday it freezes the live v2.8 picks as a control arm and the names a single rule turned away (live v2.8: 40% tech cap, reward/risk under 1.5; paper v2.9: the top ' + SHADOW.PER_GATE + ' by score per failed test) and grades them against SPY from the next session\'s open. avgAlphaNet takes 0.20 points off for slippage; margin interest is not modelled. Descriptive only until 12 Monday cohorts; no rule changes on this evidence alone.',
+      note: 'Rejected-names ledger, PAPER ONLY. Each Monday it freezes the legacy v2.8 picks as a control arm and the names a single rule turned away (legacy v2.8: 40% tech cap, reward/risk under 1.5; paper v2.9: the top ' + SHADOW.PER_GATE + ' by score per failed test) and grades them against SPY from the next session\'s open. avgAlphaNet takes 0.20 points off for slippage; margin interest is not modelled. Descriptive only until 12 Monday cohorts; no rule changes on this evidence alone.',
     },
     cohortNote: cohorts.length ? `${cohorts.length} Monday cohort(s) logged; descriptive only until 12 exist. Review, not verdict.` : 'No paper cohort yet. The first one is frozen on the next Monday run; results stay descriptive until 12 Monday cohorts exist.',
     backtest: backtest || (prior && prior.backtest) || null,
     paths,
     evaluation: evaluate(cohorts, marks, shadowCohorts, shadowMarksAll, paths, { asOf }),
     notes: [
-      'PAPER ONLY. No ticket, alert, order or live rule reads this file. Live Apex stays on rules v2.8.',
+      'Returns and fills here are simulated. Only the original Monday selection can supply the separate v2.9 live research file. Entries require fresh private checks and manual review.',
       'Thresholds are the approved v2.9-paper-1 starting points under test; none was loosened to produce picks.',
       'Scores come from Robinhood scanner columns for every stock in the universe: price, 20/50/70/100/200-day averages, 3- and 6-month closes and ranges, RSI-14, ATR-14, latest-quarter revenue growth (year over year), trailing P/E, next earnings date.',
       'Revenue growth is the latest reported quarter vs the same quarter a year earlier. A stock with no figure fails closed.',
@@ -863,7 +862,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     newPaths,
     quoteBasis: arg('quote') || 'Robinhood scanner last trade at the time of the run',
     extraNotes: arg('note') ? [arg('note')] : [],
-    sources: [`Robinhood market scanner (preview_scan), ${files.length} batches, ${asOf}`, 'SPY benchmark from the same scanner', 'data/apex-targets.json (live v2.8 result, read-only)'],
+    sources: [`Robinhood market scanner (preview_scan), ${files.length} batches, ${asOf}`, 'SPY benchmark from the same scanner', 'data/apex-targets.json (legacy v2.8 comparison, read-only)'],
   });
   } catch (e) {
     if (!(e instanceof PathValidationError)) throw e;

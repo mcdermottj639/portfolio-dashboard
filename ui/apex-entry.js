@@ -89,5 +89,28 @@
     const close=sessionClose(a.day);
     return a.minute>=570 && b.minute<close;
   }
-  return { classify, sessionClose, sameOpenSession };
+  // A five-minute check near the bell must expire at the bell, including
+  // shortened sessions. The Eastern UTC offset is constant during trading.
+  function openUntil(now) {
+    const local=easternTime(now);
+    const close=local && sessionClose(local.day);
+    if (!close || local.minute<570 || local.minute>=close) return null;
+    return (Math.floor(+new Date(now)/60000)+close-local.minute)*60000;
+  }
+  // Include today and count forward by open sessions, even across holidays.
+  function withinSessions(date, now, count) {
+    const today=easternTime(now)?.day;
+    if (!today || !date || date<today) return false;
+    const cursor=new Date(today+'T12:00Z');
+    for (let left=count; left>=0;) {
+      const day=cursor.toISOString().slice(0,10);
+      if (day>=date) return true;
+      cursor.setUTCDate(cursor.getUTCDate()+1);
+      const close=sessionClose(cursor.toISOString().slice(0,10));
+      if (close===undefined) return true;
+      if (close) left--;
+    }
+    return false;
+  }
+  return { classify, sessionClose, sameOpenSession, openUntil, withinSessions };
 });

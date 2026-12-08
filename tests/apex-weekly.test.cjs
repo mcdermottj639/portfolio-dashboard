@@ -33,7 +33,7 @@ test('weekly files bypass the shell cache so an earlier 404 cannot hide recovery
   const origin = 'https://example.org';
   const self = {location:{origin},registration:{scope:origin+'/portfolio-dashboard/'},addEventListener:(name,fn)=>{listeners[name]=fn;}};
   require('node:vm').runInNewContext(require('node:fs').readFileSync('sw.js','utf8'),{self,URL});
-  for(const path of ['data/apex-targets.json?t=1','producer/research/apex-receipts/2026-12-07.json']){
+  for(const path of ['data/apex-targets.json?t=1','data/apex-live-v29.json?t=1','producer/research/apex-receipts/2026-12-07.json']){
     listeners.fetch({request:{method:'GET',url:origin+'/portfolio-dashboard/'+path},
       respondWith(){assert.fail('weekly checks must reach the network');}});
   }

@@ -45,7 +45,7 @@
     // v244: Apex v2.9 PAPER research (display only). Apex-only: `account:'main'` pins the self-directed account, so it
     // never shows under Agentic; `transient` keeps it out of the area's "last route" memory, so tapping Apex always
     // reopens a LIVE page (Plan by default), never the paper one.
-    apexpaper: {area:'apex', account:'main', transient:true, label:'v2.9 Paper', tab:'apexpaper'},
+    apexpaper: {area:'apex', account:'main', transient:true, label:'Apex Simulation', tab:'apexpaper'},
     // v204 (Jack, Nov 9): Markets · Screens · Analyze first, then (Nav B) Smart $ and Predict.
     markets: {area:'research', label:'Markets', tab:'markets'},
     screens: {area:'research', label:'Screens', tab:'screens'},
@@ -144,7 +144,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     else sub.innerHTML=Object.entries(routes).filter(([k,v])=>inArea(k,area)&&!v.hidden).map(([k,v])=>'<button type="button" data-ex-route="'+k+'" aria-current="'+(k===routeKey?'page':'false')+'">'+esc(v.label)+'</button>'+(k==='accounts'&&(area==='apex'||area==='agentic')?'<button type="button" data-pj-go="analyze" data-ex-research aria-current="false">Research</button>':'')).join('')+(area==='more'?'<button type="button" id="ex-classic-more" class="ws-classic" title="Return to the classic tab layout">Classic view</button>':'');
     $('ex-context').textContent=routeKey==='predictions'?'Market research, watchlists, and recorded results':routeKey==='smartmoney'?'Politician and insider trades on your names · read-only':routeKey==='today'?'Self-directed + Agentic · your big picture':r.tab==='options'?'Options · self-directed source (existing contracts and ideas)':(r.scoped?(account()==='agentic'?'Agentic (automated)':'Apex (self-directed)'):(r.lab?'Lab · ':'')+(account()==='agentic'?'Agentic':'Self-directed'))+' · '+r.label;
     if(wsMode&&routeKey!=='apexpaper')$('ex-context').textContent=IDENT[account()];
-    if(routeKey==='apexpaper')$('ex-context').textContent='Apex v2.9 · Primary research · Simulated trades';
+    if(routeKey==='apexpaper')$('ex-context').textContent='Apex Simulation · Accounts and simulations';
     wsChrome(area,wsMode);
   }
   function protect() { if(window.__privScan)window.__privScan(); }
@@ -418,7 +418,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     // v255 (Jack, Nov 18 2026: never uses What if, "can be removed everywhere"): the What if? row is gone, so Agentic has no rows left.
     const acct=account(); if(acct!=='main')return null;
     return '<h2 class="ws-h">More in Overview</h2><div class="ws-rows">'+
-      '<button type="button" class="ws-row" '+dataAttr('apexpaper')+'><span>Primary research · v2.9 paper picks</span><span aria-hidden="true">›</span></button>'+
+      '<button type="button" class="ws-row" '+dataAttr('apexpaper')+'><span>Apex Simulation · Compare returns</span><span aria-hidden="true">›</span></button>'+
       '<button type="button" class="ws-row" data-ws-card="Options Income &amp; History" data-ws-card-tab="options"><span>Options income &amp; history</span><span aria-hidden="true">›</span></button></div>';
   }
   // ── Position card ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -447,8 +447,8 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       const line=book?.lines.find(l=>l.sym===r.symbol), core=book?.c.out.find(x=>x.kind==='core'&&String(x.title).startsWith(r.symbol+' ')), rev=book?.reviews.find(x=>x.sym===r.symbol);
       o.next=line?qtyLabel(line)+(line.px?' <span class="ws-px">· '+esc(line.px)+'</span>':''):core?esc(core.title):rev?esc(rev.why):'';
       try{ o.levels=book?window.Apex.exitLevelsFor(book.c.cfg,r.symbol):null; }catch(_){ o.levels=null; }
-      const held=Array.isArray(T?.heldLevels)&&T.heldLevels.some(x=>x&&x.sym===r.symbol), entry=Array.isArray(T?.top5)&&T.top5.some(x=>x&&x.sym===r.symbol);
-      o.research=(held||entry)&&rsTxt?(held?'Held-name research record':'New-entry research')+' · '+rsTxt:'';
+      const held=Array.isArray(T?.heldLevels)&&T.heldLevels.find(x=>x&&x.sym===r.symbol), entry=Array.isArray(T?.top5)&&T.top5.some(x=>x&&x.sym===r.symbol);
+      o.research=[held?esc(M.heldStamp(held,T.heldAsOf)):'',entry&&rsTxt?'v2.9 selection · '+rsTxt:''].filter(Boolean).join(' · ');
     } else {
       const agT=window.__PF_AG_TARGET, names=window.__DATA?.agentic?.target?.names;
       o.tgt=agT?.rows?.find(x=>x.sym===r.symbol)||null;
@@ -491,7 +491,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       if(!on||id!==(acct==='agentic'?'plan-agentic-app':'picks-app')||!root.children.length){ if(el)el.remove(); return; }
       if(!el){ el=document.createElement('section'); el.id='ws-analyze'; el.className='ws-block ws-analyze';
         el.innerHTML='<div class="ws-rows"><button type="button" class="ws-row" data-pj-go="analyze" data-ex-research><span>Analyze a stock <small>technical + fundamental read for one name</small></span><span aria-hidden="true">›</span></button></div>'; }
-      const hero=root.querySelector(':scope>[data-apex-paper-link]') || root.querySelector(':scope>.picks-hero');
+      const hero=root.querySelector(':scope>#apex-card') || root.querySelector(':scope>.picks-hero');
       if(hero){ if(hero.nextElementSibling!==el)hero.after(el); } else if(root.firstElementChild!==el)root.prepend(el);
     });
   }

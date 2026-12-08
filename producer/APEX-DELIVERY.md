@@ -1,6 +1,11 @@
-# Weekly Apex delivery
+# Weekly legacy comparison and held plan delivery
 
-The Monday research owner produces the live research. A private Drive inbox lets
+For every new entry use [the v2.9 publication](APEX-LIVE.md). This older delivery
+route supplies comparison evidence, theme classifications and independent protection
+for actual holdings. Keep its version and history intact. Never treat its ranked
+names as current entry instructions.
+
+The legacy research owner maintains this separate evidence. A private Drive inbox lets
 the publication task finish delivery if the scan cannot reach GitHub. The
 existing account refresh may help recover a missing copy only after its normal
 work is complete. Its encrypted publisher still writes only data.json.

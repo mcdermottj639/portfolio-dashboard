@@ -74,12 +74,17 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
 - Every trade line shows the price to act at; a stale snapshot price is shown as "≈", never as an order
   price (v213–v214, `C.PRICE_FRESH_MIN`).
 - Weekly Apex research and "everything for Apex" run **Monday**.
-- CURRENT STATE (2026-12-03): live rules **v2.8.5** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
-  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). Live targets remain in `data/apex-targets.json`.
-- Jack designated **v2.9 as primary research** on 2026-12-07. Start new idea reviews with
-  `producer/apex-paper.mjs` and `data/apex-paper-v29.json`. Its trades remain **PAPER ONLY**.
-  Continue v2.8 for comparison and existing live controls. Keep paper data out of live rules,
-  tickets, alerts and Confirm unless Jack separately authorizes a live transition.
+- Historical comparison rules **v2.8.5** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
+  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). Keep this scan for independent comparison and explicit held plans in `data/apex-targets.json`.
+- **Active rule from December 7, 2026**. Jack moved all new Apex ideas, price watches and
+  manual ticket review to v2.9. Read `producer/APEX-LIVE.md`. The sole new-entry source is
+  `data/apex-live-v29.json`, frozen from the original complete Monday selection. Keep daily
+  ranks and hypothetical fills in Apex Simulation. Never infer a live fill or backdate performance.
+  Block new entries on missing or stale evidence. Keep held exits and owner controls independent.
+  Never revive a v2.8 entry. Reconcile existing broker commitments without changing them.
+  Maintain private checks, current limits, whole-book confirmation and explicit manual approval.
+  No change to Agentic, funding, risk limits or alert ownership.
+
 
 Agentic ••••3900 (guarded; dials in `producer/AGENTIC.md` + `AG_*` constants):
 - **Mandate A — beat SPY** over rolling 12 months; unlevered, 10–12 names, research-driven, churn-governed;
@@ -237,11 +242,11 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
 - Known, left alone: the Apex header "Last scan" stamp reads the Daily Picks screen date, not the Apex scan
   (v253); in Book, Markets and Analyze have no left-page command panel (v250).
 - v2.9 paper: first Monday cohort freezes 2026-11-23; results are descriptive until 12 Monday cohorts.
-  The same Monday run freezes the rejected-names ledger (`shadow` in the paper file: live v2.8 picks as a
+  The same Monday run freezes the rejected-names ledger (`shadow` in the paper file: legacy v2.8 picks as a
   control arm, live tech-cap and R/R rejects, paper one-test-short names). Late live names (8:30 copy) are
   added before the next open or marked `missing`; skipped Mondays are listed. Locked eval spec:
   `producer/APEX-PAPER-EVAL.md` (`eval-1`, simulated `sim-1` from `--paths` daily prices). Paper only,
-  descriptive, changes no threshold. v257 shows it on the v2.9 Paper page (Measured results, Weekly
+  descriptive, changes no threshold. v257 shows it in Apex Simulation (Measured results, Weekly
   cohorts, Rejected names); the page has no buttons and stays out of the card fold.
 - Momentum-off shadow (••••3900): paper only; `thin` until 4 graded cohorts.
 - Queued for the next real-app update (after the lab batch): `docs/claude/next-update-preplan.md`

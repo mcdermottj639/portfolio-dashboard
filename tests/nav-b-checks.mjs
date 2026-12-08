@@ -1,6 +1,7 @@
 // Navigation B (Jack, Nov 17 2026, "Option B · by strategy"): Today · Apex · Agentic · Research · More.
 // Called from journey-browser.mjs (the CI suite); also runnable alone: node tests/nav-b-checks.mjs
 // All account data are synthetic. Nothing here submits an order; the suite asserts no non-GET requests.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -23,7 +24,7 @@ const OLD_MIN={'320x568':{item:[59,50],chip:44},'390x844':{item:[73,50],chip:44}
 const GAP_MAX=40;
 const VIEWPORTS=[['320x568',320,568,{}],['390x844',390,844,{}],['466x677',466,677,{right:84}],['960x676',960,676,{right:100}],['677x466',677,466,{left:85}],['1280x800',1280,800,{}]];
 
-export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapOut}){
+export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
   const errors=[];
   const settle=p=>p.waitForTimeout(450);
   async function open({seed={},hash='',viewport={width:390,height:844},inset=null,block=null}={}){
@@ -36,7 +37,7 @@ export async function runNavChecks({browser,base,sample,stub,apex,writes=[],tapO
     await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     if(block)await p.route(block,r=>r.abort());
     await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-    await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+    await mockApexFeeds(p);
     await p.goto(base+hash);await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);
     if(inset){const c=await ctx.newCDPSession(p);await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:inset.right||0,left:inset.left||0}});}
     await settle(p);return {ctx,p};
@@ -406,8 +407,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
   const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
-  const apex={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]};
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const writes=[];
-  try{await runNavChecks({browser,base,sample,stub,apex,writes,tapOut:process.env.PF_TAP_JSON});assert.deepEqual(writes,[]);console.log('nav-b-checks PASS');}finally{await browser.close();}
+  try{await runNavChecks({browser,base,sample,stub,writes,tapOut:process.env.PF_TAP_JSON});assert.deepEqual(writes,[]);console.log('nav-b-checks PASS');}finally{await browser.close();}
 }

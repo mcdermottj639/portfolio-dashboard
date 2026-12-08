@@ -2,12 +2,12 @@
 // no orders, no writes. Prints a defect list and writes tmp/sweep/sweep.json + sweep.md. It REPORTS; it fails only on
 // page errors, sideways document scroll or a non-GET request, so the list can be read even when layout defects exist.
 // Run: node tests/preview.mjs & node tests/sweep-browser.mjs   (PF_SWEEP_STRICT=1 also fails on edge defects)
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import fs from 'node:fs';
 const {chromium}=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
 const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
 const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
-const apexT={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[]};
 const out='tmp/sweep';fs.mkdirSync(out,{recursive:true});
 // 320 small phone · 390 phone · Duo folded · Duo folded sideways · Duo open Book · Duo open Standard · desktop
 const sizes=[{n:'320',w:320,h:568},{n:'390',w:390,h:844},{n:'folded',w:466,h:677},{n:'folded-side',w:678,h:453},
@@ -25,7 +25,7 @@ try{
   await p.addInitScript(stub);
   await p.addInitScript(m=>{if(!sessionStorage.getItem('sweep-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','today');if(m)localStorage.setItem('pf:duo-mode',m);sessionStorage.setItem('sweep-init','1');}},sz.mode||'');
   await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-  await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apexT}));
+  await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await mockApexFeeds(p, []);
   await p.goto(base);await p.waitForFunction(()=>window.__SNAP&&window.PFExperience);await p.waitForTimeout(700);
   for(const route of routes){
    for(const acct of (single.includes(route)?['main']:['main','agentic'])){

@@ -6,31 +6,39 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import R from '../ui/apex-review.js';
+import ApexLive from '../ui/apex-live.js';
+import {manifestPath,setupIdentity} from './apex-alert-source.mjs';
+import {heldAvailable} from './apex-ready.mjs';
 import {decryptEnvelope} from './emit.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const requireMatch=ok=>{if(!ok)throw Error('Unverified Apex publication');};
 
-export async function checkPublication({snapshots,scans,batch,key,pass,now=Date.now()}){
+export async function checkPublication({snapshots,scans,legacyCopies,batch,key,pass,now=Date.now()}){
   const same=xs=>xs.length===3 && xs.every(x=>Buffer.isBuffer(x)&&x.equals(xs[0]));
-  requireMatch(pass && same(snapshots) && same(scans));
-  const envelope=JSON.parse(snapshots[0]),scan=JSON.parse(scans[0]);
+  requireMatch(pass && same(snapshots) && same(scans) && same(legacyCopies));
+  const envelope=JSON.parse(snapshots[0]),manifest=JSON.parse(scans[0]),legacy=JSON.parse(legacyCopies[0]);
   requireMatch(envelope.enc===1 && envelope.v===1 && envelope.iter===150000);
   const data=await decryptEnvelope(envelope,pass);
+  const instruments=data.main?.apexLiveChecks;
+  ApexLive.validateChecks(manifest,instruments,now);
+  const scan=ApexLive.build(legacy,manifest,now,instruments);
+  requireMatch(scan?.liveStatus==='current' && scan.rulesVersion==='v2.9' && heldAvailable(legacy,scan,now));
   const candidates=batch.candidates.filter(c=>c.key===key);
   requireMatch(candidates.length===1 && batch.generatedAt===data.generatedAt);
   const c=candidates[0], a=data.main?.apexChecks?.[c.symbol];
   const rows=scan.top5.filter(r=>r.sym===c.symbol);
-  requireMatch(a && a.book==='Apex' && a.symbol===c.symbol && a.qty===c.qty &&
+  requireMatch(c.strategy==='v2.9' && instruments[c.symbol]?.tradable===true && a && a.book==='Apex' && a.symbol===c.symbol && a.qty===c.qty &&
     a.scan===c.scan && a.scan===scan.asOf && a.version===scan.rulesVersion &&
     scan.targets[c.symbol]>0 && rows.length===1 && rows[0].picked===true && rows[0].tradable===true &&
     ['orderType','trigger','limit','stop','tp1'].every(k=>rows[0][k]===a[k]) &&
-    hash(JSON.stringify([a.scan,a.version,a.symbol,a.orderType,a.trigger,a.limit,a.stop,a.tp1]))===key);
+    hash(setupIdentity(scan,rows[0]))===key);
   const review=R.review(rows[0],scan.asOf,data,now);
   const approval=R.approval(scan,rows[0],data,review,now);
   requireMatch(approval && now<Date.parse(c.until) && Date.parse(c.until)<=approval.until);
   const [builtHash,mainHash,servedHash]=snapshots.map(hash);
-  const [scanHash,mainScanHash,servedScanHash]=scans.map(b=>hash(JSON.stringify(JSON.parse(b))));
+  const [scanHash,mainScanHash,servedScanHash]=scans.map((b,i)=>
+    hash(JSON.stringify([JSON.parse(b),JSON.parse(legacyCopies[i])])));
   return {generatedAt:data.generatedAt,builtHash,mainHash,servedHash,scanHash,mainScanHash,servedScanHash};
 }
 
@@ -47,8 +55,8 @@ export async function verifyLive(batch,key){
     requireMatch(res.ok);
     return [readFileSync(join(root,path)),git('show',ref+':'+path),Buffer.from(await res.arrayBuffer())];
   };
-  const [snapshots,scans]=await Promise.all([read('data.json'),read('data/apex-targets.json')]);
-  const evidence=await checkPublication({snapshots,scans,batch,key,pass:process.env.PF_PASSPHRASE});
+  const [snapshots,scans,legacyCopies]=await Promise.all([read('data.json'),read(manifestPath),read('data/apex-targets.json')]);
+  const evidence=await checkPublication({snapshots,scans,legacyCopies,batch,key,pass:process.env.PF_PASSPHRASE});
   requireMatch(head()===ref);
   return evidence;
 }

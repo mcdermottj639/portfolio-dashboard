@@ -31,10 +31,9 @@
   function snapAgeMin(c) { var t = Date.parse(c.D.generatedAt); return isFinite(t) ? (Date.now() - t) / 60000 : null; }
   function priceFresh(c) { var a = snapAgeMin(c); return a != null && a >= 0 && a <= (c.A.C && c.A.C.PRICE_FRESH_MIN != null ? c.A.C.PRICE_FRESH_MIN : 75); }
   function levelBook(T) {
-    var lv = {}, ex = {};
-    ((T && Array.isArray(T.top5)) ? T.top5 : []).forEach(function (r) { if (r && r.sym) lv[r.sym] = { trigger: r.trigger, limit: r.limit, tp1: r.tp1, stop: r.stop, atr: r.atr, stopBasis: r.stopBasis || null }; });
+    var ex = {};
     ((T && Array.isArray(T.heldLevels)) ? T.heldLevels : []).forEach(function (r) { if (r && r.sym) ex[r.sym] = { tp1: r.tp1, stop: r.stop, atr: r.atr, stopBasis: r.stopBasis || null, limit: r.limit || r.entry || null }; });
-    return { levels: lv, exitLevels: ex };
+    return { exitLevels: ex };
   }
   /* Research levels only, through the app's own exitLevelsFor (an owner stop order never comes back as a stop). */
   function levelsOf(c, book, sym) {
@@ -88,10 +87,10 @@
     var T = c.T, hs = holdings(c), book = levelBook(T), fresh = priceFresh(c), rows = [], none = [];
     hs.forEach(function (h) { var L = levelsOf(c, book, h.sym); if (!L) none.push(h.sym); else rows.push({ sym: h.sym, px: h.px, L: L, t: track(h.px, L) }); });
     rows.sort(function (a, b) { return a.t.near - b.t.near; });
-    var asOf = T && T.asOf ? fmtStamp(T.asOf) : null, gen = fmtStamp(c.D.generatedAt);
-    var stale = T && T.asOf && (Date.now() - Date.parse(T.asOf)) > 8 * 86400000;
-    var h = '<div class="ll-head"><h2>Apex · research levels</h2>' + (stale ? '<span class="ll-pill">Research ' + ago(Date.now() - Date.parse(T.asOf)) + ' old</span>' : '') + '</div>' +
-      '<p class="ll-sub">' + (asOf ? 'Research ' + esc(asOf) : 'No research file loaded') + (gen ? ' · prices ' + esc(gen) : '') + (fresh ? '' : ' · ≈ = older prices') + '</p>';
+    var asOf = T && T.heldAsOf ? fmtStamp(T.heldAsOf) : null, gen = fmtStamp(c.D.generatedAt);
+    var stale = T && T.heldAsOf && (Date.now() - Date.parse(T.heldAsOf)) > 8 * 86400000;
+    var h = '<div class="ll-head"><h2>Apex · research levels</h2>' + (stale ? '<span class="ll-pill">Research ' + ago(Date.now() - Date.parse(T.heldAsOf)) + ' old</span>' : '') + '</div>' +
+      '<p class="ll-sub">' + (asOf ? 'Held file ' + esc(asOf) : 'Held file date unavailable') + (gen ? ' · prices ' + esc(gen) : '') + (fresh ? '' : ' · ≈ = older prices') + '</p>';
     if (!hs.length) return h + '<p class="ll-empty">No Apex holdings in this snapshot.</p>';
     if (!rows.length) h += '<p class="ll-empty">' + (T ? 'No holding has research stop and target levels.' : 'No research levels loaded, so there is nothing to draw.') + '</p>';
     else {
@@ -105,8 +104,13 @@
           '<span class="ll-pe ll-num ' + tone(t.fromEntry) + '">' + esc(pe) + '</span></div>';
       }).join('');
     }
+    if (rows.length) h += '<details class="ll-note"><summary>When these levels were set</summary>' +
+      rows.map(function (r) {
+        var held = T.heldLevels.find(function (x) { return x && x.sym === r.sym; });
+        return '<p>' + esc(r.sym) + ' · ' + esc(window.PFExperienceModel.heldStamp(held,T.heldAsOf)) + '</p>';
+      }).join('') + '</details>';
     if (none.length) h += '<details class="ll-fold" data-ll-fold="nolevels"><summary>' + none.length + ' holding' + (none.length === 1 ? '' : 's') + ' without research levels</summary><p>' + esc(none.join(' · ')) + '</p></details>';
-    h += '<details class="ll-note"><summary>How this is drawn</summary><p>Left end is the research stop, right end the research target (data/apex-targets.json, held-name levels first, then the pick levels). The line is the research entry limit; the dot is the snapshot price' + (fresh ? '' : ' (≈: the snapshot is older than the app\'s price-freshness window)') + '.</p><p>Red zone: price within ' + ZONE + '% of the stop (or below it). Green zone: within ' + ZONE + '% of the target (or above it). Distance = |price − level| ÷ level. The right figure is price ÷ research entry − 1; a dash means no research entry. Sorted by the closer end. Your own order prices are never used.</p></details>';
+    h += '<details class="ll-note"><summary>How this is drawn</summary><p>Left end is the research stop, right end the research target for existing positions. Each row uses only that holding’s exit plan. A line marks the recorded entry limit when available. The dot is the snapshot price' + (fresh ? '' : ' (≈: the snapshot is older than the app\'s price-freshness window)') + '.</p><p>Red zone: price within ' + ZONE + '% of the stop (or below it). Green zone: within ' + ZONE + '% of the target (or above it). Distance = |price − level| ÷ level. The right figure is price ÷ research entry − 1; a dash means no research entry. Sorted by the closer end. Your own order prices are never used.</p></details>';
     return h;
   }
 
@@ -168,19 +172,18 @@
   }
 
   /* ---------- 3 · picked vs turned away ---------- */
-  var GATE_LABELS = ['Scanned', 'Scored', 'R/R', 'Tech cap', 'Cluster', 'Sized'];
+  var GATE_LABELS = ['Scanned', 'Scored', 'R/R', 'Limit', 'Stop', 'Weight'];
   function gateSegs(c, r) {
     var T = c.T, rrMin = c.A.C && c.A.C.RR_MIN != null ? c.A.C.RR_MIN : null;
-    var inList = function (arr) { return Array.isArray(arr) ? arr.some(function (x) { return x && x.sym === r.sym; }) : null; };
-    var bt = inList(T.blockedByTheme), bc = inList(T.blockedByCap), w = T.targets && num(T.targets[r.sym]);
+    var w = T.targets && num(T.targets[r.sym]);
     var rr = c.A.displayEntryRR(r), comp = num(r.composite);
     return [
       { s: num(T.universeCount) > 0 ? 'p' : 'u', t: num(T.universeCount) > 0 ? 'In the ' + T.universeCount + '-name scan' : 'Scan size not in the file' },
       { s: comp !== null ? 'p' : 'u', t: comp !== null ? 'Score ' + comp.toFixed(1) : 'No score in the file' },
       { s: rr === null || rrMin === null ? 'u' : rr >= rrMin ? 'p' : 'f', t: rr === null ? 'No R/R in the file' : 'R/R ' + c.A.formatRR(rr) + ' at entry' },
-      { s: bt === null ? 'u' : bt ? 'f' : 'p', t: bt === null ? 'No theme-cap list in the file' : bt ? 'Blocked by the tech cap' : 'Not blocked by the tech cap' + (r.theme ? ' (' + r.theme + ')' : '') },
-      { s: bc === null ? 'u' : bc ? 'f' : 'p', t: bc === null ? 'No cluster-cap list in the file' : bc ? 'Blocked by a cluster cap' : 'Not blocked by a cluster cap' + (r.cluster ? ' (' + r.cluster + ')' : '') },
-      { s: w !== null ? 'p' : 'u', t: w !== null ? 'Sized at ' + w + '% of equity' : 'No size in the file' }
+      { s: num(r.limit) > 0 ? 'p' : 'u', t: 'Research limit' },
+      { s: num(r.stop) > 0 ? 'p' : 'u', t: 'Research stop' },
+      { s: w > 0 ? 'p' : 'u', t: w > 0 ? 'Research weight ' + w + '%' : 'No weight in the file' }
     ];
   }
   function ledgerHtml(c) {
@@ -221,22 +224,23 @@
     return h;
   }
   function researchHtml(c) {
-    var T = c.T, h = '<div class="ll-head"><h2>Picked vs turned away</h2></div>';
-    if (!T) return h + '<p class="ll-empty">No research file loaded, so the current picks are unknown.</p>' + ledgerHtml(c);
+    var T = c.T, h = '<div class="ll-head"><h2>Apex v2.9 selections</h2></div>';
+    function study() { return '<details class="ll-note"><summary>Simulation · Rejected picks</summary>' + ledgerHtml(c) + '</details><button class="ll-link" type="button" data-ll-go="apexpaper">Compare returns in Apex Simulation →</button>'; }
+    if (!T) return h + '<p class="ll-empty">No research file loaded, so the current picks are unknown.</p>' + study();
     var picks = (Array.isArray(T.top5) ? T.top5 : []).filter(function (r) { return r && r.picked === true; });
     h += '<p class="ll-sub">Research ' + esc(fmtStamp(T.asOf) || 'date not in the file') + ' · ' + (num(T.gatedCount) !== null && num(T.universeCount) !== null ? T.gatedCount + ' of ' + T.universeCount + ' passed the gates' : 'gate counts not in the file') + '</p>';
-    if (!picks.length) h += '<p class="ll-empty">No pick is marked in the research file.</p>';
+    if (!picks.length) h += '<p class="ll-empty">' + esc(T.liveReason || 'No active selections.') + '</p>';
     else {
-      h += '<div class="ll-gatehead" aria-hidden="true">' + GATE_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
+      h += '<p class="ll-sub">These are research weights. Check Apex Actions for entry eligibility and order size.</p><div class="ll-gatehead" aria-hidden="true">' + GATE_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
       h += picks.map(function (r) {
         var segs = gateSegs(c, r), rr = c.A.displayEntryRR(r), w = T.targets && num(T.targets[r.sym]);
-        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% size' : null].filter(Boolean).join(' · ');
+        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% research weight' : null].filter(Boolean).join(' · ');
         return '<div class="ll-pick" data-sym="' + esc(r.sym) + '"><div><b>' + esc(r.sym) + '</b><small>' + esc(line || '—') + '</small></div><div class="ll-gates" role="img" aria-label="' + esc(r.sym + ': ' + segs.map(function (s, i) { return GATE_LABELS[i] + ' ' + (s.s === 'p' ? 'passed' : s.s === 'f' ? 'failed' : 'not in the file'); }).join(', ')) + '">' +
           segs.map(function (s) { return '<i class="' + (s.s === 'p' ? '' : s.s) + '" title="' + esc(s.t) + '"></i>'; }).join('') + '</div></div>';
       }).join('');
-      h += '<details class="ll-note"><summary>How the gates are read</summary><p>Dark = the file shows the name passed; red = it shows the name failed; hatched = the file does not say. Each gate reads only fields in data/apex-targets.json: score, R/R (recalculated from the limit, stop and target when available), the blocked-by-theme and blocked-by-cap lists, the scan size and the sized weight. Nothing is re-scored here.</p></details>';
+      h += '<details class="ll-note"><summary>How to read these picks</summary><p>Dark marks show recorded v2.9 research fields. Red marks a reward/risk ratio below the minimum. Stripes indicate missing data.</p></details>';
     }
-    return h + ledgerHtml(c);
+    return h + study();
   }
 
   /* ---------- 4 · weekend wrap ---------- */
@@ -275,8 +279,8 @@
     /* E · what Monday's research run will refresh, by the dates the files state */
     try {
       var Tg = c.T, mon = nextMonday(etDay()), tl = [], earn = [];
-      if (Tg && Tg.asOf) tl.push(tile('Apex research file', fmtDay(Tg.asOf) || '—', fmtStamp(Tg.asOf)));
-      if (P && P.asOf) tl.push(tile('v2.9 paper file', fmtDay(P.asOf) || '—', (P.nextRun ? 'next run stated ' + fmtDay(P.nextRun) : 'no next run stated')));
+      if (Tg && Tg.asOf) tl.push(tile('Apex v2.9 selections', fmtDay(Tg.asOf) || '—', fmtStamp(Tg.asOf)));
+      if (P && P.asOf) tl.push(tile('Apex Simulation', fmtDay(P.asOf) || '—', (P.nextRun ? 'next run stated ' + fmtDay(P.nextRun) : 'no next run stated')));
       var ea = c.S.earn || {}; holdings(c).forEach(function (h) { var e = ea[h.sym]; if (e && num(e.daysAway) !== null && e.daysAway >= 0 && e.daysAway <= 10) earn.push(h.sym + ' ' + e.daysAway + 'd'); });
       if (tl.length) cards.push({ title: 'Monday refreshes the research.', text: 'The weekly Apex scan runs ' + (fmtDay(mon) || 'Monday') + '. Last files, by their own dates.', tiles: tl.join('') + (earn.length ? tile('Earnings ahead', earn.slice(0, 3).join(' · '), 'held names, 10 days') : ''), next: 'Paper file marked PAPER; it feeds no live rule.' });
     } catch (_) {}
@@ -293,7 +297,7 @@
   }
 
   /* ---------- placement ---------- */
-  function sigOf(c, extra) { return JSON.stringify([c.D.generatedAt, c.T && c.T.asOf, window.__APEX_PAPER === undefined ? 'u' : window.__APEX_PAPER ? window.__APEX_PAPER.asOf || 1 : 0, c.R ? 1 : 0, !!window.ApexPaper, extra]); }
+  function sigOf(c, extra) { return JSON.stringify([c.D.generatedAt, c.T && c.T.asOf, c.T && c.T.heldAsOf, c.T && c.T.targets, window.__APEX_PAPER === undefined ? 'u' : window.__APEX_PAPER ? window.__APEX_PAPER.asOf || 1 : 0, c.R ? 1 : 0, !!window.ApexPaper, extra]); }
   function fill(el, html, key) { if (el && el.getAttribute('data-ll-sig') !== key) { var open = {}; el.querySelectorAll('details[open]').forEach(function (d, i) { open[i] = 1; }); el.innerHTML = html; el.querySelectorAll('details').forEach(function (d, i) { if (open[i]) d.open = true; }); el.setAttribute('data-ll-sig', key); try { window.__privScan && window.__privScan(); } catch (_) {} } }
 
   function syncPositions(c) {
@@ -311,7 +315,7 @@
     if (!want) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'll-research'; el.setAttribute('data-priv', 'market'); }
     if (el.nextSibling !== app) app.parentNode.insertBefore(el, app);
-    fill(el, '<section class="ll" data-ll="research" data-priv="market" aria-label="Picked vs turned away" style="margin:0 0 12px">' + researchHtml(c) + '</section>', sigOf(c, 'rs'));
+    fill(el, '<section class="ll" data-ll="research" data-priv="market" aria-label="Apex v2.9 selections" style="margin:0 0 12px">' + researchHtml(c) + '</section>', sigOf(c, 'rs'));
   }
   function syncToday(c) {
     var host = document.getElementById('page-ex-today'), lay = host && host.querySelector('.td-layout'), hero = lay && lay.querySelector('.td-hero'), shell = host && host.querySelector('.td-shell');

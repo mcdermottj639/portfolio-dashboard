@@ -1,7 +1,7 @@
 /* v244 — Apex v2.9 PAPER research view (pure + render).
    Reads ONE public file, data/apex-paper-v29.json (schema 1), and draws it. Nothing else.
 
-   PAPER ONLY. This module never feeds, replaces or changes the live Apex v2.8 card, its targets,
+   PAPER ONLY. This module never feeds, replaces or changes the live Apex card, its targets,
    the Confirm flow, tickets or any agentic surface. ui/apex.js and ui/sd-rules.js do not read it
    (tests/apex-paper.test.cjs asserts neither file references this module or its data file).
 
@@ -203,7 +203,7 @@
 
   /* One line for the pointer row on the Apex Plan page. */
   function pointer(doc, nowMs, error) {
-    const m = model(doc, nowMs, error), s = m.status, head = '🧪 v2.9 paper research: ';
+    const m = model(doc, nowMs, error), s = m.status, head = 'v2.9 · ';
     if (!s.usable) return head + (s.kind === 'unreadable' ? 'file unreadable' : 'file missing') + ' — nothing to show yet →';
     if (s.kind === 'failed') return head + s.label + (s.lastSuccess ? ' · ' + s.lastSuccess.replace(/^L/, 'l') : '') + ' →';
     const body = fmtInt(m.counts.qualified) + ' qualified of ' + fmtInt(m.universe.scanned) + ' scanned';
@@ -386,7 +386,7 @@
   function headerHtml(m) {
     const s = m.status;
     return '<section class="apx-head" data-apx-status="' + esc(s.kind) + '">' +
-      '<div class="apx-head-top"><span class="apx-paperonly">PAPER ONLY</span><span class="apx-badge">Apex v2.9 · Primary research</span></div>' +
+      '<div class="apx-head-top"><span class="apx-paperonly">PAPER ONLY</span><span class="apx-badge">Apex Simulation · v2.9</span></div>' +
       stampsHtml(m) +
       (s.detail ? '<p class="apx-statusnote">' + esc(s.detail) + '</p>' : '') +
       (s.kind === 'failed' ? '<p class="apx-statusnote">Anything below is not from a successful run today.</p>' : '') +
@@ -424,7 +424,7 @@
     const batchAsOf = b.asOfText && b.asOfText !== m.status.asOfText ? '<p class="apx-muted">Batch as of ' + esc(b.asOfText) + '</p>' : '';
     return '<section class="card apx-card apx-decision" data-apx-sec="decision"><h2>Decision summary <span>paper only · no order is placed</span></h2>' + tiles +
       '<div class="apx-dgrid"><div>' + alloc + '</div><div>' + blocked + tech + batchAsOf + '</div></div>' +
-      (b.note ? fold('batch-note', 'Batch note', '<p>' + esc(b.note) + '</p>') : '') + '</section>';
+      (b.note ? fold('batch-note', 'Batch note', '<p>' + esc(legacyText(b.note)) + '</p>') : '') + '</section>';
   }
 
   function filtersHtml(m, d) {
@@ -471,11 +471,11 @@
       (d.cashPct !== null ? '<div class="apx-bar"><span class="apx-bar-l">Cash</span><b>' + esc(fmtW(d.cashPct)) + '</b><span class="apx-bar-t"><i class="apx-cash" style="width:' + Math.min(100, (d.cashPct / d.scale) * 100).toFixed(1) + '%"></i></span></div>' : '') + '</div>' : '';
     const pairs = m.sectors.length ? fold('sector-universe', 'Screened vs qualified share <span>all sectors</span>', '<div class="apx-sectors">' + m.sectors.map((x) => '<div class="apx-sector apx-sector-pair"><span class="apx-bar-l">' + esc(x.name) + '</span><span class="apx-pair"><i class="apx-u" style="width:' + x.universeBar.toFixed(1) + '%"></i><i class="apx-q" style="width:' + x.qualifiedBar.toFixed(1) + '%"></i></span><b>' + esc(fmtInt(x.universe)) + ' · ' + esc(fmtInt(x.qualified)) + '</b></div>').join('') + '</div><p class="apx-key"><i class="apx-u"></i>share of screened <i class="apx-q"></i>share of qualified · counts: screened · qualified</p>') : '';
     return '<section class="card apx-card" data-apx-sec="sectors"><h2>Qualified by sector <span>counts</span></h2>' + bars + top + sw +
-      '<p class="apx-conc"><b>Tech:</b> ' + esc(fmtPct(m.concentration.techBatchPct, 0)) + ' of the paper batch · live v2.8 tech outside core ' + esc(fmtPct(m.concentration.v28TechOutsideCorePct, 0)) + '</p>' + pairs +
-      (m.concentration.note ? fold('conc-note', 'Concentration note', '<p>' + esc(m.concentration.note) + '</p>') : '') + '</section>';
+      '<p class="apx-conc"><b>Tech:</b> ' + esc(fmtPct(m.concentration.techBatchPct, 0)) + ' of the paper batch · legacy v2.8 tech outside core ' + esc(fmtPct(m.concentration.v28TechOutsideCorePct, 0)) + '</p>' + pairs +
+      (m.concentration.note ? fold('conc-note', 'Concentration note', '<p>' + esc(legacyText(m.concentration.note)) + '</p>') : '') + '</section>';
   }
 
-  const PLANNED = ['Forward return per pick', 'SPY over the same window', 'Alpha (pick − SPY)', 'Drawdown while held', 'Risk-adjusted return', 'vs live v2.8, same dates', 'Fees / slippage, if recorded'];
+  const PLANNED = ['Forward return per pick', 'SPY over the same window', 'Alpha (pick − SPY)', 'Drawdown while held', 'Risk-adjusted return', 'vs legacy v2.8, same dates', 'Fees / slippage, if recorded'];
 
   function cohortsHtml(m) {
     const markRow = (k) => '<tr><td>' + esc(k.sym || DASH) + '</td><td>' + esc(k.horizon || DASH) + '</td><td>' + esc(fmtPct(k.ret, 1, true)) + '</td><td>' + esc(fmtPct(k.spyRet, 1, true)) + '</td><td class="' + (k.alpha === null ? '' : k.alpha >= 0 ? 'apx-up' : 'apx-dn') + '">' + esc(fmtPct(k.alpha, 1, true)) + '</td></tr>';
@@ -507,11 +507,11 @@
      so, and every result carries "descriptive" until 12 Monday cohorts exist. Raw per-name results and the simulated
      portfolio are kept in separate tables. */
   const EVAL_HORIZONS = [5, 30, 60, 90], PRIMARY_H = 30, MIN_COHORTS = 12, OPEN_LEDGER = 12;
-  const ARMS = [['live', 'Live v2.8 picks'], ['paper', 'v2.9 paper picks'], ['rejectedLive', 'Rejected by a live rule'], ['rejectedPaper', 'Rejected by one paper test']];
+  const ARMS = [['live', 'Legacy v2.8 picks'], ['paper', 'v2.9 paper picks'], ['rejectedLive', 'Rejected by v2.8'], ['rejectedPaper', 'Rejected by one paper test']];
   const GATE = {
-    'live-pick': ['Live pick', 'Live v2.8: picked (control arm, graded on paper)', 'live-pick'],
-    'live-tech-cap': ['Tech cap', 'Live v2.8: blocked by the 40% tech cap', 'live-rej'],
-    'live-rr': ['Live R/R', 'Live v2.8: reward/risk under 1.5 at entry', 'live-rej'],
+    'live-pick': ['Legacy pick', 'Legacy v2.8: picked (control arm, graded on paper)', 'live-pick'],
+    'live-tech-cap': ['Tech cap', 'Legacy v2.8: blocked by the 40% tech cap', 'live-rej'],
+    'live-rr': ['Legacy R/R', 'Legacy v2.8: reward/risk under 1.5 at entry', 'live-rej'],
     'paper-rr': ['R/R', 'Paper v2.9: reward/risk under 1.5 at entry', 'paper-rej'],
     'paper-trend': ['Trend', 'Paper v2.9: pullback trend score under 5', 'paper-rej'],
     'paper-not-near-high': ['Near high', 'Paper v2.9: breakout too far below the 3-month high', 'paper-rej'],
@@ -523,8 +523,8 @@
     'paper-slope': ['50-day', 'Paper v2.9: reversal, 50-day not rising', 'paper-rej'],
     'paper-off-low': ['Off low', 'Paper v2.9: reversal under 15% above the 3-month low', 'paper-rej']
   };
-  const GROUPS = [['all', 'All'], ['live-pick', 'Live picks'], ['live-rej', 'Live rejects'], ['paper-rej', 'Paper rejects']];
-  const LIVE_STATUS = { included: ['Live names in', 'good'], 'added-late': ['Live names added late', 'info'], pending: ['Live names pending', 'warn'], missing: ['Live names missing', 'bad'] };
+  const GROUPS = [['all', 'All'], ['live-pick', 'Legacy picks'], ['live-rej', 'Legacy rejects'], ['paper-rej', 'Paper rejects']];
+  const LIVE_STATUS = { included: ['Legacy names in', 'good'], 'added-late': ['Legacy names added late', 'info'], pending: ['Legacy names pending', 'warn'], missing: ['Legacy names missing', 'bad'] };
   const dayOf = (v) => { const s = str(v); return s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null; };
   const fmtDay = (d) => { if (!d) return null; const t = Date.parse(d + 'T12:00:00Z'); return Number.isFinite(t) ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(t)) : d; };
   /* Session arithmetic for "about when" lines. NYSE full-day closures 2026-2027 match ui/today-model.js SB_HOLIDAYS
@@ -544,7 +544,10 @@
     while (left > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) left--; }
     return d.toISOString().slice(0, 10);
   }
-  const gateOf = (g, labels) => { const x = GATE[g]; return { key: g, short: x ? x[0] : (g || DASH), label: str(obj(labels[g]).label) || (x ? x[1] : g || 'Unlabelled rule'), group: x ? x[2] : (/^live-/.test(g || '') ? 'live-rej' : 'paper-rej') }; };
+  // Historical producer notes retain their original terminology in storage.
+  // In this comparison, the field named live always denotes the legacy control.
+  const legacyText = text => text && text.replace(/\blive v2\.8/gi, 'Legacy v2.8').replace(/\blive (names|picks|control|rules?|targets|copy|arm|scan)\b/gi, 'legacy $1');
+  const gateOf = (g, labels) => { const x = GATE[g]; return { key: g, short: x ? x[0] : (g || DASH), label: legacyText(str(obj(labels[g]).label)) || (x ? x[1] : g || 'Unlabelled rule'), group: x ? x[2] : (/^live-/.test(g || '') ? 'live-rej' : 'paper-rej') }; };
   const markOf = (m) => ({ asOf: str(m.asOf), sym: str(m.sym), horizon: num(m.horizon) !== null ? m.horizon : num(Number(m.horizon)), ret: num(m.ret), spyRet: num(m.spyRet), alpha: num(m.alpha) });
 
   function research(doc, nowMs) {
@@ -554,7 +557,7 @@
     const arms = ARMS.map(([key, label]) => {
       const a = obj(ev && obj(ev.arms)[key]), hz = obj(a.horizons);
       const horizons = EVAL_HORIZONS.map((h) => { const x = obj(hz[h]); return { h, n: num(x.n), hit: num(x.hit), avgAlpha: num(x.avgAlpha), medianAlpha: num(x.medianAlpha), avgAlphaNet: num(x.avgAlphaNet) }; });
-      return { key, label: str(a.label) || label, cohorts: num(a.cohorts), entered: num(a.entered), horizons, primary: horizons.find((x) => x.h === PRIMARY_H), descriptive: a.descriptive !== false };
+      return { key, label, cohorts: num(a.cohorts), entered: num(a.entered), horizons, primary: horizons.find((x) => x.h === PRIMARY_H), descriptive: a.descriptive !== false };
     });
     const sim = ev && isObj(ev.simulated) ? ev.simulated : null;
     const simArm = (k) => { const a = obj(sim && obj(sim.arms)[k]); return { cohorts: num(a.cohorts), inProgress: num(a.inProgress), names: num(a.names), stops: num(a.stops), avgRetNetPct: num(a.avgRetNetPct), avgAlphaNetPct: num(a.avgAlphaNetPct), worstDrawdownPct: num(a.worstDrawdownPct), avgExposurePct: num(a.avgExposurePct) }; };
@@ -566,7 +569,7 @@
         const sym = str(p.sym) || '?', g = gateOf(str(p.gate), labels);
         const marks = smarks.filter((m) => m.asOf === asOf && m.sym === sym && m.horizon !== null).sort((a, b) => a.horizon - b.horizon);
         const latest = marks.filter((m) => m.alpha !== null).pop() || null;
-        const row = { key: 'rej:' + (day || '?') + ':' + g.key + ':' + sym, cohortDay: day, sym, gate: g, source: str(p.source), composite: num(p.composite), entryRule: str(p.entryRule), entryPx: num(p.entryPx), entryDate: dayOf(p.entryDate), status: str(p.status) || 'pending', marks, latest };
+        const row = { key: 'rej:' + (day || '?') + ':' + g.key + ':' + sym, cohortDay: day, sym, gate: g, source: legacyText(str(p.source)), composite: num(p.composite), entryRule: str(p.entryRule), entryPx: num(p.entryPx), entryDate: dayOf(p.entryDate), status: str(p.status) || 'pending', marks, latest };
         ledger.push(row); return row;
       });
       return { asOf, day, picks, liveStatus: str(co.liveStatus) || (co.liveIncluded === true ? 'included' : null), liveNote: str(co.liveNote) };
@@ -624,8 +627,8 @@
     const simRows = s ? [['Weeks done', (a) => fmtInt(a.cohorts) + (a.inProgress ? ' (+' + fmtInt(a.inProgress) + ' open)' : '')], ['Net return', (a) => fmtPct(a.avgRetNetPct, 1, true)], ['vs SPY', (a) => fmtPct(a.avgAlphaNetPct, 1, true)],
       ['Worst drawdown', (a) => fmtPct(a.worstDrawdownPct, 1)], ['Avg exposure', (a) => fmtPct(a.avgExposurePct, 0)], ['Stops hit', (a) => fmtInt(a.stops)]] : [];
     const simHtml = '<h3>Simulated portfolio <span>' + esc(s ? (s.version || 'sim') + ' · hold ' + fmtInt(s.holdDays) + ' days or stop' : 'not measured yet') + '</span></h3>' +
-      (s ? '<table class="apx-table apx-sim" data-apx-sim="on"><thead><tr><th></th><th>v2.9 paper</th><th>Live v2.8</th></tr></thead><tbody>' + simRows.map(([k, f]) => '<tr><th>' + esc(k) + '</th><td>' + esc(f(s.paper)) + '</td><td>' + esc(f(s.live)) + '</td></tr>').join('') + '</tbody></table>' +
-        (s.note ? '<p class="apx-muted">' + esc(s.note) + '</p>' : '')
+      (s ? '<table class="apx-table apx-sim" data-apx-sim="on"><thead><tr><th></th><th>v2.9 paper</th><th>Legacy v2.8</th></tr></thead><tbody>' + simRows.map(([k, f]) => '<tr><th>' + esc(k) + '</th><td>' + esc(f(s.paper)) + '</td><td>' + esc(f(s.live)) + '</td></tr>').join('') + '</tbody></table>' +
+        (s.note ? '<p class="apx-muted">' + esc(legacyText(s.note)) + '</p>' : '')
         : '<p class="apx-empty" data-apx-sim="off">Waiting for stored daily prices. ' + esc(r.simNote || 'Simulated results need a daily price path per entered name.') + '</p>');
     return '<section class="card apx-card apx-res" data-sec="apx-results" data-apx-sec="results">' + cardHead('Results by arm', prog + (r.version ? ' ' + chip(r.version, 'mute') : '')) + fresh + (r.present ? raw + simHtml : '') +
       '<p class="apx-caveat">Raw results grade each name alone. The simulated portfolio uses weights, stops and cash, so the two are never added together.</p></section>';
@@ -652,14 +655,14 @@
       const rows = co.picks.map(ledgerRowHtml);
       const top = rows.slice(0, OPEN_LEDGER).join(''), more = rows.length > OPEN_LEDGER ? fold('ledger-more:' + (co.day || i), (rows.length - OPEN_LEDGER) + ' more', rows.slice(OPEN_LEDGER).join(''), 'apx-list-fold') : '';
       const ls = LIVE_STATUS[co.liveStatus];
-      const inner = (ls ? '<p class="apx-muted">' + chip(ls[0], ls[1]) + (co.liveNote ? ' ' + esc(co.liveNote) : '') + '</p>' : '') + '<div class="apx-llist">' + (rows.length ? top + more : '<p class="apx-empty">No names this week.</p>') + '</div>';
+      const inner = (ls ? '<p class="apx-muted">' + chip(ls[0], ls[1]) + (co.liveNote ? ' ' + esc(legacyText(co.liveNote)) : '') + '</p>' : '') + '<div class="apx-llist">' + (rows.length ? top + more : '<p class="apx-empty">No names this week.</p>') + '</div>';
       return '<details class="apx-fold apx-lweek" data-apx-key="ledger-week:' + esc(co.day || i) + '"><summary>Week of ' + esc(fmtDay(co.day) || 'undated') + ' <span>' + co.picks.length + ' names</span></summary><div class="apx-fold-body">' + inner + '</div></details>';
     }).join('');
     const rules = r.byGate.length ? fold('ledger-rules', 'By rule <span>' + r.shownH + '-day net alpha' + (r.shownH !== PRIMARY_H ? ', early look' : '') + '</span>', '<table class="apx-table"><thead><tr><th>Rule</th><th>Names</th><th>Graded</th><th>Hit</th><th>Net alpha</th></tr></thead><tbody>' +
       r.byGate.map((g) => '<tr><th>' + esc(g.gate.label) + '</th><td>' + esc(fmtInt(g.names)) + '</td><td>' + esc(fmtInt(g.n)) + '</td><td>' + esc(hitTxt(g.hit)) + '</td>' + alphaCell(g.avgAlphaNet) + '</tr>').join('') + '</tbody></table>') : '';
     return '<section class="card apx-card apx-ledger" data-sec="apx-rejected" data-apx-sec="rejected">' + head + (r.ledger.length ? filters : '') +
       '<p class="apx-empty" data-apx-lnomatch hidden>No name matches this filter.</p>' + (weeks || '<p class="apx-empty">No week frozen yet.</p>') + rules +
-      (r.ledgerNote ? fold('ledger-note', 'How the ledger works', '<p>' + esc(r.ledgerNote) + '</p>') : '') + '</section>';
+      (r.ledgerNote ? fold('ledger-note', 'How the ledger works', '<p>' + esc(legacyText(r.ledgerNote)) + '</p>') : '') + '</section>';
   }
 
   function historyHtml(r) {
@@ -668,15 +671,15 @@
     const row = (h) => {
       const ls = LIVE_STATUS[h.liveStatus];
       const cells = h.skipped && h.paper === null ? '<td colspan="3" data-label="Status">' + chip('Skipped', 'bad') + ' ' + esc(h.skipped) + '</td>'
-        : '<td data-label="Paper in">' + esc(h.paper === null ? DASH : h.paperEntered + ' of ' + h.paper) + '</td><td data-label="Live / L-rej / P-rej">' + esc(h.livePicks + ' / ' + h.liveRej + ' / ' + h.paperRej) + '</td><td data-label="Live copy">' + (ls ? chip(ls[0], ls[1]) : DASH) + '</td>';
+        : '<td data-label="Paper in">' + esc(h.paper === null ? DASH : h.paperEntered + ' of ' + h.paper) + '</td><td data-label="Legacy / L-rej / P-rej">' + esc(h.livePicks + ' / ' + h.liveRej + ' / ' + h.paperRej) + '</td><td data-label="Legacy copy">' + (ls ? chip(ls[0], ls[1]) : DASH) + '</td>';
       return '<tr data-apx-week="' + esc(h.day) + '"><th>' + esc(fmtDay(h.day)) + '</th>' + cells + '</tr>';
     };
-    const t = (rows) => '<table class="apx-table apx-htable"><thead><tr><th>Week</th><th>Paper in</th><th>Live / L-rej / P-rej</th><th>Live copy</th></tr></thead><tbody>' + rows.map(row).join('') + '</tbody></table>';
+    const t = (rows) => '<table class="apx-table apx-htable"><thead><tr><th>Week</th><th>Paper in</th><th>Legacy / L-rej / P-rej</th><th>Legacy copy</th></tr></thead><tbody>' + rows.map(row).join('') + '</tbody></table>';
     const OPEN_WEEKS = 8;
     return '<section class="card apx-card apx-hist" data-sec="apx-history" data-apx-sec="history">' + head + t(r.history.slice(0, OPEN_WEEKS)) +
       (r.history.length > OPEN_WEEKS ? fold('history-more', (r.history.length - OPEN_WEEKS) + ' older weeks', t(r.history.slice(OPEN_WEEKS))) : '') +
-      (r.live && r.live.note ? '<p class="apx-muted">' + esc(r.live.note) + '</p>' : '') +
-      '<p class="apx-muted">Paper in: picks that entered of those frozen. Live copy: whether the live v2.8 names reached that week before the next open. A skipped week is logged, never left out.</p></section>';
+      (r.live && r.live.note ? '<p class="apx-muted">' + esc(legacyText(r.live.note)) + '</p>' : '') +
+      '<p class="apx-muted">Paper in: picks that entered of those frozen. Legacy copy: whether the legacy v2.8 names reached that week before the next open. A skipped week is logged, never left out.</p></section>';
   }
 
   /* Ledger filter: group chips AND rule select; hides rows, empties weeks, opens weeks with matches. DOM only. */
@@ -697,9 +700,9 @@
 
   function html(doc, nowMs, error, ui) {
     const m = model(doc, nowMs, error), s = m.status;
-    const boundary = '<p class="apx-boundary">v2.9 leads research for new ideas. The live Apex card, alerts and tickets still use v2.8. Paper selections cannot place orders.</p>';
+    const boundary = '<p class="apx-boundary">Apex v2.9 supplies new ideas. The simulation tracks hypothetical trades separately. Review actual eligibility and positions in Apex Actions.</p>';
     if (!s.usable) {
-      return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) +
+      return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + (ui?.comparison || '') + headerHtml(m) +
         '<section class="card apx-card"><p class="apx-empty"><b>' + esc(s.label) + '.</b> ' + esc(s.detail || '') + '</p>' + boundary + '</section></div>';
     }
     const d = decision(m), u = m.universe, c = m.counts;
@@ -722,20 +725,20 @@
     const cp = m.compare, names = (list) => (list.length ? list.map((x) => chip(x, cp.both.includes(x) ? 'info' : 'mute')).join('') : DASH);
     const compareSec = '<section class="card apx-card" data-apx-sec="compare"><h2>v2.9 vs v2.8</h2>' +
       (!cp.present ? '<p class="apx-empty">No v2.8 comparison in this file.</p>' :
-        '<table class="apx-table apx-compare"><thead><tr><th></th><th>v2.8 ' + chip('LIVE', 'good') + '</th><th>v2.9 ' + chip('PAPER', 'warn') + '</th></tr></thead><tbody>' +
+        '<table class="apx-table apx-compare"><thead><tr><th></th><th>v2.8 ' + chip('LEGACY', 'mute') + '</th><th>v2.9 ' + chip('PAPER', 'warn') + '</th></tr></thead><tbody>' +
         '<tr><th>Universe screened</th><td>' + esc(fmtInt(cp.liveUniverse)) + '</td><td>' + esc(fmtInt(cp.paperUniverse)) + '</td></tr>' +
         '<tr><th>Passed gates</th><td>' + esc(fmtInt(cp.livePassed)) + '</td><td>' + esc(fmtInt(cp.paperPassed)) + '</td></tr>' +
-        '<tr><th>Actionable names</th><td>' + names(cp.liveNames) + '</td><td>' + names(cp.paperNames) + '</td></tr>' +
+        '<tr><th>Selected names</th><td>' + names(cp.liveNames) + '</td><td>' + names(cp.paperNames) + '</td></tr>' +
         '<tr><th>As of</th><td>' + esc(cp.liveAsOfText || DASH) + '</td><td>' + esc(s.asOfText ? 'research run above' : DASH) + '</td></tr></tbody></table>' +
-        '<p class="apx-muted">' + (cp.both.length ? 'In both: ' + esc(cp.both.join(', ')) + '. ' : 'No name is in both lists. ') + 'The live column is a copy for comparison; the Apex card is the only live source.</p>') +
+        '<p class="apx-muted">' + (cp.both.length ? 'In both: ' + esc(cp.both.join(', ')) + '. ' : 'No name is in both lists. ') + 'Legacy shows the recorded v2.8 comparison. Review live v2.9 eligibility in Apex Actions.</p>') +
       '</section>';
 
-    const notesBody = (m.notes.length ? '<ul>' + m.notes.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + (m.sources.length ? '<p><b>Sources</b></p><ul>' + m.sources.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    const notesBody = (m.notes.length ? '<ul>' + m.notes.map((x) => '<li>' + esc(/^PAPER ONLY\..*Live Apex stays on rules v2\.8/.test(x) ? 'Simulation results are hypothetical. Legacy tracks the former v2.8 selections.' : legacyText(x)) + '</li>').join('') + '</ul>' : '') + (m.sources.length ? '<p><b>Sources</b></p><ul>' + m.sources.map((x) => '<li>' + esc(legacyText(x)) + '</li>').join('') + '</ul>' : '') +
       (m.schema !== null && m.schema !== 1 ? '<p>File schema ' + esc(m.schema) + '; this view was written for schema 1.</p>' : '') + (!m.paper ? '<p>The file does not carry the paper flag; it is still treated as paper research here.</p>' : '');
     const notesSec = '<section class="card apx-card" data-apx-sec="notes">' + fold('notes', 'Notes and sources <span>' + (m.notes.length + m.sources.length) + '</span>', notesBody || '<p>None recorded.</p>') + boundary + '</section>';
 
     const keys = listedRows(m).map((x) => x.key), sel = ui && ui.sel && keys.includes(ui.sel) ? ui.sel : defaultSelection(m);
-    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) + decisionHtml(m, d) + (ui?.comparison || '') +
+    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + (ui?.comparison || '') + headerHtml(m) + decisionHtml(m, d) +
       '<div class="apx-explore">' + rankedHtml(m, d) + detailHtml(m, sel) + '</div>' +
       sectorsHtml(m, d) + funnel + (function () { const r = research(doc, nowMs); return resultsHtml(r) + historyHtml(r) + rejectedHtml(r); })() + cohortsHtml(m) + compareSec + cover + notesSec + '</div>';
   }

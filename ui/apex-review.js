@@ -34,6 +34,13 @@
   function approval(scan,row,data,v,now=Date.now()){
     const m=data?.main, a=m?.apexChecks?.[row.sym];
     if(m?.apexPaused?.scan===scan?.asOf && m.apexPaused.names?.includes(row.sym))return null;
+    const live=scan?.rulesVersion==='v2.9';
+    if(live){
+      const selected=scan.top5?.filter?.(r=>r?.sym===row.sym);
+      if(selected?.length!==1 || !Apex.sameEntry(selected[0],row) ||
+         [selected[0],row].some(r=>Apex.selectionBlock(r,scan.asOf)||!(stamp(r.tradableAt)<=now) ||
+           Entry.withinSessions(r.earningsDate,now,Apex.C.EARN_DAYS)))return null;
+    }
     if(!a || row.sym==='IREN' || row.picked!==true || row.tradable!==true ||
        !(scan?.targets?.[row.sym]>0) || !Apex.researchStatus(scan,now).ready ||
        !scan.rulesVersion || a.version!==scan.rulesVersion || a.scan!==scan.asOf ||
@@ -48,16 +55,23 @@
        v.calendarUnavailable || v.targetReached || !(v.quote>row.stop && v.quote<=row.limit) ||
        !Number.isFinite(a.ask) || !(a.ask>row.stop && a.ask<=row.limit) ||
        !['limit','stop_limit','stop-limit'].includes(row.orderType) ||
-       !['limit','stop','tp1','trigger','orderType'].every(k=>a[k]===row[k]) ||
+       !Apex.sameEntry(a,row) ||
        ![row.limit,row.stop,row.tp1].every(Number.isFinite) || !(0<row.stop && row.stop<row.limit) ||
        (row.tp1-row.limit)/(row.limit-row.stop)<Apex.C.RR_MIN ||
        (row.maxPx!=null && !(row.limit<=row.maxPx)))return null;
     const b=m.placedBuys.bySym[row.sym];
     if(b && (b.state!=='filled'||!(stamp(b.at)<stamp(scan.asOf))))return null;
-    if(row.orderType!=='limit' && (!(row.trigger>0 && row.trigger<=v.quote) ||
+    if(row.orderType!=='limit' && (!(row.trigger>0 && row.trigger<=v.quote && row.trigger<=a.ask) ||
        !Entry.sameOpenSession(a.triggerAt,now) || !(stamp(scan.asOf)<=stamp(a.triggerAt) &&
        stamp(a.triggerAt)<=stamp(v.quoteAsOf) && stamp(a.triggerAt)<=stamp(a.askAt))))return null;
-    return {qty:a.qty,checkedAt:a.checkedAt,ask:a.ask,until:Math.min(...times.map(stamp))+maxAge};
+    const until=Math.min(Entry.openUntil(now),Math.min(...times.map(stamp))+maxAge);
+    if(!(until>now))return null;
+    const approved={qty:a.qty,checkedAt:a.checkedAt,ask:a.ask,until};
+    // Bind the short-lived approval to the exact scan and prices too. Reusing
+    // a review after a refresh must never authorize a changed order.
+    if(live)Object.assign(approved,{scan:a.scan,symbol:a.symbol,limit:a.limit,stop:a.stop,
+      trigger:a.trigger,tp1:a.tp1,orderType:a.orderType});
+    return approved;
   }
   function context(scan,data,cfg,st,out,earn,now=Date.now()){
     const entryReviews={};
@@ -67,12 +81,18 @@
       const level=Apex.levelsFor(cfg,row.sym);
       if(level){
         const v=review({...row,limit:level.limit,orderType:level.orderType},scan.asOf,data,now);
+        if(scan.rulesVersion==='v2.9' && Entry.withinSessions(row.earningsDate,now,Apex.C.EARN_DAYS))
+          v.earningsHold=row.earningsDate;
         if(data?.main?.apexPaused?.scan===scan.asOf && data.main.apexPaused.names?.includes(row.sym))v.paused=true;
-        const a=approval(scan,row,data,v,now);
+        const current=cfg.researchVersion!=='v2.9' ||
+          (scan.rulesVersion===cfg.researchVersion && scan.asOf===cfg.researchAsOf &&
+           !Apex.selectionBlock(cfg.levels?.[row.sym],scan.asOf) && Apex.sameEntry(level,row));
+        const a=current && approval(scan,row,data,v,now);
         if(a)v.approval=a;
         entryReviews[row.sym]=v;
       }
     }
+    if(scan?.rulesVersion==='v2.9'||cfg.researchVersion==='v2.9')return {entryReviews,alternatives:null};
     // Never insert alternative levels into cfg, targets, sizing, trades or confirmation.
     const pool=Alternatives.read(scan,Apex.C.RR_MIN);
     const alternatives=pool?.filter(r=>{

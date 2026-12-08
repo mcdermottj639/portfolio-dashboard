@@ -69,13 +69,17 @@ from the repo root. A nonzero exit always forbids sending.
 - Set `dashboardParity:true` only after independently matching the private
   dashboard decision. Run from the successful encrypted publication checkout.
   At both reserve and emit the CLI retrieves the current main head and Pages
-  files, checks exact bytes against the local encrypted build and weekly scan,
+  files, checks exact bytes against the local encrypted build, frozen v2.9
+  selection and held plan file,
   authenticates the envelope in memory with the existing producer environment,
   matches the approved setup and size, and computes its own publication hashes.
   An unavailable commit, changed head or stale deployment blocks release.
   Never print the decrypted account or supply precomputed hashes to the CLI.
-- `fresh` has the same input as `prepare` in `apex-ready.mjs`, with `scan`,
-  `data`, `proof`, `positions`, `open` and `filled`. Read the live account and
+- `fresh` has the same input as `prepare` in `apex-ready.mjs`, with `scan`
+  (raw `data/apex-live-v29.json`), `legacy` (raw `data/apex-targets.json` for
+  exits and themes), `data`, `proof` (including the private instruments map),
+  `positions`, `open` and `filled`. The publication hash binds both research
+  files in that order. Retired candidates cannot pass. Read the live account and
   reconcile all orders again after reservation. Obtain an actual ask timestamp
   at or after reservation. A regular trade may predate reservation only if it is
   still within its original five-minute lifetime. Recompute the entire proposal,

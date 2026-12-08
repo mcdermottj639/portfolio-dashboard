@@ -40,6 +40,7 @@ Run from the repo root (entrypoint cd's into the cloned repo).
 """
 import json
 import os
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -325,6 +326,17 @@ def fetch_agentic(rh):
     write_raw("agentic-positions.json", {"positions": positions})
     log(f"agentic ({acct[-4:]}): cash={cash:.2f} · {len(positions)} positions: {', '.join(syms) or '—'}")
     return syms
+
+
+def apex_quote_symbols():
+    # Use the freshly cloned repository's weekly validation, even on light runs.
+    # Quotes cannot attest to tradability or the private whole-book checks.
+    try:
+        raw = subprocess.check_output(["node", "producer/apex-quotes.cjs"], timeout=10)
+        return json.loads(raw)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        log("Apex selection unavailable. Continuing normal holdings coverage.")
+        return []
 
 
 def fetch_quotes(rh, symbols):
@@ -765,7 +777,7 @@ def main():
             target_syms = [n.get("ticker") for n in (json.load(f).get("names") or []) if n.get("ticker")]
     except Exception:
         pass
-    all_syms = list(dict.fromkeys(held + agentic_syms + markets + sorted(opt_syms) + target_syms + ["VTI"]))
+    all_syms = list(dict.fromkeys(held + agentic_syms + markets + sorted(opt_syms) + target_syms + apex_quote_symbols() + ["VTI"]))
     fetch_quotes(rh, all_syms)
 
     # VIX: cheap, every run, best-effort

@@ -124,7 +124,8 @@ export class PrivateAlerts {
       }
     }else if(path==='/unsubscribe'){
       await this.store.put('device',{keys:state.keys});
-      return json({mode:'off',subscribed:false,confirmed:false,feed:'iex',lastCheck:null,health:'pending'});
+      return json({mode:'off',subscribed:false,confirmed:false,strategy:'v2.9',checkedStrategy:null,lastScan:null,watched:[],
+        feed:'iex',lastCheck:null,health:'pending'});
     }else if(path==='/test'){
       if(!state.subscription||this.env.PRICE_DISABLED==='1'||mode(state,this.env,now)==='live')return error(409);
       if(state.test && now-Date.parse(state.test.at)<60000)return error(429);
@@ -142,7 +143,7 @@ export class PrivateAlerts {
       state.confirmedAt??=iso(now);
       await save();
     }else if(path==='/events'){
-      return json({events:(await this.store.get('history')??[]).map(({symbol,limit,at,kind,observed})=>({symbol,limit,at,kind,observed}))});
+      return json({events:(await this.store.get('history')??[]).map(({strategy,symbol,limit,at,kind,observed})=>({strategy,symbol,limit,at,kind,observed}))});
     }else if(path!=='/status')return error(404);
     const last=await this.store.get('last');
     let health=last?.health??'pending';
@@ -150,6 +151,7 @@ export class PrivateAlerts {
     if(state.expired)health='expired';
     if(state.test?.result==='uncertain')health='uncertain';
     return json({mode:mode(state,this.env,now),subscribed:!!state.subscription,confirmed:!!state.confirmedAt,
+      strategy:'v2.9',checkedStrategy:last?.strategy??null,lastScan:last?.scan??null,watched:last?.watched??[],
       feed:'iex',lastCheck:last?.at??null,health,...(path==='/test'?{requested:true}:{})});
   }
   async deliver(state,payload){
@@ -172,15 +174,16 @@ export class PrivateAlerts {
     if(last&&Math.floor(Date.parse(last.at)/300000)===Math.floor(now/300000))return json({});
     const record={at:iso(now),health:'gap'};
     await this.store.put('last',record);
-    const {status,events}=await this.scan(env,now);
-    if(!['ok','partial','empty','closed'].includes(status)||!Array.isArray(events))return error(503);
-    record.health=status;
+    const {status,events,strategy,scan,watched}=await this.scan(env,now);
+    if(strategy!=='v2.9'||!(Date.parse(scan)<=now)||!Array.isArray(watched)||
+       !['ok','partial','empty'].includes(status)||!Array.isArray(events))return error(503);
+    Object.assign(record,{health:status,strategy,scan,watched});
     const muted=(env.PRICE_SUPPRESS||'').split(',').filter(Boolean);
     if(!muted.every(k=>/^[a-f0-9]{64}$/.test(k)))return error(503);
     const history=await this.store.get('history')??[];
     for(const event of events){
       const {key,symbol,limit,at,kind}=event;
-      if(!/^[a-f0-9]{64}$/.test(key)||!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)||
+      if(!watched.includes(symbol)||!/^[a-f0-9]{64}$/.test(key)||!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)||
         !Number.isFinite(limit)||limit<=0||!(Date.parse(at)<=now)||!['touch','review'].includes(kind))return error(503);
       const name='seen:'+key;
       const previous=await this.store.get(name);
@@ -190,7 +193,7 @@ export class PrivateAlerts {
       }
       const active=!muted.includes(key) && mode(state,env,this.clock())==='live' && Date.parse(at)>=cutover(env);
       const attempt={at:iso(this.clock()),result:active?'uncertain':'observed'};
-      history.unshift({symbol,limit,at,kind,observed:event.observed});
+      history.unshift({strategy,symbol,limit,at,kind,observed:event.observed});
       history.length=Math.min(history.length,50);
       // Never replay shadow observations on cutover, including on device rotation.
       await this.store.put({[name]:attempt,history});

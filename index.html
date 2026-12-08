@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=296"></script>
-<script src="ui/experience-model.js?v=296"></script>
+<script src="ui/theme.js?v=297"></script>
+<script src="ui/experience-model.js?v=297"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -790,14 +790,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=296">
-<link rel="stylesheet" href="ui/journey.css?v=296">
-<link rel="stylesheet" href="ui/apex-paper.css?v=296">
-<link rel="stylesheet" href="ui/ticker.css?v=296">
-<link rel="stylesheet" href="ui/today.css?v=296">
-<link rel="stylesheet" href="ui/book.css?v=296">
-<link rel="stylesheet" href="ui/duo.css?v=296">
-<link rel="stylesheet" href="ui/living.css?v=296">
+<link rel="stylesheet" href="ui/experience.css?v=297">
+<link rel="stylesheet" href="ui/journey.css?v=297">
+<link rel="stylesheet" href="ui/apex-paper.css?v=297">
+<link rel="stylesheet" href="ui/ticker.css?v=297">
+<link rel="stylesheet" href="ui/today.css?v=297">
+<link rel="stylesheet" href="ui/book.css?v=297">
+<link rel="stylesheet" href="ui/duo.css?v=297">
+<link rel="stylesheet" href="ui/living.css?v=297">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -853,7 +853,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 <!-- v244 Apex v2.9 PAPER research: one public file (data/apex-paper-v29.json) drawn by ui/apex-paper.js. Display only;
      never feeds the live Apex card, targets, Confirm or any ticket. The separate account comparison hides in privacy mode. -->
 <div id="page-apexpaper" style="display:none" data-priv="off">
-  <div id="apexpaper-app"><div class="loading-wrap">Loading paper research…</div></div>
+  <div id="apexpaper-app"><div class="loading-wrap">Loading simulation…</div></div>
 </div>
 <div id="page-predictions" style="display:none" data-priv="off">
   <div id="predictions-app"><div class="loading-wrap">Loading prediction markets…</div></div>
@@ -865,21 +865,22 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=296"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=296">
-<script src="ui/price-alerts.js?v=296"></script>
-<script src="ui/apex.js?v=296"></script>
-<script src="ui/apex-entry.js?v=296"></script>
-<script src="ui/apex-alternatives.js?v=296"></script>
-<script src="ui/apex-review.js?v=296"></script>
-<script src="ui/apex-reference.js?v=296"></script>
-<script src="ui/apex-reference-view.js?v=296"></script>
-<script src="ui/apex-stock-results.js?v=296"></script>
-<script src="ui/apex-performance.js?v=296"></script>
-<script src="ui/apex-benchmark.js?v=296"></script>
-<script src="ui/business.js?v=296"></script>
-<script src="ui/apex-paper.js?v=296"></script>
-<script src="ui/paper-comparison.js?v=296"></script>
+<script src="ui/sd-rules.js?v=297"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=297">
+<script src="ui/price-alerts.js?v=297"></script>
+<script src="ui/apex-live.js?v=297"></script>
+<script src="ui/apex.js?v=297"></script>
+<script src="ui/apex-entry.js?v=297"></script>
+<script src="ui/apex-alternatives.js?v=297"></script>
+<script src="ui/apex-review.js?v=297"></script>
+<script src="ui/apex-reference.js?v=297"></script>
+<script src="ui/apex-reference-view.js?v=297"></script>
+<script src="ui/apex-stock-results.js?v=297"></script>
+<script src="ui/apex-performance.js?v=297"></script>
+<script src="ui/apex-benchmark.js?v=297"></script>
+<script src="ui/business.js?v=297"></script>
+<script src="ui/apex-paper.js?v=297"></script>
+<script src="ui/paper-comparison.js?v=297"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1000,7 +1001,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v296'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v297'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -2236,8 +2237,8 @@ function apexPaperPaint(){
     const AP=window.ApexPaper, doc=window.__APEX_PAPER, loading=doc===undefined, err=window.__APEX_PAPER_ERR||null;
     const el=document.getElementById('apexpaper-app');
     if(el){
-      if(!AP)el.innerHTML='<div class="tech-empty">Paper research view didn\'t load (old cached build) — tap the version badge to update.</div>';
-      else if(loading)el.innerHTML='<div class="loading-wrap">Loading paper research…</div>';
+      if(!AP)el.innerHTML='<div class="tech-empty">Apex Simulation view didn\'t load (old cached build) — tap the version badge to update.</div>';
+      else if(loading)el.innerHTML='<div class="loading-wrap">Loading simulation…</div>';
       else {
         let comparison='';
         try { comparison=window.PaperComparison.html(doc,window.__DATA); }
@@ -2245,8 +2246,8 @@ function apexPaperPaint(){
         AP.render(el,doc,{error:err,comparison});
       }
     }
-    document.querySelectorAll('[data-apx-pointer]').forEach(n=>{ n.textContent=!AP?'🧪 v2.9 paper research: view not loaded →':loading?'🧪 v2.9 paper research: loading… →':AP.pointer(doc,Date.now(),err); });
-  }catch(e){ const el=document.getElementById('apexpaper-app'); if(el)el.innerHTML='<div class="tech-empty">Paper research couldn\'t render: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</div>'; }
+    document.querySelectorAll('[data-apx-pointer]').forEach(n=>{ n.textContent=!AP?'View not loaded →':loading?'Loading… →':AP.pointer(doc,Date.now(),err); });
+  }catch(e){ const el=document.getElementById('apexpaper-app'); if(el)el.innerHTML='<div class="tech-empty">Apex Simulation couldn\'t render: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</div>'; }
 }
 function apexPaperLoad(){
   if(window.__APEX_PAPER!==undefined||window.__APEX_PAPER_REQ){ apexPaperPaint(); return; }
@@ -2283,46 +2284,63 @@ function apexTicketJump(){
 window.addEventListener('hashchange',()=>{ window.__apexTicketJumped=false; apexTicketJump(); });
 // Recheck the weekly file independently of account updates. A failed recheck
 // preserves the last held exits for review but cannot authorize new entries.
-let apexLoad=null, apexChecked=0, apexLoadFailed=false;
-function apexEntryStatus(){
-  const status=Apex.researchStatus(window.__APEX_TGT);
-  if(apexLoadFailed)return {...status,state:'missing',ready:false,reason:'Weekly research refresh failed. Retry refresh.'};
-  return status;
+let apexLoad=null, apexChecked=0, apexSources=null, apexLatest=null;
+function apexEntryStatus(){ return Apex.researchStatus(window.__APEX_TGT); }
+function rebuildApexTargets(){
+  if(!apexSources)return false;
+  const {legacy,live,heldOK}=apexSources;
+  const next=ApexLive.build(legacy||{},live,Date.now(),window.__DATA?.main?.apexLiveChecks);
+  if(!heldOK)for(const row of next.top5){
+    row.watchOnly=true;
+    row.watchReason='Refresh held plans and theme coverage before review.';
+  }
+  if(JSON.stringify(next)===JSON.stringify(window.__APEX_TGT))return false;
+  window.__APEX_TGT=next;
+  return true;
 }
 function loadApexTargets(){
   if(apexLoad)return apexLoad;
   if(window.__APEX_TGT===undefined)window.__APEX_TGT=null;
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
-  const previous=window.__APEX_TGT, failed=apexLoadFailed;
-  apexLoad=fetch('data/apex-targets.json?t='+Date.now(),{cache:'no-store',signal:controller.signal})
-    .then(r=>{if(!r.ok)throw Error('targets unavailable');return r.json();})
-    .then(j=>{
-      if(!j||!j.targets||typeof j.targets!=='object'||Array.isArray(j.targets))throw Error('targets invalid');
-      if(['invalid','future'].includes(Apex.researchStatus(j).state))throw Error('invalid research time');
-      if(Date.parse(j.asOf)<Date.parse(previous?.asOf))throw Error('research timestamp regressed');
-      for(const key of ['heldLevels','top5']){
-        if(Array.isArray(previous?.[key])&&!Array.isArray(j[key]))throw Error('incomplete research refresh');
+  const read=path=>fetch('data/'+path+'.json?t='+Date.now(),{cache:'no-store',signal:controller.signal})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  apexLoad=Promise.all([read('apex-live-v29'),read('apex-targets')]).then(([live,held])=>{
+    const prior=apexSources?.legacy;
+    // Exit plans have their own provenance. They remain usable even when
+    // legacy selection metadata is absent or the new weekly file is unavailable.
+    const heldOK=!!held && Array.isArray(held.heldLevels) && Date.parse(held.asOf)<=Date.now() &&
+      !['invalid','future','missing'].includes(Apex.researchStatus({asOf:held.asOf,targets:{}}).state) &&
+      !(Date.parse(held.asOf)<Date.parse(prior?.asOf));
+    // A lagging mirror must never restore a withdrawn idea, replace the
+    // frozen decision within its week, or leave an earlier approval on screen.
+    try{
+      if(live && ApexLive.validate(live,Date.now())){
+        const sameWeek=apexLatest && Apex.researchStatus(apexLatest).dueDate===
+          Apex.researchStatus(apexLatest,Date.parse(apexLatest.asOf)).dueDate;
+        const decision=m=>JSON.stringify({...m,withdrawn:[]});
+        if(sameWeek && (decision(live)!==decision(apexLatest) ||
+            apexLatest.withdrawn.some(s=>!live.withdrawn.includes(s))))live=null;
+        else apexLatest=live;
       }
-      window.__APEX_TGT=j; apexLoadFailed=false;
-    })
-    .catch(()=>{apexLoadFailed=true;})
-    .finally(()=>{
-      clearTimeout(timeout); apexChecked=Date.now(); apexLoad=null;
-      if(failed!==apexLoadFailed||JSON.stringify(previous)!==JSON.stringify(window.__APEX_TGT))
-        renderApexCard(window.__SNAP);
-      else showApexReceipt(document.getElementById('apex-content'),apexEntryStatus());
-    });
+    }catch(_){ /* build reports invalid, stale and future sources without any entries */ }
+    apexSources={legacy:heldOK?held:prior,live,heldOK};
+    if(rebuildApexTargets()){
+      renderApexCard(window.__SNAP);
+      if(typeof labAzModelsFill==='function')labAzModelsFill();
+    }
+  }).finally(()=>{clearTimeout(timeout);apexChecked=Date.now();apexLoad=null;});
   return apexLoad;
 }
 function recheckApexWeek(){
   const cfg=window.__PF_APEX_REVIEW?.cfg;
   if(!cfg||document.hidden)return false;
+  const refreshed=rebuildApexTargets();
   const next=apexEntryStatus(), old=cfg.researchStatus;
   const book=window.__PF_APEX_REVIEW;
   const timing=apexReviewContext(window.__APEX_TGT,cfg,book.st,book.out,window.__SNAP?.earn);
   const cycleChanged=next.state!==old?.state||next.dueDate!==old?.dueDate;
-  const changed=cycleChanged||
-    JSON.stringify(timing)!==cfg.reviewSignature||apexReviewClock(apexReceiptCache?.doc)!==cfg.receiptClock;
+  const changed=refreshed||cycleChanged||
+    JSON.stringify(timing)!==cfg.reviewSignature;
   if(changed)renderApexCard(window.__SNAP);
   if(cycleChanged||Date.now()-apexChecked>=5*60000)loadApexTargets();
   return changed;
@@ -2335,78 +2353,9 @@ document.addEventListener('click',e=>{
     e.preventDefault(); e.stopImmediatePropagation();
   }
 },true);
-// A dated receipt can explain a missed export. Keep it out of the model,
-// order prompts, held exits and official paper grading, even on refresh.
-let apexReceiptCache=null;
 function apexReviewContext(scan,cfg,st,out,earn){
   try{return ApexReview.context(scan,window.__DATA,cfg,st,out,earn||{});}
   catch(_){return {entryReviews:{},alternatives:null};}
-}
-function apexReviewClock(doc){
-  if(!doc||!window.ApexReview||!Array.isArray(doc.selections))return '';
-  return JSON.stringify(doc.selections.filter(Boolean).map(r=>ApexReview.review(r,doc.scanAsOfReported,window.__DATA)));
-}
-function showApexReceipt(el,status){
-  const warning=el?.querySelector('[data-apex-ticket-empty]');
-  const day=status?.dueDate;
-  if(!warning||status.ready||!/^\d{4}-\d{2}-\d{2}$/.test(day)||apexLoad)return;
-  if(!apexReceiptCache||apexReceiptCache.day!==day||Date.now()-apexReceiptCache.at>=300000){
-    const result=fetch('producer/research/apex-receipts/'+day+'.json',{cache:'no-store'})
-      .then(r=>r.ok?r.json():null).catch(()=>null);
-    apexReceiptCache={day,at:Date.now(),result};
-  }
-  apexReceiptCache.result.then(doc=>{
-    if(!warning.isConnected||warning.querySelector('[data-apex-receipt]')||doc?.schema!==1||
-       doc.scanAsOfReported?.slice(0,10)!==day||!doc.completeSelectionListReported||
-       !Array.isArray(doc.selections)||!doc.selections.length)return;
-    if(apexReceiptCache?.day!==day)return;
-    apexReceiptCache.doc=doc;
-    const cfg=window.__PF_APEX_REVIEW?.cfg;
-    if(cfg)cfg.receiptClock=apexReviewClock(doc);
-    const block=document.createElement('section');
-    block.dataset.apexReceipt=day;
-    block.style.cssText='margin-top:10px;line-height:1.45';
-    const heading=document.createElement('strong');
-    heading.textContent='Unverified scan · '+day+' · review only';
-    block.append(heading);
-    const observed=Date.parse(doc.reportedDistance?.observedAt);
-    const dated=Number.isFinite(observed)&&observed>=Date.parse(doc.scanAsOfReported)&&observed<=Date.now()+300000;
-    const fmt=ms=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(ms);
-    let clock=null;
-    for(const row of doc.selections){
-      if(!/^[A-Z][A-Z0-9.-]{0,9}$/.test(row?.sym)||![row.limit,row.stop,row.target].every(Number.isFinite)||
-         !(0<row.stop&&row.stop<row.limit&&row.limit<row.target))return;
-      const line=document.createElement('div');
-      line.style.cssText='border-top:1px solid currentColor;padding:9px 0;font-weight:400';
-      const title=document.createElement('strong');
-      title.textContent=row.sym+' · '+(row.setup||'Reported selection');
-      const levels=document.createElement('div');
-      levels.textContent='Limit $'+row.limit.toFixed(2)+' · stop $'+row.stop.toFixed(2)+' · take-profit $'+row.target.toFixed(2);
-      line.append(title,levels);
-      const review=window.ApexReview?.review({...row,orderType:'limit'},doc.scanAsOfReported,window.__DATA);
-      clock=clock||review;
-      const historical=doc.reportedDistance?.declinePct?.[row.sym];
-      const initial=doc.reportedDistance?.scanApproxPct?.[row.sym];
-      const detail=document.createElement('div');
-      if(review?.gapPct!=null){
-        const gap=review.gapPct;
-        detail.textContent=(gap>0?gap.toFixed(2)+'% decline to limit':'At or below the limit')+' · quote $'+review.quote.toFixed(2)+' on '+fmt(Date.parse(review.quoteAsOf));
-        if(review.targetReached||review.quote<=row.stop)detail.textContent+=' · Recheck the setup now';
-      }else detail.textContent='Current gap unavailable.';
-      line.append(detail);
-      if(dated&&Number.isFinite(historical)){
-        const past=document.createElement('div');
-        past.textContent=(Number.isFinite(initial)?'About '+initial+'% below the scan quote. ':'')+'Reported gap on '+fmt(observed)+' was '+historical.toFixed(2)+'%.';
-        line.append(past);
-      }
-      block.append(line);
-    }
-    const due=document.createElement('div');
-    due.style.marginBottom='6px';
-    due.textContent=clock?.reviewDate?(clock.reviewDue?'Review due':'Review at the close')+' · '+clock.reviewDate+' · Check broker expiry separately.':'Review date unavailable.';
-    block.append(due,'Incomplete scan. Check orders in Robinhood.');
-    warning.append(block);
-  }).catch(()=>{});
 }
 function renderApexCard(S,opts){
   const el=document.getElementById('apex-content');
@@ -2416,14 +2365,15 @@ function renderApexCard(S,opts){
   try{
   const st=(S&&S.stats)||{};
   const positions=(S.enriched||[]).filter(p=>p.val>0&&p.px>0).map(p=>({symbol:p.symbol,qty:p.qty,px:p.px,avg:p.avg}));
-  const cfg=Object.assign({},window.__APEX_CFG||{});
+  const cfg=Object.assign({},window.__APEX_CFG||{},{core:'IREN',coreOwner:true,themeCap:true});
   if(window.__APEX_TGT===undefined)loadApexTargets();
+  rebuildApexTargets();
   const T=window.__APEX_TGT;
   cfg.targets=Object.assign({IREN:20},(T&&T.targets)||{});
   cfg.researchStatus=apexEntryStatus();
   cfg.researchReady=cfg.researchStatus.ready;
   cfg.researchAsOf=(T&&T.asOf)||null;
-  cfg.researchVersion=typeof T?.rulesVersion==='string'?T.rulesVersion:null;
+  cfg.researchVersion='v2.9';
   /* v226 (rules v2.8): the scan's versioned theme map, when present, overrides the card's built-in map per name. */
   if(T&&T.themeMap&&typeof T.themeMap==='object') cfg.themeMap=T.themeMap;
   /* v214: minutes since the snapshot — past Apex.C.PRICE_FRESH_MIN the Recommended-trades list shows estimates, never an order price. */
@@ -2432,13 +2382,11 @@ function renderApexCard(S,opts){
   try{ const M=(window.__DATA&&window.__DATA.main)||null; cfg.openOrders=(M&&M.openOrders&&M.openOrders.bySym)?M.openOrders:null; }catch(_){ cfg.openOrders=null; }
   /* v267: ••••0741 open/filled BUY orders (producer, read-only; symbol + time only) so buy rows Jack already placed fold too. Display only. */
   try{ const M=(window.__DATA&&window.__DATA.main)||null; cfg.placedBuys=(M&&M.placedBuys&&M.placedBuys.bySym)?M.placedBuys:null; }catch(_){ cfg.placedBuys=null; }
-  /* v194 (Jack, 2026-11-06: "always put the entry target prices" · "make sure all can be bought on Robinhood
-     always"): the scan's per-name trigger / limit / TP1 / stop / company name / ••0741 tradability ride from
-     data/apex-targets.json top5 into the build rungs, which then show entry · target · stop · R/R at entry. */
+  // Live entry levels come exclusively from the validated weekly selection.
   cfg.levels={}; cfg.exitLevels={};
   // Held research stays separate: a new entry must not overwrite its exit plan.
   try{ (T&&Array.isArray(T.heldLevels)?T.heldLevels:[]).forEach(r=>{ if(r&&r.sym) cfg.exitLevels[r.sym]={tp1:r.tp1,stop:r.stop,atr:r.atr,stopBasis:r.stopBasis||null,limit:r.limit||r.entry||null,name:r.name||null}; }); }catch(_){}
-  try{ (T&&Array.isArray(T.top5)?T.top5:[]).forEach(r=>{ if(r&&r.sym) cfg.levels[r.sym]={trigger:r.trigger,limit:r.limit,tp1:r.tp1,stop:r.stop,atr:r.atr,stopBasis:r.stopBasis||null,name:r.name||null,tradable:r.tradable,tradableAt:r.tradableAt||null,orderType:r.orderType,maxPx:r.maxPx}; }); }catch(_){}
+  try{ (T&&Array.isArray(T.top5)?T.top5:[]).forEach(r=>{ if(r&&r.sym) cfg.levels[r.sym]={picked:r.picked,watchOnly:r.watchOnly,watchReason:r.watchReason,earningsDate:r.earningsDate,trigger:r.trigger,limit:r.limit,tp1:r.tp1,stop:r.stop,atr:r.atr,stopBasis:r.stopBasis||null,name:r.name||null,tradable:r.tradable,tradableAt:r.tradableAt||null,orderType:r.orderType,maxPx:r.maxPx}; }); }catch(_){}
   /* v195 (LAB-004-P1): the risk guard follows the maintenance requirement. Optional broker inputs ride in
      window.__APEX_CFG: maint (account default), maintBy {SYM: 0–1} (Robinhood's per-name house figure, e.g. a
      concentrated name at 50%) and maintReq ($ total incl. options). None set ⇒ 30% default, guard 35% / 40%. */
@@ -2457,8 +2405,7 @@ function renderApexCard(S,opts){
   try{ if(typeof sdWashMap==='function'){ const w=sdWashMap(), ig=sdWashIgnore(); cfg.wash={}; Object.keys(w).forEach(s=>{ if(w[s]&&w[s].clear&&ig.indexOf(s)<0)cfg.wash[s]={clear:w[s].clear}; }); } }catch(_){}
   const out=Apex.rules(state,{cfg,smaMap:sma,earningsMap:S.earn||{},review});
   const timing=apexReviewContext(T,cfg,state,out,S.earn);
-  Object.assign(cfg,timing,{reviewSignature:JSON.stringify(timing),receiptClock:apexReviewClock(apexReceiptCache?.doc)});
-  /* v188 research tiles: the SD momentum lens (freshness-gated sdMomentum) over SD_BENCH + holdings. */
+  Object.assign(cfg,timing,{reviewSignature:JSON.stringify(timing)});
   let research=null;
   try{
     if(T&&Array.isArray(T.top5)&&T.top5.length){
@@ -2466,19 +2413,10 @@ function renderApexCard(S,opts){
       /* v202: this week's TARGETS first (by score), then the best of the rest — a 14% target (PLTR, 6th by score) used to
          lose its tile to two names the cluster cap had already blocked. */
       const ranked=T.top5.filter(r=>r&&r.sym&&isFinite(+r.composite)).slice().sort((a,b)=>((tg[b.sym]?1:0)-(tg[a.sym]?1:0))||((+b.composite)-(+a.composite)));
-      research={rows:ranked.slice(0,5).map(r=>({sym:r.sym,status:r.status,carriedForward:r.carriedForward,score:+r.composite,px:+r.entry||null,held:held.has(r.sym),target:tg[r.sym]||null,why:r.why||'',rr:r.rr,vol:r.vol,extended:!!r.extended,name:r.name||null,trigger:+r.trigger||null,limit:+r.limit||null,tp1:+r.tp1||null,stop:+r.stop||null,atr:+r.atr||null,stopBasis:r.stopBasis||null,wash:(cfg.wash&&cfg.wash[r.sym])?cfg.wash[r.sym].clear:null})),record:T.record||null,vetoed:T.vetoed||[],opps:(typeof Apex.opportunities==='function')?Apex.opportunities(T):null
-        ,asOf:T.asOf||'',source:`Weekly research · ${T.gatedCount||'?'}/${T.universeCount||'?'} passed the gates`,
-        note:'Score 0–10 = momentum 40% · fundamentals 35% · reward/risk 25%. 🎯 = target this week, sized by volatility. 🚫 = tax hold (wash sale). ⏳ = extended at the scan (half size). News is a veto only. Plan separates waiting entries from prices reached.'};
-    } else if(typeof sdMomentum==='function'&&typeof SD_BENCH==='object'){
-      const held=new Set(positions.map(p=>p.symbol));
-      const uni=[...new Set([...Object.keys(SD_BENCH),...held])];
-      const rows=uni.map(s=>sdMomentum(s)).filter(m=>m&&m.score!=null&&!(m.stale)).sort((a,b)=>b.rank-a.rank).slice(0,5)
-        .map(m=>({sym:m.sym,score:m.score,px:m.px,rs3:m.rs3,fromHi:m.fromHi,s50:m.s50,held:held.has(m.sym)}));
-      const nScored=uni.filter(s=>{const m=sdMomentum(s);return m&&m.score!=null;}).length;
-      research={rows,asOf:(_snapETDate&&_snapETDate())||'',source:`momentum lens · ${nScored}/${uni.length} names scored`,
-        note:'Preview only — price-trend score. Targets are picked by the Monday research scan (chart + fundamentals + reward/risk); until its first run the book is the IREN core alone.',
-        empty:'No fresh scores yet — needs today\'s daily bars.'};
-    }
+      research={rows:ranked.slice(0,5).map(r=>({sym:r.sym,watchOnly:r.watchOnly,watchReason:r.watchReason,orderType:r.orderType,status:r.status,carriedForward:r.carriedForward,score:+r.composite,px:+r.entry||null,held:held.has(r.sym),target:tg[r.sym]||null,why:r.why||'',rr:r.rr,vol:r.vol,extended:!!r.extended,name:r.name||null,trigger:+r.trigger||null,limit:+r.limit||null,tp1:+r.tp1||null,stop:+r.stop||null,atr:+r.atr||null,stopBasis:r.stopBasis||null,wash:(cfg.wash&&cfg.wash[r.sym])?cfg.wash[r.sym].clear:null})),record:T.record||null,vetoed:T.vetoed||[],opps:(typeof Apex.opportunities==='function')?Apex.opportunities(T):null
+        ,asOf:T.asOf||'',source:`Apex v2.9 · ${T.gatedCount ?? '?'}/${T.universeCount ?? '?'} passed research checks`,
+        note:'Monday selections and model weights. See Actions for current prices, account limits and manual review.'};
+    } else research={rows:[],source:'Apex v2.9',empty:cfg.researchReady?'No active selections this week.':cfg.researchStatus.reason};
   }catch(e){ research={rows:[],empty:'Research lens failed: '+(e&&e.message||e)}; }
   // Expire verified actions while the app stays open. Visibility and click
   // rechecks also cover mobile browsers that suspend timers in the background.
@@ -2487,7 +2425,6 @@ function renderApexCard(S,opts){
   if(Number.isFinite(expiry))window.__apexExpiry=setTimeout(recheckApexWeek,Math.max(1,expiry-Date.now()+1));
   window.__PF_APEX_REVIEW={st:state,out,cfg,research,sourceData:window.__DATA,sourceSnap:S,generatedAt:window.__DATA?.generatedAt};
   if(el)Apex.render(el,state,out,cfg,research);
-  showApexReceipt(el,cfg.researchStatus);
   window.showApexReference?.(el,cfg.researchStatus);
   apexTicketJump();
   /* v216: Plan step 1 ("Cut what's broken") names the sells the Apex card recommends, so "Nothing is broken" no longer
@@ -3343,7 +3280,7 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
     if(ideasFold) ideasFold.innerHTML=sdIdeasHtml(ideas,{apex:true})+whyWait;
     el.innerHTML=`
     <details class="box-info sd-fold" style="border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px"><summary><b>🎯 Mandate: Apex — concentrated growth on margin</b><span class="sd-chips"><span>${fmt(B.cruise,2)}× / ${fmt(B.cap,2)}×</span><span>IREN your call</span><span>research picks</span>${beta!=null?`<span>β ${fmt(beta,2)}</span>`:''}</span><i class="oh-chev"></i></summary><div class="sd-fold-body">
-      <b>Apex runs this book.</b> The IREN core (owner-managed — your call) plus up to 4 names picked by Monday's research, built toward ${fmt(B.cruise,2)}× leverage with a ${fmt(B.cap,2)}× cap. Buys, trims, stops and de-levering come from the <span class="dp-link" onclick="sdScrollToApex()">Apex card</span>; this plan only flags <b>broken theses</b> — a rolled-over trend or a −${stopP}% stop. The August plan's credit-line bands (cruise ${fmt(SD_UTIL_CRUISE*100,0)}% / ceiling ${fmt(SD_UTIL_MAX*100,0)}% of the line) are retired: they allowed far more borrowing than Apex's cap. Its momentum list is folded at the bottom as a watchlist.${beta!=null?` Book beta ≈ <b>${fmt(beta,2)}</b> — a 10% SPY drop ≈ ${fmtP(-10*beta)}.`:''}
+      <b>Apex runs this book.</b> You manage IREN. Monday’s v2.9 research supplies new candidates for manual review. The account targets ${fmt(B.cruise,2)}× leverage with a ${fmt(B.cap,2)}× cap. Buys, trims, stops and de-levering come from the <span class="dp-link" onclick="sdScrollToApex()">Apex card</span>; this plan only flags <b>broken theses</b> — a rolled-over trend or a −${stopP}% stop. The August plan's credit-line bands (cruise ${fmt(SD_UTIL_CRUISE*100,0)}% / ceiling ${fmt(SD_UTIL_MAX*100,0)}% of the line) are retired: they allowed far more borrowing than Apex's cap. Its momentum list is folded at the bottom as a watchlist.${beta!=null?` Book beta ≈ <b>${fmt(beta,2)}</b> — a 10% SPY drop ≈ ${fmtP(-10*beta)}.`:''}
     </div></details>
 
     <div class="snap-grid" style="margin-bottom:12px">
@@ -3355,7 +3292,7 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
 
 ${step1ExitsHtml}
     ${posture}
-    <div style="font-size:11.5px;font-weight:700;color:var(--text);opacity:.75;margin:12px 0 6px">Concentration — reported, not policed</div>
+    <div style="font-size:11.5px;font-weight:700;color:var(--text);opacity:.75;margin:12px 0 6px">Concentration and exposure</div>
     ${concRows.length||aiVal>0
       ? concHtml
       : `<div class="tech-empty">No holding is above ${fmt(SD_CONC_FLAG*100,0)}% of equity.${t1?` Largest is ${t1.symbol} at ${fmt(t1.val/equity*100,1)}%.`:''}</div>`}
@@ -3364,20 +3301,20 @@ ${step1TailHtml}
 
     <div class="col-title" style="margin-top:14px">2 · Deploy <span class="card-hint">(buys come from Apex)</span></div>
     <div class="sd-verdict ok" data-sd-apex-deploy>↑ Buys come from the Apex book above</div>
-    <div class="fund-note">Apex's Monday research picks the names and sizes them toward ${fmt(B.cruise,2)}×, never past ${fmt(B.cap,2)}×; its <b>✅ Confirm this week's Apex book</b> button re-checks every line live. This plan no longer borrows or sizes buys on its own. <span class="dp-link" onclick="sdScrollToApex()">Open the Apex card ↑</span></div>
+    <div class="fund-note">Apex v2.9 supplies Monday’s candidates. The account targets ${fmt(B.cruise,2)}×, never past ${fmt(B.cap,2)}×. Review each line and confirm the whole book before placing any order. This plan no longer borrows or sizes buys on its own. <span class="dp-link" onclick="sdScrollToApex()">Open the Apex card ↑</span></div>
 
     <div class="col-title" style="margin-top:14px">3 · Guardrails <span class="card-hint">(Apex's rules · tap for the why)</span></div>
     ${sdGuardrails([
       {ic:'📏',t:'Leverage band',chip:`${fmt(lev,2)}× of ${fmt(B.cap,2)}×`,tone:overCap?'bad':aboveCruise?'warn':'ok',
-       b:`Stock ÷ equity. Apex cruises at ${fmt(B.cruise,2)}× and caps at ${fmt(B.cap,2)}×: over the cap there are no new buys and the Apex card sells into strength back to it; under ${fmt(B.reload,2)}× with ⅔ of names above their 50-day it may reload toward ${fmt(B.cruise,2)}×. Now ${fmt(lev,2)}×.`},
+       b:`Stock value divided by equity is now ${fmt(lev,2)}×. Apex sizes eligible entries toward ${fmt(B.cruise,2)}×, with a ${fmt(B.cap,2)}× cap. Unused room can stay in cash.`},
       {ic:'🛡️',t:'Risk guard',chip:'maint + 5',tone:'ok',
-       b:`If equity falls under the maintenance requirement + 5 points of the stock book (Robinhood's per-stock figures), Apex sells non-IREN names until it is back at + 10 points. The live line is on the Apex card.`},
+       b:`If equity falls under the maintenance requirement + 5 points of the stock book (Robinhood's per-stock figures), Apex proposes reducing non-IREN positions until it is back at + 10 points. The live line is on the Apex card.`},
       {ic:'🔒',t:'Keep call collateral',chip:Object.keys(locked).length?Object.entries(locked).map(([k,v])=>`${k} ${fmt(v.shares,0)} sh`).join(' · '):'none pledged',tone:Object.keys(locked).length?'warn':'ok',
        b:`Shares backing a short call are what make it covered; sell them and the call goes naked, with open-ended risk above the strike. Buy the call back or roll it first, then sell the stock.`},
-      {ic:'🧺',t:'Size limits',chip:`${capEq}% · 45% AI`,tone:'ok',
-       b:`New buys stop at ${capEq}% of equity per name. Monday's research caps the AI/compute cluster at 45% of equity (IREN counted at its real value) and takes at most 2 names per theme. Nothing sells for size.`},
+      {ic:'🧺',t:'Size limits',chip:`${capEq}% per name`,tone:'ok',
+       b:`New buys stop at ${capEq}% of equity per name. Tech additions must keep tech within ${Math.round((AC.THEME_MAX||0.40)*100)}% of stock outside IREN. Unclassified holdings count toward tech. Changing the weekly list alone never triggers a sale.`},
       {ic:'🎯',t:'R/R at entry',chip:`≥ ${fmt(rrMin,1)}`,tone:'ok',
-       b:`Reward ÷ risk is measured at the buy-stop limit — the worst fill — not yesterday's close. Under ${fmt(rrMin,1)} at that entry: no ticket.`},
+       b:`Apex calculates reward divided by risk at the order limit. A ratio below ${fmt(rrMin,1)} blocks a ticket.`},
       {ic:'✂️',t:'Winner trims',chip:`+${trimG}% / +${trimG2}%`,tone:'ok',
        b:`+${trimG}% from cost trims ${trimF}% (+${trimG2}% another ${trimF}%), banked against debt, with a trailing stop 15% under the high. Trims wait out an earnings print. Never IREN.`},
       {ic:'🛑',t:'Stops',chip:`−${stopP}%`,tone:'ok',
@@ -6093,7 +6030,7 @@ window.switchTab=switchTab;
     <p>Target weights, entry zones, stop/TP levels and every deferral moved to the <b>Plan tab's Agentic side</b> — they were the same numbers in two places, and the wider table pushed P&amp;L and Day/YTD off a phone screen. This card answers "what do I own and how is it doing"; the Plan tab answers "what happens next and why".</p>
     <p>The <b>🤖 hand-off button</b> carries a deploy/rebalance prompt that places fractional dollar orders after your review.</p>` },
   'action center': { tag:'Plan', t:'Action Center', h:`
-    <p><b>Since v202, Apex runs this book.</b> Do-now shows margin against Apex's 1.90× cruise / 2.00× cap and upcoming earnings only. The plan keeps Step 1 (cut what's broken); Step 2 points to the Apex card, where the buys come from; Step 3 lists Apex's rules. The rest of this note describes the retired August plan, which returns only if Apex is switched off.</p>
+    <p><b>Apex v2.9 supplies new entries for manual review.</b> Do-now shows margin against Apex's 1.90× cruise / 2.00× cap and upcoming earnings only. The plan keeps Step 1 (cut what's broken); Step 2 points to the Apex card, where the buys come from; Step 3 lists Apex's rules. The rest of this note describes the retired August plan, which returns only if Apex is switched off.</p>
     <p>The decide-and-act surface: a ranked feed of live signals, then a concrete cash-raising-and-redeploying plan. It's portfolio-derived, so it populates whether you open this tab before or after the portfolio finishes loading.</p>
     <div class="hsub">Two tiers</div>
     <ul>
@@ -8368,7 +8305,7 @@ function azRec(a,x){
   return h;
 }
 /* lab3 — "My models" strip on Analyze: where THIS ticker stands in each model, read-only, from files the app
-   already loads (data/apex-targets.json, data.agentic.target, data/apex-paper-v29.json). Display only: no
+   already loads (data/apex-live-v29.json, data.agentic.target, data/apex-paper-v29.json). Display only: no
    number is computed, no rule is applied here, and the paper tile is labelled paper (it never drives anything). */
 function labAzEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function labAzWhen(v){ if(!v)return ''; const t=String(v); try{ if(t.length<=10)return new Date(t+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -8393,10 +8330,10 @@ function labAzModelsInner(sym){
       else if(bt||bc){ st='Blocked by a cap'; col=A_; why=(bt||bc).why||''; }
       else if(vt){ st='Rejected'; col=R; why=window.Apex.displayReason(vt); }
       else if(t5){ st='Scored, not picked'; col=A_; why=t5.why||sc(t5); }
-      else if(T.themeMap&&T.themeMap[sym]){ st='Scanned · not picked'; }
-      else{ st='Not in this week\'s scan'; }
+      else if(T.liveStatus!=='current'){ st='Research unavailable'; why=T.liveReason||''; }
+      else{ st='Outside this week\'s selections'; }
       if(T.asOf)stamps.push('Apex scan '+labAzWhen(T.asOf)); }
-    tiles.push(['Apex',held,st,col,why]); })();
+    tiles.push(['Apex v2.9',held,st,col,why]); })();
   // Agentic — the research target in the snapshot
   (function(){ const A=(window.__DATA&&window.__DATA.agentic)||null; let st,col=N,why='',held=false;
     if(!A){ st='—'; why='Not in this snapshot'; }
@@ -8420,7 +8357,7 @@ function labAzModelsInner(sym){
       else if(em){ st='Emerging'; col=A_; why=d; }
       else{ st='Not on the ranked lists'; }
       if(P.asOf)stamps.push('Paper '+labAzWhen(P.asOf)); }
-    tiles.push(['v2.9 paper',false,st,col,why,'not live']); })();
+    tiles.push(['Apex Simulation',false,st,col,why,'simulated']); })();
   return '<div class="lab-azm-grid">'+tiles.map(t=>'<div class="lab-azm" style="border-left-color:'+t[3]+'"><div class="lab-azm-top"><span class="lab-azm-n">'+t[0]+(t[5]?' <i>'+t[5]+'</i>':'')+'</span>'+(t[1]?'<span class="lab-azm-held">Held</span>':'')+'</div>'+
     '<div class="lab-azm-st" style="color:'+(t[3]==='#9ca3af'?'var(--text)':t[3])+'">'+labAzEsc(t[2])+'</div>'+(t[4]?'<div class="lab-azm-why" title="'+labAzEsc(t[4])+'">'+labAzEsc(t[4])+'</div>':'')+'</div>').join('')+'</div>'+
     (stamps.length?'<div class="lab-azm-foot">'+labAzEsc(stamps.join(' · '))+'</div>':'');
@@ -8678,7 +8615,7 @@ function renderPicksStatic(){
     <div class="card" style="text-align:center"><span class="dp-link" onclick="setPlanAccount('agentic')">🤖 Agentic account (••••3900) — its target, deferrals &amp; guardrails →</span><div style="font-size:11px;color:#9ca3af;margin-top:4px">The <b>Agentic</b> toggle above holds that account's <i>plan</i>. Its <b>holdings, drift, performance and rebalance log</b> live on the Accounts tab's Agentic side, along with 🏛️ Flow &amp; Positioning.</div></div>
 `;
   const pApex=`
-    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>Apex</span><span class="chevron">▼</span></div><div id="b-apex">
+    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>Apex v2.9 · Manual review</span><span class="chevron">▼</span></div><div id="b-apex">
       <button type="button" class="pa-launch" data-price-alerts aria-haspopup="dialog">Price alerts</button>
       <div id="apex-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:10px 0"><span class="spin-sm"></span> Reading the book…</div></div>
     </div></div>
@@ -8710,15 +8647,15 @@ function renderPicksStatic(){
   const pPaperLink=`
     <div class="card" data-apex-paper-link data-priv="off" data-ws="research">
       <button type="button" class="apx-primary" onclick="switchTab('apexpaper')">
-        <strong>Primary research · Apex v2.9</strong>
-        <span data-apx-pointer>Loading paper research…</span>
+        <strong>Apex Simulation</strong>
+        <span data-apx-pointer>Loading simulation…</span>
       </button>
-      <div class="apx-live-note">Start here for new ideas and performance comparisons. v2.9 trades are simulated. Live targets, alerts and tickets still use v2.8.</div>
+      <div class="apx-live-note">Compare simulated v2.9 picks, legacy v2.8 and account performance. Use Apex Actions for live reviews.</div>
     </div>
 `;
   const pDisc=screensDiscHtml();
   if(apexPage){
-    app.innerHTML=pPaperLink+pApex+pAction+pRebal+pScreensLink+pAgLink+pDisc;
+    app.innerHTML=pApex+pPaperLink+pAction+pRebal+pScreensLink+pAgLink+pDisc;
     paintActionCenter();
     apexPaperLoad();
     return;
@@ -9522,15 +9459,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=296"></script>
-<script src="ui/today.js?v=296"></script>
-<script src="ui/experience.js?v=296"></script>
-<script src="ui/ticker.js?v=296"></script>
-<script src="ui/duo.js?v=296"></script>
-<script src="ui/compact.js?v=296"></script>
-<script src="ui/journey.js?v=296"></script>
-<script src="ui/book.js?v=296"></script>
-<script src="ui/living.js?v=296"></script>
+<script src="ui/today-model.js?v=297"></script>
+<script src="ui/today.js?v=297"></script>
+<script src="ui/experience.js?v=297"></script>
+<script src="ui/ticker.js?v=297"></script>
+<script src="ui/duo.js?v=297"></script>
+<script src="ui/compact.js?v=297"></script>
+<script src="ui/journey.js?v=297"></script>
+<script src="ui/book.js?v=297"></script>
+<script src="ui/living.js?v=297"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9876,9 +9813,9 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=296">
-<script src="ui/cleanup.js?v=296"></script>
-<link rel="stylesheet" href="ui/layout.css?v=296">
-<script src="ui/layout.js?v=296"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=297">
+<script src="ui/cleanup.js?v=297"></script>
+<link rel="stylesheet" href="ui/layout.css?v=297">
+<script src="ui/layout.js?v=297"></script>
 </body>
 </html>

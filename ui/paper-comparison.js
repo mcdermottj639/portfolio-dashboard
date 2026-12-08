@@ -2,9 +2,9 @@
 // No account values are published, persisted, or passed into the paper research engine.
 (function(root, factory) {
   if (typeof module === 'object' && module.exports)
-    module.exports = factory(require('./apex-paper.js'), require('./apex-performance.js'));
-  else root.PaperComparison = factory(root.ApexPaper, root.ApexPerformance);
-})(globalThis, function(paper, performance) {
+    module.exports = factory(require('./apex-paper.js'), require('./apex-performance.js'), require('./apex-benchmark.js'));
+  else root.PaperComparison = factory(root.ApexPaper, root.ApexPerformance, root.ApexBenchmark);
+})(globalThis, function(paper, performance, benchmark) {
   'use strict';
   const positive = x => Number.isFinite(x) && x > 0;
   const list = x => Array.isArray(x) ? x : [];
@@ -33,7 +33,7 @@
 
   // Value $100 at each close, reserving the same 20 bp round trip as sim-1
   // once per entered allocation. A stopped name stays cash at its exit value.
-  function curve(group, paths, through) {
+  function curve(group, paths, through, legacy=false) {
     const points = [], stop = reason => ({points,reason});
     const picks = list(group.picks).filter(p => p?.status !== 'dropped');
     if (!picks.length) return stop('No entries recorded');
@@ -43,7 +43,7 @@
     for (const p of picks) {
       if (!/^[A-Z0-9][A-Z0-9.-]*$/.test(p.sym || '') || seen.has(p.sym) ||
           !positive(p.w) || !positive(p.entryPx) || !session(p.entryDate) ||
-          p.entryDate <= day(group.asOf) || !positive(p.stop) || p.stop >= p.entryPx)
+          p.entryDate <= day(group.asOf) || (!(legacy && p.stop == null) && (!positive(p.stop) || p.stop >= p.entryPx)))
         return stop('Check frozen entries, weights or stops');
       seen.add(p.sym);
       total += p.w;
@@ -52,7 +52,7 @@
         return stop('Missing or conflicting paper entry prices');
       positions.push({...p,prices,value:p.w,closed:false,age:0});
     }
-    if (total > 100) return stop('Check paper weights');
+    if (total > 100 + 1e-9) return stop('Check paper weights');
     const spy = bars(paths?.SPY,through);
     if (!spy) return stop('Check SPY prices');
     let d = picks.map(p => p.entryDate).sort()[0];
@@ -64,7 +64,7 @@
         if (!p.closed && d >= p.entryDate) {
           const row = p.prices.get(d);
           if (!row) return stop('Missing paper price on '+d);
-          const hit = row[2] <= p.stop;
+          const hit = positive(p.stop) && row[2] <= p.stop;
           const exit = hit ? Math.min(row[1],p.stop) : row[3];
           p.value = p.w * (exit/p.entryPx - 0.002);
           p.closed = hit || p.age === 30;
@@ -78,6 +78,22 @@
       d = paper.addSessions(d,1);
     }
     return stop(d <= through ? 'Calendar coverage ended' : 'In progress');
+  }
+
+  // In the historical schema 'live' identifies the original v2.8 control.
+  // Use only its frozen names and its own daily path. The locked sim-1 control
+  // gives each selected name equal initial weight and leaves dropped slots cash.
+  function legacyValues(doc,c,through) {
+    const matches = list(doc.shadow?.cohorts).filter(g => day(g?.asOf) === day(c.asOf));
+    const g = matches[0];
+    if (matches.length !== 1 || g.asOf !== c.asOf ||
+        !['included','added-late'].includes(g.liveStatus) || !Array.isArray(g.picks) ||
+        g.picks.some(p => typeof p?.gate !== 'string')) return new Map();
+    const names = g.picks.filter(p => p.gate === 'live-pick');
+    if (!names.length || new Set(names.map(p => p.sym)).size !== names.length) return new Map();
+    const picks = names.map(p => ({...p,w:100/names.length}));
+    const {points} = curve({asOf:g.asOf,picks},doc.paths?.[g.asOf],through,true);
+    return new Map(points.map(p => [p.d,p.nav]));
   }
 
   function account(history, start, end) {
@@ -123,6 +139,12 @@
         windows.push({...full,label:'Available history'});
       for (const n of [5,10,20,30]) if (n<=end && !windows.some(w => w.start===full.start && w.n===n))
         windows.push({...windowAt(points,0,n,data),label:n+' sessions'});
+      // Never shrink the account window just to obtain a legacy score.
+      const legacy = legacyValues(doc,c,through);
+      for (const w of windows) {
+        const a=legacy.get(w.start), b=legacy.get(w.end);
+        w.legacy=positive(a) && positive(b) ? 100*(b/a-1) : null;
+      }
       return {date,windows,reason};
     }).sort((a,b) => b.date.localeCompare(a.date));
   }
@@ -137,12 +159,55 @@
         (base || !ok ? '—' : fmt(diff)+' pp')+'</td></tr>';
     };
     return '<p><b>'+dateText(w.start)+' – '+dateText(w.end)+'</b> · '+w.n+' trading '+(w.n===1?'day':'days')+'</p>'+
-      '<table aria-label="Returns for the same dates"><thead><tr><th>Portfolio</th><th>Return</th><th>Paper lead</th></tr></thead><tbody>'+
-      row('v2.9 paper',w.paper,true)+row('Live Apex',w.apex)+row('Agentic',w.agentic)+row('SPY',w.spy)+'</tbody></table>'+
-      (!matched(w)?'<p class="apx-muted">Unavailable means the account lacks matching valuations or a reliable cash-flow adjustment.</p>':'');
+      '<table aria-label="Returns for the same dates"><thead><tr><th>Portfolio</th><th>Return</th><th>Sim lead</th></tr></thead><tbody>'+
+      row('v2.9 sim',w.paper,true)+row('Apex account',w.apex)+row('Agentic',w.agentic)+row('SPY',w.spy)+row('Legacy v2.8',w.legacy)+'</tbody></table>'+
+      (!matched(w)?'<p class="apx-muted">A missing account result needs matching valuations and reliable cash-flow estimates.</p>':'')+
+      (!Number.isFinite(w.legacy)?'<p class="apx-muted">Legacy needs recorded v2.8 entries and prices for the same dates.</p>':'');
+  }
+  // The decision was made after the Dec 7 close. Missing evidence never
+  // moves this baseline to a later day or imports a simulated return.
+  const switchDate = '2026-12-07';
+  function sinceSwitch(data) {
+    const through = cutoff(data?.generatedAt);
+    const spy = benchmark?.spyCloses?.(data) || new Map();
+    const main = history(data?.main?.equityHistory), agentic = history(data?.agentic?.equityHistory);
+    const validBase = h => {
+      const rows = h.rows.filter(r => r.t === switchDate);
+      return rows.length === 1 && positive(rows[0].equity) && Number.isFinite(rows[0].cumFlow);
+    };
+    const missing = [];
+    if (!validBase(main)) missing.push('Apex');
+    if (!validBase(agentic)) missing.push('Agentic');
+    if (!positive(spy.get(switchDate))) missing.push('SPY');
+    const pending = {start:switchDate,end:null,missing};
+    if (missing.length || through <= switchDate) return pending;
+    for (const end of [...spy.keys()].sort().reverse()) {
+      if (end <= switchDate || end > through || !session(end) || !positive(spy.get(end))) continue;
+      const result = {start:switchDate,end,apex:account(main,switchDate,end),
+        agentic:account(agentic,switchDate,end),spy:100*(spy.get(end)/spy.get(switchDate)-1)};
+      if (matched(result) && Number.isFinite(result.spy)) return result;
+    }
+    return pending;
+  }
+  function switchHtml(data) {
+    const s = sinceSwitch(data);
+    const row = (name,value,base=false) => '<tr><th scope="row">'+name+'</th><td>'+fmt(value)+'%</td><td>'+
+      (base?'—':fmt(s.apex-value)+' pp')+'</td></tr>';
+    const body = s.end
+      ? '<p><b>'+dateText(s.start)+' – '+dateText(s.end)+'</b> · Latest shared dates</p>'+
+        '<table aria-label="Account returns since the v2.9 switch"><thead><tr><th>Portfolio</th><th>Return</th><th>Apex lead</th></tr></thead><tbody>'+
+        row('Apex account',s.apex,true)+row('Agentic',s.agentic)+row('SPY',s.spy)+'</tbody></table>'
+      : '<p><b>Pending</b> · '+(s.missing.length
+        ? 'Missing a reliable '+dateText(s.start)+' baseline for '+s.missing.join(', ')+'.'
+        : 'Waiting for a later date with both account returns and a recorded SPY close.')+'</p>';
+    return '<div data-pc-switch><h2>Since the v2.9 switch</h2>'+body+
+      '<p>Tracking starts at the Dec 7, 2026 close. Apex includes older positions, so its return cannot isolate v2.9 trades.</p>'+
+      '<p class="apx-muted">Both accounts use daily valuations adjusted for estimated cash flows. Valuation times can differ. SPY uses recorded closes without dividends. Leads are in percentage points (pp).</p></div>';
   }
   function html(doc,data) {
-    if (doc?.paper !== true || doc.schema !== 1) return '';
+    const head = '<section class="card apx-card pc-match" data-priv="on">'+
+      '<p class="pc-hidden">Account comparisons are hidden in privacy mode.</p><div class="pc-visible">'+switchHtml(data);
+    if (doc?.paper !== true || doc.schema !== 1) return head+'</div></section>';
     const groups = compare(doc,data);
     const first = groups.find(g => g.windows.some(matched)) || groups.find(g => g.windows.length);
     const body = groups.map(g => {
@@ -152,14 +217,14 @@
       return '<details data-apx-key="week-'+g.date+'" '+(g===first?'open':'')+'><summary>Week of '+dateText(g.date)+' · '+w.label+'</summary>'+
         table(w)+'<p class="apx-muted">'+g.reason+'</p>'+extra+'</details>';
     }).join('');
-    return '<section class="card apx-card pc-match" data-priv="on"><h2>Paper vs live accounts</h2>'+
-      '<p class="pc-hidden">Account comparisons are hidden in privacy mode.</p><div class="pc-visible">'+
-      '<p>Each week stands alone. A positive lead means paper beat that row. A negative lead means it trailed. Gaps are in percentage points (pp).</p>'+
+    return head+'<h2>Weekly simulation vs accounts and benchmarks</h2>'+
+      '<p>A positive lead means the v2.9 simulation beat that row. Gaps are in percentage points (pp). The Apex account includes all holdings and earlier trades.</p>'+
       (body || '<p>Waiting for the first paper week.</p>')+
       '<details data-apx-key="match-method"><summary>How the dates and returns work</summary>'+
       '<p>The matched view uses the latest shared end date and earliest usable start for that end. Other windows start at the first paper close. Entry-day moves are excluded. Expand a week for available 5, 10, 20 and 30 trading-day results. Overlapping weeks cannot be added.</p>'+
-      '<p>Paper uses frozen weights, cash, stops and a 0.20% round-trip cost reserved at entry. Returns measure the change in that net value between closes. No margin interest is modeled. SPY uses closing prices without dividends.</p>'+
-      '<p>Live Apex and Agentic use separate whole-account histories adjusted for estimated deposits and withdrawals. Recorded times, dividends, risk and holdings can differ. These are date-matched estimates. The stock-pick research below uses a different starting price.</p></details></div></section>';
+      '<p>The v2.9 simulation uses frozen weights, cash, stops and a 0.20% round-trip cost reserved at entry. Returns measure the change in that net value between closes. No margin interest is modeled. SPY uses closing prices without dividends.</p>'+
+      '<p>Legacy v2.8 models equal allocations to the original picks, using the same cost and only recorded stops. It never substitutes actual account history for missing simulation results.</p>'+
+      '<p>Apex and Agentic use separate whole-account histories adjusted for estimated deposits and withdrawals. Recorded times, dividends, risk and holdings can differ. These are date-matched estimates. The stock-pick research below uses a different starting price.</p></details></div></section>';
   }
-  return {compare,curve,cutoff,html};
+  return {compare,curve,cutoff,sinceSwitch,html};
 });

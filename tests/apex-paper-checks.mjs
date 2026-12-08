@@ -2,6 +2,7 @@
 //   node tests/apex-paper-checks.mjs   (against tests/preview.mjs)
 // Synthetic fixture only, fed by intercepting data/apex-paper-v29.json; the committed file is never read here.
 // Nothing here submits an order; the suite asserts no non-GET requests.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -30,7 +31,7 @@ export function paperFixture(now=Date.now(),extra={}){
     notes:['PAPER ONLY. No ticket, alert, order or live rule reads this file.','Synthetic fixture for the layout test.'],sources:['Synthetic scanner batches'],...extra};
 }
 
-export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[],shots=null}){
+export async function runApexPaperChecks({browser,base,sample,stub,writes=[],shots=null}){
   const errors=[];
   async function open({paper='fixture',seed={},viewport={width:390,height:844},hash=''}={}){
     const ctx=await browser.newContext({viewport,timezoneId:'America/New_York',serviceWorkers:'block'});
@@ -41,7 +42,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     await p.addInitScript(s=>{if(!sessionStorage.getItem('apx-init')){const d={pf_acct:'main',pf_experience_route:'today',...s};for(const[k,v]of Object.entries(d))localStorage.setItem(k,v);sessionStorage.setItem('apx-init','1');}},seed);
     await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-    await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+    await mockApexFeeds(p);
     await p.route(/\/data\/apex-paper-v29\.json(?:\?.*)?$/,r=>{hits.push(r.request().url());
       if(paper==='missing')return r.fulfill({status:404,body:'Not found'});
       if(paper==='garbage')return r.fulfill({status:200,contentType:'application/json',body:'<html>not json'});
@@ -75,17 +76,17 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     assert.equal(await p.locator('#picks-app').isVisible(),false,'the live plan is not on the paper page');
     assert.equal(await p.locator('#apexpaper-app [data-apex-confirm], #apexpaper-app a[href*="claude.ai"], #apexpaper-app button').count(),0,'no confirm, link-out or button on the paper page');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [aria-current="page"][data-ex-area]')].map(b=>b.dataset.exArea)),['apex'],'Apex stays highlighted on the paper page');
-    assert.match(await p.locator('#ex-context').innerText(),/^Apex v2\.9 · Primary research · Simulated trades$/);
+    assert.match(await p.locator('#ex-context').innerText(),/^Apex Simulation · Accounts and simulations$/);
     assert.equal(await p.locator('#ex-account-label').isVisible(),false,'no account picker on an Apex-only page');
     assert.match(p.url(),/#view=apexpaper$/,'route-only hash');
     const t=await pageText(p);
-    assert.match(t,/Apex v2\.9 · Primary research/);assert.match(t,/v2\.9-paper-1/);assert.match(t,/Updated .* ET/);assert.match(t,/Next paper run .* ET/);
+    assert.match(t,/Apex Simulation · v2\.9/);assert.match(t,/v2\.9-paper-1/);assert.match(t,/Updated .* ET/);assert.match(t,/Next paper run .* ET/);
     assert.equal(await p.locator('#apexpaper-app .apx').getAttribute('data-apx-state'),'fresh');
     assert.deepEqual(await p.locator('#apexpaper-app .apx-tile b').allInnerTexts(),['1,555','1,555','4','20'],'tiles: eligible, scanned, qualified, near');
     assert.match(t,/complete · 1,553 unique/);
     assert.equal(await p.locator('#apexpaper-app [data-apx-rej]').count(),8,'eight rejection bars');
     assert.match(t,/A breakout 414/);assert.match(t,/None 713/);
-    assert.match(t,/LIVE/);assert.match(t,/PAPER/);assert.match(t,/sized Monday/);assert.match(t,/rule: at most 40%/);assert.match(t,/No paper cohort yet/);
+    assert.match(t,/LEGACY/);assert.match(t,/PAPER/);assert.match(t,/sized Monday/);assert.match(t,/rule: at most 40%/);assert.match(t,/No paper cohort yet/);
     assert.match(t,/Hypothetical and in-sample on today’s names \(survivorship bias\)\. Not proven out-of-sample\./);
     assert.equal(hits.length,1,'the file is fetched once');
     // refresh keeps the route; Back returns to the plan
@@ -115,15 +116,15 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     await ctx.close();
   }
 
-  // ── 2. Primary research before the Apex card; the live card, its rules and Confirm are identical with and without the paper file ──
+  // ── 2. Simulation after the Apex card; the live card, its rules and Confirm are identical with and without the paper file ──
   {
     const {ctx,p}=await open();
     await p.locator(area('apex')).click();await settle(p);await p.locator('#ex-subnav [data-ws-tab="research"]').click();await settle(p);   // v253: the pointer is on the Research tab
     const link=p.locator('#picks-app [data-apex-paper-link]');
     assert.equal(await link.count(),1,'one pointer row');
-    assert.match(await link.locator('[data-apx-pointer]').innerText(),/^(?:🧪 )?\s*v2\.9 paper research: 4 qualified of 1,555 scanned · updated .* ET →$/);
-    assert.equal(await p.evaluate(()=>{const c=document.getElementById('apex-content').closest('.card'),l=document.querySelector('[data-apex-paper-link]');return [document.getElementById('ws-analyze'),c].every(e=>!!(l.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)) && !c.contains(l);}),true,'primary research precedes Analyze and stays outside the live card');
-    assert.match(await link.innerText(),/Live targets, alerts and tickets still use v2\.8/);
+    assert.match(await link.locator('[data-apx-pointer]').innerText(),/^v2\.9 · 4 qualified of 1,555 scanned · updated .* ET →$/);
+    assert.equal(await p.evaluate(()=>{const c=document.getElementById('apex-content').closest('.card'),l=document.querySelector('[data-apex-paper-link]');return !!(c.compareDocumentPosition(l)&Node.DOCUMENT_POSITION_FOLLOWING) && !c.contains(l);}),true,'the independent simulation follows live research');
+    assert.match(await link.innerText(),/Apex Simulation/);
     assert.ok(await link.locator('button').evaluate(e=>e.getBoundingClientRect().height>=44),'touch target');
     const live=await p.evaluate(()=>{
       // renderApexCard hands Apex.rules its inputs and Apex.render the same state/out/cfg; bookLines is recomputed from those.
@@ -250,15 +251,19 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     const {ctx,p}=await open({paper,seed:{pf_experience_route:'apexpaper'}});
     await p.evaluate(([a,b])=>{
       const rows=equity=>[{t:a,equity:100,cumFlow:0},{t:b,equity,cumFlow:0}];
-      window.__DATA={...window.__DATA,main:{...window.__DATA.main,equityHistory:rows(103)},
-        agentic:{...window.__DATA.agentic,equityHistory:rows(98)}};
+      const baseline={t:'2026-12-07',equity:100,cumFlow:0}, end={t:'2026-12-08',equity:104,cumFlow:0};
+      window.__DATA={...window.__DATA,generatedAt:'2026-12-08T16:20:00-05:00',
+        hist:{day:{SPY:[{t:baseline.t,c:100},{t:end.t,c:101}]}},
+        main:{...window.__DATA.main,equityHistory:[...rows(103),baseline,end]},
+        agentic:{...window.__DATA.agentic,equityHistory:[...rows(98),baseline,{...end,equity:102}]}};
       setPrivacy(false);window.__apexPaperPaint();
     },[a,b]);
     const card=p.locator('.pc-match');
     for(const [width,height] of [[320,568],[390,844],[466,677],[678,453],[951,669],[960,676]]){
       await p.setViewportSize({width,height});await settle(p);
       assert.equal(await card.isVisible(),true);
-      assert.match(await card.innerText(),/Live Apex\s+\+3.00%/);
+      assert.match(await card.locator('[data-pc-switch]').innerText(),/Apex account\s+\+4.00%/);
+      assert.match(await card.innerText(),/Apex account\s+\+3.00%/);
       assert.match(await card.innerText(),/Agentic\s+-2.00%/);
       assert.equal(await card.evaluate(e=>[...e.querySelectorAll('td,th')].every(n=>n.scrollWidth<=n.clientWidth+1)),true);
       const o=await overflow(p);assert.ok(o.sw<=o.iw);
@@ -276,8 +281,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
   const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
-  const apex={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]};
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const writes=[];
-  try{await runApexPaperChecks({browser,base,sample,stub,apex,writes,shots:process.env.PF_SCREENSHOT_DIR||null});assert.deepEqual(writes,[]);console.log('apex-paper-checks PASS');}finally{await browser.close();}
+  try{await runApexPaperChecks({browser,base,sample,stub,writes,shots:process.env.PF_SCREENSHOT_DIR||null});assert.deepEqual(writes,[]);console.log('apex-paper-checks PASS');}finally{await browser.close();}
 }

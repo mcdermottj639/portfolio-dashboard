@@ -1,8 +1,8 @@
 # Set up five-minute price alerts
 
-**Already deployed the Worker and saved its secrets?** Skip to
-[Pair the phone](#3-pair-the-phone). Updating the dashboard leaves the Worker
-and its credentials in place.
+**Already deployed the Worker?** Follow the
+[v2.9 upgrade](README.md#upgrade-an-existing-worker-to-v29) once. Keep its
+credentials and pairing in place. The dashboard and Worker deploy separately.
 
 Use a private computer for the one-time setup. After deployment the computer
 can sleep. Cloudflare runs the checks without an AI session. Alpaca Basic covers
@@ -55,15 +55,15 @@ node producer/price-alerts/setup.mjs
 ## 3. Pair the phone
 
 1. Open Portfolio Dashboard from the iPhone Home Screen and unlock it. The top
-   bar must show **v292 or later**. Tap the version number to check for updates.
+   bar must show **v297 or later**. Tap the version number to check for updates.
    When an update is ready, close all Portfolio tabs and the Home Screen app,
    then reopen the app and check the version again.
 2. Tap **Apex** in the bottom bar, then **Actions**. If the **Apex** card is
    collapsed, tap its heading. Tap **Price alerts** near the top of that card.
-   In v292 it is a small text button. From v293 it has a bell. If privacy mode
+   Look for the bell. If privacy mode
    hides setup, turn it off in private.
 3. If this phone is unpaired, enter your Worker's HTTPS address and its existing
-   one-time code. Use only the address ending in `.workers.dev`. In v293 the
+   one-time code. Use only the address ending in `.workers.dev`. The
    app counts the 43 characters for you. If you need a replacement, follow
    [Create a replacement code on the phone](#create-a-replacement-code-on-the-phone).
    Tap **Pair this device**, then **Allow notifications**. If already paired,
@@ -73,7 +73,7 @@ node producer/price-alerts/setup.mjs
    prompted and tap **I received the test** only if it arrived. Use **Refresh**
    if needed. The earlier Claude test used a different channel.
 
-Leave the existing hourly sender in place during verification. Confirm that a
+Keep only a verified v2.9 sender active during verification. Confirm that a
 regular-session check has run and review any coverage gaps. Follow the
 [activation and rollback instructions](README.md) before changing senders.
 A successful deployment or test alone leaves live price pushes disabled.

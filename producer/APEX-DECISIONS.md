@@ -1,5 +1,9 @@
 # Apex entry, hold and exit contract
 
+For new entries follow [Apex v2.9 weekly publication](APEX-LIVE.md) and
+[private readiness](APEX-PROACTIVE.md). Older version references below describe
+the origin of individual account safeguards and the legacy comparison.
+
 Implemented in the dashboard in v216. Applies only to the self-directed Apex
 model. The separate agentic model and brokerage execution are outside this change.
 
@@ -44,7 +48,7 @@ proves a fill, changes the order book or tells the broker to cancel.
 | Underweight target | Same entry gates as a build; combined additions cannot exceed cruise room or the smaller of target weight and the 20% name cap |
 | Held name absent from targets | Review / no add. Omission is not an exit instruction |
 | Held name fails entry R/R | No add; independently evaluate its held exit plan |
-| Missing/stale entry research | No new entry; retain independent protective rules. Monday at 09:30 Eastern the adapter requires this week’s publication, including holiday Mondays. The eight-day ceiling and five-minute skew check also apply |
+| Missing/stale entry research | No new entry; retain independent protective rules. The weekly v2.9 selection expires at Monday midnight Eastern, including holiday Mondays |
 | Genuine hard stop, held research stop/target or maintenance trigger | One sell proposal per symbol, no opposing buy; quantity capped at the holding. Full exits supersede smaller optional sells |
 | Mechanical +25%/+50% profit milestone | Review only until execution-backed milestone state is available. Position quantity alone cannot establish whether a trim already filled |
 | Owner-managed core | No automated sell, trim or add proposal |
@@ -63,10 +67,12 @@ their current state.
 
 ## Research provenance
 
-`data/apex-targets.json` supplies ISO `asOf`, entry `targets` and `top5` rows with
-`sym`, `trigger`, `limit`, `orderType`, `maxPx`, `tp1`, `stop`, `stopBasis`,
-`tradable`, and research evidence. `orderType` supports `limit` and `stop_limit`
-(`stop-limit` alias); legacy rows default to stop-limit.
+`data/apex-live-v29.json` supplies the frozen Monday timestamp, entry targets
+and reviewed research terms. Trading eligibility, exact breakout triggers and
+fresh account approvals require separate private evidence. Preserve review age
+and the first recommendation across unchanged carryovers in private records.
+The legacy `data/apex-targets.json` continues to supply independent held plans,
+theme classifications and historical comparison data.
 
 Keep `heldLevels` for every holding, including names outside the current buy
 list. Held levels take precedence for exits and must not be overwritten by a new
@@ -130,7 +136,10 @@ accounts, or overwrite the encrypted production snapshot.
 
 ## Weekly publication recovery
 
-Use the [private delivery procedure](APEX-DELIVERY.md) for a missing copy. The account refresh can request recovery after its own publication. Only the authenticated scan owner or a reader with the original evidence can supply the source.
+Recover the v2.9 selection only through [the original Monday procedure](APEX-LIVE.md).
+For the separate legacy comparison and held plans, follow the steps below.
+
+Use the [private delivery procedure](APEX-DELIVERY.md) for a missing legacy copy. The account refresh can request recovery after its own publication. Only the authenticated scan owner or a reader with the original evidence can supply the source.
 
 The account refresh, weekly research, website deployment and paper comparison
 are separate steps. Run `node producer/apex-publication.cjs` from current main

@@ -1,4 +1,5 @@
 // Synthetic account data and actual Chromium safe-area emulation. No broker calls.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {chromium}=await import(process.env.PF_PLAYWRIGHT||'playwright');
@@ -17,6 +18,7 @@ try{
  await page.addInitScript(stub);
  await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
+ await mockApexFeeds(page);
  await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);
  const settle=()=>page.waitForTimeout(300);
  const nav=async(route,account='agentic')=>{await page.evaluate(({route,account})=>PFExperience.navigate(route,{account}),{route,account});await settle();};

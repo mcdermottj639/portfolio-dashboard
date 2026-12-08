@@ -152,15 +152,14 @@ export function heldFromSnapshot(snap) {
   return [...new Set(out)];
 }
 
-/** Apex research names from the PUBLIC data/apex-targets.json: this week's targets, the top five and
- *  the held-level rows. They are what Apex > Research opens in Analyze, usually before they are held. */
+// Analysis coverage follows the weekly selection and independent held plans.
+// History may stay useful after rollover. This list never grants entry eligibility.
 export function apexSymbols(dir = __dirname) {
-  const t = readJSON(join(dir, '..', 'data', 'apex-targets.json'));
-  if (!t || typeof t !== 'object') return [];
-  const out = [...Object.keys(t.targets && typeof t.targets === 'object' ? t.targets : {}),
-    ...(Array.isArray(t.top5) ? t.top5 : []).map((r) => r && r.sym),
-    ...(Array.isArray(t.heldLevels) ? t.heldLevels : []).map((r) => r && r.sym)];
-  return [...new Set(out.map(clean).filter((x) => /^[A-Z][A-Z.\-]{0,6}$/.test(x)))];
+  const live = readJSON(join(dir, '..', 'data', 'apex-live-v29.json'));
+  const legacy = readJSON(join(dir, '..', 'data', 'apex-targets.json'));
+  const out = [...Object.keys(live?.targets || {}),
+    ...(Array.isArray(legacy?.heldLevels) ? legacy.heldLevels : []).map(r => r?.sym)];
+  return [...new Set(out.map(clean).filter(x => /^[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,4})?$/.test(x)))];
 }
 
 /** The bench as the producer will actually fetch it this run: holdings → target → static tiers. */

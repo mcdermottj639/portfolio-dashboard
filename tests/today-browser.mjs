@@ -1,6 +1,7 @@
 // Invoked by brief-browser.mjs so the established synthetic CI browser gate covers Today.
 // Intercepts the Claude handoff locally; never opens it, submits an order, or reads
 // authenticated broker data.
+import {liveFixture,legacyFixture,approveSyntheticY} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -392,28 +393,26 @@ async function checkTinyHoldingMap(page) {
 }
 
 async function checkApexParity(page) {
-  await page.evaluate(() => {
+  const asOf='2026-12-07T16:00:00.000Z';
+  const live=liveFixture({asOf,sym:'Y',limit:100,stop:90,tp1:120});
+  const legacy={...legacyFixture([{sym:'X',stop:80,tp1:150}]),asOf,themeMap:{X:'tech'}};
+  await page.evaluate(()=>loadApexTargets());
+  await page.evaluate(({live,legacy}) => {
     window.__todayRealDate=Date;
     window.Date=class extends window.__todayRealDate {
       constructor(...a){super(...(a.length?a:[Date.now()]));}
       static now(){return 1796659200000;} // Monday, Dec 7 at 11 Eastern
     };
-    window.__todayTestBackup = { data:structuredClone(__DATA), snap:structuredClone(__SNAP), target:window.__APEX_TGT, cfg:window.__APEX_CFG };
+    window.__todayTestBackup = { data:structuredClone(__DATA), snap:structuredClone(__SNAP), sources:apexSources, checked:apexChecked, cfg:window.__APEX_CFG };
     __DATA.generatedAt = new Date().toISOString();
     __APEX_CFG = {};
     __DATA.quotes.Y={last_trade_price:'100',last_trade_at:__DATA.generatedAt,_fetchedAt:__DATA.generatedAt};
-    __APEX_TGT = { asOf:new Date().toISOString(), targets:{Y:20}, themeMap:{X:'tech',Y:'health'}, top5:[{sym:'Y',trigger:100,limit:100,tp1:120,stop:90,orderType:'limit',maxPx:105,tradable:true,composite:8,why:'Synthetic Today test'}], heldLevels:[{sym:'X',stop:80,tp1:150}] };
-    const t=window.__APEX_TGT, now=window.__DATA.generatedAt;
-    if(t){
-      t.rulesVersion='test';t.top5[0].picked=true;
-      const orders={asOf:now,bySym:{}};
-      window.__DATA.main={...window.__DATA.main,asOf:now,positionsCarried:false,openOrders:orders,placedBuys:orders,
-        apexChecks:{Y:{...t.top5[0],book:'Apex',symbol:'Y',scan:t.asOf,version:t.rulesVersion,qty:20,ask:100,
-          checkedAt:now,accountAt:now,ordersAt:now,askAt:now,...Object.fromEntries(ApexReview.checks.map(k=>[k,true]))}}};
-    }
+    apexSources={legacy,live,heldOK:true};
+    apexChecked=Date.now();
     __SNAP = { enriched:[{symbol:'IREN',qty:50,px:100,avg:100,val:5000},{symbol:'X',qty:10,px:100,avg:100,val:1000}], stats:{totalVal:10000,cashVal:0}, smaMap:{}, earn:{} };
-    renderApexCard(__SNAP); __experienceRefresh();
-  });
+    },{live,legacy});
+  await page.evaluate(approveSyntheticY,live);
+  await page.evaluate(()=>{renderApexCard(__SNAP); __experienceRefresh();});
   try {
     await refresh(page);
     await page.waitForFunction(() => document.querySelector('#page-ex-today [data-td-confirm]'));
@@ -427,7 +426,7 @@ async function checkApexParity(page) {
         precedes:[...document.querySelectorAll('#page-ex-today .td-trade-row')].every(r=>Boolean(r.compareDocumentPosition(document.querySelector('[data-td-confirm]'))&Node.DOCUMENT_POSITION_FOLLOWING))
       };
     });
-    assert.deepEqual(await page.evaluate(() => __PF_APEX_REVIEW.cfg.themeMap), {X:'tech',Y:'health'}, 'Today preserves the published scan theme map');
+    assert.deepEqual(await page.evaluate(() => __PF_APEX_REVIEW.cfg.themeMap), {X:'tech',Y:'Energy'}, 'Today preserves the published scan theme map');
     assert.ok(parity.rows.length, 'fixture must offer an eligible trade');
     assert.equal(parity.visible.length, parity.rows.length, 'all confirmed trades are visible, not only a teaser');
     parity.rows.forEach((r,i)=>{assert.ok(parity.visible[i].includes(r.text));assert.ok(parity.visible[i].includes(r.px));});
@@ -450,7 +449,7 @@ async function checkApexParity(page) {
       assert.equal(url.searchParams.get('q'), parity.expected, 'Today reuses the complete authoritative Apex confirmation prompt');
       // A producer update between seeing the card and pressing Confirm must not
       // hand off a new order set the owner has not seen yet.
-      await page.evaluate(() => { __APEX_TGT.targets.Y = 10; window.__todayOpened = []; });
+      await page.evaluate(() => { apexSources.live.targets.Y = 10; window.__todayOpened = []; });
       await page.locator('[data-td-confirm]').click();
       assert.equal(await page.evaluate(() => window.__todayOpened.length), 0, 'a changed book requires a visible review before handoff');
       await page.waitForFunction(() => document.querySelector('[data-td-confirm-status]')?.textContent.includes('plan changed'));
@@ -461,12 +460,18 @@ async function checkApexParity(page) {
     await refresh(page);
     await page.waitForFunction(()=>!document.querySelector('[data-td-confirm]'));
     assert.equal(await page.locator('[data-td-trade="Y"]').count(),0,'stale quote removes the action');
-    assert.match(await page.locator('[data-td-watch]').textContent(),/Y .*Watch .*100/);
+    const watch = await page.locator('[data-td-watch]').textContent();
+    assert.match(watch,/Y .*Watch .*100/);
+    const reason = await page.evaluate(() => {
+      const a=window.__PF_APEX_REVIEW;
+      return Apex.ticket(a.st,a.out,a.cfg).buys.find(r=>r.sym==='Y')?.watchReason;
+    });
+    assert.ok(reason && watch.includes(reason),'Today shows the same reason for waiting as Apex Actions');
     assert.match(await page.locator('[data-td-freshness]').innerText(), /\d+ days old/, 'source freshness remains visible when the snapshot is old');
   } finally {
     await page.evaluate(() => {
       const b=window.__todayTestBackup;
-      __DATA=b.data; __SNAP=b.snap; __APEX_TGT=b.target; __APEX_CFG=b.cfg;
+      __DATA=b.data; __SNAP=b.snap; apexSources=b.sources; apexChecked=b.checked; __APEX_CFG=b.cfg;
       delete window.__todayTestBackup; window.Date=window.__todayRealDate; delete window.__todayRealDate;
       renderApexCard(__SNAP); __experienceRefresh();
     });

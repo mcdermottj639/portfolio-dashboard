@@ -93,7 +93,14 @@
       expired:'The setup expired.',uncertain:'Delivery is uncertain.'};
     if(s.feed!=='iex' || !Object.hasOwn(modes,s.mode) || typeof s.subscribed!=='boolean')fail();
     const t=Date.parse(s.lastCheck), age=Date.now()-t;
-    return [enabled?'This device is subscribed.':'This device needs setup.',modes[s.mode],
+    const scan=Date.parse(s.lastScan);
+    const checked=s.strategy==='v2.9'&&s.checkedStrategy==='v2.9'&&Number.isFinite(scan)&&
+      Array.isArray(s.watched)&&s.watched.every(sym=>typeof sym==='string'&&/^[A-Z][A-Z0-9.-]{0,9}$/.test(sym));
+    const source=checked?'Apex v2.9 selection from '+clock.format(scan)+' ET. Price checks cover plain limits only.'+
+      (s.watched.length?' Watched '+s.watched.join(', ')+'.':''):
+      s.strategy==='v2.9'?'Waiting for a verified v2.9 price check.':
+      'This alert service has not verified the switch to Apex v2.9. Treat any alerts as unverified.';
+    return [enabled?'This device is subscribed.':'This device needs setup.',modes[s.mode],source,
       Object.hasOwn(health,s.health)?health[s.health]:'Check status unavailable.',
       Number.isFinite(t)&&age>=0?'Last check '+clock.format(t)+' ET.'+(age>600000?' No recent check.':''):'Last check unknown.'].join(' ');
   }
@@ -109,7 +116,7 @@
         const li=document.createElement('li'), title=document.createElement('strong'), note=document.createElement('small');
         title.textContent=e.symbol+' · Watched limit '+dollars.format(e.limit);
         const price=Number.isFinite(e.observed)&&e.observed>0?' at '+dollars.format(e.observed):'';
-        note.textContent=clock.format(Date.parse(e.at))+' ET · IEX reported a trade'+price+' during this minute. '+
+        note.textContent=(e.strategy==='v2.9'?'Apex v2.9':'Earlier source unverified')+' · '+clock.format(Date.parse(e.at))+' ET · IEX reported a trade'+price+' during this minute. '+
           (e.kind==='touch'?'The limit was touched.':'Review only.');
         li.append(title,note);list.append(li);
       }

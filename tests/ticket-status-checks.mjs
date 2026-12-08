@@ -2,6 +2,7 @@
 // One context, one page, synthetic data only; nothing here submits an order. For each ticket status fixture the
 // text on Today, Agentic Plan ("Where the plan stands"), the Agentic Accounts strip, the market tape and Activity
 // must come from PFExperienceModel.ticketStatus - never a raw status word or one of the retired phrases.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 
 const VP=[[320,568,{}],[390,844,{}],[466,677,{right:84}],[960,676,{right:100}],[677,466,{left:85}]];
@@ -23,7 +24,7 @@ const FIX=[
 const RETIRED=[/sells are in/i,/buys are in/i,/sells placed/i,/buys placed/i,/\bTicket completed\b/,/waiting on your confirm\b/i,/awaiting your confirm\b/i,
   /\bsells-placed\b/,/\bbuys-placed\b/,/\bpartial-fill\b/,/·\s*(done|proposed|confirmed)\s*·/i,/Rebalance in flight[^.]*·\s*(done|aborted)\b/i];
 
-export async function runTicketStatusChecks({browser,base,sample,stub,apex,writes=[],shots=null}){
+export async function runTicketStatusChecks({browser,base,sample,stub,writes=[],shots=null}){
   const errors=[];
   const ctx=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
   const page=await ctx.newPage();
@@ -33,7 +34,7 @@ export async function runTicketStatusChecks({browser,base,sample,stub,apex,write
   await page.addInitScript(()=>{if(!sessionStorage.getItem('v240-init')){localStorage.setItem('pf_acct','agentic');localStorage.setItem('pf_experience_route','today');sessionStorage.setItem('v240-init','1');}});
   await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-  await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+  await mockApexFeeds(page);
   await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney&&window.PFTape);
   const cdp=await ctx.newCDPSession(page);
   const settle=()=>page.waitForTimeout(120);

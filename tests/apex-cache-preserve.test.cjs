@@ -53,7 +53,7 @@ test('complete installation/activation preserve ambiguous legacy and sibling cac
   f.state.offline=true;
   assert.match(await (await f.get('./?open=1')).text(),/doctype html/);
   assert.match(await (await f.get('./asset.js?v=1')).text(),/synthetic/);
-  for(const path of ['./lab/','/sibling/','./asset.js?v=2','./data/apex-targets.json?t=2'])assert.equal(await f.get(path),undefined);
+  for(const path of ['./lab/','/sibling/','./asset.js?v=2','./data/apex-targets.json?t=2','./data/apex-live-v29.json?t=2'])assert.equal(await f.get(path),undefined);
 });
 
 test('failed storage and same-build read failures never remove a completed shell',async()=>{

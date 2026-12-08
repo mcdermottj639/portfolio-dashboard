@@ -318,4 +318,5 @@
 .pc-match th:first-child{text-align:left}
 .pc-match thead{font-size:12px;color:var(--apx-muted)}
 .pc-match tbody tr:first-child{background:var(--apx-soft);font-weight:750}
-.apx>.pc-match{order:1;grid-column:1/-1}
+.apx>.pc-match{order:-1;grid-column:1/-1}
+.pc-match [data-pc-switch]:not(:last-child){border-bottom:1px solid var(--apx-rule);margin-bottom:16px;padding-bottom:8px}

@@ -1,5 +1,6 @@
 // Synthetic only. A local reference must never feed official research, actions,
 // another account, or a network request. Exercise the real file picker and IDB.
+import {archive,liveFixture} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -20,6 +21,8 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
       if(!url.startsWith(base))return r.abort();
       const path=new URL(url).pathname;
       if(path.endsWith('/data.json'))return r.fulfill({json:sample});
+      if(path.endsWith('/data/apex-paper-v29.json'))return r.fulfill({json:archive});
+      if(path.endsWith('/data/apex-live-v29.json'))return scan?r.fulfill({json:liveFixture(scan===stale?{asOf:stale.asOf}:{})}):r.fulfill({status:404,body:''});
       if(path.endsWith('/data/apex-targets.json'))return scan?r.fulfill({json:scan}):r.fulfill({status:404,body:''});
       if(path.includes('/apex-receipts/'))return r.fulfill({status:404,body:''});
       return r.continue();
