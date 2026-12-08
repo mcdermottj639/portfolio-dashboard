@@ -735,7 +735,7 @@
     const notesSec = '<section class="card apx-card" data-apx-sec="notes">' + fold('notes', 'Notes and sources <span>' + (m.notes.length + m.sources.length) + '</span>', notesBody || '<p>None recorded.</p>') + boundary + '</section>';
 
     const keys = listedRows(m).map((x) => x.key), sel = ui && ui.sel && keys.includes(ui.sel) ? ui.sel : defaultSelection(m);
-    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) + (ui?.comparison || '') + decisionHtml(m, d) +
+    return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) + decisionHtml(m, d) + (ui?.comparison || '') +
       '<div class="apx-explore">' + rankedHtml(m, d) + detailHtml(m, sel) + '</div>' +
       sectorsHtml(m, d) + funnel + (function () { const r = research(doc, nowMs); return resultsHtml(r) + historyHtml(r) + rejectedHtml(r); })() + cohortsHtml(m) + compareSec + cover + notesSec + '</div>';
   }
