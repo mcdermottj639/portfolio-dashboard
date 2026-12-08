@@ -1,4 +1,5 @@
 // Full browser task-flow checks. All account data are synthetic; never submit a trade.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ try{
  await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  // Match query strings too: production deliberately cache-busts these read-only feeds.
  await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
- await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}}));
+ await mockApexFeeds(page);
  await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);
  const nav=(route,account)=>page.evaluate(({route,account})=>PFExperience.navigate(route,account?{account}:{}),{route,account});
  const settle=()=>page.waitForTimeout(800);
@@ -366,7 +367,6 @@ try{
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
   const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},4],[677,466,{left:85},2],[1280,800,{},4]];
-  // v296 also keeps all six together on desktop, avoiding the old 5 + 1 row.
   const SIX={390:2,466:3,960:6,677:3,1280:6};
   for(const [w,hh,ins,agCols] of VP){
    await page.setViewportSize({width:w,height:hh});await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:ins.right||0,left:ins.left||0}});await settle();
@@ -428,32 +428,27 @@ try{
  // ── Navigation B (Jack, Nov 17 2026): Today · Apex · Agentic · Research · More — grouping only, all 21 routes, both accounts ──
  {
   const {runNavChecks}=await import('./nav-b-checks.mjs');
-  await runNavChecks({browser,base,sample,stub,writes,tapOut:process.env.PF_TAP_JSON,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runNavChecks({browser,base,sample,stub,writes,tapOut:process.env.PF_TAP_JSON});
  }
  // ── v239 Dashboard 2.0 Phase 3b: Plan (agentic), Screens and Predict keep decisions open; reference cards start folded (display only) ──
  {
   const {runResearchFoldChecks}=await import('./research-folds-checks.mjs');
-  await runResearchFoldChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runResearchFoldChecks({browser,base,sample,stub,writes});
  }
  // ── v256: one page-level Expand all / Collapse all toolbar on every page with foldable cards (display only) ──
  {
   const {runFoldbarChecks}=await import('./foldbar-checks.mjs');
-  await runFoldbarChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}]}});
+  await runFoldbarChecks({browser,base,sample,stub,writes});
  }
  // ── v240: one wording for agentic ticket status on every screen (display only) ──
  {
   const {runTicketStatusChecks}=await import('./ticket-status-checks.mjs');
-  await runTicketStatusChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runTicketStatusChecks({browser,base,sample,stub,writes});
  }
  // ── v244: Apex v2.9 PAPER research view (display only; the live Apex card, rules and Confirm must not change) ──
  {
   const {runApexPaperChecks}=await import('./apex-paper-checks.mjs');
-  await runApexPaperChecks({browser,base,sample,stub,writes,shots:out,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runApexPaperChecks({browser,base,sample,stub,writes,shots:out});
  }
  // ── v242 Apex / Agentic workspace: one header + tab row, stamps, position cards, action list (lean; reuses this browser) ──
  {
@@ -462,27 +457,24 @@ try{
   const {runReferenceChecks}=await import('./apex-reference-browser.mjs');
   await runReferenceChecks({browser,base,sample,stub});
   const {runWorkspaceChecks}=await import('./workspace-checks.mjs');
-  await runWorkspaceChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runWorkspaceChecks({browser,base,sample,stub,writes});
  }
  // ── v247: central Duo layout state + Auto / Folded / Book / Standard control; real transitions via simulated fold signals (lean; own context) ──
  {
   const {runDuoChecks}=await import('./duo-checks.mjs');
-  await runDuoChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runDuoChecks({browser,base,sample,stub,writes});
  }
  // ── v248: Book mode vNext — command panel on the left page, analysis on the right (own context) ──
  {
   const {runBookChecks}=await import('./book-checks.mjs');
-  await runBookChecks({browser,base,sample,stub,writes,
-   apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]}});
+  await runBookChecks({browser,base,sample,stub,writes});
  }
  // ── v252: Analyze reads one account's book (Jack, Nov 18 2026: Agentic showed self-directed holdings) ──
  {
   const {runAnalyzeAccountChecks}=await import('./analyze-account-checks.mjs');
-  await runAnalyzeAccountChecks({browser,base,sample,stub,writes,apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}]}});
+  await runAnalyzeAccountChecks({browser,base,sample,stub,writes});
  }
- const {runLayoutChecks}=await import("./layout-checks.mjs");
+ const {runLayoutChecks}=await import('./layout-checks.mjs');
  await runLayoutChecks({browser,base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  console.log('journey-browser PASS: Back/Forward/reload, scroll, account-local selection, search/evidence filters, expansion, privacy, keyboard, 12 destinations × 5 widths, themes; Accounts default-fold, persistence and navigation; Options order, folds, Duo pairing and empty state; Plan/Screens/Predict folds (v239); ticket-status wording (v240); Apex v2.9 paper view (v244); Navigation B (five areas, 21 routes x both accounts, tap counts, deep links, stored prefs, Back/Forward, account sync, Classic, layouts); Book command panel (v248); no writes.');

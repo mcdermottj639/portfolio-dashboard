@@ -16,10 +16,10 @@ test('trading-day math skips weekends and the Thanksgiving closure: first 5-day 
   assert.equal(T.addTradingDays('2026-11-24',1),'2026-11-25');
   assert.equal(T.addTradingDays('2026-11-25',1),'2026-11-27');
 });
-test('four rows in fixed order, v2.9 always labelled paper, percent only',()=>{
+test('four rows in fixed order, both simulated rows distinct from the real account, percent only',()=>{
   const sb=T.scoreboard({paper:paper(),today:'2026-11-25'});
   assert.deepEqual(sb.byHorizon[5].map(r=>r.key),['spy','live','paper','agentic']);
-  const p=rowOf(sb,5,'paper');assert.match(p.name,/paper/i);assert.equal(p.paper,true);
+  const p=rowOf(sb,5,'paper');assert.match(p.sub,/simulated/i);assert.equal(rowOf(sb,5,'live').name,'Apex Legacy');assert.equal(p.paper,true);
   assert.equal(sb.startLabel,'Nov 24');assert.equal(sb.firstScore,'Dec 2');assert.deepEqual(sb.chips,[5,30,60,90,'start']);
 });
 test('published file as it stands opens in the honest too-early state with a computed first-score date',()=>{
@@ -88,7 +88,7 @@ test('Apex paper: equal-weight raw marks, every entered name required, never fil
   sb=T.scoreboard({paper:paper({marks:[{...marks[0],asOf:'other'},marks[1]]}),today:'2026-12-03'});
   assert.equal(rowOf(sb,5,'paper').state,'missing','a mark from another cohort does not count');
 });
-test('Apex current: live picks missing, pending, absent and scored',()=>{
+test('Apex Legacy: v2.8 picks missing, pending, absent and scored',()=>{
   const shadow=(status,picks,marks)=>({cohorts:[{asOf:A1,liveStatus:status,picks}],marks:marks||[]});
   const lp=[{sym:'LLL',gate:'live-pick',status:'entered'}];
   assert.equal(rowOf(T.scoreboard({paper:paper({shadow:shadow('missing',[])}),today:'2026-12-03'}),5,'live').reason,'missing');

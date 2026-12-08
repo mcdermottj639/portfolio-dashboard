@@ -1,3 +1,4 @@
+import {selection} from './apex-alert-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs';
@@ -14,8 +15,7 @@ function setup(t){
   t.after(()=>rmSync(path,{recursive:true,force:true}));
   init(path);
   const file=join(path,'watch.json'),read=()=>JSON.parse(readFileSync(file,'utf8'));
-  const row={sym:'Y',picked:true,tradable:true,trigger:100,limit:100,stop:90,tp1:120,orderType:'limit'};
-  const scan={asOf:at('13:00'),rulesVersion:'test',targets:{Y:10,IREN:20},top5:[row]};
+  const scan=selection(at('13:00')),row=scan.top5[0];
   const quote={symbol:'Y',last:{at:at('14:34'),price:99},bars:[bar('14:30','14:35',99)]};
   const reply={schema:1,scan:scan.asOf,source:'Robinhood',currency:'USD',session:'regular',
     withdrawn:[],suppress:[],checkedAt:at('14:35'),rows:[quote]};
@@ -83,16 +83,11 @@ test('earlier touch remains an interval, no inferred fill, replay repairs gaps a
   assert.equal(x.calls.length,0);
 });
 
-test('breakout needs a completed trigger interval before a distinct in-range observation',async t=>{
+test('a public breakout limit cannot substitute for a private trigger',async t=>{
   const x=setup(t);
-  Object.assign(x.row,{orderType:'stop_limit',trigger:98});
-  x.quote.bars=[bar('14:30','14:35',97,101)];
-  await poll(x.args);
-  assert.equal(x.last().touch,null);
+  Object.assign(x.row,{setup:'A',orderType:'stop_limit',trigger:null});
+  assert.equal(await poll(x.args),'empty');
   assert.equal(x.calls.length,0);
-  x.quote.last.at=at('14:35');
-  await poll(x.args);
-  assert.equal(x.calls.length,1);
 });
 
 test('withdrawal survives term corrections, stale or incomplete source evidence never wakes',async t=>{
@@ -107,8 +102,8 @@ test('withdrawal survives term corrections, stale or incomplete source evidence 
   for(const change of [
     x=>x.quote.last.at=at('14:30'),x=>x.quote.last.at=at('14:36'),
     x=>x.quote.last.price=90,x=>x.quote.last.price=100.01,x=>x.quote.symbol='X',
-    x=>x.reply.suppress=['Y'],x=>x.reply.rows.push(x.quote),x=>x.row.firstRecommendedAt='2026-11-23T13:00:00Z',
-    x=>x.row.tradable=false,x=>x.row.picked=false
+    x=>x.reply.suppress=['Y'],x=>x.reply.rows.push(x.quote),
+    x=>x.scan.withdrawn=['Y']
   ]){
     const y=setup(t);
     change(y);
@@ -122,6 +117,7 @@ test('reject wrong provider, stale scan, corrupt data and publication drift befo
     x=>delete x.reply.suppress,x=>x.reply.source='unknown',x=>x.reply.currency='EUR',x=>delete x.reply.withdrawn,
     x=>x.reply.checkedAt=at('14:31'),x=>x.reply.session='extended',
     x=>x.scan.asOf='2026-11-30T12:00:00Z',x=>x.scan.top5.push(x.row),
+    x=>x.row.picked=false,x=>x.scan.rulesVersion='retired',x=>x.row.firstRecommendedAt='2026-11-23T13:00:00Z',
     x=>x.row.stop=80,x=>x.args.publication=()=>'{',
     x=>{let n=0;x.args.publication=()=>JSON.stringify(x.scan)+' '.repeat(n++);}
   ]){
@@ -138,11 +134,15 @@ test('closed, holiday, unsupported calendar and short closing sweep never dispat
     assert.equal(await poll({...x.args,clock:()=>Date.parse(date),feed:()=>assert.fail()}),'closed');
   }
   await assert.rejects(poll({...x.args,clock:()=>Date.parse('2031-01-02T15:00Z')}));
-  x.scan.asOf=x.reply.scan='2026-12-24T17:55:00Z';
+  Object.assign(x.scan,selection('2026-12-21T13:00:00Z'));
+  x.reply.scan=x.scan.asOf;
   x.reply.checkedAt='2026-12-24T18:00:00Z';
   x.args.clock=()=>Date.parse(x.reply.checkedAt);
   x.quote.last.at='2026-12-24T17:59:00Z';
-  x.quote.bars=[{from:x.scan.asOf,to:x.reply.checkedAt,low:99,high:101}];
+  x.quote.bars=Array.from({length:42},(_,i)=>({
+    from:new Date(Date.parse('2026-12-24T14:30:00Z')+i*300000).toISOString(),
+    to:new Date(Date.parse('2026-12-24T14:35:00Z')+i*300000).toISOString(),low:99,high:101
+  }));
   await poll(x.args);
   assert.equal(x.last().status,'closed');
   assert.equal(x.calls.length,0);

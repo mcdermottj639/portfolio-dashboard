@@ -1,8 +1,9 @@
 // v248 Book mode vNext: left page = command panel (ui/book.js), right page = analysis. Synthetic data; no orders, no writes.
 // Called from journey-browser.mjs (reuses its browser; ONE context); also runnable alone: node tests/book-checks.mjs
 // Book is forced with the visible control's own API (PFDuo.setMode('book')): Chromium has no fold sensor, and Book does not need one.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
-export async function runBookChecks({browser,base,sample,stub,apex:apexT,writes=[]}){
+export async function runBookChecks({browser,base,sample,stub,writes=[]}){
 const errors=[];
 const ctx=await browser.newContext({viewport:{width:951,height:669},timezoneId:'America/New_York',serviceWorkers:'block'});
 const p=await ctx.newPage();
@@ -10,7 +11,7 @@ p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!['GET','HEAD'
 await p.addInitScript(stub);
 await p.addInitScript(()=>{if(!sessionStorage.getItem('book-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','accounts');localStorage.setItem('pf:duo-mode','book');sessionStorage.setItem('book-init','1');}});
 await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apexT}));
+await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await mockApexFeeds(p);
 await p.goto(base);await p.waitForFunction(()=>window.__SNAP&&window.PFJourney&&window.PFDuo&&window.PFBook);await p.waitForTimeout(700);
 const settle=()=>p.waitForTimeout(320);
 const nav=async(route,account)=>{await p.evaluate(([r,a])=>PFExperience.navigate(r,a?{account:a}:{}),[route,account]);await settle();};
@@ -69,7 +70,7 @@ await p.locator('#ex-subnav [data-ws-tab="research"]').click();await settle();
 g=await panel();geometryOk(g,'apex research');assert.equal(g.tab,'findings');
 assert.equal(await p.evaluate(()=>PFExperience.route),'acctresearch');
 {
-  assert.match(await p.locator('#pf-book [data-ex-route="apexpaper"]').innerText(),/Primary research/);
+  assert.match(await p.locator('#pf-book [data-ex-route="apexpaper"]').innerText(),/Apex Simulation/);
   const jumps=await p.evaluate(()=>[...document.querySelectorAll('#pf-book [data-bk-jump]')].map(b=>b.getAttribute('data-bk-jump')));
   assert.ok(jumps.length>=2,'the left page lists the research sections on the right page');
   for(const sel of jumps)assert.equal(await p.evaluate(sel=>{const n=document.querySelector('#page-picks '+sel);return !!n&&n.getClientRects().length>0;},sel),true,'every listed section is visible on the right page: '+sel);
@@ -221,6 +222,6 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const t=Date.now();
-  try{await runBookChecks({browser,base,sample,stub,apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic'}]}});
+  try{await runBookChecks({browser,base,sample,stub});
     console.log('book-checks PASS in '+((Date.now()-t)/1000).toFixed(1)+'s');}finally{await browser.close();}
 }

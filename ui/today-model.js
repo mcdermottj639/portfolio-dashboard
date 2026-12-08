@@ -117,7 +117,7 @@
   const pctOf = (end, base) => finite(end) && finite(base) && base > 0 ? (end / base - 1) * 100 : null;
   const horizonNum = h => { const n = Number(String(h ?? '').replace(/d$/i, '')); return Number.isFinite(n) ? n : null; };
 
-  /* v272 (Jack, Nov 30: "Start at Nov 30"): the start is the first Monday cohort whose live v2.8 names were not
+  /* v272 (Jack, Nov 30: "Start at Nov 30"): the start is the first Monday cohort whose legacy v2.8 names were not
      marked missing, so all four rows can be scored. The Nov 23 cohort's live copy arrived after the Nov 24 open
      (eval-1: never added late), which left "Apex current" missing for the Scoreboard's whole life. A chosen
      cohort whose paper picks have not entered yet starts at the next session open (rows read "too early").
@@ -155,8 +155,8 @@
   function scoreboard(input) {
     const o = input || {}, paper = o.paper && typeof o.paper === 'object' && !Array.isArray(o.paper) ? o.paper : null;
     const today = isDay(o.today) ? o.today : null;
-    const ROW = [['spy','SPY','Yardstick',true],['live','Apex current','v2.8 live picks',false],
-      ['paper','Apex v2.9 · paper','Paper · no trades',false],['agentic','Agentic','Acct ••3900 · est.',false]];
+    const ROW = [['spy','SPY','Yardstick',true],['live','Apex Legacy','v2.8 simulated picks',false],
+      ['paper','Apex v2.9','Simulated picks',false],['agentic','Agentic','Acct ••3900 · est.',false]];
     const stateRow = (r, state, reason, extra) => ({key:r[0], name:r[1], sub:r[2], gray:r[3], paper:r[0] === 'paper', state, value:null, reason, ...extra});
     const blank = (reason, state) => ({start:null, startLabel:null, pill:{tone:'warn', text:reason === 'missing' ? 'Data missing' : 'Not started'},
       chips:[...SB_HORIZONS, 'start'], firstScore:null, byHorizon:Object.fromEntries([...SB_HORIZONS, 'start'].map(h => [h, ROW.map(r => stateRow(r, state, reason))]))});

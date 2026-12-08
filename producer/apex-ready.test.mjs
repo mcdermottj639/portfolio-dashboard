@@ -1,17 +1,20 @@
+import {selection,instruments,legacyPlans} from './apex-alert-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepare,unsent} from './apex-ready.mjs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {prepare,unsent,buildPrivate} from './apex-ready.mjs';
 import R from '../ui/apex-review.js';
 const at='2026-12-07T16:00:00Z',now=Date.parse(at);
 const base=()=>{
-  const row={sym:'Y',picked:true,tradable:true,trigger:100,limit:100,stop:90,tp1:120,orderType:'limit'};
-  const scan={rulesVersion:'test',asOf:'2026-12-07T13:00:00Z',targets:{Y:20},themeMap:{Y:'health',X:'industrial'},top5:[row],heldLevels:[{sym:'X',stop:80,tp1:150}]};
-  const a={...row,symbol:'Y',book:'Apex',version:'test',scan:scan.asOf,qty:20,ask:100,askAt:at,ordersAt:at,accountAt:at,checkedAt:at,
+  const scan=selection(),row=scan.top5[0];
+  const a={...row,symbol:'Y',book:'Apex',version:scan.rulesVersion,scan:scan.asOf,qty:20,ask:100,askAt:at,ordersAt:at,accountAt:at,checkedAt:at,
     ...Object.fromEntries(R.checks.map(k=>[k,true])),privateNote:'must be stripped'};
   const positions=[{symbol:'IREN',qty:50,px:100,average_cost:100},{symbol:'X',qty:10,px:100,average_cost:100}];
   const data={generatedAt:at,quotes:{Y:{last_trade_price:100,last_trade_at:at,_fetchedAt:at}},
     main:{asOf:at,equity:10000,cash:0,positions,positionsCarried:false,placedBuys:{asOf:at,bySym:{}},openOrders:{asOf:at,bySym:{}}}};
-  return {scan,data,positions,proof:{schema:1,scan:scan.asOf,withdrawn:[],rows:[a]},open:{data:{orders:[]}},filled:{payload:{orders:[]}}};
+  return {scan,legacy:legacyPlans(),data,positions,proof:{schema:1,scan:scan.asOf,instruments:instruments(scan,at),withdrawn:[],rows:[a]},open:{data:{orders:[]}},filled:{payload:{orders:[]}}};
 };
 test('verified whole book yields one private candidate with unchanged research and matching quantity',t=>{
   t.mock.method(Date,'now',()=>now);
@@ -20,13 +23,18 @@ test('verified whole book yields one private candidate with unchanged research a
   assert.equal(JSON.stringify(x.scan),orig);assert.equal(x.data.main.apexChecks.Y.privateNote,undefined);
   const batch={generatedAt:at,candidates:[...c,...c]};
   assert.deepEqual(unsent(batch,[],now),c);
+  assert.deepEqual(x.data.main.apexLiveChecks,instruments(x.scan,at));
+  assert.deepEqual(unsent({...batch,candidates:[{...c[0],strategy:undefined}]},[],now),[]);
   for(const [ledger,clock] of [[[c[0].key],now],[null,now],[[],now+300000]])assert.deepEqual(unsent(batch,ledger,clock),[]);
 });
 test('a touch alone never passes, including incomplete, expired, conflicting and changed evidence',t=>{
   t.mock.method(Date,'now',()=>now);
   for(const mutate of [
     ...R.checks.map(k=>x=>delete x.proof.rows[0][k]),
-    x=>delete x.proof.scan,x=>x.proof.scan='other',x=>delete x.proof.withdrawn,
+    x=>delete x.proof.instruments,x=>x.proof.instruments.Y.tradable=false,x=>x.proof.instruments.Y.scan='other',
+    x=>x.proof.instruments.Y.secret='unexpected',x=>x.scan=x.legacy,x=>delete x.legacy,
+    x=>delete x.legacy.asOf,x=>x.legacy.asOf='2026-12-08T13:00:00Z',
+    x=>x.scan.withdrawn=['Y'],x=>x.scan.rulesVersion='retired',x=>delete x.proof.scan,x=>x.proof.scan='other',x=>delete x.proof.withdrawn,
     x=>x.proof.withdrawn=[null],x=>x.open.data.pagination={next_cursor:'more'},
     x=>x.open.account_number='wrong',x=>x.positions[0].account_number='wrong',
     x=>x.positions[0]={...x.positions[1]},x=>x.positions=[x.positions[0],{...x.positions[1],qty:20}],
@@ -49,7 +57,8 @@ test('a touch alone never passes, including incomplete, expired, conflicting and
 test('breakout requires ordered trigger evidence, and the approval ages out',t=>{
   t.mock.method(Date,'now',()=>now);
   const x=base(),a=x.proof.rows[0],r=x.scan.top5[0];
-  a.orderType=r.orderType='stop_limit';a.trigger=r.trigger=99;
+  a.orderType=r.orderType='stop_limit';r.setup='A';r.trigger=null;
+  a.trigger=x.proof.instruments.Y.trigger=99;
   assert.deepEqual(prepare(x,now),[]);
   a.triggerAt='2026-12-07T15:59:59Z';
   assert.equal(prepare(x,now).length,1);
@@ -87,4 +96,32 @@ test('older GTC buys need affirmative pre-scan execution times',t=>{
     x.filled.payload.orders.push({symbol:'Y',side:'buy',created_at:old,...fields});
     assert.equal(prepare(x,now).length,n);
   }
+});
+
+test('private build uses only the separate manifest and clears queued approvals on incomplete input',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const raw=mkdtempSync(join(tmpdir(),'apex-ready-'));
+  t.after(()=>rmSync(raw,{recursive:true,force:true}));
+  const x=base(),write=(name,value)=>writeFileSync(join(raw,name),JSON.stringify(value));
+  const run=prior=>{
+    buildPrivate(raw,join(raw,'apex-targets.json'),x.data,x.positions,prior);
+    return JSON.parse(readFileSync(join(raw,'apex-ready-private.json'),'utf8')).candidates;
+  };
+  write('apex-targets.json',x.legacy);
+  write('apex-checks.json',x.proof);
+  write('main-open-orders.json',x.open);
+  write('main-orders-incremental.json',x.filled);
+  assert.deepEqual(run(),[]);
+  write('apex-live-v29.json',x.scan);
+  assert.equal(run()[0].strategy,'v2.9');
+  rmSync(join(raw,'apex-targets.json'));
+  write('apex-checks.json',{...x.proof,withdrawn:['Y']});
+  assert.deepEqual(run(),[]);
+  assert.deepEqual(x.data.main.apexPaused.names,['Y']);
+  assert.deepEqual(x.data.main.apexChecks,{});
+  const prior=structuredClone(x.data);
+  rmSync(join(raw,'apex-live-v29.json'));
+  assert.deepEqual(run(prior),[]);
+  assert.deepEqual(x.data.main.apexLiveChecks,{});
+  assert.deepEqual(x.data.main.apexPaused.names,['Y']);
 });

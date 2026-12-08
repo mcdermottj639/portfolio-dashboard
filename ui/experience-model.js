@@ -304,6 +304,13 @@
     if (!Number.isFinite(t)) return null;
     return {text: new Date(t).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/New_York'}) + ' ET', dateOnly: false};
   }
+  // A new selection can arrive while held exits are carried forward.
+  // Never use the selection's timestamp to date an existing exit plan.
+  function heldStamp(row, fileDate) {
+    const set=stamp(row?.levelsSetAt), reviewed=stamp(row?.asOf), file=stamp(fileDate);
+    return set ? 'Levels set '+set.text : reviewed ? 'Held record '+reviewed.text :
+      file ? 'Held file '+file.text : 'Held date unavailable';
+  }
   // The three clocks the owner asked to tell apart. Every threshold already exists in the app: the account snapshot is stale at
   // 3 hours (the freshness bar), Apex entry research on its weekly deadline (cfg.researchReady), the agentic target at more than 7 days (the
   // plan's age colour), the daily scan at 2 days (the Screens hero). A stamp with no real source is omitted, never invented.
@@ -333,5 +340,5 @@
     return {days, cycle: RESEARCH_CYCLE_DAYS, overdue: over, fill: Math.min(100, days / RESEARCH_CYCLE_DAYS * 100),
       text: over ? d(days) + ' old · ' + d(days - RESEARCH_CYCLE_DAYS) + ' past the 14-day cycle' : d(days) + ' into the 14-day cycle'};
   }
-  return { researchCycle, RESEARCH_CYCLE_DAYS, stamp, freshnessStamps, number, agenticPositionRows, snapshot, age, valueHistory, composition, breadth, dailyBrief, combinedHistory, easternDay, evidence, ticketStatus, ticketStatusFor, TICKET_STATUS };
+  return { researchCycle, RESEARCH_CYCLE_DAYS, stamp, heldStamp, freshnessStamps, number, agenticPositionRows, snapshot, age, valueHistory, composition, breadth, dailyBrief, combinedHistory, easternDay, evidence, ticketStatus, ticketStatusFor, TICKET_STATUS };
 });

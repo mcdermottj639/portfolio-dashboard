@@ -2,6 +2,12 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v297 — December 7, 2026 · Apex v2.9
+- Use the original weekly v2.9 selections across Apex Actions, Research, Today, Book, Analyze and price monitoring. Missing checks keep a candidate on watch. No legacy entry fallback.
+- Keep held plans, outstanding orders and manual review separate from the new selection. Preserve owner restrictions, leverage limits, Agentic and the original simulation record.
+- Apex Simulation compares matched dates and distinguishes simulated returns, legacy selections and actual accounts. The first publication uses December 7 research. Actual results require broker evidence.
+- The app release alone does not verify external schedules, private account coverage, Worker deployment, notification delivery or physical Duo behavior.
+
 ## v296 — Dec 7, 2026 · Use the open Duo width
 
 Jack approved the dashboard layout review. Standard wide views keep a single

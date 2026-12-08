@@ -149,6 +149,8 @@ test('preflight CLI keeps first line and exit code, using only the public export
     assert.equal(r.status, code, r.stderr);
     assert.equal(r.stdout.split('\n')[0], 'PREFLIGHT ' + mode);
     assert.equal(r.stdout.includes('producer/APEX-DELIVERY.md'), expected);
+    assert.equal(r.stdout.includes('Apex v2.9 only (data/apex-live-v29.json)'), mode !== 'SKIP');
+    assert.equal(r.stdout.includes('Preserve held protection independently.'), mode !== 'SKIP');
     assert.doesNotMatch(r.stdout + r.stderr, /SECRET/);
   }
 });

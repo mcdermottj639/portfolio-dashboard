@@ -13,6 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { liveQuoteSymbols } from './apex-quotes.cjs';
 import { needsResearchRefresh } from './refresh-check.mjs';
 import { decryptEnvelope } from './emit.mjs';
 import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
@@ -32,7 +33,16 @@ let extraDirective = '';
 let catchup = { directive: null, note: null };
 function decide(mode, code, msg) {
   console.log(`PREFLIGHT ${mode}`); console.log(`[preflight] ${msg}`);
-  if (mode !== 'SKIP') console.log(MAIL_DIRECTIVE);
+  if (mode !== 'SKIP') {
+    console.log(MAIL_DIRECTIVE);
+    const names = liveQuoteSymbols(now.getTime());
+    const action = names === null ? 'No verified current Monday file. Withhold entries and report the gap.'
+      : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' +
+        'Use read-only Robinhood evidence per producer/APEX-PROACTIVE.md. Save fresh instruments and separate review rows privately in producer/raw/apex-checks.json.'
+      : 'Verified empty Monday selection. No new entries.';
+    console.log('PREFLIGHT ALSO: Apex v2.9 only (data/apex-live-v29.json). ' + action +
+      ' Preserve held protection independently. No orders, simulation substitutes or legacy entries. Always continue normal publication.');
+  }
   if (mode === 'FETCH_ALL') console.log(PICKS_DIRECTIVE);
   if (mode === 'FETCH_LIGHT' && extraDirective) console.log(extraDirective);
   if (mode === 'FETCH_LIGHT') { if (catchup.note) console.log(`[preflight] ${catchup.note}`); if (catchup.directive) console.log(catchup.directive); }

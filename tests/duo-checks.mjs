@@ -4,8 +4,9 @@
 // stubbed before the page loads (plus navigator.devicePosture: 'folded' while segments are reported, else 'continuous'),
 // and a change is announced with `segmentschange` / posture `change` events. Chromium has neither API, so
 // this exercises the detector, never real Safari.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
-export async function runDuoChecks({browser,base,sample,stub,apex:apexT,writes=[]}){
+export async function runDuoChecks({browser,base,sample,stub,writes=[]}){
 const errors=[];
 const ctx=await browser.newContext({viewport:{width:466,height:677},timezoneId:'America/New_York',serviceWorkers:'block'});
 const p=await ctx.newPage();
@@ -18,7 +19,7 @@ await p.addInitScript(()=>{
   if(!sessionStorage.getItem('duo-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','today');sessionStorage.setItem('duo-init','1');}
 });
 await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apexT}));
+await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await mockApexFeeds(p);
 const boot=async()=>{await p.waitForFunction(()=>window.__SNAP&&window.PFJourney&&window.PFDuo);await p.waitForTimeout(500);};
 await p.goto(base);await boot();
 const settle=()=>p.waitForTimeout(220);
@@ -175,6 +176,6 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const t=Date.now();
-  try{await runDuoChecks({browser,base,sample,stub,apex:{asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic'}]}});
+  try{await runDuoChecks({browser,base,sample,stub});
     console.log('duo-checks PASS in '+((Date.now()-t)/1000).toFixed(1)+'s');}finally{await browser.close();}
 }

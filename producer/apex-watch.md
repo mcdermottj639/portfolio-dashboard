@@ -3,8 +3,13 @@
 This process runs independently of the dashboard on an existing private POSIX host
 with Node 22. It checks a small price feed every five minutes and can wake the existing
 broker-connected refresh. Only that refresh can verify eligibility and use the private
-delivery protocol in [APEX-PROACTIVE.md](APEX-PROACTIVE.md). Keep the hourly fallback
-and the current sender until commissioning passes.
+delivery protocol in [APEX-PROACTIVE.md](APEX-PROACTIVE.md). Keep protective notices independent.
+Only the verified v2.9 owner may send new entry notices.
+
+Each poll requires identical copies of `data/apex-live-v29.json` on main and
+Pages. The public watch covers active plain limits only. Unverified availability
+can prompt private validation. Any older selection, simulation, missing file
+or mismatch prevents a wake. Preserve the existing watch and delivery ledgers.
 
 **Activation still needs a private read adapter.** A Claude-only broker connector
 inside a scheduled AI session does not provide a background feed to this process.
@@ -77,7 +82,7 @@ times in UTC with seconds. A synthetic response follows.
   cleared suppression, also rearms. Each new session allows a fresh check of a
   continuing setup. Suppression, review holds and uncertain requests still apply.
   Repeat wakes wait at least 30 minutes per setup. Hourly checks continue independently.
-- A breakout requires a completed trigger bar before the in-range observation.
+- Breakouts need independent trigger verification in the private refresh.
   An earlier bar touch retains interval bounds. A trade must be less than five
   minutes old to wake. Bars, wake acceptance and price observations never prove
   an order, fill or phone delivery.

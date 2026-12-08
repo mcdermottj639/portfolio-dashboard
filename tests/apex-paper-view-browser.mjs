@@ -3,6 +3,7 @@
 // file data/apex-paper-v29.json for the main pass; edge cases are painted from synthetic documents.
 // Expected values are derived from the file at run time, never hardcoded. Nothing here submits anything.
 //   node tests/preview.mjs &   then   node tests/apex-paper-view-browser.mjs
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -12,7 +13,6 @@ const shots=process.env.PF_SCREENSHOT_DIR||'tmp/apex-paper-view';fs.mkdirSync(sh
 const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
 const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
 const paper=JSON.parse(fs.readFileSync('data/apex-paper-v29.json','utf8'));
-const apex={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[]};
 
 // What the file says, computed here so the test follows the data.
 const groups=['qualified','near','emerging'];
@@ -35,7 +35,7 @@ async function open(viewport,inset){
   await p.addInitScript(()=>{if(!sessionStorage.getItem('apv')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','apexpaper');sessionStorage.setItem('apv','1');}});
   await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-  await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+  await mockApexFeeds(p, [], paper);
   if(inset&&Object.keys(inset).length){const c=await ctx.newCDPSession(p);await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:inset.right||0,left:inset.left||0}});}
   await p.goto(base+'#view=apexpaper');await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);
   await p.waitForFunction(()=>document.querySelector('#apexpaper-app .apx'));await p.waitForTimeout(300);
@@ -61,7 +61,11 @@ try{
     assert.ok(st.includes('Paper picks '+pickSyms.length),label+': pick count from the file');
     for(const s of pickSyms)assert.ok(st.includes(s),label+': pick '+s);
     for(const s of blockedSyms)assert.ok(st.includes(s),label+': blocked '+s+' shown');
-    assert.ok(await sum.evaluate(e=>e.getBoundingClientRect().top<innerHeight),label+': summary starts on the first screen');
+    // Account results now lead the page. The separate simulation summary follows them.
+    const comparison=p.locator('#apexpaper-app .pc-match');
+    assert.ok(await comparison.evaluate(e=>e.getBoundingClientRect().top<innerHeight),label+': account comparison starts on the first screen');
+    assert.ok(await comparison.locator('[data-pc-switch]').count(),label+': switch baseline has its own section');
+    assert.ok(await sum.evaluate(e=>e.getBoundingClientRect().top>document.querySelector('.pc-match').getBoundingClientRect().bottom-1),label+': simulation picks follow account results');
     await noOverflow(p,label+' top');
     await p.screenshot({path:`${shots}/apex-paper-${label}-top.png`});
 
@@ -151,7 +155,7 @@ try{
       if(name==='noReason'){assert.match(t,/reason not available/);assert.match(t,/ZZOFF reason not available · not in the listed rows/);}
       if(name==='stale'){assert.match(t,/STALE — last run/);assert.match(t,/Stale snapshot/);assert.match(t,/Not yet measured/);}
       if(name==='measured'){
-        assert.match(t,/Results by arm/);assert.match(t,/Simulated portfolio/);assert.match(t,/Weekly cohorts/);assert.match(t,/Skipped/);assert.match(t,/Live names missing/);
+        assert.match(t,/Results by arm/);assert.match(t,/Simulated portfolio/);assert.match(t,/Weekly cohorts/);assert.match(t,/Skipped/);assert.match(t,/Legacy names missing/);
         // Actual geometry on narrow cards, including folded and Book Duo panes.
         const tables=await p.evaluate(()=>['results','history'].map(section=>{
           const host=document.querySelector('#apexpaper-app [data-apx-sec="'+section+'"]');

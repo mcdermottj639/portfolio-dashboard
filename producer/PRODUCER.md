@@ -1,4 +1,4 @@
-> **Proactive Apex.** Follow [the private readiness and delivery protocol](APEX-PROACTIVE.md) on each refresh. Keep entry notifications in shadow until verified cutover. Preserve protective alerts.
+> **Apex v2.9 is the sole source for new research.** Read [weekly ownership and recovery](APEX-LIVE.md). Follow [the private readiness and delivery protocol](APEX-PROACTIVE.md) on each refresh. Keep entry notifications in shadow until verified cutover. Preserve protective alerts.
 
 > **2026-10-08 refresh recovery — overrides older full-order-only instructions.**
 > Preflight requests one full recovery on first use of this schema, plus at most one retry
@@ -158,7 +158,7 @@ The full historicals plan can add one SPY-only daily request to the existing pin
 fetch exactly the batches it prints. **Run it AFTER the positions rows have been written** — it reads
 `raw/positions.json` + `raw/agentic-positions.json` for the live half of the bench (a missing file only
 shrinks the list, never breaks it). Since v252 it ALSO takes holdings from the last published snapshot and
-the Apex research names from `data/apex-targets.json`, so a holding that is on no static bench (DXCM, ZS,
+the v2.9 research names from `data/apex-live-v29.json` and the independent held plans from `data/apex-targets.json`, so a holding that is on no static bench (DXCM, ZS,
 NET, SNPS on 2026-11-18) is seeded even when the planner runs first. It unions holdings (both accounts) → the agentic target →
 `MARKET_SYMBOLS` → `LEADER_SYMBOLS` → the self-directed bench → the research bench → VTI/GLDM
 (`producer/analyze-universe.mjs`, ~181 static names), reads the committed snapshot to see how far
@@ -227,7 +227,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    | `Robinhood · get_equity_positions` | `{ account_number: <account> }` | `producer/raw/positions.json` | EVERY-RUN |
    | `Robinhood · get_portfolio` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-portfolio.json` | EVERY-RUN |
    | `Robinhood · get_equity_positions` | `{ account_number: <agentic acct …3900> }` | `producer/raw/agentic-positions.json` | EVERY-RUN |
-   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the Daily Picks quote list + every current tradable Apex target, including unheld names**] }` | `producer/raw/quotes.json` | EVERY-RUN |
+   | `Robinhood · get_equity_quotes` | `{ symbols: [all position symbols + all market symbols + all leader symbols + agentic-account holdings + agentic-target tickers + VTI **+ the Daily Picks quote list + every v2.9 symbol from `node producer/apex-quotes.cjs`, including unheld names awaiting checks**] }` | `producer/raw/quotes.json` | EVERY-RUN |
    | `Robinhood · get_equity_quotes` | `{ symbols: [each QUOTES batch `hist-plan.mjs` prints] }` | `producer/raw/quotes-bench-<n>.json` | **FETCH_ALL only** |
    | `Robinhood · get_equity_historicals` | `{ symbols: […], interval, start_time }` — **exactly the batches `node producer/hist-plan.mjs` prints** | `producer/raw/hist-day-tail-<n>.json`, `hist-day-pick-<n>.json`, `hist-day-full-<n>.json`, `hist-month-<n>.json` | **FETCH_ALL only** |
 
@@ -600,6 +600,11 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
       fix is upstream, in keeping that symbol's daily bars in the fetch.
 
    **Apex before step 4, both fetch modes.** Follow [private readiness](APEX-PROACTIVE.md).
+   Use only this week's verified `data/apex-live-v29.json` for new entries. Quote every
+   selected name. Save fresh read-only instrument proof in `instruments` and separate
+   account reviews in `rows` inside ignored `producer/raw/apex-checks.json`. Include
+   the exact scan timestamp. Keep all broker evidence private. Continue independent
+   stop and target coverage for actual holdings even without a current selection.
    Preserve actual regular trade timestamps. Recheck in-range names against the whole
    book immediately before building. The ordinary incremental order file alone cannot
    prove complete coverage. Withhold unverified rows. Write confirmed withdrawals

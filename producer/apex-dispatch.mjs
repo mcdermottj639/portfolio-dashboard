@@ -83,7 +83,7 @@ function livePayload(input, batch, attempt, now) {
   const original = published(input,batch,now);
   const {fresh, publication:p} = input;
   requireTrue(digest(p) === attempt.publicationHash && digest(original) === attempt.candidateHash);
-  requireTrue(digest(fresh.scan) === p.scanHash);
+  requireTrue(digest([fresh.scan,fresh.legacy]) === p.scanHash);
   const current = prepare(fresh,now).find(c => c.key === input.key);
   requireTrue(current && current.qty === original.qty && current.symbol === original.symbol &&
     current.scan === original.scan);

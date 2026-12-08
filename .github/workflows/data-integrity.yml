@@ -33,6 +33,48 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_validate_data.py' -v
       - name: Validate published JSON without logging payloads
         run: python3 scripts/validate-data.py
+      # Only a changed weekly decision needs a current clock. An expired
+      # selection must never prevent normal snapshots or protective updates.
+      - name: Verify the frozen v2.9 selection against the original Monday publication
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          live=data/apex-live-v29.json
+          paper=data/apex-paper-v29.json
+          test -f "$live"
+          api="repos/$GITHUB_REPOSITORY"
+          dir=$(mktemp -d)
+          prior=()
+          read_file() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/$1?ref=$2" > "$3"
+          }
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git cat-file -e "$BASE_SHA:$live" 2>/dev/null; then
+              git show "$BASE_SHA:$live" > "$dir/prior"
+            fi
+          else
+            gh api "$api/contents/data?ref=$BASE_SHA" --jq '.[].path' > "$dir/paths"
+            if grep -Fxq "$live" "$dir/paths"; then read_file "$live" "$BASE_SHA" "$dir/prior"; fi
+          fi
+          if [[ -f "$dir/prior" ]]; then
+            if cmp -s "$live" "$dir/prior"; then exit 0; fi
+            prior=(--prior "$dir/prior")
+          fi
+          # The daily file may already have rolled. Use immutable base history
+          # oldest first. Treat retrieved files strictly as data.
+          since=$(date -u -d '10 days ago' +%FT%TZ)
+          gh api --paginate "$api/commits?sha=$BASE_SHA&path=$paper&since=$since&per_page=100" --jq '.[].sha' | tac > "$dir/revisions"
+          sources=()
+          while read -r sha; do
+            read_file "$paper" "$sha" "$dir/$sha"
+            sources+=("$dir/$sha")
+          done < "$dir/revisions"
+          unset GH_TOKEN
+          node producer/apex-live.mjs --verify "${prior[@]}" "${sources[@]}" "$paper"
       # A scan can capture live controls before the cutoff yet remain stranded in
       # an unmerged PR (#322). Checking main alone cannot protect that evidence.
       # Read JSON only from pinned commits. Never execute another PR's code.

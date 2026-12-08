@@ -2,10 +2,11 @@
 // Jack, Nov 18 2026: Research > Analyze with Account = Agentic listed the self-directed holdings.
 // Called from journey-browser.mjs; also runnable alone: node tests/analyze-account-checks.mjs
 // All account data are synthetic. Nothing here submits an order.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-export async function runAnalyzeAccountChecks({browser,base,sample,stub,apex,writes=[]}){
+export async function runAnalyzeAccountChecks({browser,base,sample,stub,writes=[]}){
   const errors=[];
   const mainSyms=sample.main?sample.main.positions.filter(p=>p.qty>0).map(p=>p.symbol):null;
   const agSyms=sample.agentic.positions.filter(p=>+p.qty>0).map(p=>p.symbol);
@@ -17,7 +18,7 @@ export async function runAnalyzeAccountChecks({browser,base,sample,stub,apex,wri
   await p.addInitScript(()=>{if(!sessionStorage.getItem('aza-init')){localStorage.setItem('pf_acct','agentic');localStorage.setItem('pf_experience_route','today');localStorage.removeItem('pf_az_last');sessionStorage.setItem('aza-init','1');}});
   await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-  await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+  await mockApexFeeds(p, []);
   await p.goto(base);await p.waitForFunction(()=>window.__SNAP&&window.PFJourney&&window.__PORT&&window.__PORT.enriched);
   const settle=()=>p.waitForTimeout(500);
   const held=await p.evaluate(()=>({main:window.__PORT.enriched.filter(x=>x.val>0).map(x=>x.symbol),ag:(window.agenticEnriched()||[]).map(x=>x.symbol)}));
@@ -100,8 +101,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
   const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
-  const apex={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}]};
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const writes=[];
-  try{await runAnalyzeAccountChecks({browser,base,sample,stub,apex,writes});assert.deepEqual(writes,[]);console.log('analyze-account-checks PASS');}finally{await browser.close();}
+  try{await runAnalyzeAccountChecks({browser,base,sample,stub,writes});assert.deepEqual(writes,[]);console.log('analyze-account-checks PASS');}finally{await browser.close();}
 }

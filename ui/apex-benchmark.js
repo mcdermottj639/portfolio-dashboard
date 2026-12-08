@@ -144,5 +144,10 @@
     return {status:reasons.length?'partial':'matched',asOf,stock:stock/100,spy:spy/100,difference:diff/100,cost:spent/100,
       ...(fallback?{fallback:true}:{}),reason:[...reasons,timing].join(' ')};
   }
-  return {calculate};
+  // Reuse the same dated, conflict-checked closes for account comparisons.
+  function spyCloses(data) {
+    const ms=instant(data?.generatedAt);
+    return Number.isFinite(ms) ? prices(data,'SPY',ms) : new Map();
+  }
+  return {calculate,spyCloses};
 });

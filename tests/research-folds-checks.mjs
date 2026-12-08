@@ -5,6 +5,7 @@
 //   Plan, self-directed  nothing qualifies: Apex card and Action Center stay open, no card is folded.
 //   Screens         v255: nothing folded (Scoring Breakdown starts open). Always open: Top 3 Picks, Composite Scores, Track Record (+ note, hero).
 //   Predict         nothing qualifies (tabs; every reference block is already a closed <details>): no card is folded by this change.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 
 const KEY='pf_card_fold_v1';
@@ -13,7 +14,7 @@ const PLAN_AG={fold:[/How the loop runs/],open:[/Where the plan stands/,/Model c
 // v255 (Jack, Nov 18 2026): Scoring Breakdown now starts open; only the "how it works" loop explainer stays tucked.
 const SCREENS={fold:[],open:[/Top 3 Picks/,/Composite Scores/,/Track Record/,/Scoring Breakdown/]};
 
-export async function runResearchFoldChecks({browser,base,sample,stub,apex,writes=[]}){
+export async function runResearchFoldChecks({browser,base,sample,stub,writes=[]}){
   const errors=[];
   const ctx=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
   const page=await ctx.newPage();
@@ -23,7 +24,7 @@ export async function runResearchFoldChecks({browser,base,sample,stub,apex,write
   await page.addInitScript(()=>{if(!sessionStorage.getItem('p3b-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','today');sessionStorage.setItem('p3b-init','1');}});
   await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
-  await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apex}));
+  await mockApexFeeds(page);
   await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);
   const cdp=await ctx.newCDPSession(page);
   const settle=()=>page.waitForTimeout(250);

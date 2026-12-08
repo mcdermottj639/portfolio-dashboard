@@ -6,7 +6,9 @@ import R from '../ui/apex-review.js';
 import Entry from '../ui/apex-entry.js';
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,rmSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
+import ApexLive from '../ui/apex-live.js';
+import {setupIdentity} from './apex-alert-source.mjs';
 
 const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 export const expiryLine=until=>'Check expires by '+localTime.format(until)+'. Recheck before placing. No order sent.';
@@ -37,20 +39,33 @@ function orders(x){
   return null;
 }
 const index=rows=>Object.fromEntries((rows||[]).map(r=>[r.sym,r]));
-export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
+// Held plans may predate this week's selection. A missing or future file
+// cannot support the separate account and exit review.
+export const heldAvailable=(legacy,scan,now)=>Array.isArray(legacy?.heldLevels) &&
+  Number.isFinite(Date.parse(scan?.heldAsOf)) && Date.parse(scan.heldAsOf)<=now;
+export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},now=Date.now()){
   const m=data.main;
   if(!m)return [];
   m.apexChecks={};
+  m.apexLiveChecks={};
+  try{ApexLive.validate(manifest,now);}catch{return [];}
+  const scan=ApexLive.build(legacy,manifest,now,proof?.instruments);
+  if(scan?.liveStatus!=='current'||scan.rulesVersion!=='v2.9')return [];
   const paused=new Set(m.apexPaused?.scan===scan.asOf ? m.apexPaused.names : []);
   // Withdrawal lasts for this scan even if a later refresh has no new evidence.
   for(const s of proof?.scan===scan.asOf && Array.isArray(proof.withdrawn)?proof.withdrawn:[])
     if(validSymbol(s)&&s!=='IREN'&&Object.hasOwn(scan.targets||{},s))paused.add(s);
   m.apexPaused={scan:scan.asOf,names:[...paused]};
+  if(proof?.schema!==1 || proof.scan!==scan.asOf)return [];
+  // Validate the closed instrument schema before copying it to the encrypted
+  // account. Keep private negative checks even when no approval passes.
+  try{ApexLive.validateChecks(manifest,proof.instruments,now);}catch{return [];}
+  m.apexLiveChecks=proof.instruments;
   const session=strictSession(etDate(new Date(now)));
-  if(!session||now<session.openAt||now>=session.closeAt||proof?.scan!==scan.asOf||
+  if(!heldAvailable(legacy,scan,now)||!session||now<session.openAt||now>=session.closeAt||
      !Array.isArray(proof.withdrawn)||!proof.withdrawn.every(validSymbol))return [];
   const pending=orders(open), done=orders(filled);
-  if(!pending||!done||proof?.schema!==1||!Array.isArray(proof.rows)||!Array.isArray(positions)||
+  if(!pending||!done||!Array.isArray(proof.rows)||!Array.isArray(positions)||
      !Number.isFinite(m.cash)||!(m.equity>0)||!Number.isFinite(m.equity)||m.positionsCarried!==false||
      !A.researchStatus(scan,now).ready||!Array.isArray(scan.top5))return [];
   if(!Array.isArray(m.positions)||new Set(m.positions.map(p=>p.symbol)).size!==m.positions.length||
@@ -62,7 +77,7 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
   });
   if(held.length!==positions.length||held.some(p=>!validSymbol(p.symbol)||!(p.avg>0&&p.qty>0&&p.px>0)))return [];
   const cfg={...A.DEFAULT_CFG,targets:{IREN:20,...scan.targets},levels:index(scan.top5),exitLevels:index(scan.heldLevels),
-    themeMap:scan.themeMap||{},researchReady:true,researchAsOf:scan.asOf,snapAgeMin:(now-Date.parse(data.generatedAt))/60000,
+    themeMap:scan.themeMap||{},researchReady:true,researchVersion:scan.rulesVersion,researchAsOf:scan.asOf,snapAgeMin:(now-Date.parse(data.generatedAt))/60000,
     placedBuys:m.placedBuys,openOrders:m.openOrders};
   const st=A.state({positions:held,cash:m.cash,equity:m.equity});
   const smaMap=Object.fromEntries(Object.keys(cfg.targets).map(s=>[s,{px:Number(data.quotes?.[s]?.last_trade_price)}]));
@@ -72,6 +87,7 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
   for(const raw of proof.rows){
     const a=scrub(raw), s=a.symbol;
     if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s)||
+       proof.instruments[s]?.tradable!==true||cfg.levels[s]?.watchOnly!==false||
        proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1||
        pending.some(o=>o.symbol===s&&o.side==='buy')||
        done.some(o=>o.symbol===s&&o.side==='buy'&&!filledBefore(o,scan.asOf)))continue;
@@ -86,11 +102,11 @@ export function prepare({scan,data,proof,open,filled,positions},now=Date.now()){
   const accepted={}, candidates=[];
   for(const {sym,qty} of ready){
     const a=m.apexChecks[sym], v=cfg.entryReviews[sym], lv=A.levelsFor(cfg,sym);
-    const key=createHash('sha256').update(JSON.stringify([a.scan,a.version,sym,a.orderType,a.trigger,a.limit,a.stop,a.tp1])).digest('hex');
+    const key=createHash('sha256').update(setupIdentity(scan,cfg.levels[sym])).digest('hex');
     const until=Math.min(v.approval.until,session.closeAt);
     accepted[sym]=a;
-    candidates.push({key,symbol:sym,qty,scan:a.scan,until:new Date(until).toISOString(),
-      message:['Apex · '+sym+' ready for your review',qty+' shares · '+(a.orderType==='limit'?'':'trigger $'+a.trigger.toFixed(2)+' · ')+
+    candidates.push({key,strategy:scan.rulesVersion,symbol:sym,qty,scan:a.scan,until:new Date(until).toISOString(),
+      message:['Apex v2.9 · '+sym+' ready for your review',qty+' shares · '+(a.orderType==='limit'?'':'trigger $'+a.trigger.toFixed(2)+' · ')+
         'limit $'+a.limit.toFixed(2),'Ask $'+a.ask.toFixed(2)+' at '+localTime.format(Date.parse(a.askAt)),
         'Stop $'+a.stop.toFixed(2)+' · target $'+a.tp1.toFixed(2)+' · '+lv.rr.toFixed(2)+'×',
         expiryLine(until),'https://mcdermottj639.github.io/portfolio-dashboard/#apex-ticket'].join('\n')});
@@ -106,14 +122,16 @@ export function buildPrivate(raw,feed,data,positions,prior){
   rmSync(file,{force:true});
   if(!data.main)return;
   data.main.apexChecks={};
+  data.main.apexLiveChecks={};
   data.main.apexPaused=prior?.main?.apexPaused??null;
   const read=p=>JSON.parse(readFileSync(p,'utf8'));
   // Missing order coverage blocks approvals but must not discard a withdrawal.
-  const optionalOrders=name=>{try{return read(join(raw,name));}catch{return null;}};
+  const optional=path=>{try{return read(path);}catch{return null;}};
   let candidates=[];
   try{
-    candidates=prepare({scan:read(feed),data,positions,proof:read(join(raw,'apex-checks.json')),
-      open:optionalOrders('main-open-orders.json'),filled:optionalOrders('main-orders-incremental.json')});
+    candidates=prepare({scan:read(join(dirname(feed),'apex-live-v29.json')),legacy:optional(feed),
+      data,positions,proof:read(join(raw,'apex-checks.json')),
+      open:optional(join(raw,'main-open-orders.json')),filled:optional(join(raw,'main-orders-incremental.json'))});
   }catch(e){data.main.apexChecks={};if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }
@@ -124,7 +142,7 @@ export function unsent(batch,ledger,now=Date.now()){
   if(!Entry.sameOpenSession(batch?.generatedAt,now)||!Array.isArray(ledger)||!ledger.every(k=>typeof k==='string' && /^[a-f0-9]{64}$/.test(k))||!Array.isArray(batch?.candidates)||!(Date.parse(batch.generatedAt)<=now))return [];
   const seen=new Set(ledger);
   return batch.candidates.filter(c=>{
-    if(!/^[a-f0-9]{64}$/.test(c?.key)||seen.has(c.key)||!(Date.parse(c.until)>now)||
+    if(c?.strategy!=='v2.9'||!/^[a-f0-9]{64}$/.test(c.key)||seen.has(c.key)||!(Date.parse(c.until)>now)||
        Date.parse(c.until)>Date.parse(batch.generatedAt)+300000||!validSymbol(c.symbol))return false;
     seen.add(c.key);return true;
   });

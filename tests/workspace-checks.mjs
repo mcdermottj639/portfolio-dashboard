@@ -2,9 +2,10 @@
 // (Overview · Positions · Research · Actions), freshness stamps, decision cards, an action list. Synthetic data only; no orders.
 // Standalone and lean: node tests/workspace-browser.mjs   (PF_PREVIEW_URL, PF_CHROME, PF_PLAYWRIGHT as in the other browser suites)
 // Called from journey-browser.mjs (reusing its browser, no extra launch); also runnable alone: node tests/workspace-checks.mjs
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-export async function runWorkspaceChecks({browser,base,sample,stub,apex:apexT,writes=[]}){
+export async function runWorkspaceChecks({browser,base,sample,stub,writes=[]}){
 const errors=[];
 const STAMP=/^(Account|Research|Last scan)\s+[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2}\s?(AM|PM) ET$/;   // full date + time + AM/PM (+ zone)
 const DATE_ONLY=/^(Research|Last scan)\s+[A-Z][a-z]{2} \d{1,2} \(date only\)$/;                     // sources that record a day, never a time
@@ -14,7 +15,7 @@ async function open({data=sample,viewport={width:390,height:844},inset=null,seed
   await p.addInitScript(stub);
   await p.addInitScript(s=>{if(!sessionStorage.getItem('ws-init')){const d={pf_acct:'main',pf_experience_route:'today',...s};for(const[k,v]of Object.entries(d))localStorage.setItem(k,v);sessionStorage.setItem('ws-init','1');}},seed);
   await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-  await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:data}));await p.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:apexT}));
+  await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:data}));await mockApexFeeds(p);
   await p.goto(base);await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);
   if(inset){const c=await ctx.newCDPSession(p);await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:inset.right||0,left:inset.left||0}});}
   await p.waitForTimeout(400);return {ctx,p};
@@ -171,8 +172,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
   const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
   const stub=fs.readFileSync('producer/privacy-audit.mjs','utf8').match(/const CHART_STUB = `([\s\S]*?)`;/)[1];
-  const apex={asOf:new Date().toISOString(),targets:{MSFT:20},top5:[{sym:'MSFT',composite:8,why:'Synthetic entry research',limit:420,trigger:420,stop:380,tp1:500,orderType:'limit',tradable:true}],heldLevels:[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]};
   const browser=await chromium.launch({...(process.env.PF_CHROME?{executablePath:process.env.PF_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const writes=[];
-  try{await runWorkspaceChecks({browser,base,sample,stub,apex,writes});assert.deepEqual(writes,[]);console.log('workspace-checks PASS');}finally{await browser.close();}
+  try{await runWorkspaceChecks({browser,base,sample,stub,writes});assert.deepEqual(writes,[]);console.log('workspace-checks PASS');}finally{await browser.close();}
 }

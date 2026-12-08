@@ -402,8 +402,13 @@ FAILURE RULE: if you stop before committing a target for any reason other than N
 
 **Data gates on this task (2026-12-01).** Step 3b: `momentum.mjs` now exits 4 with `STALE_BARS: …` when more than 15% of the requested symbols (or SPY) have bars more than 3 NYSE trading days behind the latest completed session, and deletes any old `--out` file; that is a failed command, so the prompt's existing "continue WITHOUT args.momentum" path runs the live-historicals momentum agent. Symbols under the 15% line come back `missing` with a `STALE PRICES:` note. Step 5: `finalize-target.mjs` exits 3 with `RESEARCH_INCOMPLETE: stale feed for …` (nothing written, committed target unchanged) when stale-feed names exceed 15% of the non-fund universe or include a held / prior-target name; the prompt's FAILURE RULE then applies and the run PushNotifications that line. No prompt edit is required; the quoted prompt above is unchanged.
 
-## Apex v2.9 paper track (added 2026-11-17)
+## Apex v2.9 research and simulation
 
-The "Apex v2.9 paper track · 0741" scheduled task (weekdays 7:52 AM ET) is separate from the producer. It calls Robinhood `preview_scan` for the 12 slices printed by `node producer/apex-paper.mjs --print-batches`, runs the engine, and publishes only `data/apex-paper-v29.json` through a data-only PR. Paper only: it never touches `data.json`, `data/apex-targets.json`, orders, alerts or saved scans. The rules live in `producer/apex-paper.mjs`, never in the task prompt.
+The existing weekday v2.9 task (7:52 AM ET) runs the Robinhood scanner and
+maintains `data/apex-paper-v29.json`. The existing delivery job follows [weekly publication](APEX-LIVE.md)
+to freeze `data/apex-live-v29.json` from the original complete Monday run in
+a separate reviewed data PR. Verify delivery on main and Pages. Subsequent simulations stay separate.
+The broker refresh owns encrypted checks. The legacy task maintains held
+protection and comparison evidence. The research job has no order authority.
 
 **Price evidence contract (2026-12-07).** Keep the explicit run `--asof`. When supplying `--paths`, include every completed NYSE session needed by each held name and SPY; a missing session is unavailable evidence, never a zero or an extra holding day. Exact frozen-row replay is allowed; conflicting or malformed rows stop publication and preserve the prior output. Do not repair stored rows to make a run pass. New simulated assessments carry `session-validation-1` and separate pending, incomplete, excluded and complete states; only complete portfolio-and-benchmark observations enter grade averages. The existing research owner supplies and verifies price-source provenance and handles unresolved evidence. See `APEX-PAPER-EVAL.md` for coverage and limitations. This contract adds no schedule, trade or investment-rule change.

@@ -26,7 +26,7 @@ test('separate accounts, compounded inferred flows including withdrawals, never 
   Object.assign(r[1],{equity:210,cumFlow:100});Object.assign(r[2],{equity:181,cumFlow:50});
   data.ira=data.main;
   const w=C.compare(doc,data)[0].windows[0];near(w.apex,21);assert.equal(w.agentic,0);
-  const html=C.html(doc,data);assert.match(html,/Live Apex/);assert.match(html,/Agentic/);assert.match(html,/\+21.00%/);assert.doesNotMatch(html,/181|210|cumFlow/);
+  const html=C.html(doc,data);assert.match(html,/Apex account/);assert.match(html,/Agentic/);assert.match(html,/\+21.00%/);assert.doesNotMatch(html,/181|210|cumFlow/);
 });
 test('shorter shared interval is explicit, longer interval never substitutes an account date',()=>{
   const {doc,data}=fixture();data.agentic.equityHistory.splice(2,1);
@@ -67,4 +67,73 @@ test('fixed horizons stop at 30 sessions, carry a stopped allocation and agree w
   const {simulate}=await import('../producer/apex-paper.mjs');
   const sim=simulate(doc.cohorts,[],doc.paths,30,{asOf:doc.asOf}).arms.paper.perCohort[0];
   assert.equal(sim.complete,true);near(group.windows[1].paper,100*((100+sim.retNetPct)/104.88-1));
+});
+
+test('legacy uses the frozen control only and matches exact dates separately from the whole account', async()=>{
+  const {doc,data,paths}=fixture();
+  const pick={sym:'OLD',gate:'live-pick',status:'entered',entryDate:dates[0],entryPx:100};
+  doc.shadow={cohorts:[{asOf,liveStatus:'added-late',picks:[pick,{sym:'SKIP',gate:'live-rr'}]}]};
+  paths.OLD=bars([100,101,104,125]);
+  const before=JSON.stringify(doc);
+  const w=C.compare(doc,data)[0].windows[0];
+  near(w.legacy,100*(103.8/99.8-1));assert.equal(w.apex,0);
+  assert.match(C.html(doc,data),/Legacy v2.8/);
+  assert.equal(JSON.stringify(doc),before);
+  const {simulate}=await import('../producer/apex-paper.mjs');
+  const sim=simulate(doc.cohorts,doc.shadow.cohorts,doc.paths,2,{asOf:doc.asOf}).arms.live.perCohort[0];
+  near(sim.retNetPct,3.8);
+  near(w.legacy,100*((100+sim.retNetPct)/99.8-1));
+  paths.OLD.splice(1,1);
+  const gap=C.compare(doc,data)[0].windows[0];
+  assert.equal(gap.legacy,null);assert.equal(gap.apex,0);assert.equal(gap.end,w.end);
+});
+test('missing or pending legacy controls remain unavailable even with account history and historical prices',()=>{
+  for(const status of ['missing','pending']){
+    const {doc,data,paths}=fixture();
+    doc.shadow={cohorts:[{asOf,liveStatus:status,picks:[{sym:'OLD',gate:'live-pick',status:'entered',entryDate:dates[0],entryPx:100}]}]};
+    paths.OLD=bars([100,101,104,125]);
+    const w=C.compare(doc,data)[0].windows[0];
+    assert.equal(w.legacy,null);assert.equal(w.apex,0);
+  }
+});
+
+function switched() {
+  const days=['2026-12-07','2026-12-08','2026-12-09'];
+  const account=(eq,flows)=>({equityHistory:days.map((t,i)=>({t,equity:eq[i],cumFlow:flows[i]}))});
+  return {generatedAt:'2026-12-09T16:25:00-05:00',
+    main:account([100,210,231],[0,100,100]),agentic:account([100,99,95],[0,0,0]),
+    hist:{day:{SPY:days.map((t,i)=>({begins_at:t+'T00:00:00Z',close_price:String([100,103,105][i])}))}}};
+}
+test('switch pins both actual accounts and SPY to Dec 7, even without the simulation file',()=>{
+  const data=switched(),s=C.sinceSwitch(data);
+  assert.equal(s.start,'2026-12-07');assert.equal(s.end,'2026-12-09');
+  near(s.apex,21);near(s.agentic,-5);near(s.spy,5);
+  const html=C.html(null,data);
+  assert.match(html,/Since the v2.9 switch/);assert.match(html,/\+26.00 pp/);
+  assert.match(html,/includes older positions/);assert.doesNotMatch(html,/Weekly simulation|231|cumFlow/);
+  const A=require('../ui/apex-paper.js');
+  assert.match(A.html(null,Date.now(),'missing',{comparison:html}),/Since the v2.9 switch/);
+});
+test('switch uses the last common completed close and rejects ambiguous or provisional prices',()=>{
+  for (const mutate of [
+    d=>d.main.equityHistory.pop(),d=>d.agentic.equityHistory.pop(),
+    d=>d.generatedAt='2026-12-09T15:59:59-05:00',
+    d=>d.hist.day.SPY[2].live=true,d=>d.hist.day.SPY[2].interpolated=true,
+    d=>d.hist.day.SPY.push({t:'2026-12-09',c:107}),d=>d.main.equityHistory[2].basisShift=true
+  ]) {
+    const data=switched();mutate(data);const s=C.sinceSwitch(data);
+    assert.equal(s.end,'2026-12-08');near(s.apex,10);near(s.agentic,-1);near(s.spy,3);
+  }
+});
+test('switch stays pending without a baseline or valid later period and never silently rebases',()=>{
+  for (const mutate of [
+    d=>d.main.equityHistory.shift(),d=>d.agentic.equityHistory.shift(),
+    d=>d.hist.day.SPY.shift(),d=>d.main.equityHistory.push(d.main.equityHistory[0]),
+    d=>delete d.agentic.equityHistory[1].cumFlow,d=>delete d.generatedAt,
+    d=>d.generatedAt='2026-12-07T16:38:00-05:00'
+  ]) {
+    const data=switched();mutate(data);
+    assert.equal(C.sinceSwitch(data).end,null);
+    assert.match(C.html(null,data),/Pending/);assert.doesNotMatch(C.html(null,data),/<table/);
+  }
 });

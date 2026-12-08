@@ -1,5 +1,6 @@
 // Synthetic only. The morning ticket must lead to the same self-directed
 // stock P&L, account return and positions even when the previous session was Agentic.
+import {archive} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -42,6 +43,8 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
       if(r.request().method()!=='GET'){errors.push('Unexpected write');return r.abort();}
       if(!url.startsWith(base))return r.abort();
       if(/\/data\.json(?:\?|$)/.test(url))return r.fulfill({json:data});
+      if(/\/data\/apex-paper-v29\.json(?:\?|$)/.test(url))return r.fulfill({json:archive});
+      if(/\/data\/apex-live-v29\.json(?:\?|$)/.test(url))return r.fulfill({status:404,body:''});
       if(/\/data\/apex-targets\.json(?:\?|$)/.test(url))return r.fulfill({json:{asOf:'2026-01-05T07:13:00-05:00',targets:{},top5:[]}});
       return r.continue();
     });

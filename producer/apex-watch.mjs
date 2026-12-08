@@ -5,8 +5,7 @@ import {lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmdirSync,
 import {dirname, isAbsolute, join, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
-import Apex from '../ui/apex.js';
-import Entry from '../ui/apex-entry.js';
+import {manifestPath,watchList,setupIdentity} from './apex-alert-source.mjs';
 import {etDate, strictSession} from './market.mjs';
 
 const tick=300_000, iso=t=>new Date(t).toISOString(), positive=n=>Number.isFinite(n)&&n>0;
@@ -18,34 +17,14 @@ function instant(v){
   check(Number.isFinite(t) && iso(t).slice(0,19)===v.slice(0,19));
   return t;
 }
-function selected(scan,now){
-  check(Apex.researchStatus(scan,now).ready && Date.parse(scan.asOf)<=now &&
-    typeof scan.rulesVersion==='string' && scan.rulesVersion.trim() && Array.isArray(scan.top5));
-  return Object.keys(scan.targets).filter(s=>s!=='IREN').map(s=>{
-    const rows=scan.top5.filter(r=>r?.sym===s);
-    check(symbol(s) && positive(scan.targets[s]) && rows.length===1);
-    const r=rows[0];
-    if(r.picked!==true || r.tradable!==true)return null;
-    check(['limit','stop-limit','stop_limit'].includes(r.orderType) &&
-      [r.stop,r.limit,r.tp1,r.trigger].every(positive) && r.stop<r.limit && r.trigger<=r.limit &&
-      (r.tp1-r.limit)/(r.limit-r.stop)>=Apex.C.RR_MIN && (r.maxPx==null || positive(r.maxPx)&&r.limit<=r.maxPx));
-    const start=r.firstRecommendedAt??scan.asOf;
-    check(Date.parse(start)<=Date.parse(scan.asOf));
-    const due=Entry.classify({asOf:start,now}).reviewDue;
-    check(typeof due==='boolean');
-    return {...r,due};
-  }).filter(Boolean);
-}
-
 // Re-read the regular session on every pass. A repaired gap can reveal an earlier
 // touch. Store bar bounds, never a made-up execution or exact intrabar timestamp.
 function observe(r,row,begin,end,now,close){
   check(Array.isArray(row.bars));
   const q=row.last,t=instant(q.at);
   check(t>=begin && t<=end && t<close && positive(q.price));
-  const breakout=r.orderType!=='limit';
-  let through=begin,gap=false,trigger=null,touch=null,review=false;
-  const inRange=p=>p>r.stop && p<=r.limit && (!breakout || p>=r.trigger);
+  let through=begin,gap=false,touch=null,review=false;
+  const inRange=p=>p>r.stop && p<=r.limit;
   for(const b of row.bars){
     const a=instant(b.from), z=instant(b.to);
     check(a>=through && z>a && z-a<=tick && z<=end && positive(b.low) && positive(b.high) && b.low<=b.high);
@@ -54,12 +33,11 @@ function observe(r,row,begin,end,now,close){
     through=z;
     review ||= b.low<=r.stop || b.high>=r.tp1;
     // Neither the order of high/low nor a trade between the extrema is known.
-    if(!touch && (!breakout || trigger!==null) && [b.low,b.high].some(inRange))
+    if(!touch && [b.low,b.high].some(inRange))
       touch={from:b.from,to:b.to};
-    if(breakout && trigger===null && b.high>=r.trigger)trigger=z;
   }
   review ||= q.price<=r.stop || q.price>=r.tp1;
-  const inside=inRange(q.price) && (!breakout || trigger!==null && trigger<=t);
+  const inside=inRange(q.price);
   if(inside && (!touch || t<instant(touch.from)))touch={at:q.at};
   gap ||= through===begin || end-through>tick || (end===close && through!==close);
   const fresh=now-t<tick;
@@ -70,7 +48,7 @@ const roots=['https://raw.githubusercontent.com/mcdermottj639/portfolio-dashboar
   'https://mcdermottj639.github.io/portfolio-dashboard/'];
 async function published(){
   const [main,served]=await Promise.all(roots.map(async root=>{
-    const res=await fetch(root+'data/apex-targets.json?check='+Date.now(),
+    const res=await fetch(root+manifestPath+'?check='+Date.now(),
       {redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15_000)});
     check(res.ok);
     return Buffer.from(await res.arrayBuffer());
@@ -117,7 +95,8 @@ export async function poll({path,feed,wake=null,clock=Date.now,publication=publi
     const log={at:iso(start),mode:wake?'wake':'shadow',status:'gap',rows:[]};
     state.checks.push(log);
     save(file,state);
-    const bytes=await publication(),scan=JSON.parse(bytes),rows=selected(scan,start);
+    const bytes=await publication(),{scan,rows}=watchList(JSON.parse(bytes),start,session.day);
+    Object.assign(log,{strategy:scan.rulesVersion,scan:scan.asOf});
     if(!rows.length){log.status='empty';save(file,state);return log.status;}
     const begin=Math.max(session.openAt,Date.parse(scan.asOf)),end=Math.min(start,session.closeAt);
     check(begin<=end);
@@ -129,8 +108,7 @@ export async function poll({path,feed,wake=null,clock=Date.now,publication=publi
       Array.isArray(reply.suppress) && reply.suppress.every(symbol) && Array.isArray(reply.rows));
     const pending=[];
     for(const r of rows){
-      const key=createHash('sha256').update(JSON.stringify([scan.asOf,scan.rulesVersion,r.sym,
-        r.orderType,r.trigger,r.limit,r.stop,r.tp1])).digest('hex');
+      const key=createHash('sha256').update(setupIdentity(scan,r)).digest('hex');
       const rec=state.records[key]??={scan:scan.asOf,symbol:r.sym,limit:r.limit,lastWake:0,review:false};
       check(Number.isFinite(rec.lastWake) && rec.lastWake<=now && typeof rec.review==='boolean');
       if(reply.withdrawn.includes(r.sym) || Object.values(state.records).some(x=>

@@ -61,10 +61,11 @@ try {
       if(path==='/unsubscribe')subscribed=false;
       if(path==='/confirm'){assert.deepEqual(body,{id});confirmed=true;}
       json=path==='/events'?{events:[
-        {symbol:'TEST',limit:123.45,observed:123.401,at:'2026-12-07T15:00:00Z',kind:'touch'},
+        {strategy:'v2.9',symbol:'TEST',limit:123.45,observed:123.401,at:'2026-12-07T15:00:00Z',kind:'touch'},
         {symbol:'OLD',limit:12,at:'2026-12-07T14:59:00Z',kind:'review'},
         {symbol:'BAD',limit:15,observed:-24,at:'2026-12-07T14:59:00Z',kind:'review'}
-      ]}:{mode,feed:'iex',health:'pending',lastCheck:null,subscribed,confirmed,requested:path==='/test'};
+      ]}:{...(mode==='live'?{strategy:'v2.9',checkedStrategy:'v2.9',lastScan:'2026-12-07T13:00:00Z',watched:['TEST']}:{}),
+        mode,feed:'iex',health:'pending',lastCheck:null,subscribed,confirmed,requested:path==='/test'};
     }
     return r.fulfill({headers,json});
   });
@@ -147,6 +148,9 @@ try {
   assert.equal(calls.includes('/test'),false);
   await page.waitForSelector('#pa-events li');
   assert.match(await page.innerText('#pa-state'),/Automatic alerts are off/);
+  assert.match(await page.innerText('#pa-state'),/has not verified the switch/);
+  assert.match(await page.innerText('#pa-events'),/Earlier source unverified/);
+  assert.match(await page.innerText('#pa-events'),/Apex v2.9/);
   assert.match(await page.innerText('#pa-events'),/TEST.*123.45/);
   assert.match(await page.innerText('#pa-events'),/10:00 AM ET · IEX reported a trade at \$123\.401 during this minute/);
   assert.match(await page.innerText('#pa-events'),/Review only/);
@@ -169,6 +173,7 @@ try {
   mode='live';
   await page.click('#pa-refresh');
   await page.waitForFunction(()=>document.querySelector('#pa-state')?.textContent.includes('server is set to send'));
+  assert.match(await page.innerText('#pa-state'),/Watched TEST/);
   assert.equal(await page.locator('#pa-test').count(),0);
   await page.waitForSelector('#pa-events li');
   assert.equal(await page.locator('#pa-events li').count(),3);

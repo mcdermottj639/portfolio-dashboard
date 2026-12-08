@@ -4,8 +4,9 @@
 
 The dashboard button alone cannot run a background job. The optional Worker
 runs on Cloudflare, including when the dashboard and PC are closed. It uses
-zero AI calls per poll. It follows the existing weekly selection. If that
-selection goes stale, it stops issuing new observations. It never needs a
+zero AI calls per poll. It reads only the frozen Monday Apex v2.9 selection
+from `data/apex-live-v29.json`. Missing, mismatched or stale selections stop
+new observations. It never needs a
 Robinhood login, portfolio passphrase, Claude session or order permission.
 
 ## What you receive
@@ -20,8 +21,9 @@ alerts running independently.
 [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api)
 covers one exchange. Prices and coverage can differ from Robinhood. The Worker
 checks identical weekly files on main and Pages, verifies regular trading hours
-and scans completed one-minute IEX bars for selected symbols. Breakouts require
-an earlier trigger bar. It never infers the path between the high and low. It
+and scans completed one-minute IEX bars for selected plain limits. Breakouts
+need an independently verified trigger in the private refresh. The Worker labels
+every observation for review because broker checks stay private. It
 replays the session to catch brief or late-reported touches. Missing bars,
 expired data, exits and uncertain outcomes cannot become recommendations.
 Private-only withdrawals and open orders are invisible to this independent
@@ -47,11 +49,40 @@ feed. It does not write to any broker, dashboard data, trade model or research.
   on the same GitHub Pages origin must be trusted. Pair only with your own Worker.
   Never put secrets in GitHub, shared notes, screenshots, links or chat.
 
+## Upgrade an existing Worker to v2.9
+
+1. Pause old entry notices. Verify that `PRICE_OWNER_FROM` is absent so the
+   Worker stays in shadow. Leave unrelated protective notifications running.
+2. In Cloudflare open **Workers & Pages → apex-private-prices → Edit code**.
+   Replace the entry module with the entire reviewed [single file](dist/worker.mjs)
+   and deploy to the existing Worker. Keep its variables, secrets, `ALERTS`
+   binding, `PrivateAlerts` object, scheduling and compatibility settings.
+   Existing pairings, reservations and suppression history remain in that
+   object. An upgrade requires no replacement keys or repeat setup.
+3. Open **Apex → Price alerts → Refresh** on the paired phone. The authenticated
+   status reports `strategy` as `v2.9` once upgraded. During regular hours verify
+   a recent check, healthy coverage, `checkedStrategy` equal to `v2.9`,
+   `lastScan` matching the Monday timestamp and `watched` matching eligible
+   symbols. An older recorded check cannot establish v2.9 coverage. Earlier
+   observations remain in the inbox with their source unverified.
+4. Use the single-sender handover below before enabling automatic pushes.
+   A Pages release alone never updates the separate Cloudflare deployment.
+
+To reproduce the dashboard file, run these commands from the repository root.
+The bundler reads public source files only. Review the resulting diff before
+deploying. No Cloudflare login or secrets are needed to build or test.
+
+```sh
+npx --yes --package=esbuild@0.25.9 -- node producer/price-alerts/bundle.mjs
+npx --yes --package=esbuild@0.25.9 -- node producer/price-alerts/bundle.mjs --check
+node --test producer/price-alerts-*.test.mjs
+```
+
 ## Commissioning and single-sender handover
 
 The initial mode is **shadow**. It records observations and permits a deliberate
-device test. No automatic price notifications go out. Keep the existing hourly
-ChatGPT price watcher until the following checks succeed.
+device test. No automatic price notifications go out. An existing hourly sender
+may continue only with verified v2.9 inputs and sole ownership.
 
 1. Pair the phone. Send one test and close the dashboard. On receipt, open the
    notification or refresh the inbox and confirm receipt. This channel needs its

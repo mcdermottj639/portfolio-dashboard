@@ -32,7 +32,7 @@ test('results: four arms in the locked order; before any 30-day mark the 5-day t
   assert.equal(r.shownH,5); assert.equal(A.PRIMARY_H,30); assert.equal(A.MIN_COHORTS,12);
   const h=A.html(full(),NOW);
   assert.match(h,/data-apx-early/); assert.match(h,/1 of 12 weeks/);
-  assert.match(h,/data-apx-arm="rejectedLive"><th>Rejected by a live rule<\/th><td data-label="Weeks">1<\/td><td data-label="Graded">1<\/td><td data-label="Hit">100%<\/td><td data-label="Net alpha" class="apx-up">\+4\.8%<\/td>/);
+  assert.match(h,/data-apx-arm="rejectedLive"><th>Rejected by v2.8<\/th><td data-label="Weeks">1<\/td><td data-label="Graded">1<\/td><td data-label="Hit">100%<\/td><td data-label="Net alpha" class="apx-up">\+4\.8%<\/td>/);
   const r30=A.research(full({evaluation:{...full().evaluation,arms:{...full().evaluation.arms,paper:arm('v2.9 paper picks',1,{5:hz(2),30:hz(7)})}}}),NOW);
   assert.equal(r30.shownH,30,'the 30-day primary horizon wins once any arm has it');
   assert.ok(!A.html(full({evaluation:{...full().evaluation,arms:{...full().evaluation.arms,paper:arm('v2.9 paper picks',1,{30:hz(7)})}}}),NOW).includes('data-apx-early'));
@@ -55,7 +55,7 @@ test('simulated: separate table when sim-1 exists, an honest wait line when it d
 test('ledger: every frozen name is listed with its rule, entry and latest mark; groups and rules filter',()=>{
   const r=A.research(full(),NOW);
   assert.equal(r.ledger.length,5); assert.deepEqual(r.ledger.map(x=>x.gate.group),['live-pick','live-rej','live-rej','paper-rej','paper-rej']);
-  const zs=r.ledger.find(x=>x.sym==='ZS'); assert.equal(zs.latest.alpha,5); assert.equal(zs.gate.label,'Live v2.8: blocked by the 40% tech cap');
+  const zs=r.ledger.find(x=>x.sym==='ZS'); assert.equal(zs.latest.alpha,5); assert.equal(zs.gate.label,'Legacy v2.8: blocked by the 40% tech cap');
   assert.equal(r.ledger.find(x=>x.sym==='DDD').status,'pending');
   assert.deepEqual(r.byGate.map(g=>g.gate.key),['live-pick','live-tech-cap','live-rr','paper-pe','paper-rs3']);
   assert.equal(r.byGate.find(g=>g.gate.key==='live-tech-cap').avgAlphaNet,4.8);
@@ -71,8 +71,8 @@ test('history: weeks newest first, a skipped Monday is shown with its reason, li
   assert.deepEqual(r.history.map(h=>h.day),['2026-11-23','2026-11-16']);
   assert.deepEqual([r.history[0].livePicks,r.history[0].liveRej,r.history[0].paperRej,r.history[0].liveStatus],[1,2,2,'added-late']);
   assert.equal(r.history[1].skipped,'coverage partial: slice 7');
-  const h=A.html(full(),NOW); assert.match(h,/Skipped<\/span> coverage partial: slice 7/); assert.match(h,/Live names added late/);
-  assert.match(A.html(full({shadow:{...full().shadow,cohorts:[{...full().shadow.cohorts[0],liveStatus:'missing',liveNote:'Live v2.8 names missing for this week.'}]}}),NOW),/Live names missing/);
+  const h=A.html(full(),NOW); assert.match(h,/Skipped<\/span> coverage partial: slice 7/); assert.match(h,/Legacy names added late/);
+  assert.match(A.html(full({shadow:{...full().shadow,cohorts:[{...full().shadow.cohorts[0],liveStatus:'missing',liveNote:'Live v2.8 names missing for this week.'}]}}),NOW),/Legacy names missing/);
 });
 test('the new cards stay paper-only: no button, no order words, nothing to place',()=>{
   const h=A.html(full(),NOW);

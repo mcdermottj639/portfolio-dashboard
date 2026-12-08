@@ -7,10 +7,12 @@ refresh and protective notifications running independently. No second research w
 
 ## Before the normal encrypted build
 
-1. Use the authentic current weekly file and the existing read-only self-directed book.
-   Compare the served scan with main. Track only selected, tradable targets. Ignore paper,
-   alternatives and owner-managed names. Keep existing exits and urgent protective
-   alerts independent. Retain the first recommendation time across carryovers.
+1. Compare the current `data/apex-live-v29.json` bytes on main and Pages.
+   Only active picks from that frozen Monday selection can enter the private
+   review. Withhold entries when copies disagree, the scan is stale or validation
+   fails. Keep `data/apex-targets.json` for dated held plans and theme coverage.
+   Preserve existing exits, owner-managed names, urgent protection and history.
+   Never source entries from that older file, simulations or alternatives.
 2. Include each selected symbol in the regular quote fetch, even when unheld. Preserve
    actual regular trade time in last_trade_at and its matching last_trade_price. Check
    timestamped session lows since the last successful check for missed touches. Respect
@@ -31,10 +33,18 @@ refresh and protective notifications running independently. No second research w
    the oldest evidence, or at regular close if sooner. This is a freshness limit, unrelated
    to the polling frequency. Refresh stale evidence before building. Do not extend it.
 5. File format is an object with schema 1, scan (original asOf), withdrawn (array of
-   invalidated symbols) and rows (array). Carry withdrawals forward for the same scan in
+   invalidated symbols), instruments (object) and rows (array). Carry withdrawals forward for the same scan in
    task storage, including on runs with zero approvals. Withdraw on confirmed invalidation.
    A temporary missing input simply withholds readiness. Check the five-session review
-   independently and never cancel an order. Each approved row requires all fields below.
+   independently and never cancel an order.
+6. Key `instruments` by selected symbol. Each value contains `source` (literal
+   `Robinhood`), `scan` (exact manifest asOf), `tradable` (verified boolean) and
+   `tradableAt` (actual zoned ISO timestamp). For a breakout include `trigger`
+   only with the verified original numeric level. A padded limit or simulated
+   fill cannot establish it. Omit unknown instruments. Never put this map in
+   public research. Use `version: "v2.9"` on approved rows. For plain limits
+   use the same numeric value for trigger and limit. Each row needs the following
+   evidence.
 
 | Fields | Evidence |
 | --- | --- |
@@ -47,13 +57,16 @@ refresh and protective notifications running independently. No second research w
 | earnings, wash, thesis, tradable, exits | Explicit true only if each independent review passed |
 
 The build recomputes the proposal using the current account and requires the same quantity.
-Only accepted checks and paused symbols enter the encrypted account payload. The browser
+The encrypted account carries validated instruments in `main.apexLiveChecks`, approved
+rows in `main.apexChecks` and withdrawals in `main.apexPaused`. The browser
 rechecks its own complete model and expires the display. A mismatch means investigate
 and withhold. Use the synthetic tests for examples. Never copy fixture values into a run.
 
 ## Private delivery and cutover
 
-- Keep the existing hourly price watcher as the single entry notifier during shadow testing.
+- Update external hourly instructions to read the new manifest. Disable old entry
+  notices until that source and sole ownership are verified. Keep protective
+  alerts running during the change. Only a verified v2.9 watcher may notify.
   Never forward the separate entry file through the unconditional protective alert loop.
   Confirm that the actual scheduled prompt reads this protocol and that it can access
   all required data, private durable storage and the existing phone push channel.
@@ -73,7 +86,7 @@ and withhold. Use the synthetic tests for examples. Never copy fixture values in
   test while the dashboard is closed. Import any previous test attempt. Never repeat
   an uncertain push. Require Jack's receipt confirmation and verify dashboard parity,
   expiration, duplicate suppression, partial fills, older orders and coverage gaps.
-- Keep GPT as sole price notifier until those checks and private access pass. Reconcile
+- If GPT owns v2.9 prices, keep it as sole notifier until the checks pass. Reconcile
   earlier GPT alerts into the suppression ledger, including any during the transition.
   For cutover prepend a standalone line to the private handoff and read it back. Use
   `APEX_ENTRY_OWNER CLAUDE YYYY-MM-DDTHH:00:00Z` with an actual UTC whole hour at
@@ -88,7 +101,7 @@ and withhold. Use the synthetic tests for examples. Never copy fixture values in
   existing execution scorecard and forward comparison. Preserve frozen paper history.
   Never publish raw inputs, messages, account state or private ledger keys.
 - If the connector lacks an ask timestamp, order detail or timely evidence, report the
-  precise gap once and retain the hourly price-only fallback. Do not relax checks.
+  precise gap once. Use the hourly fallback only if it owns v2.9 prices. Do not relax checks.
   The optional [five-minute watcher](apex-watch.md) runs on a private host. It needs
   an authorized timestamped reader independent of Claude and a scoped refresh trigger.
   Measure shadow coverage, cost and latency before enabling wake-ups. A wake is a
@@ -104,7 +117,7 @@ ownership marker alone cannot control the independent Worker.
 
 ## Rollback
 
-Stop the optional watcher and private entry sender, restore the fallback ownership marker and
-remove optional proof input. Preserve protective alerts, research, order history and
+Stop the optional watcher and private entry sender and remove optional proof input.
+Restore a fallback owner only after verifying v2.9 coverage and suppression history. Preserve protective alerts, research, order history and
 the delivery ledger. Use a scoped reviewed revert. Bump the shell version and
 regenerate integrity only for a shell change.

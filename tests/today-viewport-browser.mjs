@@ -1,6 +1,7 @@
 // The Duo controls column is outside Safari's content viewport. These sizes
 // exercise the content area, without pretending an emulated CSS inset is it.
 // WebKit here is Playwright's desktop engine, not a physical iPhone simulator.
+import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const runtime=await import(process.env.PF_PLAYWRIGHT||'playwright');
@@ -20,6 +21,7 @@ try {
  await page.addInitScript(stub);
  await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
+ await mockApexFeeds(page);
  const ready=()=>page.waitForFunction(()=>window.__SNAP&&window.PFJourney&&document.querySelector('#ex-combined-equity'));
  await page.goto(base);await ready();
  await page.evaluate(()=>PFExperience.navigate('today'));await page.waitForTimeout(150);

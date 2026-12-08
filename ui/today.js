@@ -49,7 +49,7 @@
   }
 
   function tradeCard(book) {
-    if (!book) return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span><p class="td-empty">The account plan is not available yet. Unlock or refresh the published snapshot to load its proposed trades.</p>' + jump('plan','Open self-directed plan','main') + '</div>';
+    if (!book) return '<div class="td-trade-card"><span class="td-eyebrow">Apex v2.9 · Self-directed</span><p class="td-empty">The account plan is not available yet. Unlock or refresh the published snapshot to load its proposed trades.</p>' + jump('plan','Open self-directed plan','main') + '</div>';
     const {lines, reviews} = book;
     const label = line => {
       const parts = /^(Buy|Add|Sell) (\d[\d,.]*)( .+)$/.exec(line.text);
@@ -67,18 +67,18 @@
     const priceNote = book.fresh
       ? 'Account refresh ' + age(state.options.data?.generatedAt) + '. Verify each quote and open order.'
       : 'Reprice required · account refresh ' + age(state.options.data?.generatedAt) + '. Verify current prices.';
-    return '<div class="td-trade-card"><span class="td-eyebrow">Apex · Self-directed</span>' +
+    return '<div class="td-trade-card"><span class="td-eyebrow">Apex v2.9 · Self-directed</span>' +
       (book.context.cfg.researchReady === false ? '<p role="status" data-td-research-warning>⚠ ' + esc(book.context.cfg.researchStatus.reason) + ' New buys paused. Held exits still apply.</p>' : '') +
-      (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No new Apex orders ready. See Plan for watch prices and held exits.</p>') +
+      (lines.length ? '<p class="td-muted" data-td-price-note>' + esc(priceNote) + '</p><div class="td-trade-list">' + rows + '</div><button type="button" class="td-primary" data-td-confirm>Confirm with Claude <span aria-hidden="true">↗</span></button><p class="td-muted" style="margin-top:8px">Full Apex book · ' + lines.length + ' proposed order' + (lines.length === 1 ? '' : 's') + '. You enter approved orders in Robinhood.</p>' : '<p class="td-empty">No new Apex orders ready. See Apex Actions for watch prices and held exits.</p>') +
       '<div class="lab-td-foot">' + (reviews.length ? '<details data-td-details="reviews"><summary class="td-link">' + reviews.length + ' review-only · no orders</summary>' + reviews.map(r => '<p class="td-muted"><strong>' + esc(r.sym) + '</strong> · ' + esc(r.why) + '</p>').join('') + '</details>' : '') + jump('plan','Open plan','main') + '</div>' +
       '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p></div>';
   }
 
-  // v264 Scoreboard: SPY, Apex v2.8 live picks, Apex v2.9 PAPER and Agentic from one start date. Display only: it reads
+  // v264 Scoreboard: SPY, Apex v2.8 legacy picks, Apex v2.9 PAPER and Agentic from one start date. Display only: it reads
   // published records, never places or sizes anything, and a number that does not exist yet stays a named dash.
   function scoreboardHtml() {
     const paper = window.__APEX_PAPER;
-    const head = '<section class="td-score td-panel" data-td-scoreboard data-priv="off"><div class="td-section-head"><h2>Scoreboard</h2>';
+    const head = '<section class="td-score td-panel" data-td-scoreboard data-priv="off"><div class="td-section-head"><h2>Pick scoreboard</h2>';
     if (paper === undefined) return head + '<span class="td-sb-pill td-sb-warn">Loading</span></div><p class="td-muted">Loading the score records…</p></section>';
     const data = state.options?.data;
     const sb = T.scoreboard({paper, today:new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'}), spyBars:data?.hist?.day?.SPY,
@@ -86,7 +86,7 @@
     const h = sb.chips.map(String).includes(state.sbH) ? state.sbH : '5', rows = sb.byHorizon[h];
     const pill = sb.pills ? sb.pills[h] : sb.pill;
     const peak = Math.max(1, ...rows.filter(r => r.state === 'ok').map(r => Math.abs(r.value)));
-    const line = sb.start ? 'Since ' + sb.startLabel + ' open' + (rows.every(r => r.state !== 'ok') && h !== 'start' && sb.scoreDates?.[h] ? ' · First score ' + sb.scoreDates[h]
+    const line = sb.start ? 'Picks from ' + sb.startLabel + (rows.every(r => r.state !== 'ok') && h !== 'start' && sb.scoreDates?.[h] ? ' · First score ' + sb.scoreDates[h]
       : h === 'start' && !rows.some(r => r.state === 'ok') && sb.firstScore ? ' · First score ' + sb.firstScore : '') : (rows[0] ? rows[0].reason : 'Not started');
     const body = rows.map(r => {
       const ok = r.state === 'ok', width = ok ? Math.max(1.5, Math.min(48, Math.abs(r.value) / peak * 48)) : 0;
@@ -100,7 +100,7 @@
     const chips = '<div class="td-sb-chips" role="group" aria-label="Score horizon">' + sb.chips.map(c => '<button type="button" class="td-sb-chip" data-td-sb="' + c + '" aria-pressed="' + (String(c) === h) + '">' + names[c] + '</button>').join('') + '</div>';
     return head + '<span class="td-sb-pill td-sb-' + pill.tone + '" data-sb-pill>' + esc(pill.text) + '</span></div><p class="td-muted td-sb-line" data-sb-line>' + esc(line) + '</p>' +
       '<div class="td-sb-rows">' + body + '</div>' + chips +
-      '<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Percent only. Same start for every row. SPY and Agentic use daily closes from the day before the start (Agentic is an estimate that adjusts for recorded cash flows). Apex rows are equal-weight raw picks bought at the open, before costs; v2.9 is paper only. A dash is never zero: nothing is filled in until it is published.</p></details></section>';
+      jump('apexpaper','Compare account returns on matching dates','main')+'<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Both Apex rows model equal amounts in each pick at the open, before costs. Legacy tracks v2.8. SPY and Agentic start at the previous close. Agentic adjusts for estimated cash flows. Since start can use different end dates. A dash means no result yet.</p></details></section>';
   }
 
   function attentionRow(item) {
@@ -122,10 +122,10 @@
   function monitor(brief, ticket) {
     let html = '<section class="td-monitor td-panel"><div class="td-section-head"><h2>Out of your hands</h2></div><p class="td-muted">Recorded status · not a live broker feed.</p>';
     const tracking=(state.book?.entries||[]).filter(r=>!r.actionable && r.group!=='review' && r.placed?.state!=='filled');
-    if (tracking.length) html += '<div data-td-watch><strong>Apex watchlist</strong>' +
+    if (tracking.length) html += '<div data-td-watch><strong>Apex v2.9 watchlist</strong>' +
       tracking.map(r=>'<p class="td-muted">'+esc(r.sym)+' · '+
         (r.orderType==='limit'?'Watch '+esc(money(r.entry)):'Trigger '+esc(money(r.trigger))+' · limit '+esc(money(r.entry)))+
-        (r.placed?' · Open order on file':'')+'</p>').join('')+jump('plan','View entry details','main')+'</div>';
+        (r.placed?' · Open order on file':'')+(r.watchReason?' · '+esc(r.watchReason):'')+'</p>').join('')+jump('plan','View entry details','main')+'</div>';
     if (ticket.group === 'monitor' || ticket.group === 'complete') {
       html += '<div class="td-status-row" data-td-monitor-state="' + esc(brief.pending?.status || '') + '"><div><strong>Agentic ticket</strong><p class="td-muted">' + esc(ticket.detail) + '</p><p class="td-muted">' + esc(date(brief.pending?.updatedAt || brief.pending?.completedAt || brief.pending?.createdAt || brief.pending?.created)) + '</p></div><span class="td-status">' + esc(ticket.label) + '</span></div>';
     } else html += '<p class="td-empty">' + (brief.accounts[1].available ? 'No in-flight agentic ticket is recorded here.' : 'Agentic execution records are unavailable.') + '</p>';

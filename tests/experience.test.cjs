@@ -51,7 +51,7 @@ const routeIds=[...experience.matchAll(/^    (\w+): \{area:'(\w+)'/gm)].map(m=>m
 assert.deepEqual(routeIds.slice().sort(),['accounts','acctresearch','activity','analyze','apexpaper','decisions','flow','fundamentals','heatmap','holdings','income','log','markets','options','performance','plan','predictions','risk','screens','smartmoney','technicals','today'],'the Navigation B route ids are kept (v255 removed What if?, scenario), plus apexpaper (v244) and acctresearch (v253: the account research tab)');
 assert.match(experience,/    acctresearch: \{area:'apex', scoped:true, hidden:true, label:'Research', tab:'picks'\}/,'the account research tab is the plan page, account-scoped');
 // v244: the Apex v2.9 paper page is an Apex-only route (not account-scoped, pinned to the self-directed account, never the area's remembered route).
-assert.match(experience,/    apexpaper: \{area:'apex', account:'main', transient:true, label:'v2.9 Paper', tab:'apexpaper'\}/);
+assert.match(experience,/    apexpaper: \{area:'apex', account:'main', transient:true, label:'Apex Simulation', tab:'apexpaper'\}/);
 assert.ok(html.includes('id="page-apexpaper"')&&html.includes('id="apexpaper-app"'),'paper research page container');
 assert.equal(require('../ui/journey.js').pageRoute('#view=scenario'),null,'v255: an old What if? link opens the default page');
 for(const id of routeIds)assert.match(require('../ui/journey.js').pageRoute('#view='+id)||'',new RegExp('^'+id+'$'),'journey admits #view='+id);
@@ -85,6 +85,10 @@ assert.match(css,/\.ex-cta\{display:block/);
 assert.deepEqual(M.stamp('2026-11-17T14:41:00Z'),{text:'Nov 17, 9:41 AM ET',dateOnly:false});
 assert.match(M.stamp('2026-07-04T22:05:00Z').text,/^Jul 4, 6:05 PM ET$/);
 assert.deepEqual(M.stamp('2026-11-11'),{text:'Nov 11',dateOnly:true});
+assert.equal(M.heldStamp({levelsSetAt:'2026-12-01',asOf:'2026-12-07'},'2026-12-08'),'Levels set Dec 1');
+assert.equal(M.heldStamp({asOf:'2026-12-07'},'2026-12-08'),'Held record Dec 7');
+assert.equal(M.heldStamp({},'2026-12-08'),'Held file Dec 8');
+assert.equal(M.heldStamp({},null),'Held date unavailable');
 assert.equal(M.stamp('garbage'),null);assert.equal(M.stamp(null),null);
 {const now=Date.parse('2026-11-17T17:00:00Z');
  const d={generatedAt:'2026-11-17T14:41:00Z',picks:{ts:'2026-11-16'},agentic:{target:{asOf:'2026-11-01'}}};
