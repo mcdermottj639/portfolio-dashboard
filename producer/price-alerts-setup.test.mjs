@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {setup,wrangler,npmCommand} from './price-alerts/setup.mjs';
+import {isWindow} from './price-alerts/feed.mjs';
 
 const account='b'.repeat(32),key='PKsynthetic123',secret='fakeSecretValue123';
 function fixture(answers=[account,'FREE','owner@example.org',key,secret]){
@@ -10,6 +11,19 @@ function fixture(answers=[account,'FREE','owner@example.org',key,secret]){
   return {calls,output,questions,prompt:async(label,hidden)=>{questions.push(hidden);return answers.shift();},
     show:s=>output.push(s),run:(...args)=>calls.push(args)};
 }
+
+test('Cloudflare schedules Monday through Friday across both Eastern time offsets',()=>{
+  const config=JSON.parse(readFileSync(new URL('./price-alerts/wrangler.jsonc',import.meta.url),'utf8'));
+  // Cloudflare counts Sunday as 1, so a numeric 1-5 range skips Friday.
+  assert.deepEqual(config.triggers.crons,['*/5 13-21 * * MON-FRI']);
+  for(const stamp of ['2026-07-10T13:35Z','2026-07-10T20:05Z',
+    '2026-12-11T14:35Z','2026-12-11T21:05Z']){
+    assert.equal(isWindow(Date.parse(stamp)),true,stamp);
+  }
+  for(const stamp of ['2026-12-11T21:10Z','2026-12-12T16:00Z','2026-12-13T16:00Z']){
+    assert.equal(isWindow(Date.parse(stamp)),false,stamp);
+  }
+});
 
 test('first setup uses browser login, confirms account and deploys before secret upload',async()=>{
   const f=fixture();
