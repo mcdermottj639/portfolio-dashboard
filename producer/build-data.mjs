@@ -170,8 +170,9 @@ for (const f of filesMatching(/^quotes.*\.json$/)) {
     if (sym) quotes[sym] = q; // preserve ordinary display fallback even when proof is unusable
     const symbols = [item.symbol, item.ticker, q.symbol, q.ticker].filter(s => s != null);
     const at = regularTradeTime(q, quoteReadAt);
-    if (!at || !sym || symbols.some(s => s !== sym) ||
-        [item, q].some(row => row.stale === true || row.trading_halted === true)) {
+    if (!at || typeof sym !== 'string' || !sym || sym !== sym.trim().toUpperCase() ||
+        symbols.some(s => s !== sym) ||
+        [item, q].some(row => ['stale', 'trading_halted'].some(k => Object.hasOwn(row, k) && row[k] !== false))) {
       for (const s of symbols) uncertainTrade.add(String(s).trim().toUpperCase());
       continue;
     }

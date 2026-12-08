@@ -80,7 +80,7 @@ const FIXTURES = {
     { symbol: 'AAA', ...q(108, 99) },
     { symbol: 'VNU', quote: { symbol: 'VNU', ...q(21, 20), venue_last_trade_time: venueTime,
       last_non_reg_trade_price: '22', venue_last_non_reg_trade_time: '2026-01-06T21:20:00Z' } },
-    { symbol: 'STD', ...q(21, 20), last_trade_at: tradeTime },
+    { symbol: 'STD', ...q(21, 20), last_trade_at: tradeTime, stale: false, trading_halted: false },
     { symbol: 'SAME', ...q(21, 20), last_trade_at: '2026-01-06T10:06:08.123-05:00', venue_last_trade_time: venueTime },
     { symbol: 'DIFF', ...q(21, 20), last_trade_at: tradeTime, venue_last_trade_time: '2026-01-06T15:07:08Z' },
     { symbol: 'BROKE', ...q(21, 20), last_trade_at: tradeTime, venue_last_trade_time: 'unknown' },
@@ -94,6 +94,9 @@ const FIXTURES = {
     { symbol: 'HALT', quote: { symbol: 'HALT', ...newer, trading_halted: true } },
     { symbol: 'HALTW', trading_halted: true, quote: { symbol: 'HALTW', ...newer } },
     { symbol: 'STALEI', quote: { symbol: 'STALEI', ...newer, stale: true } },
+    { symbol: 'FLAG', ...newer, trading_halted: 'true' },
+    { symbol: 'CASE', ...older }, { symbol: 'case', ...newer },
+    { symbol: 'SPACE ', ...newer }, { symbol: 'SPACE', ...older },
     { symbol: 'OUTER', ...newer },
     { symbol: 'OUTER', quote: { symbol: 'INNER', ...q(21, 20), venue_last_trade_time: venueTime } },
     { symbol: 'INNER', ...newer },
@@ -409,7 +412,7 @@ try {
       [Number(row.last_trade_price), row.last_trade_at, row.ask_price], [24, tradeTime, '24.05']);
   }
   for (const sym of ['AAA', 'DIFF', 'BROKE', 'BAD', 'LOCAL', 'AHEAD', 'EXT', 'NOPX', 'INNER', 'OUTER',
-                     'TIE', 'FLIP', 'GAP', 'HOLE', 'HEX', 'STALE', 'HALT', 'HALTW', 'STALEI'])
+                     'TIE', 'FLIP', 'GAP', 'HOLE', 'HEX', 'STALE', 'HALT', 'HALTW', 'STALEI', 'FLAG', 'CASE', 'SPACE'])
     eq(sym+' supplies no usable regular trade time', out.quotes[sym]?.last_trade_at, undefined);
   eq('ambiguous quotes still retain display fields', out.quotes.TIE.ask_price, '24.05');
   const generatedAt = '2026-01-06T15:07:00Z';
