@@ -7,7 +7,7 @@
   "preview_urls": false,
   "keep_vars": true,
   "observability": { "enabled": false },
-  "triggers": { "crons": ["*/5 13-21 * * 1-5"] },
+  "triggers": { "crons": ["*/5 13-21 * * MON-FRI"] },
   "durable_objects": { "bindings": [{ "name": "ALERTS", "class_name": "PrivateAlerts" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PrivateAlerts"] }]
 }
