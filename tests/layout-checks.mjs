@@ -27,6 +27,9 @@ export async function runLayoutChecks({browser,base,sample,stub}){
     await p.locator('.td-waiting').evaluate(e=>e.style.paddingBottom='180px');
     await p.waitForTimeout(150);
     await follows('.td-waiting','.td-market');
+    await nav('risk','main');
+    const risk=await box('#app [data-sec="risk"]');
+    assert.ok(risk.y>=0 && risk.y<300,'section navigation lands on the heading after reflow');
     await nav('accounts','agentic');
     const balance=await box('#agentic-app>.header'),actions=await box('#ws-actions');
     assert.ok(actions.x>balance.x+balance.width && Math.abs(actions.y-balance.y)<2);

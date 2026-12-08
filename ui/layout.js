@@ -99,7 +99,13 @@
   new MutationObserver(records=>{
     if(records.some(r=>r.target===root || (r.target.nodeType===1 && r.target.closest('#page-portfolio,#page-ex-today,#apexpaper-app,#az-result,#page-ex-activity,#page-ex-decisions,#plan-agentic-app'))))schedule();
   }).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class','data-ws-tab','data-duo-split']});
-  for(const event of ['pf:route','pf:account','pf:render','pf:duo-change'])document.addEventListener(event,schedule);
+  // Section links measure their destination in the next animation frame.
+  // Establish the new columns before that measurement, including on Back.
+  document.addEventListener('pf:route',()=>{
+    if(frame)cancelAnimationFrame(frame);
+    layout();
+  });
+  for(const event of ['pf:account','pf:render','pf:duo-change'])document.addEventListener(event,schedule);
   window.addEventListener('resize',schedule);
   schedule();
 })();
