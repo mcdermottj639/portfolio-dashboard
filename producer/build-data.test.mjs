@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { avKey } from './av.mjs';
 import { etDate } from './market.mjs';
+import ApexReview from '../ui/apex-review.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -44,6 +45,12 @@ const dayBars = (n, from, base) => Array.from({ length: n }, (_, i) => {
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const relDay = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const D1 = relDay(41), D2 = relDay(40);
+const venueTime = '2026-01-06T15:06:08.123456789Z';
+const tradeTime = '2026-01-06T15:06:08.123Z';
+const older = { ...q(19, 20), last_trade_at: '2026-01-06T15:05:00Z', ask_price: '19.05' };
+const newer = { ...q(24, 20), venue_last_trade_time: venueTime, ask_price: '24.05' };
+const conflict = { ...newer, last_trade_price: '19' };
+const untimed = { ...q(19, 20) };
 // A 5-bar daily series centred on D2 (D2 is index 2 → close base+2), so spyAt reads base+2 on D2.
 const barsAround = (base) => Array.from({ length: 5 }, (_, i) => ({ begins_at: `${relDay(42 - i)}T13:30:00Z`, close_price: String(base + i), interpolated: false }));
 
@@ -67,9 +74,45 @@ const FIXTURES = {
   'portfolio.json': { data: { total_value: '1220.75', equity_value: '1200.00', options_value: '-597', cash: '397.00',
                               event_contracts_value: '220.75', futures_value: '0', crypto_value: '0' } },
   'positions.json': { data: { positions: [{ symbol: 'AAA', quantity: '1', average_buy_price: '95' }] } },
-  // Fresh quotes cover AAA only — BBB must carry forward from the prior snapshot.
+  // Of the held names, fresh quotes cover AAA only. BBB must carry forward.
   // AAA jumps to +9.1% on the day (prior snapshot had it at +1.0%) → a day-move alert must fire.
-  'quotes-1.json': { data: { results: [{ symbol: 'AAA', ...q(108, 99) }] } },
+  'quotes-1.json': { data: { results: [
+    { symbol: 'AAA', ...q(108, 99) },
+    { symbol: 'VNU', quote: { symbol: 'VNU', ...q(21, 20), venue_last_trade_time: venueTime,
+      last_non_reg_trade_price: '22', venue_last_non_reg_trade_time: '2026-01-06T21:20:00Z' } },
+    { symbol: 'STD', ...q(21, 20), last_trade_at: tradeTime, stale: false, trading_halted: false },
+    { symbol: 'SAME', ...q(21, 20), last_trade_at: '2026-01-06T10:06:08.123-05:00', venue_last_trade_time: venueTime },
+    { symbol: 'DIFF', ...q(21, 20), last_trade_at: tradeTime, venue_last_trade_time: '2026-01-06T15:07:08Z' },
+    { symbol: 'BROKE', ...q(21, 20), last_trade_at: tradeTime, venue_last_trade_time: 'unknown' },
+    { symbol: 'BAD', ...q(21, 20), venue_last_trade_time: '2026-02-30T15:06:08Z' },
+    { symbol: 'LOCAL', ...q(21, 20), venue_last_trade_time: '2026-01-06T15:06:08' },
+    { symbol: 'AHEAD', ...q(21, 20), venue_last_trade_time: '2999-01-06T15:06:08Z' },
+    { symbol: 'EXT', ...q(21, 20), venue_last_non_reg_trade_time: venueTime },
+    { symbol: 'NOPX', last_non_reg_trade_price: '22', venue_last_trade_time: venueTime },
+    { symbol: 'HEX', ...newer, last_trade_price: '0x15' },
+    { symbol: 'STALE', stale: true, quote: { symbol: 'STALE', ...newer } },
+    { symbol: 'HALT', quote: { symbol: 'HALT', ...newer, trading_halted: true } },
+    { symbol: 'HALTW', trading_halted: true, quote: { symbol: 'HALTW', ...newer } },
+    { symbol: 'STALEI', quote: { symbol: 'STALEI', ...newer, stale: true } },
+    { symbol: 'FLAG', ...newer, trading_halted: 'true' },
+    { symbol: 'CASE', ...older }, { symbol: 'case', ...newer },
+    { symbol: 'SPACE ', ...newer }, { symbol: 'SPACE', ...older },
+    { symbol: 'OUTER', ...newer },
+    { symbol: 'OUTER', quote: { symbol: 'INNER', ...q(21, 20), venue_last_trade_time: venueTime } },
+    { symbol: 'INNER', ...newer },
+    { symbol: 'LATE', ...older }, { symbol: 'LATE', ...newer },
+    { symbol: 'EARLY', ...newer }, { symbol: 'EARLY', ...older },
+    { symbol: 'CROSS', ...newer }, { symbol: 'REV', ...older },
+    { symbol: 'TIE', ...newer }, { symbol: 'FLIP', ...conflict },
+    { symbol: 'GAP', ...newer }, { symbol: 'HOLE', ...untimed },
+    { symbol: 'AGREE', ...newer },
+  ] } },
+  'quotes-2.json': { data: { results: [
+    { symbol: 'CROSS', ...older }, { symbol: 'REV', ...newer },
+    { symbol: 'TIE', ...conflict }, { symbol: 'FLIP', ...newer },
+    { symbol: 'GAP', ...untimed }, { symbol: 'HOLE', ...newer },
+    { symbol: 'AGREE', ...newer, last_trade_price: '24.000' },
+  ] } },
   // Fresh day-hist returns AAA with EMPTY bars — must not clobber the carried series.
   'hist-day-1.json': { data: { results: [{ symbol: 'AAA', bars: [] }] } },
   // v141 TAIL MERGE. TTT carries a 150-bar series forward from the prior snapshot; this run fetches
@@ -361,6 +404,23 @@ try {
     (out.refreshInputs.missing || []).some((m) => /^holdings-history: .*\bAAA\b/.test(m)), true);
   eq('…and the run is marked partial', out.refreshInputs.status, 'partial');
   eq('fresh quote wins', out.quotes.AAA.last_trade_price, '108');
+  eq('regular venue time retained at full source precision', out.quotes.VNU.venue_last_trade_time, venueTime);
+  for (const sym of ['VNU', 'STD', 'SAME']) eq(sym+' uses the regular trade instant', out.quotes[sym].last_trade_at, tradeTime);
+  for (const sym of ['LATE', 'EARLY', 'CROSS', 'REV', 'AGREE']) {
+    const row = out.quotes[sym];
+    eq(sym+' keeps the newest complete quote regardless of input order',
+      [Number(row.last_trade_price), row.last_trade_at, row.ask_price], [24, tradeTime, '24.05']);
+  }
+  for (const sym of ['AAA', 'DIFF', 'BROKE', 'BAD', 'LOCAL', 'AHEAD', 'EXT', 'NOPX', 'INNER', 'OUTER',
+                     'TIE', 'FLIP', 'GAP', 'HOLE', 'HEX', 'STALE', 'HALT', 'HALTW', 'STALEI', 'FLAG', 'CASE', 'SPACE'])
+    eq(sym+' supplies no usable regular trade time', out.quotes[sym]?.last_trade_at, undefined);
+  eq('ambiguous quotes still retain display fields', out.quotes.TIE.ask_price, '24.05');
+  const generatedAt = '2026-01-06T15:07:00Z';
+  const observed = ApexReview.review({sym:'VNU', limit:21, orderType:'limit'}, '2026-01-05T13:00:00Z',
+    {generatedAt, quotes:{VNU:{...out.quotes.VNU, _fetchedAt:generatedAt}}}, Date.parse(generatedAt));
+  eq('Apex sees the regular price and original instant in session',
+    [observed.quote, observed.quoteAsOf, observed.sessionOpen], [21, tradeTime, true]);
+  eq('a fresh download cannot renew the old print', ApexReview.review({sym:'VNU'}, tradeTime, out, Date.parse(out.generatedAt)).quote, null);
   eq('missing quote carries forward (no $0)', out.quotes.BBB.last_trade_price, '55');
   // v277: a quote fetched by this run carries the run stamp; a carried one never does, so the
   // dashboard can tell a live price from a days-old one (Daily Picks, Dec 1 2026).

@@ -14,9 +14,15 @@ refresh and protective notifications running independently. No second research w
    Preserve existing exits, owner-managed names, urgent protection and history.
    Never source entries from that older file, simulations or alternatives.
 2. Include each selected symbol in the regular quote fetch, even when unheld. Preserve
-   actual regular trade time in last_trade_at and its matching last_trade_price. Check
-   timestamped session lows since the last successful check for missed touches. Respect
-   holidays, early closes and gaps. Keep missed touches for evaluation. A prior low,
+   Robinhood's regular `venue_last_trade_time` and matching `last_trade_price`
+   together. The build maps that time to `last_trade_at` and also accepts an
+   explicit regular trade time in that field. For repeated symbols the build
+   uses the newest complete quote. Ambiguous, stale or halted observations
+   cannot verify a regular trade. Never substitute the fetch time, an extended
+   trade or the ask timestamp. Check timestamped session lows since the last
+   successful check for missed touches. For breakouts, verify the trigger sequence
+   against original source times. Equal rounded timestamps alone cannot establish
+   the sequence. Respect holidays, early closes and gaps. Keep missed touches for evaluation. A prior low,
    stale trade, after-hours print or unverified breakout sequence cannot authorize Ready.
 3. Only when a current trade is in range, obtain the live executable ask and recheck
    the whole proposed book together. Use the unchanged Apex rules and exact whole-share

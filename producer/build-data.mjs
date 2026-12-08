@@ -136,15 +136,60 @@ const positions = posRaw.data?.positions ?? posRaw.positions ?? posRaw;
 // (the v121 exec-gate bug, same shape). The cross-account swap guard needs both books, so it reads this.
 const mainPositionsRaw = positions;
 
-// --- quotes (per-symbol, fields preserved verbatim) ---
+// Robinhood pairs venue_last_trade_time with last_trade_price. Keep the source
+// precision, but expose the instant at the millisecond precision used by Apex.
+// Reject impossible calendar dates (Date.parse can silently roll them forward).
+function tradeInstant(value) {
+  if (typeof value !== 'string' ||
+      !/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(value)) return NaN;
+  const day = value.slice(0, 10);
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && new Date(day).toISOString().slice(0, 10) === day ? ms : NaN;
+}
+
+function regularTradeTime(q, now) {
+  const price = q.last_trade_price;
+  if (!(typeof price === 'number' || (typeof price === 'string' && /^\d+(?:\.\d+)?$/.test(price))) ||
+      !Number.isFinite(+price) || !(+price > 0)) return null;
+  const ms = tradeInstant(q.venue_last_trade_time ?? q.last_trade_at);
+  if (!Number.isFinite(ms) || ms > now ||
+      (q.last_trade_at != null && tradeInstant(q.last_trade_at) !== ms)) return null;
+  return new Date(ms).toISOString();
+}
+
+// --- quotes (normalize only the regular trade timestamp on this fetch) ---
 const quotes = {};
+const quoteReadAt = Date.now();
+const newestTrade = new Map(), uncertainTrade = new Set();
 for (const f of filesMatching(/^quotes.*\.json$/)) {
   const d = unwrap(readJSON(f));
   const arr = Array.isArray(d) ? d : (d.data?.results ?? d.results ?? []);
   for (const item of arr) {
-    const q = item.quote ?? item; const sym = q && (q.symbol || q.ticker);
-    if (sym) quotes[sym] = q;
+    if (!item) continue;
+    const q = item.quote ?? item, sym = q.symbol || q.ticker;
+    if (sym) quotes[sym] = q; // preserve ordinary display fallback even when proof is unusable
+    const symbols = [item.symbol, item.ticker, q.symbol, q.ticker].filter(s => s != null);
+    const at = regularTradeTime(q, quoteReadAt);
+    if (!at || typeof sym !== 'string' || !sym || sym !== sym.trim().toUpperCase() ||
+        symbols.some(s => s !== sym) ||
+        [item, q].some(row => ['stale', 'trading_halted'].some(k => Object.hasOwn(row, k) && row[k] !== false))) {
+      for (const s of symbols) uncertainTrade.add(String(s).trim().toUpperCase());
+      continue;
+    }
+    // A held symbol can also appear in a weekly batch. Compare actual trade
+    // times across all files. Never splice a price and time from different rows.
+    const prev = newestTrade.get(sym);
+    if (!prev || at > prev.at) newestTrade.set(sym, { at, q, conflict: false });
+    else if (at === prev.at) {
+      prev.conflict ||= +q.last_trade_price !== +prev.q.last_trade_price;
+      prev.q = q;
+    }
   }
+}
+for (const [sym, fallback] of Object.entries(quotes)) {
+  const best = newestTrade.get(sym);
+  if (!best || best.conflict || uncertainTrade.has(sym.trim().toUpperCase())) delete fallback.last_trade_at;
+  else quotes[sym] = { ...best.q, last_trade_at: best.at };
 }
 // Freshness stamp (2026-12-01): every quote fetched THIS run carries `_fetchedAt` = this run's
 // generatedAt; a carried-forward quote keeps the stamp of the run that fetched it (or none, if it
