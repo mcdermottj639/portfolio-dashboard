@@ -1,9 +1,10 @@
-#apex-card .pa-launch {
+/* Navigation rewrites card IDs. Keep the launcher tied to its own attributes. */
+button.pa-launch[data-price-alerts] {
   display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;
-  margin:0 0 8px;border-radius:12px;background:transparent;color:inherit;
-  font:inherit;font-size:14px;font-weight:650;border:1px solid rgba(125,138,151,.42);cursor:pointer
+  margin:0 0 8px;border-radius:12px;background:rgba(81,144,211,.12);color:var(--text,inherit);
+  font:inherit;font-size:14px;font-weight:650;border:1px solid rgba(81,144,211,.65);cursor:pointer
 }
-#apex-card .pa-launch::before {
+button.pa-launch[data-price-alerts]::before {
   content:"";width:17px;height:17px;background:currentColor;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4zM10 20q2 3 4 0'/%3E%3C/svg%3E") center/contain no-repeat
 }
@@ -21,6 +22,9 @@
 #pa-dialog :is(button,input){font:inherit;box-sizing:border-box;min-height:44px;border-radius:10px;
   border:1px solid rgba(125,138,151,.52);padding:9px 12px;color:inherit;background:transparent}
 #pa-dialog input{display:block;width:100%;margin:4px 0 12px;font-size:16px}
+#pa-dialog #pa-code{margin-bottom:0}
+#pa-dialog #pa-count{font-size:13px;margin-top:4px}
+#pa-dialog #pa-feedback:not(:empty){padding:10px 12px;border-left:3px solid #518fce;background:rgba(81,144,211,.12)}
 #pa-dialog button{cursor:pointer;font-weight:620}
 #pa-dialog button:disabled{opacity:.65;cursor:wait}
 #pa-dialog .pa-primary{color:white;background:#12579e;border-color:#12579e}

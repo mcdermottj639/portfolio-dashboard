@@ -31,7 +31,7 @@
     if(token) headers.Authorization='Bearer '+token;
     const res=await fetch(endpoint(origin)+'/'+path,{method:'POST',headers,body:JSON.stringify(body),
       cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-    if (!res.ok) fail();
+    if (!res.ok) throw Object.assign(Error('Unavailable'),{status:res.status});
     return res.json();
   }
 
@@ -44,11 +44,14 @@
       r.onupgradeneeded=()=>r.result.createObjectStore('device');
       r.onerror=()=>reject(r.error);
       r.onsuccess=()=>{
-        const db=r.result, tx=db.transaction('device',value===undefined?'readonly':'readwrite'), table=tx.objectStore('device');
-        const q=value===undefined ? table.get(key) : value===null ? table.delete(key) : table.put(value,key);
-        tx.oncomplete=()=>resolve(q.result);
-        tx.onabort=()=>reject(tx.error);
-        db.close();
+        const db=r.result;
+        try{
+          const tx=db.transaction('device',value===undefined?'readonly':'readwrite'),table=tx.objectStore('device');
+          const q=value===undefined ? table.get(key) : value===null ? table.delete(key) : table.put(value,key);
+          tx.oncomplete=()=>resolve(q.result);
+          tx.onabort=()=>reject(tx.error);
+        }catch(error){reject(error);}
+        finally{db.close();}
       };
     });
   }
@@ -115,7 +118,7 @@
   }
   function busy(value){
     active=value;
-    panel.querySelectorAll('button').forEach(b=>b.disabled=value);
+    panel.querySelectorAll('button,input').forEach(b=>b.disabled=value);
   }
   // Button handlers start synchronously so the OS permission prompt keeps the
   // initiating tap. Never auto-retry an ambiguous request, especially a test.
@@ -126,25 +129,75 @@
       busy(true);
       try{await fn(n);}
       catch{if(valid(n))say(id==='test'?'Test delivery is unknown. Check Notification Center before trying again.':
-        id==='pair'?'Pairing failed. Check the server address and code. A consumed code needs replacement.':
         'Could not verify this change. Check the connection and refresh.');}
       finally{if(n===epoch)busy(false);}
     };
   }
   function pairing(){
-    panel.innerHTML='<p>Use the address and one-time code from your private alert server. Never enter your dashboard password or a brokerage key.</p>'+
-      '<p><a href="https://github.com/mcdermottj639/portfolio-dashboard/blob/main/producer/price-alerts/setup.md" target="_blank" rel="noopener noreferrer">Set up a private alert server</a></p>'+
+    panel.innerHTML='<p>Use your own Worker address and its one-time PAIR_CODE. Never enter your dashboard password or a brokerage key.</p>'+
       '<label>Server address<input id="pa-origin" type="url" inputmode="url" placeholder="https://…workers.dev" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'+
-      '<label>Pairing code<input id="pa-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'+
-      button('pair','Pair this device',true);
+      '<label>Pairing code<input id="pa-code" type="password" aria-describedby="pa-count" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'+
+      '<p id="pa-count" aria-live="polite"></p>'+
+      button('generate','Generate a new code')+
+      '<div id="pa-generated" hidden><p>Copy this code only to your Cloudflare Worker’s <strong>PAIR_CODE</strong> production Secret. Choose Edit → Rotate, paste it and deploy before pairing. Pairing replaces any previous phone.</p>'+
+      button('copy','Copy code for Cloudflare')+'</div>'+
+      '<p id="pa-feedback" role="alert"></p>'+button('pair','Pair this device',true)+
+      '<p><a href="https://github.com/mcdermottj639/portfolio-dashboard/blob/main/producer/price-alerts/setup.md" target="_blank" rel="noopener noreferrer">Setup and pairing help</a></p>';
+    const input=get('code'),address=get('origin'),generated=get('generated');
+    const feedback=text=>{get('feedback').textContent=text;};
+    function count(){
+      const code=input.value;
+      const invalid=/[^A-Za-z0-9_-]/.test(code);
+      get('count').textContent=code.length+' of 43 characters. '+(invalid?
+        'Use only letters, digits, hyphens and underscores. Remove spaces.':keyText(code)?'Format looks right.':'Exactly 43 are required.');
+      input.setAttribute('aria-invalid',String(!!code&&!keyText(code)));
+    }
+    count();
+    input.oninput=()=>{generated.hidden=true;feedback('');count();};
+    address.oninput=()=>feedback('');
+    action('generate',()=>{
+      if(input.value&&!confirm('Replace the code in this field? You will need to update PAIR_CODE in Cloudflare.'))return;
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      input.value=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+      count();generated.hidden=false;
+      feedback('The app does not save this code. Copy it before closing this window.');
+    });
+    action('copy',async n=>{
+      if(generated.hidden||!keyText(input.value))return;
+      try{
+        await navigator.clipboard.writeText(input.value);
+        if(valid(n))feedback('Copied. Deploy PAIR_CODE in Cloudflare, then return here to pair. If the app reloaded, paste the same code. Clear your clipboard afterward.');
+      }catch{if(valid(n))feedback('Could not copy. Allow clipboard access for Portfolio and tap Copy again.');}
+    });
     action('pair',async n=>{
-      const code=get('code').value.trim(); get('code').value='';
-      const origin=endpoint(get('origin').value.trim());
-      if(!keyText(code))fail();
-      const {token,publicKey}=await post(origin,'pair',{code});
-      if(!keyText(token))fail();
-      vapid(publicKey);
-      await save({origin,token,publicKey});
+      let origin;
+      try{origin=endpoint(address.value.trim());}
+      catch{return feedback('Enter your full Worker address, such as https://worker.account.workers.dev, without a path or query.');}
+      count();
+      if(!keyText(input.value))return feedback(get('count').textContent);
+      feedback('Checking the code with your Worker…');
+      let reply;
+      try{reply=await post(origin,'pair',{code:input.value});}
+      catch(error){
+        if(valid(n))feedback(error.status===403?
+          'Code rejected (403). Check your Worker address and that its deployed PAIR_CODE Secret matches exactly, including capitals.':
+          error.status===409?'Code already used (409). Generate a new code and deploy it as PAIR_CODE before pairing again.':
+          'Could not confirm a response. Check the connection, Worker address and deployment. If the code was used, replace it.');
+        return;
+      }
+      input.value='';generated.hidden=true;
+      try{
+        const {token,publicKey}=reply;
+        if(!keyText(token))fail();
+        vapid(publicKey);
+        await save({origin,token,publicKey});
+      }catch{
+        if(valid(n)){
+          count();
+          feedback('Could not save this pairing. Check device storage, then generate and deploy a new PAIR_CODE. The previous code may have been used.');
+        }
+        return;
+      }
       if(valid(n))await render('Paired. Allow notifications on this device next.');
     });
   }
@@ -235,6 +288,8 @@
       document.body.append(dialog);panel=dialog.querySelector('section');notice=dialog.querySelector('[role=status]');
       get('close').onclick=()=>dialog.close();
       dialog.onclose=()=>{epoch++;panel.replaceChildren();say('');};
+      // Do not leave a pairing code in the back/forward page cache.
+      window.addEventListener('pagehide',()=>{if(dialog.open){panel.replaceChildren();dialog.close();}});
       let hidden=privateMode();
       new MutationObserver(()=>{
         if(hidden===privateMode())return;

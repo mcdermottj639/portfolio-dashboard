@@ -2,6 +2,12 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v293 — Dec 7, 2026, 8 PM ET · Find and pair price alerts
+- Jack needed help locating alerts and entering a valid code. The bell now keeps a 44 px target when navigation renames the Apex card.
+- The phone counts characters, explains failures and can generate a replacement locally. Copying and pairing each require a tap.
+- Updated the phone guide, price alert UI, browser tests and shell integrity. No Worker, sender, account or trading changes.
+- Synthetic checks cover the normal route at six widths, code handling and pairing failures. Physical iPhone Duo layout and actual push delivery remain unverified.
+
 ## v292 — Dec 7, 2026 · Independent price alerts
 - Jack approved a separate price-only feed and direct dashboard notifications without AI polling or paid activation.
 - Add optional Apex pairing, generic Web Push and a private inbox. Update both shell markers and integrity.

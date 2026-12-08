@@ -24,6 +24,27 @@ try{
  const nav=(route,account)=>page.evaluate(({route,account})=>PFExperience.navigate(route,account?{account}:{}),{route,account});
  const settle=()=>page.waitForTimeout(800);
  const state=()=>page.evaluate(()=>PFJourney.state);
+ // Follow the ordinary navigation. The app assigns card IDs at runtime.
+ await page.locator('.ex-main [data-ex-area="apex"]').click();
+ await page.locator('button[data-ws-tab="actions"]:visible').click();
+ const apexHeader=page.locator('[data-toggle="b-apex"]:visible');
+ if(await apexHeader.getAttribute('aria-expanded')==='false')await apexHeader.click();
+ const alerts=page.getByRole('button',{name:'Price alerts',exact:true});
+ for(const [width,height,mode] of [[320,680,'standard'],[390,844,'standard'],[466,677,'folded'],[678,453,'folded'],[951,669,'book'],[960,676,'book']]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(m=>PFDuo.setMode(m),mode);await settle();
+  await alerts.scrollIntoViewIfNeeded();
+  const box=await alerts.boundingBox();
+  assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=width+1,`Price alerts tap target at ${width} (${box.height}px)`);
+  assert.ok(await alerts.evaluate(el=>{
+   const bell=getComputedStyle(el,'::before');
+   return bell.maskImage!=='none' && parseFloat(bell.width)>0 && parseFloat(bell.height)>0;
+  }),`Price alerts bell at ${width}`);
+  await alerts.click();
+  assert.ok(await page.getByRole('dialog',{name:'Apex price alerts'}).isVisible());
+  await page.locator('#pa-close').click();
+ }
+ await page.evaluate(()=>PFDuo.setMode('auto'));await page.setViewportSize({width:390,height:844});
  await nav('holdings','main');await settle();
  await page.locator('#pj-holding-search').fill('AAPL');
  assert.equal(await page.locator('#pos-table tbody tr:not([hidden]) .sym').count(),1);
