@@ -238,6 +238,34 @@ export async function runApexPaperChecks({browser,base,sample,stub,apex,writes=[
     if(shots&&theme==='light'){fs.mkdirSync(shots,{recursive:true});await p.evaluate(()=>{document.querySelectorAll('#apexpaper-app details').forEach(d=>{d.open=false;});scrollTo(0,0);});await p.screenshot({path:`${shots}/apex-paper-${w}x${h}.png`});}
     await ctx.close();
   }
+  // Same dates, distinct account histories, and no account-derived text in privacy mode.
+  {
+    const asOf='2026-11-23T08:00:00-05:00', a='2026-11-24', b='2026-11-25';
+    const paper=paperFixture(Date.parse('2026-11-30T18:00:00Z'),{
+      cohorts:[{asOf,picks:[{sym:'QAAA',w:15,status:'entered',entryPx:100,entryDate:a,stop:90}]}],
+      paths:{[asOf]:{QAAA:[[a,100,99,100],[b,100,99,105]],SPY:[[a,100,99,100],[b,100,99,101]]}}
+    });
+    const {ctx,p}=await open({paper,seed:{pf_experience_route:'apexpaper'}});
+    await p.evaluate(([a,b])=>{
+      const rows=equity=>[{t:a,equity:100,cumFlow:0},{t:b,equity,cumFlow:0}];
+      window.__DATA={...window.__DATA,main:{...window.__DATA.main,equityHistory:rows(103)},
+        agentic:{...window.__DATA.agentic,equityHistory:rows(98)}};
+      setPrivacy(false);window.__apexPaperPaint();
+    },[a,b]);
+    const card=p.locator('.pc-match');
+    for(const [width,height] of [[320,568],[390,844],[466,677],[678,453],[951,669],[960,676]]){
+      await p.setViewportSize({width,height});await settle(p);
+      assert.equal(await card.isVisible(),true);
+      assert.match(await card.innerText(),/Live Apex\s+\+3.00%/);
+      assert.match(await card.innerText(),/Agentic\s+-2.00%/);
+      assert.equal(await card.evaluate(e=>[...e.querySelectorAll('td,th')].every(n=>n.scrollWidth<=n.clientWidth+1)),true);
+      const o=await overflow(p);assert.ok(o.sw<=o.iw);
+      await p.evaluate(()=>setPrivacy(true));
+      assert.equal(await card.locator('table').first().isVisible(),false);
+      await p.evaluate(()=>setPrivacy(false));
+    }
+    await ctx.close();
+  }
   assert.deepEqual(errors,[],'no page errors in the Apex paper checks');
 }
 

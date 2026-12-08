@@ -2,6 +2,12 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v294 — Dec 7, 2026 · Matched paper and account returns
+- Jack requested v2.9 vs both live accounts and SPY. The paper page aligns recorded dates locally and hides the comparison in privacy mode.
+- Each frozen week starts at its first close. Show shorter shared dates explicitly, preserve unavailable values and keep the original open-based research separate.
+- No account export, signal, producer, alert or order changes. Uses the existing 2026–27 session calendar.
+- Local model and shell checks passed. Browser coverage in apex-paper-checks uses synthetic accounts. Actual account coverage and physical Duo remain unverified.
+
 ## v293 — Dec 7, 2026, 8 PM ET · Find and pair price alerts
 - Jack needed help locating alerts and entering a valid code. The bell now keeps a 44 px target when navigation renames the Apex card.
 - The phone counts characters, explains failures and can generate a replacement locally. Copying and pairing each require a tap.
