@@ -34,10 +34,10 @@ test('selection choices deduplicate but retain a researched, unheld name',()=>{
 test('missing source coverage creates no invented holding',()=>assert.deepEqual(M.choices(null,null,''),[]));
 test('new assets, version and offline shell move together',()=>{
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
- for(const name of ['price-alerts.js','price-alerts.css','apex-live.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=297'));assert.ok(sw.includes('ui/'+name+'?v=297'));}
- assert.ok(html.includes('ui/duo.css?v=297')&&sw.includes('ui/duo.css?v=297'),'Duo layouts are linked and precached');
- assert.ok(html.includes('ui/duo.js?v=297')&&sw.includes('ui/duo.js?v=297'),'side-status measure script is linked and precached');
- assert.ok(html.includes("APP_VERSION='v297'"));assert.ok(sw.includes("'pf-v297'"));
+ for(const name of ['price-alerts.js','price-alerts.css','apex-live.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=298'));assert.ok(sw.includes('ui/'+name+'?v=298'));}
+ assert.ok(html.includes('ui/duo.css?v=298')&&sw.includes('ui/duo.css?v=298'),'Duo layouts are linked and precached');
+ assert.ok(html.includes('ui/duo.js?v=298')&&sw.includes('ui/duo.js?v=298'),'side-status measure script is linked and precached');
+ assert.ok(html.includes("APP_VERSION='v298'"));assert.ok(sw.includes("'pf-v298'"));
 });
 test('freshness header shows the full date and time with AM/PM and ET (Jack, Nov 17 2026)',()=>{
  const html=fs.readFileSync('index.html','utf8');

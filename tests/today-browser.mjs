@@ -428,6 +428,7 @@ async function checkApexParity(page) {
     });
     assert.deepEqual(await page.evaluate(() => __PF_APEX_REVIEW.cfg.themeMap), {X:'tech',Y:'Energy'}, 'Today preserves the published scan theme map');
     assert.ok(parity.rows.length, 'fixture must offer an eligible trade');
+    assert.match(await page.locator('#page-ex-today [data-td-entry-status]').first().innerText(),/Ready to buy/i);
     assert.equal(parity.visible.length, parity.rows.length, 'all confirmed trades are visible, not only a teaser');
     parity.rows.forEach((r,i)=>{assert.ok(parity.visible[i].includes(r.text));assert.ok(parity.visible[i].includes(r.px));});
     assert.equal(parity.precedes, true, 'trade and price precede Confirm');
@@ -456,17 +457,33 @@ async function checkApexParity(page) {
     } finally {
       await page.evaluate(() => { window.open = window.__todayOriginalOpen; delete window.__todayOriginalOpen; delete window.__todayOpened; });
     }
+    // Keep the selection unchanged. A fresh price above the limit calls for
+    // watching price. An expired price leaves the same selection pending.
+    await page.evaluate(() => {
+      apexSources.live.targets.Y=20;
+      delete __DATA.main.apexChecks;
+      __DATA.quotes.Y.last_trade_price='115';
+      renderApexCard(__SNAP);
+    });
+    await refresh(page);
+    const group=status=>page.locator('#page-ex-today [data-td-entry-group="'+status+'"]');
+    assert.match(await group('watch').innerText(),/Y .*100/);
+    assert.equal(await group('pending').count(),0);
+    assert.equal(await page.locator('[data-td-confirm]').count(),0);
     await page.evaluate(() => { __DATA.generatedAt='2020-01-01T00:00:00Z'; renderApexCard(__SNAP); __experienceRefresh(); });
     await refresh(page);
     await page.waitForFunction(()=>!document.querySelector('[data-td-confirm]'));
     assert.equal(await page.locator('[data-td-trade="Y"]').count(),0,'stale quote removes the action');
-    const watch = await page.locator('[data-td-watch]').textContent();
-    assert.match(watch,/Y .*Watch .*100/);
+    assert.equal(await group('watch').count(),0);
+    const pending = await group('pending').innerText();
+    assert.match(pending,/Buy selected · verification pending/i);
+    assert.match(pending,/Y .*100/);
+    assert.match(await page.locator('[data-td-pending-summary]').innerText(),/Buy selected · verification pending · Y/i);
     const reason = await page.evaluate(() => {
       const a=window.__PF_APEX_REVIEW;
       return Apex.ticket(a.st,a.out,a.cfg).buys.find(r=>r.sym==='Y')?.watchReason;
     });
-    assert.ok(reason && watch.includes(reason),'Today shows the same reason for waiting as Apex Actions');
+    assert.ok(reason && pending.includes(reason),'Today shows the same reason for waiting as Apex Actions');
     assert.match(await page.locator('[data-td-freshness]').innerText(), /\d+ days old/, 'source freshness remains visible when the snapshot is old');
   } finally {
     await page.evaluate(() => {

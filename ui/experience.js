@@ -366,6 +366,17 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       return {c,lines:window.Apex.actionLines(c.st,c.out,c.cfg),reviews:window.Apex.bookReviews(c.st,c.out,c.cfg)};
     } catch(_) { return null; }
   }
+  // Use the same ticket as Actions, including approval expiry. Never derive a
+  // buy label from research weights, order prices or cached status text.
+  function apexEntries() {
+    const c=window.__PF_APEX_REVIEW, t=window.__APEX_TGT;
+    if(!c || !t || !window.__DATA || c.sourceData!==window.__DATA || c.sourceSnap!==window.__SNAP ||
+       c.generatedAt!==window.__DATA.generatedAt || !c.cfg?.researchReady ||
+       c.cfg.researchVersion!=='v2.9' || c.cfg.researchAsOf!==t.asOf) return [];
+    try {
+      return window.Apex.researchStatus(t).ready ? window.Apex.ticket(c.st,c.out,c.cfg).buys : [];
+    } catch (_) { return []; }
+  }
   const qtyLabel = line => { const m=/^(Buy|Add|Sell) (\d[\d,.]*)( .+)$/.exec(line.text); return m?esc(m[1])+' <span data-priv="val">'+esc(m[2])+'</span>'+esc(m[3]):'<span data-priv="val">'+esc(line.text)+'</span>'; };
   const dataAttr = (route, acct) => 'data-ex-route="'+route+'"'+(acct?' data-ex-account="'+acct+'"':'');
   // The prioritised list. Every row comes from an item the app already produces for THIS account; each is one line, a small source
@@ -379,9 +390,17 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(acct==='main') {
       const book=apexBook();
       if(book) {
-        book.lines.slice(0,3).forEach(l=>items.push({cat:'waiting',html:qtyLabel(l)+(l.px?' <span class="ws-px">· '+esc(l.px)+'</span>':''),src:'Waiting on you · Confirm with Claude',go:dataAttr('plan')}));
+        const entries=apexEntries();
+        book.lines.slice(0,3).forEach(l=>items.push({cat:'waiting',html:qtyLabel(l)+(l.px?' <span class="ws-px">· '+esc(l.px)+'</span>':''),src:(l.side==='buy'&&entries.find(r=>r.sym===l.sym)?.entryLabel||'Waiting on you')+' · Confirm with Claude',go:dataAttr('plan')}));
         if(book.lines.length>3)items.push({cat:'waiting',html:'+'+(book.lines.length-3)+' more proposed trade'+(book.lines.length-3===1?'':'s'),src:'Waiting on you · Confirm with Claude',go:dataAttr('plan')});
-        if(book.reviews.length)items.push({cat:'waiting',html:book.reviews.length+' review-only item'+(book.reviews.length===1?'':'s')+' · no orders',src:'Waiting on you · Apex review',go:dataAttr('plan')});
+        const reviews=book.reviews.filter(r=>!entries.some(e=>e.sym===r.sym && e.entryStatus==='review'));
+        if(reviews.length)items.push({cat:'waiting',html:reviews.length+' review-only item'+(reviews.length===1?'':'s')+' · no orders',src:'Waiting on you · Apex review',go:dataAttr('plan')});
+        for(const state of ['pending','watch','review','placed']){
+          const group=entries.filter(r=>r.entryStatus===state && r.placed?.state!=='filled');
+          if(!group.length)continue;
+          items.push({cat:state==='review'?'waiting':'flight',html:esc(group[0].entryLabel)+' · '+group.length,
+            src:group.map(r=>r.sym).join(', ')+' · See Apex Actions',go:dataAttr('plan')});
+        }
       }
     } else if(T) {
       const t=T.ticket(brief.pending);
@@ -448,7 +467,8 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       o.next=line?qtyLabel(line)+(line.px?' <span class="ws-px">· '+esc(line.px)+'</span>':''):core?esc(core.title):rev?esc(rev.why):'';
       try{ o.levels=book?window.Apex.exitLevelsFor(book.c.cfg,r.symbol):null; }catch(_){ o.levels=null; }
       const held=Array.isArray(T?.heldLevels)&&T.heldLevels.find(x=>x&&x.sym===r.symbol), entry=Array.isArray(T?.top5)&&T.top5.some(x=>x&&x.sym===r.symbol);
-      o.research=[held?esc(M.heldStamp(held,T.heldAsOf)):'',entry&&rsTxt?'v2.9 selection · '+rsTxt:''].filter(Boolean).join(' · ');
+      const status=entry&&apexEntries().find(x=>x.sym===r.symbol);
+      o.research=[held?esc(M.heldStamp(held,T.heldAsOf)):'',entry&&rsTxt?'v2.9 selection · '+rsTxt:'',status?.entryLabel?esc(status.entryLabel):''].filter(Boolean).join(' · ');
     } else {
       const agT=window.__PF_AG_TARGET, names=window.__DATA?.agentic?.target?.names;
       o.tgt=agT?.rows?.find(x=>x.sym===r.symbol)||null;
@@ -583,6 +603,6 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&routeKey==='today')queueRefresh();});
   setInterval(()=>{if(!document.hidden&&routeKey==='today')queueRefresh();},60000);
   window.__experienceRefresh=queueRefresh;
-  window.PFExperience=Object.freeze({navigate,focusPlan,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
+  window.PFExperience=Object.freeze({navigate,focusPlan,apexEntries,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
   navigate(routeKey,{keepScroll:true});
 })();

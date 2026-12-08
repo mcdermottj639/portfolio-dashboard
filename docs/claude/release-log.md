@@ -2,6 +2,10 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v298 — December 7, 2026 · Apex entry status
+- Separate selected names awaiting verification from names waiting on a price or setup. Only a current, verified manual ticket can appear under Ready to buy.
+- Use the same status and reason across the dashboard. Preserve existing orders, review holds and independent protection. No changes to strategy, trading authority, limits or alert ownership.
+
 ## v297 — December 7, 2026 · Apex v2.9
 - Use the original weekly v2.9 selections across Apex Actions, Research, Today, Book, Analyze and price monitoring. Missing checks keep a candidate on watch. No legacy entry fallback.
 - Keep held plans, outstanding orders and manual review separate from the new selection. Preserve owner restrictions, leverage limits, Agentic and the original simulation record.

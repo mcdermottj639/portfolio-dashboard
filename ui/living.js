@@ -223,7 +223,7 @@
     h += '<details class="ll-note"><summary>How this is measured</summary><p>PAPER ONLY. Names a rule turned away on a Monday, graded against SPY by the paper job from the next session\'s open (data/apex-paper-v29.json, shadow ledger). This card shows the file\'s marks and averages as written; it works out no return itself and changes no rule.</p></details>';
     return h;
   }
-  function researchHtml(c) {
+  function researchHtml(c, entries) {
     var T = c.T, h = '<div class="ll-head"><h2>Apex v2.9 selections</h2></div>';
     function study() { return '<details class="ll-note"><summary>Simulation · Rejected picks</summary>' + ledgerHtml(c) + '</details><button class="ll-link" type="button" data-ll-go="apexpaper">Compare returns in Apex Simulation →</button>'; }
     if (!T) return h + '<p class="ll-empty">No research file loaded, so the current picks are unknown.</p>' + study();
@@ -234,9 +234,11 @@
       h += '<p class="ll-sub">These are research weights. Check Apex Actions for entry eligibility and order size.</p><div class="ll-gatehead" aria-hidden="true">' + GATE_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
       h += picks.map(function (r) {
         var segs = gateSegs(c, r), rr = c.A.displayEntryRR(r), w = T.targets && num(T.targets[r.sym]);
+        var status = entries.find(function (x) { return x.sym === r.sym; });
+        var detail = status ? '<p class="ll-sub" data-priv="on"><strong>' + esc(status.entryLabel) + '</strong>' + (status.watchReason ? ' · ' + esc(status.watchReason) : '') + '</p>' : '';
         var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% research weight' : null].filter(Boolean).join(' · ');
         return '<div class="ll-pick" data-sym="' + esc(r.sym) + '"><div><b>' + esc(r.sym) + '</b><small>' + esc(line || '—') + '</small></div><div class="ll-gates" role="img" aria-label="' + esc(r.sym + ': ' + segs.map(function (s, i) { return GATE_LABELS[i] + ' ' + (s.s === 'p' ? 'passed' : s.s === 'f' ? 'failed' : 'not in the file'); }).join(', ')) + '">' +
-          segs.map(function (s) { return '<i class="' + (s.s === 'p' ? '' : s.s) + '" title="' + esc(s.t) + '"></i>'; }).join('') + '</div></div>';
+          segs.map(function (s) { return '<i class="' + (s.s === 'p' ? '' : s.s) + '" title="' + esc(s.t) + '"></i>'; }).join('') + '</div>' + detail + '</div>';
       }).join('');
       h += '<details class="ll-note"><summary>How to read these picks</summary><p>Dark marks show recorded v2.9 research fields. Red marks a reward/risk ratio below the minimum. Stripes indicate missing data.</p></details>';
     }
@@ -315,7 +317,9 @@
     if (!want) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'll-research'; el.setAttribute('data-priv', 'market'); }
     if (el.nextSibling !== app) app.parentNode.insertBefore(el, app);
-    fill(el, '<section class="ll" data-ll="research" data-priv="market" aria-label="Apex v2.9 selections" style="margin:0 0 12px">' + researchHtml(c) + '</section>', sigOf(c, 'rs'));
+    var entries = window.PFExperience?.apexEntries?.() || [];
+    var states = entries.map(function (r) { return [r.sym, r.entryLabel, r.watchReason]; });
+    fill(el, '<section class="ll" data-ll="research" data-priv="market" aria-label="Apex v2.9 selections" style="margin:0 0 12px">' + researchHtml(c, entries) + '</section>', sigOf(c, ['rs', states]));
   }
   function syncToday(c) {
     var host = document.getElementById('page-ex-today'), lay = host && host.querySelector('.td-layout'), hero = lay && lay.querySelector('.td-hero'), shell = host && host.querySelector('.td-shell');

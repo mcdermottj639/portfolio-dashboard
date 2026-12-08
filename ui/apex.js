@@ -439,6 +439,14 @@
       if (cfg.researchReady !== true || sym === 'IREN' || !(cfg.targets?.[sym] > 0)) return 'No current v2.9 entry for this name.';
       const blocked = selectionBlock(cfg.levels?.[sym], cfg.researchAsOf);
       if (blocked) return blocked;
+    }
+    return accountBlock(st, out, cfg, sym);
+  }
+
+  // The display checks for established holds even while instrument evidence is
+  // missing. Only buyBlock authorizes sizing. Its trigger check remains strict.
+  function accountBlock(st, out, cfg, sym, pendingTrigger = false) {
+    if (cfg.researchVersion === 'v2.9') {
       const held = st.positions.find(p=>p.symbol===sym);
       if (held) {
         const plan = exitLevelsFor(cfg,sym);
@@ -454,7 +462,7 @@
     if (!L || !(L.stop > 0 && L.stop < L.limit && L.limit < L.tp1) || !Number.isFinite(L.rr)) return 'Valid research stop < entry limit < target required; no buy on missing or invalid R/R.';
     if (L.tradable === false) return 'Not buyable on Robinhood.';
     if (L.ownerStop) return 'Research must validate the stop independently; an owner order or automatic ATR estimate is insufficient.';
-    if (!['limit', 'stop_limit', 'stop-limit'].includes(L.orderType) || (L.orderType !== 'limit' && !(L.trigger > 0 && L.trigger <= L.limit))) return 'Valid entry order type and trigger required.';
+    if (!['limit', 'stop_limit', 'stop-limit'].includes(L.orderType) || (L.orderType !== 'limit' && !pendingTrigger && !(L.trigger > 0 && L.trigger <= L.limit))) return 'Valid entry order type and trigger required.';
     if (L.maxPx != null && L.limit > L.maxPx) return 'Entry exceeds the research maximum price.';
     if (L.rr < C.RR_MIN) return `R/R ${formatRR(L.rr)} at the entry limit is below ${C.RR_MIN}. No add; this is not a sell signal.`;
     if (cfg.themeCap !== false && themeOf(cfg, sym) === C.THEME_CAPPED && themeRoom(st, cfg, sym) < 1) {
@@ -662,7 +670,7 @@
       `Book now: equity $${k(st.equity)} · margin debt $${k(st.debt)} · leverage ${isFinite(st.lev) ? st.lev.toFixed(2) + 'x' : 'n/a'} (cruise ${C.LEV_NORMAL}x, cap ${C.LEV_CAP}x) · maintenance ${pct(st.maint)}. Held: ${held}.`,
       (live ? 'Approved for review (% of equity): ' + (eligible.size ? '' : 'none') : 'Target weights (% of equity): ') + Object.keys(cfg.targets).filter((s) => !(cfg.coreOwner && s === cfg.core) && (!live || eligible.has(s))).map((s) => s + ' ' + cfg.targets[s] + '%').join(' · ') + (cfg.coreOwner ? ' — plus ' + cfg.core + ', owner-managed (no target)' : '') + '.',
       ...(cfg.wash && Object.keys(cfg.wash).some((s) => cfg.targets[s] && cfg.wash[s] && cfg.wash[s].clear) ? ['TAX HOLD (wash sale — sold at a loss inside 30 days): ' + Object.keys(cfg.wash).filter((s) => cfg.targets[s] && cfg.wash[s] && cfg.wash[s].clear).map((s) => s + ' until ' + cfg.wash[s].clear).join(' · ') + ' — WAIT; no buy before that date.'] : [])];
-    if (live) L.unshift('Apex v2.9 is the sole source of new entries. Only consider buys explicitly listed under Proposed actions. All other names are ineligible for new orders. Reconcile any earlier open orders. A change of strategy alone never justifies a sale, replacement or cancellation.', '');
+    if (live) L.unshift('Apex v2.9 is the sole source of new entries. Only consider buys explicitly listed under Proposed actions. All other names are ineligible for new orders. Use “Buy selected · verification pending” when proof is missing. Use “Watch” only for an unmet entry condition supported by a fresh quote. Flag known holds for review. Reconcile any earlier open orders. A change of strategy alone never justifies a sale, replacement or cancellation.', '');
     /* v211: held names carry their RESEARCH stop and target into the check, so Claude never has to fall back on the prices of Jack's own resting orders. */
     const lvHeld = (st.positions || []).filter((p) => p.symbol !== cfg.core).map((p) => ({ p, lv: exitLevelsFor(cfg, p.symbol) })).filter((x) => x.lv && (x.lv.stop > 0 || x.lv.tp1 > 0));
     if (lvHeld.length) L.push('Research exit levels for held names (the only stop and target that count): ' + lvHeld.map((x) => `${x.p.symbol} stop ${f(x.lv.stop)} · target ${f(x.lv.tp1)}`).join('; ') + '.');
@@ -1028,8 +1036,7 @@
     const tiles = plan.buys.map(r => {
       const info = research?.rows?.find(x=>x.sym===r.sym);
       const score = Number.isFinite(info?.score) ? ' · ' + info.score.toFixed(1) + '/10' : '';
-      const status = r.placed ? (r.placed.state==='filled' ? 'Fill on file' : 'Order on file') :
-        r.actionable ? 'Ready for review' : r.group==='review' ? 'Needs review' : 'Watch only';
+      const status = r.entryLabel;
       const type = r.orderType==='limit' ? 'Limit' :
         (r.trigger>0 ? 'Trigger '+money(r.trigger) : 'Trigger pending')+' · limit';
       return `<div class="snap-tile" style="min-width:0;overflow-wrap:anywhere">
@@ -1125,6 +1132,54 @@
     if (!Number.isFinite(t)) return null;
     try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(t)) + ' ET'; } catch (_) { return null; }
   }
+  // A selection is a research decision. A watch requires evidence that a
+  // price condition is unmet. Neither can grant trading eligibility.
+  const entryLabels = {
+    ready:'Ready to buy', pending:'Buy selected · verification pending',
+    watch:'Watch', review:'Needs review', placed:'Order on file'
+  };
+  function describeSelection(r, st, out, cfg) {
+    const v = r.review || {}, level = cfg.levels?.[r.sym];
+    const status = (entryStatus, watchReason = '') => ({
+      entryStatus, watchReason,
+      entryLabel:entryStatus==='placed' && r.placed.state==='filled' ? 'Fill on file' : entryLabels[entryStatus]
+    });
+    if (r.placed) return status('placed');
+    if (r.actionable) return status('ready');
+    if (v.paused) return status('review','This setup was withdrawn.');
+    if (v.atStop) return status('review','The recorded quote reached the stop.');
+    if (v.targetReached) return status('review','The recorded quote reached the target.');
+    if (v.reviewDue) return status('review','The five-session review is due.');
+    if (v.earningsHold) return status('review','Earnings hold · '+v.earningsHold);
+    if (!cfg.researchReady || !level?.picked) return status('review','Verify this week’s selection.');
+    if (level.tradable===false) return status('review','Robinhood reports this name is unavailable in Apex.');
+    if (level.watchReason==='Tech exceeds 40% of the remaining Monday selections.')
+      return status('review',level.watchReason);
+    const breakout = r.orderType !== 'limit';
+    // rules() also emits review rows for the entry gate itself. Exclude
+    // those here so missing proof cannot masquerade as a held exit.
+    const independent = (out || []).filter(x=>!(x.kind==='review' && x.levels?.review));
+    const hold = accountBlock(st,independent,cfg,r.sym,breakout && r.trigger==null);
+    if (hold) return status('review',hold);
+    const missing = selectionBlock(level,cfg.researchAsOf);
+    if (r.blocked && !missing) return status('review',r.watchReason);
+    const now = Date.now(), at = Date.parse(v.quoteAsOf);
+    const quoted = priceIsFresh(cfg) && v.sessionOpen===true && v.quote>0 &&
+      at>=Date.parse(cfg.researchAsOf) && at<=now && now-at<=C.PRICE_FRESH_MIN*60000;
+    if (quoted && v.quote>r.entry)
+      return status('watch','Price is above the entry limit.'+(missing?' '+missing:''));
+    if (quoted && breakout && r.trigger>0 && v.quote<r.trigger)
+      return status('watch','Waiting for the breakout trigger.'+(missing?' '+missing:''));
+    const reason = v.calendarUnavailable ? 'Apex needs a verified session calendar.' :
+      v.marketOpen===false ? 'Market closed. Apex needs a fresh ask and account checks during regular hours.' :
+      !quoted ? 'Apex needs a fresh regular-session quote and account checks.' :
+      breakout ? 'Apex needs breakout, ask and account verification.' :
+      'Last trade within limit. Apex needs a fresh ask, order check and account review.';
+    const instrument = missing==='Awaiting verified Robinhood tradability for this selection.'
+      ? 'Robinhood tradability pending.' : missing;
+    return status('pending',reason+(instrument?' '+instrument:''));
+  }
+
   function ticket(st, out, cfg) {
     cfg = Object.assign({}, DEFAULT_CFG, cfg || {});
     const lines = bookLines(st, out || [], cfg);
@@ -1181,16 +1236,10 @@
       const recorded=recordedBuy(cfg,r.sym);
       if(recorded)r.placed=recorded;
       r.actionable=!r.blocked && entryReached(cfg,r.sym,r.qty);
-      if (cfg.researchVersion === 'v2.9' && !r.actionable) {
-        // Keep observed prices visible without exposing a waiting plan as an order.
-        r.action=null; r.price=null; r.qty=null;
-        if (r.review?.earningsHold) r.watchReason='Earnings hold · '+r.review.earningsHold;
-        if (!recorded && !r.watchReason && r.group!=='review') {
-          r.watchReason = !r.review?.sessionOpen ? 'Waiting for a fresh regular-session quote.' :
-            r.orderType!=='limit' && r.review.quote<r.trigger ? 'Waiting for the verified breakout trigger.' :
-            r.review.quote>r.entry ? 'Price is above the entry limit.' :
-            'A fresh Robinhood account, order and price check is required.';
-        }
+      if (cfg.researchVersion === 'v2.9') {
+        Object.assign(r,describeSelection(r,st,out,cfg));
+        // Keep research prices visible without exposing a waiting plan as an order.
+        if (!r.actionable) { r.action=null; r.price=null; r.qty=null; }
       }
     });
     const todo = (a) => a.filter((r) => !r.placed).length;
@@ -1248,6 +1297,9 @@
       if (v.atStop) return 'Review stop';
       if (v.reviewDue) return 'Review due';
       if (r.actionable) return 'Checks passed';
+      if (r.entryStatus==='pending') return 'Checks pending';
+      if (r.entryStatus==='review') return 'Needs review';
+      if (r.entryStatus==='watch') return r.orderType!=='limit' && r.review.quote<r.trigger ? 'Await trigger' : 'Above limit';
       if (r.blocked) return 'Watch only';
       if (r.group === 'conditional') return 'Watch trigger';
       if (r.group === 'near') return v.sessionOpen ? 'Price reached · checks pending' : 'Await market quote';
@@ -1285,7 +1337,7 @@
     };
     const cue = r => {
       const info = entrySummary(r);
-      return line(entryGroups[r.group] || entryGroups.unknown) + line(info.quote) + line(info.when);
+      return line(r.entryLabel || entryGroups[r.group] || entryGroups.unknown) + line(info.quote) + line(info.when);
     };
     const row = r => {
       const buy = r.side === 'buy', broker = brokerLine(r), filled = buy && r.placed?.state === 'filled';
@@ -1376,26 +1428,36 @@
     </style>`;
     const ready=T.buys.filter(r=>r.actionable&&!r.placed);
     const waiting=T.buys.filter(r=>!r.actionable&&!r.placed);
-    const watching=waiting.filter(r=>r.group!=='review');
-    const paused=waiting.filter(r=>r.group==='review');
+    const live=T.researchVersion==='v2.9';
+    const watching=waiting.filter(r=>live?r.entryStatus==='watch':r.group!=='review');
+    const pending=waiting.filter(r=>r.entryStatus==='pending');
+    const paused=waiting.filter(r=>live?r.entryStatus==='review':r.group==='review');
     const recorded=T.buys.filter(r=>r.placed);
-    const watch=`<section class="at-box" data-apex-watchlist>
-      <div class="at-title"><b style="border-left:4px solid #d4a017;padding-left:8px">Watchlist</b><span>${watching.length}</span></div>
-      ${watching.map(r=>`<details class="at-row" data-apex-watch="${esc(r.sym)}" data-apex-entry="${esc(r.group || "unknown")}">
+    const waitingRow=(r,selected)=>`<details class="at-row" ${selected?'data-apex-selected':'data-apex-watch'}="${esc(r.sym)}" data-apex-entry="${esc(r.group || "unknown")}">
         <summary><div class="at-head"><strong>${esc(r.sym)}</strong>
-          <span>${r.orderType==='limit'?'Watch '+price(r.entry):(r.trigger>0?'Trigger '+price(r.trigger):'Trigger pending')+' · limit '+price(r.entry)}</span><span class="at-tag">${esc(brief(r))}</span></div>
+          <span>${r.orderType==='limit'?(live?'Limit ':'Watch ')+price(r.entry):(r.trigger>0?'Trigger '+price(r.trigger):'Trigger pending')+' · limit '+price(r.entry)}</span><span class="at-tag">${esc(brief(r))}</span></div>
           ${line(r.watchReason)}
           ${r.review?.quote>0?line('Last '+price(r.review.quote)+' · '+(etStamp(r.review.quoteAsOf)||'Time unavailable')):''}
         </summary><div class="at-more">${line(r.name)}${cue(r)}<div class="at-prices">${pair(r)}</div>
           ${r.blocked&&!r.watchReason?line('No eligible order in this account.') : ''}
-          <div>Verify the current price, open orders and account limits before acting.</div>
-        </div></details>`).join('') || '<div class="at-empty">No waiting entries</div>'}</section>`;
-    const reviewOnly=paused.length?'<details class="at-fold" data-apex-paused><summary>Needs review · '+paused.length+'</summary>'+
-      paused.map(r=>line(r.sym+' · '+buyStatus(r))+line(r.watchReason)+cue(r)).join('')+'</details>':'';
+          <div>${live?'Apex requires fresh price, order and account checks before manual approval.':'Verify the current price, open orders and account limits before acting.'}</div>
+        </div></details>`;
+    const selected=live?`<section class="at-box" data-apex-pending>
+      <div class="at-title"><b style="border-left:4px solid #e47a23;padding-left:8px">${entryLabels.pending} · ${pending.length}</b></div>
+      ${pending.map(r=>waitingRow(r,true)).join('') || '<div class="at-empty">No selections awaiting verification</div>'}</section>`:'';
+    const watch=`<section class="at-box" data-apex-watchlist>
+      <div class="at-title"><b style="border-left:4px solid #d4a017;padding-left:8px">${live?'Watch':'Watchlist'}</b><span>${watching.length}</span></div>
+      ${watching.map(r=>waitingRow(r,false)).join('') || '<div class="at-empty">No waiting entries</div>'}</section>`;
+    const reviewOnly=paused.length && live ?
+      '<section class="at-box" data-apex-paused><div class="at-title"><b>Needs review · '+paused.length+'</b></div>'+
+      paused.map(r=>'<details class="at-row"><summary><strong>'+esc(r.sym)+'</strong>'+line(r.watchReason)+
+        '</summary><div class="at-more">'+line(r.name)+cue(r)+'</div></details>').join('')+'</section>' :
+      paused.length?'<details class="at-fold" data-apex-paused><summary>Needs review · '+paused.length+'</summary>'+
+        paused.map(r=>line(r.sym+' · '+buyStatus(r))+line(r.watchReason)+cue(r)).join('')+'</details>':'';
     const heading=(name,color,n)=>'<span style="border-left:4px solid '+color+';padding-left:8px">'+name+' · '+n+'</span>';
-    const title=heading('Ready to act','#16a36b',ready.length);
+    const title=heading(live?entryLabels.ready:'Ready to act','#16a36b',ready.length);
     const buys = stale ? '' : (ready.length ? box('buy',title,ready) :
-      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + watch + reviewOnly +
+      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + selected + watch + reviewOnly +
       (recorded.length ? box('buy','Orders on file',recorded) : '');
     const held=T.sells.concat(T.stops);
     const exits = box('sell',heading('Current holdings','#478ad8',held.length)+' · Exit levels',held) ||

@@ -24,6 +24,8 @@
     const start=stamp(row.firstRecommendedAt)<=stamp(asOf)?row.firstRecommendedAt:asOf;
     return {...Entry.classify({limit:number(row.limit),quote:q?.price,priorClose,fresh:!!q,orderType:row.orderType,
         target:number(row.target??row.tp1),asOf:start,now}),
+      // Market hours are independent of whether a fresh trade was observed.
+      marketOpen:Entry.openUntil(now)!=null,
       sessionOpen:!!q && q.time>=stamp(asOf) && Entry.sameOpenSession(q.time,now),
       quote:q?.price??null,quoteAsOf:q?new Date(q.time).toISOString():null,priorClose,setup:row.entryState||row.setup||null};
   }

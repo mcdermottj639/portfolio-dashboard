@@ -86,7 +86,7 @@ test('earnings hold counts open sessions and the check expires at a shortened cl
   assert.equal(E.withinSessions('2026-12-31',beforeBell,3),false);
 });
 
-test('watch rows explain missing eligibility and never fabricate a breakout trigger',t=>{
+test('pending rows explain missing eligibility and never fabricate a breakout trigger',t=>{
   t.mock.method(Date,'now',()=>now);
   const f=fixture({breakout:true});
   delete f.instruments.Y.trigger;
@@ -95,7 +95,8 @@ test('watch rows explain missing eligibility and never fabricate a breakout trig
   const x=run(f);
   assert.match(x.ticket().buys[0].watchReason,/Robinhood/);
   assert.match(x.html(),/Trigger pending/);
-  assert.match(x.html(),/Watch only/);
+  assert.match(x.html(),/Buy selected · verification pending/i);
+  assert.equal(x.ticket().buys[0].entryStatus,'pending');
   assert.doesNotMatch(x.html(),/Trigger \$0|top 5|Friday swap/);
 });
 
