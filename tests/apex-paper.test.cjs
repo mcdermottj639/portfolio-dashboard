@@ -140,7 +140,7 @@ test('model: counts, sorted rejections, batch, comparison and concentration',()=
   assert.equal(m.compare.liveUniverse,80);assert.equal(m.compare.paperUniverse,1500);assert.equal(m.compare.livePassed,17);assert.equal(m.compare.paperPassed,2);
   assert.equal(m.sectors[0].name,'Technology');assert.equal(m.sectors[0].qualifiedShare,100);assert.equal(m.sectors[1].qualified,null);
   const h=A.html(doc(),at(MON_RUN)+1);
-  assert.match(h,/Apex v2\.9 · PAPER RESEARCH — not live/);assert.match(h,/v2\.8 <span class="apx-chip apx-good">LIVE/);assert.match(h,/v2\.9 <span class="apx-chip apx-warn">PAPER/);
+  assert.match(h,/Apex v2\.9 · Primary research/);assert.match(h,/v2\.8 <span class="apx-chip apx-good">LIVE/);assert.match(h,/v2\.9 <span class="apx-chip apx-warn">PAPER/);
   assert.match(h,/sized Monday/);assert.match(h,/Buy \(paper\)/);assert.match(h,/<span>Entry<\/span><b>\$102\.00<\/b>/);assert.match(h,/Entry: buy-stop-limit · Target: 3-month high · Stop: 2 ATR/);assert.match(h,/<span>Target<\/span><b class="apx-up">\$117\.00<\/b>/);
   assert.match(h,/Hypothetical and in-sample on today’s names \(survivorship bias\)\. Not proven out-of-sample\./,'caveat present even with no backtest');
   assert.match(h,/data-apx-backtest="none"/);

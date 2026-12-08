@@ -386,7 +386,7 @@
   function headerHtml(m) {
     const s = m.status;
     return '<section class="apx-head" data-apx-status="' + esc(s.kind) + '">' +
-      '<div class="apx-head-top"><span class="apx-paperonly">PAPER ONLY</span><span class="apx-badge">Apex v2.9 · PAPER RESEARCH — not live</span></div>' +
+      '<div class="apx-head-top"><span class="apx-paperonly">PAPER ONLY</span><span class="apx-badge">Apex v2.9 · Primary research</span></div>' +
       stampsHtml(m) +
       (s.detail ? '<p class="apx-statusnote">' + esc(s.detail) + '</p>' : '') +
       (s.kind === 'failed' ? '<p class="apx-statusnote">Anything below is not from a successful run today.</p>' : '') +
@@ -697,7 +697,7 @@
 
   function html(doc, nowMs, error, ui) {
     const m = model(doc, nowMs, error), s = m.status;
-    const boundary = '<p class="apx-boundary">Paper only. Nothing here feeds the live Apex card, its targets, Confirm or any order.</p>';
+    const boundary = '<p class="apx-boundary">v2.9 leads research for new ideas. The live Apex card, alerts and tickets still use v2.8. Paper selections cannot place orders.</p>';
     if (!s.usable) {
       return '<div class="apx" data-apx-state="' + esc(s.kind) + '">' + headerHtml(m) +
         '<section class="card apx-card"><p class="apx-empty"><b>' + esc(s.label) + '.</b> ' + esc(s.detail || '') + '</p>' + boundary + '</section></div>';

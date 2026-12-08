@@ -75,10 +75,11 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
   price (v213–v214, `C.PRICE_FRESH_MIN`).
 - Weekly Apex research and "everything for Apex" run **Monday**.
 - CURRENT STATE (2026-12-03): live rules **v2.8.5** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
-  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). `data/apex-targets.json` reads
-  v2.8.2 until the next research run republishes it. **v2.9 is PAPER ONLY**
-  (`producer/apex-paper.mjs`, `data/apex-paper-v29.json`) until Jack expressly promotes it; nothing live
-  (ui/apex.js, ui/sd-rules.js, tickets, Confirm) may read the paper file.
+  v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). Live targets remain in `data/apex-targets.json`.
+- Jack designated **v2.9 as primary research** on 2026-12-07. Start new idea reviews with
+  `producer/apex-paper.mjs` and `data/apex-paper-v29.json`. Its trades remain **PAPER ONLY**.
+  Continue v2.8 for comparison and existing live controls. Keep paper data out of live rules,
+  tickets, alerts and Confirm unless Jack separately authorizes a live transition.
 
 Agentic ••••3900 (guarded; dials in `producer/AGENTIC.md` + `AG_*` constants):
 - **Mandate A — beat SPY** over rolling 12 months; unlevered, 10–12 names, research-driven, churn-governed;

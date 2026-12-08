@@ -2,6 +2,11 @@
 
 > **ARCHIVE / REFERENCE — not default context.** Moved verbatim from the repo-root `CLAUDE.md` on 2026-11-18 (docs/process-only PR). Nothing here was rewritten. Where this text conflicts with the root `CLAUDE.md`, the root file wins: it holds the current ACTIVE RULES. Labels used there: ACTIVE RULE / CURRENT STATE / HISTORICAL / UNVERIFIED.
 
+## v295 — Dec 7, 2026 · Primary Apex research
+- Jack designated v2.9 as the starting point for new ideas. Research, Overview and Book now lead their research links with the paper study.
+- The live v2.8 workflow, orders, alert ownership, risk rules, paper grading and Agentic are unchanged.
+- Updated shell integrity and navigation tests for the new priority and continued separation. Physical Duo and external scheduler settings are unverified.
+
 ## v294 — Dec 7, 2026 · Matched paper and account returns
 - Jack requested v2.9 vs both live accounts and SPY. The paper page aligns recorded dates locally and hides the comparison in privacy mode.
 - Each frozen week starts at its first close. Show shorter shared dates explicitly, preserve unavailable values and keep the original open-based research separate.

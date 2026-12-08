@@ -69,6 +69,7 @@ await p.locator('#ex-subnav [data-ws-tab="research"]').click();await settle();
 g=await panel();geometryOk(g,'apex research');assert.equal(g.tab,'findings');
 assert.equal(await p.evaluate(()=>PFExperience.route),'acctresearch');
 {
+  assert.match(await p.locator('#pf-book [data-ex-route="apexpaper"]').innerText(),/Primary research/);
   const jumps=await p.evaluate(()=>[...document.querySelectorAll('#pf-book [data-bk-jump]')].map(b=>b.getAttribute('data-bk-jump')));
   assert.ok(jumps.length>=2,'the left page lists the research sections on the right page');
   for(const sel of jumps)assert.equal(await p.evaluate(sel=>{const n=document.querySelector('#page-picks '+sel);return !!n&&n.getClientRects().length>0;},sel),true,'every listed section is visible on the right page: '+sel);

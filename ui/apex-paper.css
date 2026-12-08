@@ -127,8 +127,13 @@
 .apx-boundary{margin-top:8px}
 .apx [data-apx-sec="notes"] .apx-fold{border-top:0;margin-top:0}
 
-/* pointer row on the Apex Plan page */
-[data-apex-paper-link] .dp-link{overflow-wrap:anywhere}
+/* First destination in Apex Research. One accessible link, including scan freshness. */
+[data-apex-paper-link] .apx-primary{display:block;width:100%;min-height:44px;text-align:left;cursor:pointer;
+  border:1px solid var(--ex-accent,#185544);border-radius:10px;padding:12px;background:var(--ex-soft,transparent);
+  color:var(--ex-text,inherit);font:inherit;overflow-wrap:anywhere}
+.apx-primary strong{display:block;font-size:16px}
+.apx-primary [data-apx-pointer]{display:block;font-size:12px;margin-top:4px;line-height:1.45}
+[data-apex-paper-link] .apx-live-note{margin:8px 2px 0;font-size:12px;line-height:1.45;color:var(--ex-muted,inherit)}
 
 /* very small phones: the setup chip keeps its letter only */
 @media (max-width:379px){

@@ -192,8 +192,9 @@
       try{var ns=G.__DATA&&G.__DATA.agentic&&G.__DATA.agentic.target&&G.__DATA.agentic.target.names;
         (Array.isArray(ns)?ns:[]).forEach(function(n){if(n&&n.ticker)add(n.ticker,n.phaseOut?'phase-out':'target');});}catch(_){}
     } else {
-      nav=jumpRow('[data-apex-research]','This week\u2019s research')+jumpRow('[data-apex-opps]','Ranked opportunities')+jumpRow('[data-apex-veto]','Screened out')
-        +jumpRow('[data-apex-weights]','Weights vs target')+jumpRow('[data-apex-business]','Business check')+jumpRow('[data-apex-paper-link]','v2.9 Paper research');
+      nav=goRow('data-ex-route="apexpaper" data-ex-account="main"','Primary research · v2.9','','Paper picks and performance')+
+        jumpRow('[data-apex-research]','Live v2.8 research')+jumpRow('[data-apex-opps]','Ranked opportunities')+jumpRow('[data-apex-veto]','Screened out')
+        +jumpRow('[data-apex-weights]','Weights vs target')+jumpRow('[data-apex-business]','Business check');
       try{var T=G.__APEX_TGT||{};
         Object.keys(T.targets&&typeof T.targets==='object'?T.targets:{}).forEach(function(k){add(k,'this week\u2019s target');});
         (Array.isArray(T.top5)?T.top5:[]).forEach(function(r){if(r&&r.sym)add(r.sym,'top five');});
@@ -201,7 +202,7 @@
     }
     nav+=goRow('data-pj-go="analyze"','Analyze a stock','','');
     return sec('On this page','tap to jump','<div class="bk-rows">'+nav+'</div>')+
-      (names.length?sec('Names in this research <span class="bk-count">'+names.length+'</span>','tap one to analyze it','<div class="bk-rows">'+names.join('')+'</div>'):'');
+      (names.length?sec((acct==='agentic'?'Names in this research':'Live v2.8 names')+' <span class="bk-count">'+names.length+'</span>','tap one to analyze it','<div class="bk-rows">'+names.join('')+'</div>'):'');
   }
   // lab16: Markets' own section chips (the row under its tabs) listed as tap rows in the otherwise empty left page. A tap clicks the real chip.
   function marketsNav(){
