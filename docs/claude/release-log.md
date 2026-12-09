@@ -1,3 +1,6 @@
+## December 9 · Private review coverage
+Flag missing reviews on light and full runs, retain model sizes only in a private worksheet, and reuse one publication download across candidates. Tests cover an omitted whole-book review, delayed deployment and access denial. The optional price monitor request is separately gated and carries no trade authority. Live delivery still requires verification.
+
 ## December 9 · v300 · Apex verification
 Jack requested timely verified tickets. Show expired checks separately, preserve fresh exact quantities, and record bounded private failure reasons. Added optional expedited publication and private Pages readback. No change to risk, expiry or alert ownership. Synthetic tests cover recovery, expiry and publication lag. Live broker timing, scheduling and notification receipt require independent checks.
 

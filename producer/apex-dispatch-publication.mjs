@@ -43,7 +43,9 @@ export async function checkPublication({snapshots,scans,legacyCopies,batch,key,p
   return {generatedAt:data.generatedAt,builtHash,mainHash,servedHash,scanHash,mainScanHash,servedScanHash};
 }
 
-export async function verifyLive(batch,key,onTerms){
+export async function publicationReader(){
+  if(!process.env.PF_PASSPHRASE)throw Error('setup');
+
   const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe'],timeout:15000,maxBuffer:64*1024*1024});
   const head=()=>git('ls-remote','origin','refs/heads/main').toString().split(/\s/)[0];
   const ref=head();
@@ -53,11 +55,22 @@ export async function verifyLive(batch,key,onTerms){
   const read=async path=>{
     const res=await fetch('https://mcdermottj639.github.io/portfolio-dashboard/'+path+'?verify='+Date.now(),
       {redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
-    requireMatch(res.ok);
+    if(res.status===403||res.status===401)throw Error('pages-access');
+    if(!res.ok)throw Error('pages-unavailable');
     return [readFileSync(join(root,path)),git('show',ref+':'+path),Buffer.from(await res.arrayBuffer())];
   };
   const [snapshots,scans,legacyCopies]=await Promise.all([read('data.json'),read(manifestPath),read('data/apex-targets.json')]);
-  const evidence=await checkPublication({snapshots,scans,legacyCopies,batch,key,onTerms,pass:process.env.PF_PASSPHRASE});
-  requireMatch(head()===ref);
-  return evidence;
+  for(const [local,remote,served] of [snapshots,scans,legacyCopies]){
+    if(!local.equals(remote))throw Error('main-mismatch');
+    if(!remote.equals(served))throw Error('deployment-lag');
+  }
+  return async(batch,key,onTerms)=>{
+    const evidence=await checkPublication({snapshots,scans,legacyCopies,batch,key,onTerms,pass:process.env.PF_PASSPHRASE});
+    requireMatch(head()===ref);
+    return evidence;
+  };
+}
+
+export async function verifyLive(batch,key,onTerms){
+  return (await publicationReader())(batch,key,onTerms);
 }

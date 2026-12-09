@@ -143,3 +143,18 @@ test('failed verification records only bounded reasons and clears them on recove
     assert.equal(x.data.main.apexDiagnostics.symbols.Y,undefined);
   }
 });
+test('instrument-only run exposes the gap and review size privately, never a ticket',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const x=base(),raw=mkdtempSync(join(tmpdir(),'apex-review-'));
+  t.after(()=>rmSync(raw,{recursive:true,force:true}));
+  x.proof.rows=[];
+  for(const [name,value] of Object.entries({'apex-live-v29':x.scan,'apex-targets':x.legacy,'apex-checks':x.proof,'main-open-orders':x.open,'main-orders-incremental':x.filled}))
+    writeFileSync(join(raw,name+'.json'),JSON.stringify(value));
+  buildPrivate(raw,join(raw,'apex-targets.json'),x.data,x.positions);
+  const audit=JSON.parse(readFileSync(join(raw,'apex-review-private.json')));
+  assert.equal(audit.needsReview,true);
+  assert.equal(audit.rows[0].status,'missing');
+  assert.equal(audit.rows[0].reviewOnlyQty,20);
+  assert.deepEqual(x.data.main.apexChecks,{});
+  assert.ok(!JSON.stringify(x.data).includes('reviewOnlyQty'));
+});
