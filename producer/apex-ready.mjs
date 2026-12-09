@@ -91,8 +91,11 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   // pending commitments and the entire proposed book at the exact quantities.
   const out=A.rules(st,{cfg,smaMap,review:true});
   // Private worksheet only. A planned size is never a broker approval.
-  if(reviewSizes)for(const l of A.bookLines(st,out,cfg))
-    if(l.side==='buy'&&Number.isSafeInteger(l.qty)&&l.qty>0)reviewSizes[l.sym]=l.qty;
+  const proposed=new Set();
+  for(const l of A.bookLines(st,out,cfg))if(l.side==='buy'&&Number.isSafeInteger(l.qty)&&l.qty>0){
+    proposed.add(l.sym);
+    if(reviewSizes)reviewSizes[l.sym]=l.qty;
+  }
   diag.reason='missing';
   for(const raw of proof.rows){
     const a=scrub(raw), s=a.symbol;
@@ -115,6 +118,10 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
        !(a.ask>cfg.levels[s].stop&&a.ask<=cfg.levels[s].limit)?'ask':'sizing');
     m.apexChecks[s]=a;
   }
+  // A completed review, not missing evidence: with this run's broker positions,
+  // orders and account, the model itself proposes no new buy (e.g. already held at
+  // target). Computed by code, never asserted by the reviewer. No ticket can follow.
+  for(const r of scan.top5)if(validSymbol(r?.sym)&&!proposed.has(r.sym))diag.symbols[r.sym]='nobuy';
   Object.assign(cfg,R.context(scan,data,cfg,st,out,{},now));
   const ready=A.actionLines(st,out,cfg).filter(l=>l.side==='buy');
   const accepted={}, candidates=[];
@@ -170,10 +177,23 @@ export function buildPrivate(raw,feed,data,positions,prior){
   }
   const needsReview=!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
   // Counted by code, not by the reviewer: an in-range name with no usable review
-  // row. A recorded block (conflict, sizing, a failed check) is a completed review.
-  const skipped=rows.filter(r=>r.inRange&&r.status!=='candidate'&&
-    (!Object.hasOwn(d.symbols,r.symbol)||['stale','quote'].includes(r.status))&&r.status!=='research').length;
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,skipped,rows}),{mode:0o600});
+  // row. A recorded block (conflict, sizing, a failed check, no buy proposed) is a
+  // completed review. A refused or absent proof write stays missing ('proof') and
+  // keeps the watchdog failing until a fresh review resolves it.
+  const gap=r=>r.inRange&&r.status!=='candidate'&&
+    (!Object.hasOwn(d.symbols,r.symbol)||['stale','quote'].includes(r.status))&&r.status!=='research';
+  const skipped=rows.filter(gap).length;
+  // Redacted reason classes: codes and counts only, no symbols, sizes or prices.
+  // 'research' (selection not current) keeps its existing uncounted treatment but is
+  // reported apart: it is neither a completed review nor broker evidence.
+  const reasons={blocked:{},missing:{},research:0};
+  for(const r of rows)if(r.inRange&&r.status!=='candidate'){
+    if(gap(r))reasons.missing[r.status]=(reasons.missing[r.status]||0)+1;
+    else if(r.status==='research')reasons.research++;
+    else reasons.blocked[r.status]=(reasons.blocked[r.status]||0)+1;}
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,skipped,reasons,rows}),{mode:0o600});
+  const fmt=o=>Object.entries(o).map(([k,v])=>k+' '+v).join(', ')||'none';
+  console.log(`[apex] review: in range ${rows.filter(r=>r.inRange).length} · ready ${candidates.length} · valid blocks (${fmt(reasons.blocked)}) · missing evidence (${fmt(reasons.missing)})`+(reasons.research?` · selection not current ${reasons.research}`:''));
   if(needsReview)console.warn('APEX REVIEW INCOMPLETE. Inspect raw/apex-review-private.json now. Resolve each gap or record the specific block. Publication alone does not complete verification.');
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }

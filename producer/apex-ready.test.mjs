@@ -189,3 +189,38 @@ test('code counts a skipped in-range review and marks the commit; a recorded blo
   for(const s of ['data: snapshot X · picks current','apex review skipped 0','apex review ok trailing',undefined])
     assert.equal(verdict(s).state,'unknown');
 });
+
+test('a name already held at target is a code-derived valid block; a refused or absent proof stays a visible failure',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const run=mutate=>{
+    const x=base(),raw=mkdtempSync(join(tmpdir(),'apex-reason-'));
+    t.after(()=>rmSync(raw,{recursive:true,force:true}));
+    mutate(x);
+    for(const [name,value] of Object.entries({'apex-live-v29':x.scan,'apex-targets':x.legacy,'apex-checks':x.proof,'main-open-orders':x.open,'main-orders-incremental':x.filled}))
+      if(value!==undefined)writeFileSync(join(raw,name+'.json'),JSON.stringify(value));
+    buildPrivate(raw,join(raw,'apex-targets.json'),x.data,x.positions);
+    return [JSON.parse(readFileSync(join(raw,'apex-review-private.json'))),reviewMarker(raw)];
+  };
+  // Broker positions already hold Y at its target: the model proposes no buy, so no
+  // ticket is owed. Instruments-only proof (no passing rows), as apex-clock.md says.
+  let [audit,marker]=run(x=>{x.positions.push({symbol:'Y',qty:20,px:100,average_cost:100});x.proof.rows=[];});
+  assert.equal(audit.rows[0].status,'nobuy');assert.equal(audit.skipped,0);assert.equal(marker,'apex review ok');
+  assert.deepEqual(audit.reasons,{blocked:{nobuy:1},missing:{},research:0});
+  assert.deepEqual(x0candidates(audit),[]);
+  // The reviewer cannot buy its way to "nobuy": a proposed buy with no row is still missing.
+  [audit,marker]=run(x=>{x.proof.rows=[];});
+  assert.equal(audit.rows[0].status,'missing');assert.equal(marker,'apex review skipped 1');
+  assert.deepEqual(audit.reasons.missing,{missing:1});
+  // A refused or absent proof write cannot be reclassified, even when Y is held at target.
+  for(const refused of [x=>x.proof=undefined,x=>{x.positions.push({symbol:'Y',qty:20,px:100,average_cost:100});x.proof=undefined;}]){
+    [audit,marker]=run(refused);
+    assert.equal(audit.skipped,1);assert.equal(marker,'apex review skipped 1');
+    assert.deepEqual(audit.reasons.missing,{proof:1});
+  }
+  // A stale row for a name the model still wants to buy stays missing evidence.
+  [audit]=run(x=>x.proof.rows[0].askAt='2026-12-07T15:54:00Z');
+  assert.equal(audit.skipped,1);
+  // Reason classes are codes and counts only.
+  assert.ok(!/"Y"|\b20\b|100/.test(JSON.stringify(audit.reasons)));
+});
+const x0candidates=a=>a.rows.filter(r=>r.status==='candidate');
