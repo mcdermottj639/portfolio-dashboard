@@ -89,4 +89,14 @@ test('research ignores FMP/AV-sourced quarters: falls back to older SEC quarter,
   assert.equal(needsRefresh('NVDA', only, { asOf: AS }), true); // treated as uncached
   assert.equal(planFill(['NVDA'], only, {}, { asOf: AS }).sec[0].newest, null);
 });
+test('mergeQuarter: an SEC row replaces a removed-provider row for the same quarter (no FMP fields carried over)', () => {
+  const fmp = { periodEnd: '2026-09-30', revenue: 7e10, netIncome: 1e10, capex: 5, totalDebt: 9, source: 'mcp:FMP-statements/income-statement/JPM' };
+  const sec = { periodEnd: '2026-09-30', revenue: 5e10, netIncome: 1.5e10, source: 'sec:companyfacts/CIK0000019617/0001628280-26-069523' };
+  const out = mergeQuarter({ JPM: { quarters: [fmp] } }, 'JPM', sec).JPM.quarters[0];
+  assert.deepEqual(out, sec);
+  // SEC-on-SEC still combines fields
+  const a = mergeQuarter({ X: { quarters: [q('2026-09-30', { capex: 7 })] } }, 'X', q('2026-09-30', { revenue: 2e9 })).X.quarters[0];
+  assert.equal(a.capex, 7); assert.equal(a.revenue, 2e9);
+});
+
 console.log(`${n} fundamentals-cache tests passed`);
