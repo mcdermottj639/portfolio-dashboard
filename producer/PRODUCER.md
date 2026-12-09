@@ -254,6 +254,12 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    > **v204:** `build-data.mjs` also adds each open pick's official dated close from that run's quote
    > (`previous_close` + `previous_close_date`) as a daily bar, so the series advances on every run that
    > quotes the name, and the planner's `pick` group backfills any gap.
+   > **Dec 9 2026 (no new fetch, no prompt change):** the planner also pins an open pick whose series is
+   > current but BEGINS after its scan (a hole where the grade needs prices), an ungraded episode past its
+   > 60 days keeps asking until it grades (backfill), and a pick with NO series is started from the quote
+   > close of the first session after its scan. Every ungraded pick now says why — `pending` (no session
+   > closed yet), `missing`, `stale` — and the snapshot commit subject carries a counts-only coverage marker
+   > (`grades 31/34 2 pending was 28/34`) written by build-data to `raw/picks-grades-marker.json`.
    | `Robinhood · get_index_quotes` | `{ instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"] }` (VIX) | `producer/raw/index-quotes.json` | EVERY-RUN |
    | `Robinhood · get_pnl_trade_history` | `{ account_number: <agentic acct …3900>, span: "ytd" }` | `producer/raw/agentic-trades.json` | EVERY-RUN |
    | `Robinhood · get_pnl_trade_history` | `{ account_number: <account>, span: "3month" }` — if `next_cursor` is non-empty, fetch the next page(s) and merge every page's `trades` into this ONE file | `producer/raw/main-trades.json` | EVERY-RUN (also the option-expiry evidence, step 3c) |

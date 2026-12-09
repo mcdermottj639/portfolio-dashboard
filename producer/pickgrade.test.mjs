@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import {
   closeSeries, pickEpisodes, gradeEpisode, gradeAll, gradeStats, gradingUniverse, pickQuoteUniverse,
   gradingStarts, quoteCloseBars, addQuoteCloses, GRADE_START_SLACK_DAYS,
-  EPISODE_GAP_DAYS, GRADE_HORIZON_DAYS, BAR_REACH_DAYS,
+  EPISODE_GAP_DAYS, GRADE_HORIZON_DAYS, BAR_REACH_DAYS, sessionsBetween, gradingFirstTs,
+  gradingMarker,
 } from './pickgrade.mjs';
+import { GRADES_MARKER_RE } from './snapshot-publish.mjs';
 
 const bar = (t, c, extra = {}) => ({ begins_at: t + 'T00:00:00Z', close_price: String(c), ...extra });
 const compact = (t, c, extra = {}) => ({ t, c, ...extra });
@@ -268,6 +270,76 @@ t('v277: the every-run quote list covers the CURRENT candidates and picks, not o
   const u = pickQuoteUniverse({ candidates: [{ ticker: 'ms' }, { ticker: 'GS' }, { ticker: 'BAC' }], picks: [{ ticker: 'GS' }, { ticker: 'CRM' }], history: [] }, { asOf: '2026-12-01' });
   assert.deepEqual(u, ['MS', 'GS', 'BAC', 'CRM'], 'upper-cased, de-duplicated, candidates first');
   assert.deepEqual(pickQuoteUniverse(null, { asOf: '2026-12-01' }), [], 'no snapshot → empty list');
+});
+
+
+/* ── Dec 9 2026: missing vs stale vs pending, coverage, backfill, quote-close fallback ─────────── */
+t('PENDING: a scan with no completed session yet is pending, not missing', () => {
+  // Scan Mon Dec 7, measured Tue Dec 8: one completed session (Dec 7), no close recorded yet.
+  const g = gradeEpisode(PK, seriesFrom('2026-11-20', [100, 100, 100]), { from: '2026-12-07', asOf: '2026-12-08' });
+  assert.equal(g.status, 'UNMEASURED'); assert.equal(g.reason, 'pending');
+  // Friday scan, measured Monday: still only one completed session.
+  assert.equal(gradeEpisode(PK, [], { from: '2026-12-04', asOf: '2026-12-07' }).reason, 'pending');
+});
+t('MISSING: sessions closed since the scan and we hold none of them', () => {
+  const g = gradeEpisode(PK, seriesFrom('2026-11-20', [100, 100]), { from: '2026-12-01', asOf: '2026-12-09' });
+  assert.equal(g.status, 'UNMEASURED'); assert.equal(g.reason, 'missing');
+});
+t('MISSING: a series that BEGINS days after the scan is not graded (a stop could hide in the gap)', () => {
+  // Scan Nov 2; first close we hold is Nov 20, then a target hit. Must NOT resolve as a win.
+  const g = gradeEpisode(PK, seriesFrom('2026-11-20', [105, 121, 121]), { from: '2026-11-02', asOf: '2026-11-22' });
+  assert.equal(g.status, 'UNMEASURED'); assert.equal(g.reason, 'missing');
+});
+t('STALE: the series started on time but stops short of the measure date', () => {
+  const g = gradeEpisode(PK, seriesFrom('2026-11-02', [100, 101, 102]), { from: '2026-11-02', asOf: '2026-11-30' });
+  assert.equal(g.status, 'UNMEASURED'); assert.equal(g.reason, 'stale');
+});
+t('gradeStats splits unmeasured into pending / stale / missing and reports coverage', () => {
+  const s = gradeStats([
+    { status: 'TP1', ret: 10 }, { status: 'OPEN', ret: 2 }, { status: 'EXPIRED', ret: 0 },
+    { status: 'UNMEASURED', reason: 'pending' }, { status: 'UNMEASURED', reason: 'stale' }, { status: 'UNMEASURED' },
+  ]);
+  assert.deepEqual([s.graded, s.n, s.pending, s.stale, s.missing, s.coverage], [3, 6, 1, 1, 1, 50]);
+  assert.equal(s.hitRate, 100);   // unchanged: resolved only
+});
+t('sessionsBetween counts weekdays in [from, to)', () => {
+  assert.equal(sessionsBetween('2026-12-04', '2026-12-07'), 1);   // Fri → Mon
+  assert.equal(sessionsBetween('2026-12-07', '2026-12-07'), 0);
+  assert.equal(sessionsBetween('2026-12-01', '2026-12-09'), 6);
+});
+t('BACKFILL: an ungraded episode past its horizon still asks for prices until it grades', () => {
+  const hist = [scan('2026-09-01', [{ ...PK, ticker: 'OLD' }]), scan('2026-12-01', [{ ...PK, ticker: 'NEW' }])];
+  const ungraded = { episodes: [{ key: 'OLD|2026-09-01', sym: 'OLD', status: 'UNMEASURED', reason: 'missing', resolved: false }] };
+  assert.ok(gradingUniverse(hist, { asOf: '2026-12-09', grades: ungraded }).includes('OLD'));
+  assert.equal(gradingStarts(hist, { asOf: '2026-12-09', grades: ungraded }).OLD, '2026-08-29');
+  const expired = { episodes: [{ key: 'OLD|2026-09-01', sym: 'OLD', status: 'EXPIRED', resolved: false }] };
+  assert.ok(!gradingUniverse(hist, { asOf: '2026-12-09', grades: expired }).includes('OLD'));   // drains once graded
+  assert.ok(!gradingUniverse(hist, { asOf: '2026-12-09' }).includes('OLD'));                    // no record: old rule
+});
+t('FALLBACK: a quote close may START an empty series only at the first session after the scan', () => {
+  const day = {};
+  const close = (d) => ({ MS: { t: d + 'T00:00:00Z', c: 168.5 } });
+  assert.equal(addQuoteCloses(day, close('2026-12-08'), { starts: { MS: '2026-12-08' } }), 1);
+  assert.equal(day.MS.length, 1);
+  const d2 = {};
+  assert.equal(addQuoteCloses(d2, close('2026-12-09'), { starts: { MS: '2026-12-08' } }), 0);   // would leave Dec 8 out
+  assert.equal(addQuoteCloses(d2, close('2026-12-07'), { starts: { MS: '2026-12-05' } }), 1);    // Sat scan → Mon close
+  assert.equal(addQuoteCloses({}, close('2026-12-08')), 0);                                       // no start: old rule
+});
+t('gradingFirstTs gives the earliest OPEN episode start per symbol', () => {
+  const hist = [scan('2026-12-01', [{ ...PK, ticker: 'MS' }]), scan('2026-11-01', [{ ...PK, ticker: 'MS' }])];
+  const g = { episodes: [{ key: 'MS|2026-11-01', sym: 'MS', status: 'TP1', resolved: true }] };
+  assert.deepEqual(gradingFirstTs(hist, { asOf: '2026-12-09', grades: g }), { MS: '2026-12-01' });
+});
+
+
+t('gradingMarker is a short, symbol-free count the publish step accepts', () => {
+  const now = gradeStats([{ status: 'OPEN', ret: 1 }, { status: 'TP1', ret: 5 }, { status: 'UNMEASURED', reason: 'pending' }]);
+  const m = gradingMarker(now, { n: 3, unmeasured: 2 });
+  assert.equal(m, 'grades 2/3 1 pending was 1/3'); assert.ok(GRADES_MARKER_RE.test(m));
+  assert.equal(gradingMarker(now, now), 'grades 2/3 1 pending');
+  assert.equal(gradingMarker(null), '');
+  assert.ok(!GRADES_MARKER_RE.test('grades 2/3 MS'));
 });
 
 console.log(`pickgrade.test.mjs — ${n} assertions groups passed ✅`);

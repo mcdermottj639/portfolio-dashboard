@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=303"></script>
-<script src="ui/experience-model.js?v=303"></script>
+<script src="ui/theme.js?v=304"></script>
+<script src="ui/experience-model.js?v=304"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -798,14 +798,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=303">
-<link rel="stylesheet" href="ui/journey.css?v=303">
-<link rel="stylesheet" href="ui/apex-paper.css?v=303">
-<link rel="stylesheet" href="ui/ticker.css?v=303">
-<link rel="stylesheet" href="ui/today.css?v=303">
-<link rel="stylesheet" href="ui/book.css?v=303">
-<link rel="stylesheet" href="ui/duo.css?v=303">
-<link rel="stylesheet" href="ui/living.css?v=303">
+<link rel="stylesheet" href="ui/experience.css?v=304">
+<link rel="stylesheet" href="ui/journey.css?v=304">
+<link rel="stylesheet" href="ui/apex-paper.css?v=304">
+<link rel="stylesheet" href="ui/ticker.css?v=304">
+<link rel="stylesheet" href="ui/today.css?v=304">
+<link rel="stylesheet" href="ui/book.css?v=304">
+<link rel="stylesheet" href="ui/duo.css?v=304">
+<link rel="stylesheet" href="ui/living.css?v=304">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -873,22 +873,22 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=303"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=303">
-<script src="ui/price-alerts.js?v=303"></script>
-<script src="ui/apex-live.js?v=303"></script>
-<script src="ui/apex.js?v=303"></script>
-<script src="ui/apex-entry.js?v=303"></script>
-<script src="ui/apex-alternatives.js?v=303"></script>
-<script src="ui/apex-review.js?v=303"></script>
-<script src="ui/apex-reference.js?v=303"></script>
-<script src="ui/apex-reference-view.js?v=303"></script>
-<script src="ui/apex-stock-results.js?v=303"></script>
-<script src="ui/apex-performance.js?v=303"></script>
-<script src="ui/apex-benchmark.js?v=303"></script>
-<script src="ui/business.js?v=303"></script>
-<script src="ui/apex-paper.js?v=303"></script>
-<script src="ui/paper-comparison.js?v=303"></script>
+<script src="ui/sd-rules.js?v=304"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=304">
+<script src="ui/price-alerts.js?v=304"></script>
+<script src="ui/apex-live.js?v=304"></script>
+<script src="ui/apex.js?v=304"></script>
+<script src="ui/apex-entry.js?v=304"></script>
+<script src="ui/apex-alternatives.js?v=304"></script>
+<script src="ui/apex-review.js?v=304"></script>
+<script src="ui/apex-reference.js?v=304"></script>
+<script src="ui/apex-reference-view.js?v=304"></script>
+<script src="ui/apex-stock-results.js?v=304"></script>
+<script src="ui/apex-performance.js?v=304"></script>
+<script src="ui/apex-benchmark.js?v=304"></script>
+<script src="ui/business.js?v=304"></script>
+<script src="ui/apex-paper.js?v=304"></script>
+<script src="ui/paper-comparison.js?v=304"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1009,7 +1009,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v303'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v304'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -8989,6 +8989,11 @@ function renderPicksCards(){
    without us; averaging that in measures a position nobody held). */
 const PICK_GRADE_HORIZON_DAYS=60;  // mirrors pickgrade.mjs GRADE_HORIZON_DAYS — keep the two in step
 const PICK_BAR_REACH_DAYS=5;       // mirrors pickgrade.mjs BAR_REACH_DAYS
+const PICK_START_GAP_DAYS=4;      // mirrors pickgrade.mjs START_GAP_DAYS
+const PICK_PENDING_SESSIONS=1;    // mirrors pickgrade.mjs PENDING_SESSIONS
+function _pkWeekday(n){ const w=new Date(Math.round(n)*864e5).getUTCDay(); return w!==0&&w!==6; }
+function _pkSessions(f,a){ let k=0; for(let d=f;d<a;d++)if(_pkWeekday(d))k++; return k; }
+function _pkFirstSession(f){ let d=f; while(!_pkWeekday(d))d++; return d; }
 function _pkDayNum(iso){ const t=Date.parse(String(iso).slice(0,10)+'T00:00:00Z'); return isFinite(t)?t/864e5:null; }
 function _pkCloses(bars){
   const by=new Map();
@@ -9007,6 +9012,13 @@ function gradePick(pk,bars,live,ts){
   const through=throughN!=null?new Date(throughN*864e5).toISOString().slice(0,10):null;
   const expired=(f!=null&&a!=null)&&a>f+PICK_GRADE_HORIZON_DAYS;
   const win=all.filter(b=>(f==null||_pkDayNum(b.t)>=f)&&(through==null||b.t<=through));
+  // Dec 9 2026 — mirrors pickgrade.mjs: an ungraded row says WHY (pending · missing · stale), and a series
+  // that starts days after the scan is not graded (a stop could hide in the gap).
+  const un=reason=>({status:'UNMEASURED',reason,ret:null,cur:null,entry,retAsOf:null,retBasis:null,last:win.length?win[win.length-1].t:null});
+  if(f!=null&&a!=null){
+    if(!win.length)return un(_pkSessions(f,a)<=PICK_PENDING_SESSIONS?'pending':'missing');
+    if(_pkDayNum(win[0].t)>_pkFirstSession(f)+PICK_START_GAP_DAYS)return un('missing');
+  }
   let status=null,statusDate=null,exitPx=null,banked=false;
   for(const b of win){
     if(sl!=null&&b.c<=sl){ status=banked?'TP1':'STOPPED'; statusDate=b.t; exitPx=banked?tp1:sl; break; }
@@ -9015,7 +9027,8 @@ function gradePick(pk,bars,live,ts){
   }
   if(status)return {status,ret:entry&&exitPx?(exitPx-entry)/entry*100:null,cur:exitPx,entry,retAsOf:statusDate,retBasis:'exit'};
   const reached=lastBar!=null&&throughN!=null&&_pkDayNum(lastBar)>=throughN-PICK_BAR_REACH_DAYS;
-  if(!win.length||!reached)return {status:'UNMEASURED',ret:null,cur:null,entry,retAsOf:null,retBasis:null};
+  if(!win.length)return un('missing');
+  if(!reached)return un('stale');
   const last=win[win.length-1];
   return {status:expired?'EXPIRED':'OPEN',ret:entry?(last.c-entry)/entry*100:null,cur:last.c,entry,retAsOf:last.t,retBasis:'mark'};
 }
@@ -9033,7 +9046,7 @@ function picksEpisodes(){
     return PICK_GRADES.episodes.map(e=>({
       sym:e.sym, firstTs:e.firstTs, lastTs:e.lastTs, firstDate:e.firstTs, count:e.count||1,
       pk:{ticker:e.sym,signal:e.signal,tp1:e.tp1,tp2:e.tp2,sl:e.sl,entryRef:e.entry},
-      g:{status:e.status,ret:e.ret,cur:e.exitPx,entry:e.entry,retAsOf:e.retAsOf,retBasis:e.retBasis},
+      g:{status:e.status,reason:e.reason,ret:e.ret,cur:e.exitPx,entry:e.entry,retAsOf:e.retAsOf,retBasis:e.retBasis,last:e.measuredThrough},
     }));
   }
   const hist=Array.isArray(PICK_HISTORY)?PICK_HISTORY.filter(h=>h&&Array.isArray(h.picks)&&h.picks.length):[];
@@ -9071,16 +9084,23 @@ function _pkResolvedEpisode(sym,ts){
    the two surfaces can't diverge). Episode-based so a name re-picked daily isn't counted many times.
    Prefers the producer's roll-up. UNMEASURED episodes are counted apart and enter NEITHER the hit rate
    NOR the average — the card must never average a number it has just said it cannot compute. */
+function _pkWhy(g){
+  if(g.reason==='pending')return 'first close after the scan not in yet';
+  if(g.reason==='stale')return 'prices stop'+(g.last?' at '+String(g.last).slice(5):' short')+' — not graded';
+  return 'no recorded prices after the scan — not graded';
+}
 function picksTrackStats(){
   if(PICK_GRADES&&PICK_GRADES.stats)return Object.assign({episodes:(PICK_GRADES.episodes||[]).length},PICK_GRADES.stats);
   const eps=picksEpisodes();
-  let wins=0,losses=0,open=0,expired=0,unmeasured=0,retSum=0,retN=0;
+  let wins=0,losses=0,open=0,expired=0,unmeasured=0,pending=0,stale=0,missing=0,retSum=0,retN=0;
   for(const ep of eps){ const s=ep.g.status;
     if(s==='TP1'||s==='TP2')wins++; else if(s==='STOPPED')losses++;
-    else if(s==='EXPIRED')expired++; else if(s==='UNMEASURED')unmeasured++; else open++;
+    else if(s==='EXPIRED')expired++;
+    else if(s==='UNMEASURED'){ unmeasured++; if(ep.g.reason==='pending')pending++; else if(ep.g.reason==='stale')stale++; else missing++; }
+    else open++;
     if(isFinite(ep.g.ret)&&ep.g.ret!=null){retSum+=ep.g.ret;retN++;} }
   const resolved=wins+losses;
-  return {wins,losses,open,expired,unmeasured,resolved,n:eps.length,episodes:eps.length,
+  return {wins,losses,open,expired,unmeasured,pending,stale,missing,graded:eps.length-unmeasured,resolved,n:eps.length,episodes:eps.length,
     hitRate:resolved>0?Math.round(wins/resolved*100):null,avgRet:retN?retSum/retN:null,avgRetN:retN};
 }
 function renderPicksTrack(){
@@ -9108,13 +9128,21 @@ function renderPicksTrack(){
       +'<span style="opacity:.8">(hit a target = win, or a stop = loss)</span> · <b>'+open+'</b> still open '
       +'<span style="opacity:.8">(running — not yet at a target or stop, so not in the hit-rate)</span>'
       +(expired?' · <b>'+expired+'</b> expired <span style="opacity:.8">(ran '+PICK_GRADE_HORIZON_DAYS+' days without touching either level)</span>':'')+'. '
-      +(unmeas?'<span style="color:#92400e"><b>'+unmeas+'</b> can’t be graded</span> <span style="opacity:.8">— the recorded price history for those names stops shortly after the scan, so neither a target nor a stop can be confirmed. They are left out of the hit rate and the average rather than counted as “open”; a refreshed snapshot fills them in.</span> ':'')
+      +(unmeas?'<span style="opacity:.8">Ungraded picks are left out of the hit rate and the average, never counted as “open”.</span> ':'')
       +'<span style="opacity:.8">Re-picks of the same name within ~2 weeks count once (one thesis); ·N on a chip shows how many times it was re-listed.</span></div>';
+  // Dec 9 2026 — ONE coverage line: how many picks have enough prices to grade, and why the rest don't.
+  // pending = no session has closed since the scan (nothing wrong) · missing = no prices after the scan ·
+  // stale = prices stop short. Older snapshots carry no reason: their ungraded count reads as missing.
+  const nEp=st.n||st.episodes||0, pend=st.pending||0, stl=st.stale||0, miss=Math.max(0,unmeas-pend-stl);
+  const graded=Number.isFinite(st.graded)?st.graded:nEp-unmeas;
+  const coverage=nEp?'<div class="pk-cov" style="font-size:11.5px;margin:-2px 0 8px;color:'+(miss||stl?'#92400e':'#9ca3af')+'">'
+      +'<b>Graded '+graded+' of '+nEp+'</b>'+(pend?' · '+pend+' pending':'')+(miss?' · '+miss+' missing prices':'')+(stl?' · '+stl+' stale':'')
+      +(miss||stl?' <span style="opacity:.8">— the next morning refresh re-fetches them</span>':'')+'</div>':'';
   // Compact recent-outcomes strip — one chip per EPISODE (deduped), most-recent first; ·N shows how many
   // times that name was re-listed inside one continuous thesis, so a repeated loser reads as a single outcome.
   const eps=picksEpisodes();
-  const CHIP={TP2:['#065f46','#d1fae5','✅'],TP1:['#065f46','#d1fae5','✅'],STOPPED:['#991b1b','#fee2e2','⛔'],OPEN:['#475569','#e2e8f0','•'],EXPIRED:['#475569','#e2e8f0','⌛'],UNMEASURED:['#92400e','#fef3c7','?']};
-  const N=12; const strip='<div class="trk-strip">'+eps.slice(0,N).map(ep=>{ const m=CHIP[ep.g.status]||CHIP.OPEN; return '<span class="trk-chip" style="background:'+m[1]+';color:'+m[0]+'" title="'+(ep.g.status==='UNMEASURED'?'No recorded price history after the scan — not graded':ep.g.status)+'">'+m[2]+' '+ep.sym+(ep.count>1?' <span style="opacity:.65">·'+ep.count+'</span>':'')+'</span>'; }).join('')
+  const CHIP={TP2:['#065f46','#d1fae5','✅'],TP1:['#065f46','#d1fae5','✅'],STOPPED:['#991b1b','#fee2e2','⛔'],OPEN:['#475569','#e2e8f0','•'],EXPIRED:['#475569','#e2e8f0','⌛'],UNMEASURED:['#92400e','#fef3c7','?'],PENDING:['#475569','#e2e8f0','⏳']};
+  const N=12; const strip='<div class="trk-strip">'+eps.slice(0,N).map(ep=>{ const pd=ep.g.status==='UNMEASURED'&&ep.g.reason==='pending'; const m=pd?CHIP.PENDING:(CHIP[ep.g.status]||CHIP.OPEN); return '<span class="trk-chip" style="background:'+m[1]+';color:'+m[0]+'" title="'+(ep.g.status==='UNMEASURED'?_pkWhy(ep.g):ep.g.status)+'">'+m[2]+' '+ep.sym+(ep.count>1?' <span style="opacity:.65">·'+ep.count+'</span>':'')+'</span>'; }).join('')
       +(eps.length>N?'<span class="trk-chip trk-more">+'+(eps.length-N)+' more</span>':'')+'</div>';
   // Full per-scan breakdown — collapsed by default (tap to expand), recent 8 scans.
   const groups=hist.slice(0,8).map(h=>{
@@ -9123,12 +9151,13 @@ function renderPicksTrack(){
       const ep=_pkResolvedEpisode(pk.ticker,h.ts);
       if(ep){ const en=+(pk.entryRef??pk.basePrice)||null;   // this scan's own entry, the episode's exit
         g={status:ep.status,ret:en?(ep.exitPx-en)/en*100:null,cur:ep.exitPx,entry:en,retAsOf:ep.retAsOf||ep.statusDate,retBasis:'exit'}; }
-      const badge={TP2:['#065f46','#d1fae5','✅ TP2'],TP1:['#065f46','#d1fae5','✅ TP1'],STOPPED:['#991b1b','#fee2e2','⛔ Stopped'],OPEN:['#475569','#e2e8f0','• Open'],EXPIRED:['#475569','#e2e8f0','⌛ Expired'],UNMEASURED:['#92400e','#fef3c7','? Not graded']}[g.status]||['#475569','#e2e8f0','• Open'];
+      const badge=g.status==='UNMEASURED'?({pending:['#475569','#e2e8f0','⏳ Pending'],stale:['#92400e','#fef3c7','? Stale prices']}[g.reason]||['#92400e','#fef3c7','? Missing prices'])
+        :({TP2:['#065f46','#d1fae5','✅ TP2'],TP1:['#065f46','#d1fae5','✅ TP1'],STOPPED:['#991b1b','#fee2e2','⛔ Stopped'],OPEN:['#475569','#e2e8f0','• Open'],EXPIRED:['#475569','#e2e8f0','⌛ Expired']}[g.status]||['#475569','#e2e8f0','• Open']);
       const rc=g.ret==null?'#6b7280':g.ret>=0?'#10b981':'#ef4444';
       // The price line must say WHICH price and AS OF WHEN. It used to print the latest quote with no
       // date — and that quote carries forward per-symbol, so a two-month-old price read as today's.
       const px=g.status==='UNMEASURED'
-        ? '<span style="color:#92400e">no recorded prices after the scan</span>'
+        ? '<span style="color:'+(g.reason==='pending'?'#9ca3af':'#92400e')+'">'+_pkWhy(g)+'</span>'
         : (g.retBasis==='exit'?'exited $':'last close $')+fmt(g.cur)+(g.retAsOf?' <span style="opacity:.75">('+g.retAsOf.slice(5)+')</span>':'');
       return '<div class="harv-line"><span style="white-space:nowrap"><b>'+pk.ticker+'</b> <span style="font-size:11px;color:#9ca3af">'+(pk.signal||'')+'</span></span>'
         +'<span style="flex:1;text-align:right;margin-left:8px;font-size:11.5px">'
@@ -9142,7 +9171,7 @@ function renderPicksTrack(){
   const detail='<details class="trk-detail"><summary>View graded detail'+(hist.length>8?' · recent 8 of '+hist.length+' scans':'')+'</summary>'
       +'<div style="margin-top:10px">'+groups
       +'<div class="fund-note">Graded on a <b>closing basis</b> since each scan date — a target counts if a daily close reached it, stopped if a close hit the stop, and the window closes after '+PICK_GRADE_HORIZON_DAYS+' days. A resolved pick is measured to <b>where it exited</b>, not to today’s price. Assumes entry at the planned level. Past results don’t guarantee anything.</div></div></details>';
-  el.innerHTML=metrics+sub+strip+detail;
+  el.innerHTML=metrics+coverage+sub+strip+detail;
 }
 
 /* ─── Daily Picks: only a quote from THIS snapshot is "live" (v277, 2026-12-01) ───
@@ -9555,15 +9584,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=303"></script>
-<script src="ui/today.js?v=303"></script>
-<script src="ui/experience.js?v=303"></script>
-<script src="ui/ticker.js?v=303"></script>
-<script src="ui/duo.js?v=303"></script>
-<script src="ui/compact.js?v=303"></script>
-<script src="ui/journey.js?v=303"></script>
-<script src="ui/book.js?v=303"></script>
-<script src="ui/living.js?v=303"></script>
+<script src="ui/today-model.js?v=304"></script>
+<script src="ui/today.js?v=304"></script>
+<script src="ui/experience.js?v=304"></script>
+<script src="ui/ticker.js?v=304"></script>
+<script src="ui/duo.js?v=304"></script>
+<script src="ui/compact.js?v=304"></script>
+<script src="ui/journey.js?v=304"></script>
+<script src="ui/book.js?v=304"></script>
+<script src="ui/living.js?v=304"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9910,11 +9939,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=303">
-<script src="ui/cleanup.js?v=303"></script>
-<link rel="stylesheet" href="ui/layout.css?v=303">
-<script src="ui/layout.js?v=303"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=303">
-<script src="ui/analyze-answers.js?v=303"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=304">
+<script src="ui/cleanup.js?v=304"></script>
+<link rel="stylesheet" href="ui/layout.css?v=304">
+<script src="ui/layout.js?v=304"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=304">
+<script src="ui/analyze-answers.js?v=304"></script>
 </body>
 </html>
