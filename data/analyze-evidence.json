@@ -1,0 +1,227 @@
+{
+ "updated": "2026-12-03",
+ "appVersion": "v281",
+ "sources": [
+  "results/baseline-2026-12-02.json",
+  "results/diagnose-2026-12-02.json",
+  "results/competing-2026-12-02.json",
+  "results/levels-2026-12-02.json",
+  "results/earn-call-2026-12-03.json"
+ ],
+ "universe": "100 current Nasdaq-100 names, Dec 2017 to Nov 2026, 213,215 daily reads, real split-adjusted prices",
+ "states": {
+  "Buy Opportunity": {
+   "n": 88516,
+   "vsSame": -0.25,
+   "range": [
+    -0.45,
+    -0.04
+   ],
+   "hit20": 55.8,
+   "fwd20": 1.08,
+   "vsSpy": 0.3
+  },
+  "Accumulate / Hold": {
+   "n": 0
+  },
+  "Oversold Bounce": {
+   "n": 829,
+   "vsSame": 0.08,
+   "range": [
+    -1,
+    1.28
+   ],
+   "hit20": 54.1,
+   "fwd20": 1.63,
+   "vsSpy": 1.17
+  },
+  "Extended — Wait for Pullback": {
+   "n": 22572,
+   "vsSame": 0.52,
+   "range": [
+    -0.23,
+    1.27
+   ],
+   "hit20": 55.3,
+   "fwd20": 1.54,
+   "vsSpy": 1.04
+  },
+  "Hold / Watch": {
+   "n": 50472,
+   "vsSame": -0.05,
+   "range": [
+    -0.28,
+    0.18
+   ],
+   "hit20": 57.1,
+   "fwd20": 1.84,
+   "vsSpy": 0.71
+  },
+  "Caution — Downtrend": {
+   "n": 50826,
+   "vsSame": 0.25,
+   "range": [
+    -0.17,
+    0.68
+   ],
+   "hit20": 57.8,
+   "fwd20": 2.71,
+   "vsSpy": 1.07
+  },
+  "ALL": {
+   "n": 213215,
+   "vsSame": 0,
+   "range": [
+    0,
+    0
+   ],
+   "hit20": 56.5,
+   "fwd20": 1.7,
+   "vsSpy": 0.66
+  }
+ },
+ "buyByPeriodPP": {
+  "2018-21": -0.14,
+  "2022-23": -0.39,
+  "2024-26": -0.36
+ },
+ "trades": {
+  "n": 9769,
+  "winRatePct": 60.8,
+  "avgR": 0.04,
+  "avgRRange": [
+   -0.01,
+   0.09
+  ],
+  "profitFactor": 1.16,
+  "avgWinPct": 5.06,
+  "avgLossPct": -6.75
+ },
+ "score": {
+  "rankLink": -0.011,
+  "t": -0.68
+ },
+ "stops": {
+  "worst5WithPct": -10.6,
+  "worst5WithoutPct": -15.1,
+  "period": "2024 to Nov 2026",
+  "returnDiffPP": [
+   -0.2,
+   0.34,
+   -0.18
+  ],
+  "testRange": [
+   -0.86,
+   0.38
+  ],
+  "gapFillPct": [
+   11,
+   15
+  ]
+ },
+ "entry": {
+  "limitFillPct": [
+   43,
+   50
+  ],
+  "note": "limit 1 ATR under the close; fills on the weaker half; not proven either way"
+ },
+ "leadership": {
+  "rule": "10 strongest names over 6 months vs SPY",
+  "pp": [
+   2.0,
+   0.59,
+   1.12
+  ],
+  "testRange": [
+   -1.5,
+   3.53
+  ],
+  "worstDropPct": -43,
+  "sameStocksDropPct": -21.5
+ },
+ "regime": {
+  "buyVsSameWeakMarketPP": -0.89,
+  "weakRange": [
+   -1.95,
+   -0.26
+  ],
+  "buyVsSameStrongMarketPP": -0.16
+ },
+ "limits": [
+  "only today’s index members (names that fell out are missing)",
+  "no dividends",
+  "one large-cap growth universe",
+  "the 2024–26 years have been read for several rules",
+  "names added to the index after a big run are in the sample from the start, which flatters strength rules"
+ ],
+ "earnCall": {
+  "date": "2026-12-03",
+  "tests": 24,
+  "needT": 3.08,
+  "sellTested": 12,
+  "sellBeatHolding": 0,
+  "buyTested": 12,
+  "buyMetTest": [
+   "B1-60",
+   "B3-60"
+  ],
+  "lead60": {
+   "pp": 4.8,
+   "range": [
+    1.74,
+    7.7
+   ],
+   "t": 3.2,
+   "periods": [
+    4.72,
+    0.65,
+    7.64
+   ],
+   "vsSpy": 6.99,
+   "vsOwn": -1.09,
+   "top5": [
+    "APP",
+    "TSLA",
+    "MSTR",
+    "PLTR",
+    "MU"
+   ],
+   "top5SharePct": 69,
+   "withoutWinnersPP": 2.05,
+   "withoutWinnersRange": [
+    -0.49,
+    4.56
+   ],
+   "yearsPositive": "7 of 9",
+   "groups": [
+    0.93,
+    -0.66,
+    -0.9,
+    -0.73,
+    -1.3,
+    -0.89,
+    -0.63,
+    -0.54,
+    -0.43,
+    5.35
+   ]
+  },
+  "sell200": {
+   "pp": -0.59,
+   "range": [
+    -1.48,
+    0.26
+   ],
+   "vsCash": -7.65
+  },
+  "sellStretched": {
+   "pp": -12.56,
+   "range": [
+    -19.47,
+    -5.77
+   ]
+  }
+ },
+ "note": "Aggregate results from the Analyze lab (lab artifact, analyze-lab/results). Experimental Paper Buys are lab-only and not included."
+}

@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=302"></script>
-<script src="ui/experience-model.js?v=302"></script>
+<script src="ui/theme.js?v=303"></script>
+<script src="ui/experience-model.js?v=303"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -283,6 +283,14 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 74px) !important; }
 .az-search input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; background: var(--surface-2); color: var(--text); }
 .az-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
 .az-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.az-browse-btn{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--accent);background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+.az-br-sheet{max-width:560px}
+.az-br-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px;background:none;border:0;border-bottom:1px solid rgba(127,127,127,.15);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.az-br-id{min-width:0;display:flex;flex-wrap:wrap;align-items:center;font-size:14px}
+.az-br-nm{flex:1 1 100%;font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.az-br-px{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;font-weight:700}
+.az-br-px span{font-size:11px}
+@media (max-width:739px){ .card.lab-az-find>.az-browse-btn{flex:1 1 100%} }
 .az-chip { background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
 .az-gauge { width: 132px; height: 132px; border-radius: 50%; margin: 4px auto 0; display: flex; align-items: center; justify-content: center; }
 .az-gauge-in { width: 100px; height: 100px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -790,14 +798,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=302">
-<link rel="stylesheet" href="ui/journey.css?v=302">
-<link rel="stylesheet" href="ui/apex-paper.css?v=302">
-<link rel="stylesheet" href="ui/ticker.css?v=302">
-<link rel="stylesheet" href="ui/today.css?v=302">
-<link rel="stylesheet" href="ui/book.css?v=302">
-<link rel="stylesheet" href="ui/duo.css?v=302">
-<link rel="stylesheet" href="ui/living.css?v=302">
+<link rel="stylesheet" href="ui/experience.css?v=303">
+<link rel="stylesheet" href="ui/journey.css?v=303">
+<link rel="stylesheet" href="ui/apex-paper.css?v=303">
+<link rel="stylesheet" href="ui/ticker.css?v=303">
+<link rel="stylesheet" href="ui/today.css?v=303">
+<link rel="stylesheet" href="ui/book.css?v=303">
+<link rel="stylesheet" href="ui/duo.css?v=303">
+<link rel="stylesheet" href="ui/living.css?v=303">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -865,22 +873,22 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=302"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=302">
-<script src="ui/price-alerts.js?v=302"></script>
-<script src="ui/apex-live.js?v=302"></script>
-<script src="ui/apex.js?v=302"></script>
-<script src="ui/apex-entry.js?v=302"></script>
-<script src="ui/apex-alternatives.js?v=302"></script>
-<script src="ui/apex-review.js?v=302"></script>
-<script src="ui/apex-reference.js?v=302"></script>
-<script src="ui/apex-reference-view.js?v=302"></script>
-<script src="ui/apex-stock-results.js?v=302"></script>
-<script src="ui/apex-performance.js?v=302"></script>
-<script src="ui/apex-benchmark.js?v=302"></script>
-<script src="ui/business.js?v=302"></script>
-<script src="ui/apex-paper.js?v=302"></script>
-<script src="ui/paper-comparison.js?v=302"></script>
+<script src="ui/sd-rules.js?v=303"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=303">
+<script src="ui/price-alerts.js?v=303"></script>
+<script src="ui/apex-live.js?v=303"></script>
+<script src="ui/apex.js?v=303"></script>
+<script src="ui/apex-entry.js?v=303"></script>
+<script src="ui/apex-alternatives.js?v=303"></script>
+<script src="ui/apex-review.js?v=303"></script>
+<script src="ui/apex-reference.js?v=303"></script>
+<script src="ui/apex-reference-view.js?v=303"></script>
+<script src="ui/apex-stock-results.js?v=303"></script>
+<script src="ui/apex-performance.js?v=303"></script>
+<script src="ui/apex-benchmark.js?v=303"></script>
+<script src="ui/business.js?v=303"></script>
+<script src="ui/apex-paper.js?v=303"></script>
+<script src="ui/paper-comparison.js?v=303"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1001,7 +1009,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v302'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v303'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -7165,7 +7173,7 @@ function renderAzShell(){
   let dl='', azN=0; try{ const u=azUniverse(); azN=u.length; if(u.length)dl='<datalist id="az-tickers">'+u.map(o=>'<option value="'+o.sym+'">'+(o.label?String(o.label).replace(/"/g,'&quot;').replace(/</g,'&lt;'):o.sym)+'</option>').join('')+'</datalist>'; }catch(e){}
   app.innerHTML=
     '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">One stock</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
-    '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<div class="az-count" style="font-size:11.5px;color:#9ca3af;margin-top:7px"><b style="color:var(--text)">'+azN+'</b> tickers analyzable right now · tap the box to see them</div>':'')+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
+    '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<button type="button" class="az-count az-browse-btn" onclick="azBrowseOpen()">📋 Browse all <b>'+azN+'</b> analyzable tickers</button>':'')+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
     '<div id="az-result"></div>';
 }
 function azGo(){ const i=document.getElementById('az-ticker'); const s=((i&&i.value)||'').trim().toUpperCase().replace(/[^A-Z.\-]/g,''); if(s)runAnalysis(s); }
@@ -7308,6 +7316,47 @@ function azUniverse(){
   try{ const o=(window.__DATA&&window.__DATA.options)||null; if(o){ (o.positions||[]).forEach(p=>add(p.underlying)); ((o.ideas&&o.ideas.ideas)||[]).forEach(i=>add(i.underlying)); } }catch(e){}
   return [...set.entries()].map(([sym,label])=>({sym,label})).sort((a,b)=>a.sym<b.sym?-1:1);
 }
+// lab8 (Jack, Dec 2 2026): iPhone never shows the <datalist>, so the full analyzable set opens as a sortable, filterable sheet.
+let _azBrSort='held', _azBrQ='';
+function _azBrRows(){
+  const held=new Set(), picks=new Set(), scan=new Set(), opt=new Set();
+  try{ azBook().enriched.forEach(p=>{ if(p.val>0)held.add(String(p.symbol).toUpperCase()); }); }catch(e){}
+  try{ (typeof PICK_PICKS!=='undefined'?PICK_PICKS:[]).forEach(p=>p&&p.ticker&&picks.add(String(p.ticker).toUpperCase())); }catch(e){}
+  try{ (typeof PICK_CANDIDATES!=='undefined'?PICK_CANDIDATES:[]).forEach(c=>c&&c.ticker&&scan.add(String(c.ticker).toUpperCase())); }catch(e){}
+  try{ const o=(window.__DATA&&window.__DATA.options)||null; if(o){ (o.positions||[]).forEach(p=>p.underlying&&opt.add(p.underlying)); ((o.ideas&&o.ideas.ideas)||[]).forEach(i=>i.underlying&&opt.add(i.underlying)); } }catch(e){}
+  const qs=(window.__DATA&&window.__DATA.quotes)||{};
+  return azUniverse().map(o=>{ const q=qs[o.sym]||null; const px=q?parseFloat(q.last_trade_price||q.last_extended_hours_trade_price||q.mark_price||0)||0:0; const pv=q?parseFloat(q.adjusted_previous_close||q.previous_close||0)||0:0;
+    let co=0; try{ const ov=azOverview(o.sym)||{}; co=['ProfitMargin','OperatingMarginTTM','ReturnOnEquityTTM'].filter(k=>ov[k]!=null&&ov[k]!==''&&ov[k]!=='None'&&isFinite(+ov[k])).length; }catch(e){}
+    return {sym:o.sym,label:o.label||'',px:px||null,chg:(px&&pv)?(px/pv-1)*100:null,held:held.has(o.sym),pick:picks.has(o.sym),scan:scan.has(o.sym),opt:opt.has(o.sym),biz:co>=2}; });
+}
+function azBrowseOpen(){
+  let ov=document.getElementById('az-browse'); if(ov)ov.remove();
+  ov=document.createElement('div'); ov.id='az-browse'; ov.className='cm-ov'; ov.onclick=e=>{ if(e.target===ov)azBrowseClose(); };
+  const sorts=[['biz','Company data first'],['held','Held first'],['pick','Picks first'],['up','Day % ▲'],['down','Day % ▼'],['az','A–Z']];
+  ov.innerHTML='<div class="cm-sheet az-br-sheet"><div class="cm-head"><div><div class="cm-lbl">Analyze</div><div style="font-size:17px;font-weight:800">Everything you can analyze now</div></div><button class="cm-x" onclick="azBrowseClose()" aria-label="Close">×</button></div>'+
+    '<input id="az-br-q" type="search" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Filter by ticker or name" value="'+_azBrQ.replace(/"/g,'&quot;')+'" oninput="_azBrQ=this.value;azBrowsePaint()" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;background:var(--surface-2);color:var(--text);margin-bottom:8px">'+
+    '<div class="cm-row" id="az-br-sorts">'+sorts.map(([k,l])=>'<button type="button" class="cm-chip'+(k===_azBrSort?' on':'')+'" data-k="'+k+'" onclick="_azBrSort=\''+k+'\';azBrowsePaint()">'+l+'</button>').join('')+'</div>'+
+    '<div id="az-br-n" class="cm-lbl"></div><div id="az-br-list"></div></div>';
+  document.body.appendChild(ov); azBrowsePaint();
+}
+function azBrowseClose(){ const ov=document.getElementById('az-browse'); if(ov)ov.remove(); }
+function azBrowsePaint(){
+  const list=document.getElementById('az-br-list'); if(!list)return;
+  document.querySelectorAll('#az-br-sorts .cm-chip').forEach(b=>b.classList.toggle('on',b.dataset.k===_azBrSort));
+  const q=_azBrQ.trim().toUpperCase(); let rows=_azBrRows();
+  if(q)rows=rows.filter(r=>r.sym.includes(q)||r.label.toUpperCase().includes(q));
+  const nz=v=>v==null?-1e9:v, az=(a,b)=>a.sym<b.sym?-1:1;
+  const by={biz:(a,b)=>(b.biz-a.biz)||(b.held-a.held)||az(a,b), held:(a,b)=>(b.held-a.held)||(b.pick-a.pick)||az(a,b), pick:(a,b)=>((b.pick*2+b.scan)-(a.pick*2+a.scan))||az(a,b), up:(a,b)=>nz(b.chg)-nz(a.chg), down:(a,b)=>(a.chg==null)-(b.chg==null)||nz(a.chg)-nz(b.chg), az:az};
+  rows.sort(by[_azBrSort]||az);
+  const tag=(t,c)=>'<span style="font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:'+c+'22;color:'+c+';margin-left:4px">'+t+'</span>';
+  document.getElementById('az-br-n').textContent=rows.length+' ticker'+(rows.length===1?'':'s')+' · '+rows.filter(r=>r.biz).length+' with company data (Biz ✓) · tap to analyze';
+  list.innerHTML=rows.length?rows.map(r=>'<button type="button" class="az-br-row" onclick="azBrowseClose();runAnalysis(\''+r.sym+'\')">'+
+    '<span class="az-br-id"><b>'+r.sym+'</b>'+(r.held?tag('Held','#10b981'):'')+(r.pick?tag('Pick','#6366f1'):'')+(r.scan&&!r.pick?tag('Scan','#d97706'):'')+(r.opt?tag('Opt','#0ea5e9'):'')+(r.biz?tag('Biz ✓','#059669'):'')+
+    (r.label?'<span class="az-br-nm">'+String(r.label).replace(/</g,'&lt;')+'</span>':'')+'</span>'+
+    '<span class="az-br-px">'+(r.px?'$'+r.px.toFixed(2):'—')+'<span class="'+(r.chg==null?'neu':r.chg>=0?'pos':'neg')+'">'+(r.chg==null?'':(r.chg>=0?'+':'')+r.chg.toFixed(2)+'%')+'</span></span></button>').join('')
+    :'<div class="act-none">No ticker matches “'+_azBrQ.replace(/</g,'&lt;')+'”.</div>';
+}
+window.azBrowseOpen=azBrowseOpen; window.azBrowseClose=azBrowseClose; window.azBrowsePaint=azBrowsePaint;
 // Snapshot-scoped memo (beta/correlation loops are the expensive part) — keyed to data.generatedAt.
 let _azMemo={gen:'__init__',extra:{},corr:{},bookCorr:{},hist:{},edge:undefined};
 function _azMemoCheck(){ let g=''; try{ g=((window.__DATA&&window.__DATA.generatedAt)||'')+'|'+_acctPref(); }catch(e){} if(_azMemo.gen!==g)_azMemo={gen:g,extra:{},corr:{},bookCorr:{},hist:{},edge:undefined}; }
@@ -8530,6 +8579,7 @@ function runAnalysis(sym){
     '<div class="card"><div class="card-title"><span>⚖️ Compare <span class="card-hint">side-by-side vs another ticker</span></span></div><div class="az-search"><input id="az-cmp-input" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Compare '+a.sym+' vs… e.g. '+(a.sym==='NVDA'?'AMD':'NVDA')+'" onkeydown="if(event.key===\'Enter\')azCmpGo()"><button class="az-btn" onclick="azCmpGo()">Compare</button></div><div id="az-compare"></div></div>'+
     '<div class="card" style="border-left:4px solid #ef4444"><div class="card-title"><span>⚠️ When This Analysis Is Wrong</span></div><div style="font-size:12.5px;line-height:1.5"><b style="color:#ef4444">Price invalidation:</b> this read is invalid if '+a.sym+' breaks below <b>$'+a.invalid+'</b> (loss of the stop / recent support). '+(a.rsi!=null&&a.rsi>78?'RSI is already overbought — chasing here adds risk. ':'')+'Manage size and honor the stop.</div></div>'+
     '<div class="disclaimer">Algorithmic technical/fundamental read from your latest snapshot — probabilities, not certainty, and not financial advice. ~15-min delayed.</div>';
+  try{ if(window.PFAnalyzeLab)window.PFAnalyzeLab.enhance(a,el); }catch(e){} /* Analyze: eight answers (ui/analyze-answers.js) */
   // Restore a persisted comparison ticker (skip if it's the symbol we're already viewing).
   try{ const cmp=localStorage.getItem('pf_az_cmp'); if(cmp&&cmp!==sym){ const ci=document.getElementById('az-cmp-input'); if(ci)ci.value=cmp; setTimeout(()=>azCompare(cmp),0); } }catch(e){}
 }
@@ -9505,15 +9555,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=302"></script>
-<script src="ui/today.js?v=302"></script>
-<script src="ui/experience.js?v=302"></script>
-<script src="ui/ticker.js?v=302"></script>
-<script src="ui/duo.js?v=302"></script>
-<script src="ui/compact.js?v=302"></script>
-<script src="ui/journey.js?v=302"></script>
-<script src="ui/book.js?v=302"></script>
-<script src="ui/living.js?v=302"></script>
+<script src="ui/today-model.js?v=303"></script>
+<script src="ui/today.js?v=303"></script>
+<script src="ui/experience.js?v=303"></script>
+<script src="ui/ticker.js?v=303"></script>
+<script src="ui/duo.js?v=303"></script>
+<script src="ui/compact.js?v=303"></script>
+<script src="ui/journey.js?v=303"></script>
+<script src="ui/book.js?v=303"></script>
+<script src="ui/living.js?v=303"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9860,9 +9910,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=302">
-<script src="ui/cleanup.js?v=302"></script>
-<link rel="stylesheet" href="ui/layout.css?v=302">
-<script src="ui/layout.js?v=302"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=303">
+<script src="ui/cleanup.js?v=303"></script>
+<link rel="stylesheet" href="ui/layout.css?v=303">
+<script src="ui/layout.js?v=303"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=303">
+<script src="ui/analyze-answers.js?v=303"></script>
 </body>
 </html>
