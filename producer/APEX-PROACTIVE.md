@@ -68,6 +68,30 @@ rows in `main.apexChecks` and withdrawals in `main.apexPaused`. The browser
 rechecks its own complete model and expires the display. A mismatch means investigate
 and withhold. Use the synthetic tests for examples. Never copy fixture values into a run.
 
+## Run-time duties (owner, December 9 2026)
+
+Jack, December 9: regular Claude owns the private refresh, the entry trigger and
+recovery, with actual Ready tickets carrying exact shares in Portfolio. These
+duties add evidence. They never loosen a check, an expiry or ownership.
+
+1. The existing hourly refresh is the only encrypted publisher and the only Claude
+   ticket sender. No other watcher or parallel run. A separate December 9
+   "Apex entry trigger" task is disabled. GPT price-only notices are unchanged.
+2. On every refresh between 9:30 AM and 4:00 PM ET on a market day, in either fetch
+   mode, write `instruments` for every picked, non-withdrawn selection, held or
+   not and in range or not, from a tradability read taken in that run.
+3. When a regular trade is in range, read the account, every order page and the
+   live ask last, immediately before the build, so the five-minute evidence window
+   covers the build and publication. If the build's recomputed quantity differs,
+   omit the row and record why.
+4. After publication, poll the served `data.json` (up to six tries, 30 seconds
+   apart) until its bytes equal the commit. Authenticate it in memory only and
+   confirm the published quantity and levels for each approved row. Record checked,
+   served and expiry times privately, and whether the row was served before expiry.
+5. In the private report, a block by an unchanged rule is a valid block, separate
+   from a missing check, a publication failure or an expiry before serving.
+6. Recovery never backdates. A missed run stays missed.
+
 ## Private delivery and cutover
 
 - Update external hourly instructions to read the new manifest. Disable old entry
