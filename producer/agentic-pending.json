@@ -1,5 +1,5 @@
 {
-  "id": "2026-12-09-hx7wnx",
+  "id": "2026-12-09-sq70lc",
   "created": "2026-12-09",
   "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
@@ -16,56 +16,42 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 2152.4,
-  "book": 9424.46,
-  "planHash": "s[CVX:880,PEP:471]b[VTI:801]t[]",
+  "turnover": 3219.76,
+  "book": 9366.91,
+  "planHash": "s[MSFT:1610]b[VTI:1610]t[]",
   "legs": {
     "sells": [
       {
-        "sym": "PEP",
-        "kind": "exit",
-        "dollars": 471.49,
-        "shares": 3.442763,
-        "price": 136.95,
-        "pl": -18.28,
-        "note": "not in the current target \u2014 exit funds the underweight names"
-      },
-      {
-        "sym": "CVX",
-        "kind": "exit",
-        "dollars": 879.83,
-        "shares": 4.121585,
-        "price": 213.47,
-        "pl": 3.5,
-        "note": "not in the current target \u2014 exit funds the underweight names"
+        "sym": "MSFT",
+        "kind": "harvest",
+        "dollars": 1609.88,
+        "shares": 3.503932,
+        "price": 459.45,
+        "pl": -206.91,
+        "note": "tax-loss harvest — realize $-206.91 ST loss; rebuy blocked 30d, target weight sits underweight until then"
       }
     ],
     "buysNow": [
       {
         "sym": "VTI",
         "kind": "park",
-        "dollars": 801.08,
-        "shares": 2.2317,
-        "price": 358.95,
+        "dollars": 1609.88,
+        "shares": 4.4974,
+        "price": 357.9598,
         "pl": null,
-        "note": "waiting ground \u2014 holds $801.08 of deferred weight (NEM) in VTI instead of cash; released when they clear"
+        "note": "waiting ground — holds $1,609.88 of deferred weight (NEM, MSFT) in VTI instead of cash; released when they clear"
       }
     ],
     "buysT1": []
   },
   "taxSummary": {
-    "realizedGain": 3.5,
-    "realizedLoss": -18.28,
-    "net": -14.78,
+    "realizedGain": 0,
+    "realizedLoss": -206.91,
+    "net": -206.91,
     "term": "short",
-    "note": "harvested losses offset the gains \u2014 net is ST, taxed as ordinary income"
+    "note": null
   },
   "deferred": [
-    {
-      "sym": "MSFT",
-      "reason": "macro",
-      "until": "2026-12-09"
-    },
     {
       "sym": "META",
       "reason": "macro",
@@ -105,6 +91,11 @@
       "sym": "SPY",
       "reason": "macro",
       "until": "2026-12-09"
+    },
+    {
+      "sym": "MSFT",
+      "reason": "wash-sale",
+      "until": null
     }
   ],
   "blockedSells": [
@@ -112,34 +103,35 @@
       "sym": "UNP",
       "kind": "exit",
       "blocked": "min-hold",
-      "dollars": 518.35,
+      "dollars": 512.03,
       "shares": 1.755614,
       "partial": false,
-      "pl": -11.67,
-      "plPct": -2.2,
+      "pl": -17.99,
+      "plPct": -3.39,
       "until": "2026-12-15",
       "heldDays": 8,
-      "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) \u2014 no older lot is free to sell yet; unlocks 2026-12-15"
+      "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) — no older lot is free to sell yet; unlocks 2026-12-15"
     },
     {
       "sym": "COST",
       "kind": "exit",
       "blocked": "min-hold",
-      "dollars": 500.56,
+      "dollars": 499.62,
       "shares": 0.463134,
       "partial": false,
-      "pl": -1.76,
-      "plPct": -0.35,
+      "pl": -2.7,
+      "plPct": -0.54,
       "until": "2026-12-14",
       "heldDays": 9,
-      "note": "only 0.0007 sh ($0.8) sit outside the 14d min-hold \u2014 under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
+      "note": "only 0.0007 sh ($0.79) sit outside the 14d min-hold — under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
     }
   ],
   "warnings": [
-    "$2,104.85 of deferred weight (MSFT, META, MA, LLY, AMZN, AAPL, WM, SPY) stays in CASH rather than VTI \u2014 those deferrals clear on a price move with no known date, and a short round trip through the vehicle costs more in spread than a few days of beta is worth",
-    "9 name(s) deferred (MSFT, META, MA, LLY, NEM, AMZN, AAPL, WM, SPY) \u2014 ~$2,905.93 of intended weight held pending earnings/re-verify/wash-sale",
-    "2 sell(s) held by the 14d min-hold (UNP, COST) \u2014 churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (\u201cpart\u201d = the rest of that name already sold this ticket)",
-    "$801.08 of deferred weight parked in VTI rather than left in cash (NEM) \u2014 released when those names clear; unparking is a taxable ST sale"
+    "$2,069.15 of deferred weight (META, MA, LLY, AMZN, AAPL, WM, SPY) stays in CASH rather than VTI — those deferrals clear on a price move with no known date, and a short round trip through the vehicle costs more in spread than a few days of beta is worth",
+    "9 name(s) deferred (META, MA, LLY, NEM, AMZN, AAPL, WM, SPY, MSFT) — ~$4,504.55 of intended weight held pending earnings/re-verify/wash-sale",
+    "2 sell(s) held by the 14d min-hold (UNP, COST) — churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (“part” = the rest of that name already sold this ticket)",
+    "fresh cash $566.91 (arrived 0d ago) — today's tranche has already been placed, so the rest waits for the next trading day (one tranche per day; the 5d idle deadline still forces the remainder in)",
+    "$1,609.88 of deferred weight parked in VTI rather than left in cash (NEM, MSFT) — released when those names clear; unparking is a taxable ST sale"
   ],
   "history": [
     {
@@ -167,5 +159,5 @@
   "sells-placedAt": "2026-12-09",
   "buys-placedAt": "2026-12-09",
   "doneAt": "2026-12-09",
-  "completedAt": "2026-12-09T15:23:30.477Z"
+  "completedAt": "2026-12-09T17:22:48.607Z"
 }
