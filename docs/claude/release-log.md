@@ -2700,3 +2700,7 @@ closing cash-flow and stable dividend-adjusted data feeds; it explicitly shows u
 Historical targets/decisions are not relabeled as the new model. Existing mandate weights and trading
 safeguards remain in force. App/cache versions are **v148 / pf-v148**.
 
+
+## v302 · Agentic scoreboard
+
+The private publisher can supply a reconciled Dec 8 estimate for the missing scoreboard endpoint. Recorded values take priority. Risk and execution still use recorded history.

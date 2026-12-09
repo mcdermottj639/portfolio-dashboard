@@ -183,7 +183,15 @@
         if (h === 'start' && !end) return today < entry ? early() : stateRow(r, 'none', 'no history yet');
         let value = null;
         if (r[0] === 'spy') value = pctOf(spy[end], spy[basis]);
-        else if (accountReturn) { const res = accountReturn(history, basis, end); value = res && res.status === 'estimated' && finite(res.returnPct) ? res.returnPct : null; }
+        else if (accountReturn) {
+          const point = o.scoreClose;
+          // Only supply a missing fixed endpoint. Never change other windows.
+          const use = h !== 'start' && point?.reconstructed === true && point.reconciled === true &&
+            point.t === end && end < today && !history.some(x => x.t === end);
+          const res = accountReturn(use ? history.concat(point) : history, basis, end);
+          value = res && res.status === 'estimated' && finite(res.returnPct) ? res.returnPct : null;
+          if (use && value !== null) return {...ok(value), sub:'Reconstructed close · '+sbDate(end)};
+        }
         if (value !== null) return ok(value, h === 'start' ? sbDate(end) : null);
         if (h !== 'start' && date >= today) return early();   // today's close may not be recorded yet
         const noBasis = r[0] === 'spy' ? !(spy[basis] > 0) : !history.some(x => x.t === basis);
