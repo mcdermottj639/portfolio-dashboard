@@ -14,6 +14,7 @@
 //   --require-open   exit without building/pushing when US equities are closed (old behavior).
 //                    Default: build + push always, so social/news stay fresh off-hours.
 //   --no-push        build + validate but don't commit/push (dry run).
+//   --apex-fast    defer optional enrichment. Still requires the normal full core inputs.
 //   --no-av          skip the direct Alpha Vantage fetch even if ALPHAVANTAGE_KEY is set.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -29,7 +30,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const RAW = join(__dirname, 'raw');
 const args = process.argv.slice(2);
+const fast=args.includes("--apex-fast");
 const flags = new Set(args.filter((a) => a.startsWith('--')));
+if(fast)for(const flag of ["--no-av","--no-extfund","--no-flow"])flags.add(flag);
 // The label is derived from the clock in America/New_York (snapshot-label.mjs). A supplied
 // argument is still accepted for compatibility but only compared and logged — see 2026-10-19 fix.
 const labelInfo = resolveLabel(args.find((a) => !a.startsWith('--')));
@@ -91,7 +94,7 @@ else log(process.env.FINNHUB_KEY ? 'flow fetch skipped (--no-flow)' : 'flow sign
 // The outcome goes into the public commit subject (counts only, no account data), because the snapshot
 // is encrypted and a run's log is not readable afterwards: "picks rebuilt 10/3" = 10 scored, 3 picks.
 let picksOutcome = 'picks not attempted';
-if (existsSync(join(RAW, 'scan.json'))) {
+if (!fast && existsSync(join(RAW, 'scan.json'))) {
   picksOutcome = 'picks FAILED';
   if (tryNode('picks-build.mjs')) {
     try { const pk = JSON.parse(readFileSync(join(RAW, 'picks.json'), 'utf8'));
@@ -99,7 +102,7 @@ if (existsSync(join(RAW, 'scan.json'))) {
   }
 } else log('no scan.json — skipping picks');
 log(`Daily Picks outcome: ${picksOutcome}`);
-if (existsSync(join(RAW, 'options-orders.json'))) tryNode('options-build.mjs'); else log('no options-orders.json — skipping options');
+if (!fast && existsSync(join(RAW, 'options-orders.json'))) tryNode('options-build.mjs'); else log('no options-orders.json — skipping options');
 
 // 4. Build the (encrypted) data.json — FATAL on failure: abort before any commit.
 log('building data.json…');
@@ -132,6 +135,7 @@ if (flags.has('--no-push')) { log('built and validated · --no-push set (not pub
 try {
   const result = await publishSnapshot({ root: ROOT, bytes: readFileSync(join(ROOT, 'data.json')),
     passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome });
+  log("Remote publication checked",new Date().toISOString());
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`
     : `UNCHANGED ${result.commit} — data.json already matches origin/main`);
 } catch (e) {

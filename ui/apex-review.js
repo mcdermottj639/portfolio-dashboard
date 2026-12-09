@@ -75,6 +75,36 @@
       trigger:a.trigger,tp1:a.tp1,orderType:a.orderType});
     return approved;
   }
+  const reasons={
+    research:'Weekly research could not be validated.', proof:'No matching broker verification was supplied.',
+    instrument:'Instrument or entry details could not be verified.', held:'Held position plans were unavailable.',
+    session:'Outside a verified market session.', open:'Open orders were incomplete.',
+    history:'Order history was incomplete.', account:'Account balances or holdings could not be verified.',
+    missing:'No verification record for this selection.', duplicate:'Conflicting verification records.',
+    conflict:'An existing or recent buy needs review.', quote:'Regular trade evidence was incomplete or inconsistent.',
+    stale:'Quote or account timestamps failed the five-minute check.', ask:'Ask missing or outside the permitted range.',
+    sizing:'Order details or portfolio sizing could not be confirmed.', allOrders:'Order coverage unverified.',
+    noConflict:'Order conflict check did not pass.', exposure:'Exposure check did not pass.',
+    buyingPower:'Buying power unverified or insufficient.', earnings:'Earnings check did not pass.',
+    wash:'Wash sale check did not pass.', thesis:'Investment thesis needs review.',
+    tradable:'Robinhood tradability unverified.', exits:'Exit coverage unverified.'
+  };
+  function explain(scan,row,data,now){
+    const d=data.main?.apexDiagnostics, a=data.main?.apexChecks?.[row.sym];
+    // Reconstruct only the expiry of evidence that would have passed at publication.
+    // Never return historic approval or quantity through this display path.
+    if(a){
+      const at=Math.max(stamp(data.generatedAt),stamp(a.checkedAt));
+      if(Number.isFinite(at)&&at<=now){
+        const past=approval(scan,row,data,review(row,scan.asOf,data,at),at);
+        if(past?.until<=now)return {expiredAt:new Date(past.until).toISOString()};
+      }
+      return {issue:'The saved checks no longer match this entry.'};
+    }
+    if(d?.scan!==scan.asOf||d.at!==data.generatedAt)return {};
+    const key=d.symbols?.[row.sym]||d.reason;
+    return typeof key==='string'&&Object.hasOwn(reasons,key)?{issue:reasons[key]}:{};
+  }
   function context(scan,data,cfg,st,out,earn,now=Date.now()){
     const entryReviews={};
     if(!cfg.researchReady)return {entryReviews,alternatives:null};
@@ -91,6 +121,7 @@
            !Apex.selectionBlock(cfg.levels?.[row.sym],scan.asOf) && Apex.sameEntry(level,row));
         const a=current && approval(scan,row,data,v,now);
         if(a)v.approval=a;
+        else if(scan.rulesVersion==='v2.9')Object.assign(v,explain(scan,row,data,now));
         entryReviews[row.sym]=v;
       }
     }

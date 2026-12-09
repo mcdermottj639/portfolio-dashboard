@@ -125,3 +125,21 @@ test('private build uses only the separate manifest and clears queued approvals 
   assert.deepEqual(x.data.main.apexLiveChecks,{});
   assert.deepEqual(x.data.main.apexPaused.names,['Y']);
 });
+
+test('failed verification records only bounded reasons and clears them on recovery',t=>{
+  t.mock.method(Date,'now',()=>now);
+  for(const [change,code] of [
+    [x=>x.filled=null,'history'],[x=>x.open.next='more','open'],
+    [x=>x.proof.rows[0].ask=101,'ask'],[x=>x.proof.rows[0].qty=19,'sizing'],
+    [x=>x.proof.rows[0].buyingPower=false,'buyingPower'],
+    [x=>x.proof.rows[0].ordersAt='2026-12-07T15:55:00Z','stale']
+  ]){
+    const x=base();change(x);assert.deepEqual(prepare(x,now),[]);
+    const d=x.data.main.apexDiagnostics;
+    assert.equal(d.symbols.Y||d.reason,code);
+    assert.ok(!JSON.stringify(d).includes('privateNote'));
+    Object.assign(x,{...base(),data:x.data});
+    assert.equal(prepare(x,now)[0].qty,20);
+    assert.equal(x.data.main.apexDiagnostics.symbols.Y,undefined);
+  }
+});

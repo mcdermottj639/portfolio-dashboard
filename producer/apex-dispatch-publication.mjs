@@ -14,7 +14,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const requireMatch=ok=>{if(!ok)throw Error('Unverified Apex publication');};
 
-export async function checkPublication({snapshots,scans,legacyCopies,batch,key,pass,now=Date.now()}){
+export async function checkPublication({snapshots,scans,legacyCopies,batch,key,pass,onTerms,now=Date.now()}){
   const same=xs=>xs.length===3 && xs.every(x=>Buffer.isBuffer(x)&&x.equals(xs[0]));
   requireMatch(pass && same(snapshots) && same(scans) && same(legacyCopies));
   const envelope=JSON.parse(snapshots[0]),manifest=JSON.parse(scans[0]),legacy=JSON.parse(legacyCopies[0]);
@@ -39,10 +39,11 @@ export async function checkPublication({snapshots,scans,legacyCopies,batch,key,p
   const [builtHash,mainHash,servedHash]=snapshots.map(hash);
   const [scanHash,mainScanHash,servedScanHash]=scans.map((b,i)=>
     hash(JSON.stringify([JSON.parse(b),JSON.parse(legacyCopies[i])])));
+  onTerms?.({symbol:a.symbol,qty:a.qty,orderType:a.orderType,trigger:a.trigger,limit:a.limit,stop:a.stop,target:a.tp1,ask:a.ask,until:c.until});
   return {generatedAt:data.generatedAt,builtHash,mainHash,servedHash,scanHash,mainScanHash,servedScanHash};
 }
 
-export async function verifyLive(batch,key){
+export async function verifyLive(batch,key,onTerms){
   const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe'],timeout:15000,maxBuffer:64*1024*1024});
   const head=()=>git('ls-remote','origin','refs/heads/main').toString().split(/\s/)[0];
   const ref=head();
@@ -56,7 +57,7 @@ export async function verifyLive(batch,key){
     return [readFileSync(join(root,path)),git('show',ref+':'+path),Buffer.from(await res.arrayBuffer())];
   };
   const [snapshots,scans,legacyCopies]=await Promise.all([read('data.json'),read(manifestPath),read('data/apex-targets.json')]);
-  const evidence=await checkPublication({snapshots,scans,legacyCopies,batch,key,pass:process.env.PF_PASSPHRASE});
+  const evidence=await checkPublication({snapshots,scans,legacyCopies,batch,key,onTerms,pass:process.env.PF_PASSPHRASE});
   requireMatch(head()===ref);
   return evidence;
 }
