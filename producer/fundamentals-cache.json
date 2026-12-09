@@ -180,11 +180,31 @@
   ]
  },
  "CSX": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 4017000000,
+    "netIncome": 1052000000,
+    "source": "sec:companyfacts/CIK0000277948/0000277948-26-000040",
+    "filingDate": "2026-10-21",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-09"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "CTAS": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-08-31",
+    "revenue": 3013981000,
+    "netIncome": 551711000,
+    "source": "sec:companyfacts/CIK0000723254/0000723254-26-000047",
+    "filingDate": "2026-10-07",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-09"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "CVX": {
@@ -242,7 +262,17 @@
   "fmpDenied": "2026-12-02"
  },
  "ETN": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 8947000000,
+    "netIncome": 1078000000,
+    "source": "sec:companyfacts/CIK0001551182/0001551182-26-000040",
+    "filingDate": "2026-11-03",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-09"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "FAST": {
