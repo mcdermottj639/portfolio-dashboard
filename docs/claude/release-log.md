@@ -1,3 +1,6 @@
+## December 9 · Apex review reasons (issue #389)
+Jack, 3:24 PM ET: allowed a targeted Apex reporting repair; refused verification must stay a visible failure. build-data now marks an in-range name "nobuy" when, using this run's broker positions, orders and account, the model itself proposes no new buy (e.g. already held at target). That counts as a completed review, not a skip. The private review audit and run log gain redacted reason classes (codes and counts only): valid blocks, missing evidence, selection not current. A refused or absent proof stays "proof" missing, so the watchdog keeps failing until a fresh review. File: producer/apex-ready.mjs + test. No gate, sizing, expiry, sender, schedule, marker format or UI change. NOT verified: a live run (next in-session run is Dec 10).
+
 ## v303 — Analyze "eight answers" shipped from the lab, paper calls held back (2026-12-09)
 - Jack, Dec 9 1:55 PM ET: chose "Ship the safe pieces now" (lab page build + honest no-call answers; Experimental Paper Buys stay in the lab).
 - New `ui/analyze-answers.js|css` (lab build az7 source, paper card/banner inert), one hook at the end of `runAnalysis`, Browse-all-tickers sheet inline (3 anchors), `data/analyze-evidence.json` (lab aggregate results, no paper block).
