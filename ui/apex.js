@@ -1240,8 +1240,17 @@
       r.actionable=!r.blocked && entryReached(cfg,r.sym,r.qty);
       if (cfg.researchVersion === 'v2.9') {
         Object.assign(r,describeSelection(r,st,out,cfg));
+        /* v282 (Jack, Dec 9 2026 11:54 AM ET, "I want these buy recs there for me easy and simply. I won't always
+           get them right away"; chose "Ticket stays up"). A selected limit buy whose last recorded quote is at or
+           under the limit and above the stop keeps its full ticket after the short-lived checks expire. Display
+           only: Confirm and actionLines still require entryReached (fresh checks). */
+        const v=r.review||{}, q=v.quote;
+        r.inRange=!r.actionable && !r.placed && r.entryStatus==='pending' && r.orderType==='limit' &&
+          q>0 && r.entry>0 && q<=r.entry && r.stop>0 && q>r.stop &&
+          !selectionBlock(cfg.levels?.[r.sym],cfg.researchAsOf);
+        if (r.inRange) { if (!(r.qty>0)) r.qty=v.approval?.qty>0?v.approval.qty:null; r.action=null; r.price=null; }
         // Keep research prices visible without exposing a waiting plan as an order.
-        if (!r.actionable) { r.action=null; r.price=null; r.qty=null; }
+        else if (!r.actionable) { r.action=null; r.price=null; r.qty=null; }
       }
     });
     const todo = (a) => a.filter((r) => !r.placed).length;
@@ -1299,6 +1308,7 @@
       if (v.atStop) return 'Review stop';
       if (v.reviewDue) return 'Review due';
       if (r.actionable) return 'Checks passed';
+      if (r.inRange) return 'In range';
       if (r.entryStatus==='pending') return v.expiredAt?'Checks expired':v.issue&&v.sessionOpen?'Not verified':'Checks needed';
       if (r.entryStatus==='review') return 'Needs review';
       if (r.entryStatus==='watch') return r.orderType!=='limit' && r.review.quote<r.trigger ? 'Await trigger' : 'Above limit';
@@ -1345,7 +1355,7 @@
       const buy = r.side === 'buy', broker = brokerLine(r), filled = buy && r.placed?.state === 'filled';
       const mark = r.placed ? ' data-placed="1"' : '';
       const kind = buy ? ` data-apex-entry="${esc(r.group || 'unknown')}"` : '';
-      const plan = buy ? 'Proposed' : r.side === 'sell' ? 'Proposed' : 'Held';
+      const plan = buy ? (r.inRange ? 'Buy' : 'Proposed') : r.side === 'sell' ? 'Proposed' : 'Held';
       const label = brief(r);
       const note = buy && r.placed ? 'The broker record identifies the ticker and order status only. Verify fills, size, prices and exits.' :
         broker ? 'Broker values summarize open sells by ticker. Check quantities and linked orders in Robinhood.' :
@@ -1355,7 +1365,7 @@
       return `<details class="at-row" data-apex-ticket-row="${esc(r.sym)}" data-side="${r.side}"${mark}${kind}>
         <summary><div class="at-head"><strong>${esc(r.sym)}</strong>${buy&&r.placed?'':'<span class="at-size">'+plan+' <b data-apex-ticket-qty>'+qty(r.qty)+'</b></span>'}
           <span class="at-tag${check(r) || r.side === 'sell' ? ' at-warn' : ''}"${r.placed ? ' data-apex-ticket-placed' : ''}>${esc(label)}</span></div>
-          ${levels(r)}${buy&&r.actionable&&r.review?.approval?line('R/R '+formatRR(r.rr)+' · ask '+price(r.review.approval.ask)+' · checked '+etStamp(r.review.approval.checkedAt)):''}${broker ? `<div class="at-broker">${esc(broker)}</div>` : ''}
+          ${levels(r)}${buy&&r.inRange?'<div data-apex-in-range>'+esc('Last '+price(r.review.quote)+' · checked '+(etStamp(r.review.quoteAsOf)||'time unavailable'))+'</div><div>The limit caps the price you pay.</div>':''}${buy&&r.actionable&&r.review?.approval?line('R/R '+formatRR(r.rr)+' · ask '+price(r.review.approval.ask)+' · checked '+etStamp(r.review.approval.checkedAt)):''}${broker ? `<div class="at-broker">${esc(broker)}</div>` : ''}
         </summary>
         <div class="at-more">${line(r.name)}${line(r.note)}${buy && !filled ? cue(r) : ''}${!buy && r.last ? line('Last ' + price(r.last)) : ''}
           ${line(note)}${line(orderDate && 'Order dated ' + orderDate)}${line(when ? 'Orders read ' + when : 'Order snapshot time unavailable')}
@@ -1429,7 +1439,8 @@
       #apex-ticket .at-alt {margin:10px 0}
     </style>`;
     const ready=T.buys.filter(r=>r.actionable&&!r.placed);
-    const waiting=T.buys.filter(r=>!r.actionable&&!r.placed);
+    const inRange=T.buys.filter(r=>r.inRange);
+    const waiting=T.buys.filter(r=>!r.actionable&&!r.placed&&!r.inRange);
     const live=T.researchVersion==='v2.9';
     const watching=waiting.filter(r=>live?r.entryStatus==='watch':r.group!=='review');
     const pending=waiting.filter(r=>r.entryStatus==='pending');
@@ -1444,7 +1455,7 @@
           ${r.blocked&&!r.watchReason?line('No eligible order in this account.') : ''}
           <div>${live?'Apex requires fresh price, order and account checks before manual approval.':'Verify the current price, open orders and account limits before acting.'}</div>
         </div></details>`;
-    const selected=live?`<section class="at-box" data-apex-pending>
+    const selected=live&&!(inRange.length&&!pending.length)?`<section class="at-box" data-apex-pending>
       <div class="at-title"><b style="border-left:4px solid #e47a23;padding-left:8px">${entryLabels.pending} · ${pending.length}</b></div>
       ${pending.map(r=>waitingRow(r,true)).join('') || '<div class="at-empty">No selections awaiting verification</div>'}</section>`:'';
     const watch=`<section class="at-box" data-apex-watchlist>
@@ -1458,8 +1469,9 @@
         paused.map(r=>line(r.sym+' · '+buyStatus(r))+line(r.watchReason)+cue(r)).join('')+'</details>':'';
     const heading=(name,color,n)=>'<span style="border-left:4px solid '+color+';padding-left:8px">'+name+' · '+n+'</span>';
     const title=heading(live?entryLabels.ready:'Ready to act','#16a36b',ready.length);
-    const buys = stale ? '' : (ready.length ? box('buy',title,ready) :
-      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + selected + watch + reviewOnly +
+    const rangeBox=inRange.length?box('buy',heading('Buy · in range','#16a36b',inRange.length),inRange).replace('<section class="at-box"','<section class="at-box" data-apex-in-range-box'):'';
+    const buys = stale ? '' : (ready.length ? box('buy',title,ready) : inRange.length ? '' :
+      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + rangeBox + selected + watch + reviewOnly +
       (recorded.length ? box('buy','Orders on file',recorded) : '');
     const held=T.sells.concat(T.stops);
     const exits = box('sell',heading('Current holdings','#478ad8',held.length)+' · Exit levels',held) ||

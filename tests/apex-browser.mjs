@@ -92,16 +92,29 @@ try {
   assert.match(await page.evaluate(()=>labAzModelsInner('Y')),/Ready to buy/);
   assert.equal(await pendingY.count(),0);
   assert.equal(await watchY.count(),0);
+  // v301 (Jack, Dec 9 2026, "Ticket stays up"): with checks missing or expired, a last quote inside the
+  // limit keeps the buy ticket on screen. Display only: no trade or confirm control appears.
+  const inRangeY=page.locator('#apex-ticket [data-apex-in-range-box] [data-apex-ticket-row="Y"]');
+  const checkInRange=async()=>{
+    const all=await page.locator('#apex-ticket').innerText();
+    assert.match(all,/Buy · in range · 1/);
+    assert.doesNotMatch(all,/No new buys ready/);
+    assert.equal(await inRangeY.isVisible(),true);
+    const t=await inRangeY.innerText();
+    assert.match(t,/Buy 20 sh/); assert.match(t,/In range/); assert.match(t,/100\.00/); assert.match(t,/90\.00/); assert.match(t,/120\.00/);
+    assert.equal(await pendingY.count(),0);
+    assert.equal(await watchY.count(),0);
+    assert.equal(await page.locator('[data-apex-trade="Y"], [data-apex-confirm]').count(),0,'no action or confirmation without all checks');
+  };
   await page.evaluate(()=>{delete window.__DATA.main.apexChecks;recheckApexWeek();});
-  await checkPending();
-  assert.match(await pendingY.innerText(),/account|order|broker/i);
+  await checkInRange();
   assert.match(await page.evaluate(()=>labAzModelsInner('Y')),/Buy selected · verification pending/i);
   await page.setViewportSize({width:320,height:640});
-  assert.ok(await pendingY.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth),'pending explanation fits a narrow phone');
+  assert.ok(await inRangeY.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth),'in-range ticket fits a narrow phone');
   await page.setViewportSize({width:390,height:844});
   await render('normal');
   await page.evaluate(()=>{window.__DATA.main.apexChecks.Y.ordersAt=new Date(Date.now()-300000).toISOString();recheckApexWeek();});
-  await checkPending();
+  await checkInRange();
   // Legacy backups stay outside the order book. Aging a quote must update
   // an already open tab even when account and research bytes have not changed.
   await render('normal');
@@ -265,7 +278,7 @@ try {
     for (const [w, h] of [[390, 844], [466, 677], [960, 676]]) {
       await page.setViewportSize({ width: w, height: h });
       await renderBuy(0);
-      assert.equal(await bfold.count(), 0, `${w}: missing account checks keep entry pending`); assert.equal(await pendingY.count(), 1);
+      assert.equal(await bfold.count(), 0, `${w}: missing account checks keep entry pending`); assert.equal(await pendingY.count() + await inRangeY.count(), 1); // v301: in range shows the ticket
       await renderBuy(-3600000);
       assert.equal(await bfold.count(), 1, `${w}: older open order still prevents a duplicate`);
       assert.equal(await pendingY.count(),0,'placed buys stay out of pending');

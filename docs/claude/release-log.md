@@ -1,6 +1,12 @@
 ## December 9 · Skipped Apex review alert
 Jack, 10:37 AM ET: enforce the skipped-review alert in code. build-data counts in-range names with no usable review (missing, stale, future-dated or mismatched evidence). run.mjs carries the count in the snapshot commit subject. New Action apex-review-watchdog.yml opens an issue on a skip and closes it on a complete review. Files: producer/apex-ready.mjs, run.mjs, snapshot-publish.mjs, scripts/apex-review-verdict.cjs, the workflow, tests. No change to gates, sizing, senders or schedules. Synthetic tests only. NOT verified: a live flagged snapshot, the Action on a real push, timestamp capture (#386 open).
 
+## v301 — Apex buy tickets stay up while in range (2026-12-09)
+- Jack, Dec 9 11:54 AM ET: "I want these buy recs there for me easy and simply. I won't always get them right away"; chose "Ticket stays up".
+- `ui/apex.js`: a v2.9 selected limit buy whose last quote is at/under the limit and above the stop shows a "Buy · in range" ticket (shares, limit, stop, target, last quote + time) after checks expire. Display only — Confirm/actionLines still need fresh checks (entryReached).
+- Test `tests/apex-live-gates.test.cjs` updated (old "no share count after expiry" rule superseded).
+- Not verified: a physical iPhone Duo.
+
 ## December 9 · Private review coverage
 Flag missing reviews on light and full runs, retain model sizes only in a private worksheet, and reuse one publication download across candidates. Tests cover an omitted whole-book review, delayed deployment and access denial. The optional price monitor request is separately gated and carries no trade authority. Live delivery still requires verification.
 

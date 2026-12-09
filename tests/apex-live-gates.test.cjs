@@ -155,12 +155,16 @@ test('an add requires its own held plan and stays within the remaining position 
   assert.equal(x.ticket().buys[0].stop,90);
 });
 
-test('expired evidence is explained without offering an old share count',t=>{
+// v282 (Jack, Dec 9 2026: "Ticket stays up"). Expired checks keep an in-range ticket on screen; Confirm stays closed.
+test('expired evidence keeps an in-range ticket visible but never actionable',t=>{
   t.mock.method(Date,'now',()=>now+300000);
-  const x=run(fixture());
-  assert.match(x.html(),/Checks expired/);
-  assert.match(x.html(),/Fresh Robinhood checks required/);
-  assert.equal(x.ticket().buys[0].qty,null);
+  const x=run(fixture()), b=x.ticket().buys[0];
+  assert.equal(b.inRange,true);
+  assert.ok(b.qty>0);
+  assert.equal(b.actionable,false);
+  assert.match(x.html(),/Buy · in range/);
+  assert.match(x.html(),/In range/);
+  assert.doesNotMatch(x.html(),/No new buys ready/);
   assert.deepEqual(x.actions(),[]);
 });
 test('private failure reasons are bound to the current publication and cannot grant permission',t=>{
