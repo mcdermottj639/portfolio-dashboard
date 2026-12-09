@@ -1,0 +1,58 @@
+name: Apex review watchdog
+
+# Independent of the producer's own report. build-data counts in-range Apex names
+# that had no usable broker review and run.mjs writes that count into the snapshot
+# commit subject ("apex review skipped N" / "apex review ok"). This plain Action
+# reads only that subject (data.json is encrypted): it opens or updates an issue
+# on a skip and closes it when a later snapshot reports a complete review.
+# No secrets, no account data, no symbols. It cannot approve, send or trade.
+on:
+  push:
+    branches: [main]
+    paths: [data.json]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: apex-review-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 20, persist-credentials: false }
+      - id: subject
+        run: |
+          {
+            echo "sha=$(git log -1 --format=%h -- data.json)"
+            echo "subject=$(git log -1 --format=%s -- data.json | tr -cd '[:alnum:] .,:/·-' | cut -c1-200)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/github-script@v7
+        env:
+          SUBJECT: ${{ steps.subject.outputs.subject }}
+          SHA: ${{ steps.subject.outputs.sha }}
+        with:
+          script: |
+            const { verdict } = require('./scripts/apex-review-verdict.cjs');
+            const v = verdict(process.env.SUBJECT);
+            const TITLE = '🚨 Apex review skipped while a name was in range';
+            const LABEL = 'apex-review-watchdog';
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: LABEL, per_page: 20 });
+            const existing = open.data.find(i => i.title === TITLE);
+            core.info(`Snapshot ${process.env.SHA}: ${v.state}${v.count ? ' ' + v.count : ''}`);
+            if (v.state === 'skipped') {
+              const body = `Snapshot \`${process.env.SHA}\` was published with **${v.count}** in-range Apex name(s) that had no usable broker review (missing, stale or mismatched evidence).\n\nBuilder: run a fresh review now (\`producer/APEX-PROACTIVE.md\`), holdings, buying power and open orders included, then rebuild and publish. Private detail is in that run's \`producer/raw/apex-review-private.json\`. Do not send a ticket from this issue.\n\n_Counted by code in build-data, not reported by the run. Closes automatically when a later snapshot says "apex review ok"._`;
+              if (existing) await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+              else await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: [LABEL] });
+              core.setFailed(`Apex review skipped (${v.count}) at ${process.env.SHA}.`);
+            } else if (v.state === 'ok' && existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Recovered ✅ — snapshot \`${process.env.SHA}\` reports a complete review. Closing.` });
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
+            }

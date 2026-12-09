@@ -1,7 +1,7 @@
 // Publish ONLY an encrypted snapshot. A detached worktree leaves the working branch,
 // tracked edits and staging area untouched. No force checkout, reset or force push.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { decryptEnvelope } from './emit.mjs';
 
@@ -24,7 +24,7 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '' }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '' }) {
   await assertEncryptedSnapshot(bytes, passphrase);
   if (!/^[a-f0-9]{40,64}$/.test(sourceBlob || '')) throw new Error('Missing source snapshot identity.');
   const git = (args, options = {}) => execFileSync('git', args, {
@@ -50,7 +50,8 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     workGit(['add', 'data.json']);
     // Normal commit preserves configured Git hooks. Inspect the finished commit too:
     // a hook must not silently stage unrelated files or change the encrypted payload.
-    workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '')]);
+    workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '') +
+      (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : '')]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]);
     if (paths !== 'data.json') throw new Error('Publish tree contains unexpected changes.');
@@ -73,4 +74,14 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     }
     if (!attached) rmSync(scratch, { recursive: true });
   }
+}
+
+// Public commit marker. A count only: no symbol, size or account detail.
+// Missing or unreadable audit says nothing, so the watchdog treats it as unknown.
+export function reviewMarker(raw){
+  try{
+    const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
+    if(!Array.isArray(a.rows)||!a.rows.length||!Number.isSafeInteger(a.skipped)||a.skipped<0)return '';
+    return a.skipped?'apex review skipped '+Math.min(a.skipped,99):'apex review ok';
+  }catch{return '';}
 }

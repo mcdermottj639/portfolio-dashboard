@@ -169,7 +169,11 @@ export function buildPrivate(raw,feed,data,positions,prior){
       status:accepted?'candidate':d.symbols[r.sym]||d.reason});
   }
   const needsReview=!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,rows}),{mode:0o600});
+  // Counted by code, not by the reviewer: an in-range name with no usable review
+  // row. A recorded block (conflict, sizing, a failed check) is a completed review.
+  const skipped=rows.filter(r=>r.inRange&&r.status!=='candidate'&&
+    (!Object.hasOwn(d.symbols,r.symbol)||['stale','quote'].includes(r.status))&&r.status!=='research').length;
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,skipped,rows}),{mode:0o600});
   if(needsReview)console.warn('APEX REVIEW INCOMPLETE. Inspect raw/apex-review-private.json now. Resolve each gap or record the specific block. Publication alone does not complete verification.');
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }

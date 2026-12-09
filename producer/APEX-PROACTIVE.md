@@ -183,3 +183,10 @@ picks and options work. Preserve original timestamps for carried data.
 Readback shares one download per attempt across candidates. It retries deployment
 lag within the remaining evidence window. A denied Pages request, missing setup
 or differing main revision requires correction. Never claim delivery from readback.
+
+The build also counts in-range names with no usable review row (missing, stale,
+future or mismatched evidence) as `skipped` in the private worksheet. run.mjs
+writes only that count into the snapshot commit subject. The Apex review watchdog
+Action opens an issue on a skip and closes it after a complete review. A recorded
+block is a completed review. The marker is a count: no symbol, size or account
+detail. Never edit a commit subject to clear it. Only a fresh review can.
