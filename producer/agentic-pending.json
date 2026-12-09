@@ -1,7 +1,7 @@
 {
-  "id": "2026-12-01-uu9d6g",
-  "created": "2026-12-01",
-  "targetId": "c49aa389a394f2f6a42d",
+  "id": "2026-12-09-hx7wnx",
+  "created": "2026-12-09",
+  "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
   "riskVersion": "hard-caps-v3",
@@ -13,91 +13,159 @@
     "valuation": 0.18,
     "flow": 0
   },
-  "universeVersion": "4046546e15d828668046",
+  "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 997,
-  "book": 9421.4,
-  "planHash": "s[KO:383]b[MA:84,UNP:530]t[]",
+  "turnover": 2152.4,
+  "book": 9424.46,
+  "planHash": "s[CVX:880,PEP:471]b[VTI:801]t[]",
   "legs": {
     "sells": [
       {
-        "sym": "KO",
+        "sym": "PEP",
         "kind": "exit",
-        "dollars": 383.21,
-        "shares": 4.057317,
-        "price": 94.45,
-        "pl": 10.51,
-        "note": "not in the current target — exit funds the underweight names"
+        "dollars": 471.49,
+        "shares": 3.442763,
+        "price": 136.95,
+        "pl": -18.28,
+        "note": "not in the current target \u2014 exit funds the underweight names"
+      },
+      {
+        "sym": "CVX",
+        "kind": "exit",
+        "dollars": 879.83,
+        "shares": 4.121585,
+        "price": 213.47,
+        "pl": 3.5,
+        "note": "not in the current target \u2014 exit funds the underweight names"
       }
     ],
     "buysNow": [
       {
-        "sym": "UNP",
-        "kind": "buy",
-        "dollars": 530.02,
-        "shares": 1.7731,
-        "price": 298.93,
+        "sym": "VTI",
+        "kind": "park",
+        "dollars": 801.08,
+        "shares": 2.2317,
+        "price": 358.95,
         "pl": null,
-        "note": "0.0% → 9.82% target"
-      },
-      {
-        "sym": "MA",
-        "kind": "buy",
-        "dollars": 83.77,
-        "shares": 0.1265,
-        "price": 662.3199,
-        "pl": null,
-        "note": "6.6% → 8.18% target"
+        "note": "waiting ground \u2014 holds $801.08 of deferred weight (NEM) in VTI instead of cash; released when they clear"
       }
     ],
     "buysT1": []
   },
   "taxSummary": {
-    "realizedGain": 10.51,
-    "realizedLoss": 0,
-    "net": 10.51,
+    "realizedGain": 3.5,
+    "realizedLoss": -18.28,
+    "net": -14.78,
     "term": "short",
-    "note": null
+    "note": "harvested losses offset the gains \u2014 net is ST, taxed as ordinary income"
   },
   "deferred": [
     {
-      "sym": "GOOGL",
+      "sym": "MSFT",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "META",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "MA",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "LLY",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "NEM",
       "reason": "wash-sale",
-      "until": "2026-12-02"
+      "until": "2026-12-20"
+    },
+    {
+      "sym": "AMZN",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "AAPL",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "WM",
+      "reason": "macro",
+      "until": "2026-12-09"
+    },
+    {
+      "sym": "SPY",
+      "reason": "macro",
+      "until": "2026-12-09"
     }
   ],
-  "blockedSells": [],
+  "blockedSells": [
+    {
+      "sym": "UNP",
+      "kind": "exit",
+      "blocked": "min-hold",
+      "dollars": 518.35,
+      "shares": 1.755614,
+      "partial": false,
+      "pl": -11.67,
+      "plPct": -2.2,
+      "until": "2026-12-15",
+      "heldDays": 8,
+      "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) \u2014 no older lot is free to sell yet; unlocks 2026-12-15"
+    },
+    {
+      "sym": "COST",
+      "kind": "exit",
+      "blocked": "min-hold",
+      "dollars": 500.56,
+      "shares": 0.463134,
+      "partial": false,
+      "pl": -1.76,
+      "plPct": -0.35,
+      "until": "2026-12-14",
+      "heldDays": 9,
+      "note": "only 0.0007 sh ($0.8) sit outside the 14d min-hold \u2014 under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
+    }
+  ],
   "warnings": [
-    "1 name(s) deferred (GOOGL) — ~$770.67 of intended weight held pending earnings/re-verify/wash-sale",
-    "$16.52 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
-    "cash idle 11d (≥5d deadline) — entry bands waived and the $247.1 remainder swept in; waiting indefinitely is a decision too"
+    "$2,104.85 of deferred weight (MSFT, META, MA, LLY, AMZN, AAPL, WM, SPY) stays in CASH rather than VTI \u2014 those deferrals clear on a price move with no known date, and a short round trip through the vehicle costs more in spread than a few days of beta is worth",
+    "9 name(s) deferred (MSFT, META, MA, LLY, NEM, AMZN, AAPL, WM, SPY) \u2014 ~$2,905.93 of intended weight held pending earnings/re-verify/wash-sale",
+    "2 sell(s) held by the 14d min-hold (UNP, COST) \u2014 churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (\u201cpart\u201d = the rest of that name already sold this ticket)",
+    "$801.08 of deferred weight parked in VTI rather than left in cash (NEM) \u2014 released when those names clear; unparking is a taxable ST sale"
   ],
   "history": [
     {
-      "at": "2026-12-01",
+      "at": "2026-12-09",
       "to": "proposed"
     },
     {
-      "at": "2026-12-01",
+      "at": "2026-12-09",
       "to": "confirmed"
     },
     {
-      "at": "2026-12-01",
+      "at": "2026-12-09",
       "to": "sells-placed"
     },
     {
-      "at": "2026-12-01",
+      "at": "2026-12-09",
       "to": "buys-placed"
     },
     {
-      "at": "2026-12-01",
+      "at": "2026-12-09",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-12-01",
-  "sells-placedAt": "2026-12-01",
-  "buys-placedAt": "2026-12-01",
-  "doneAt": "2026-12-01",
-  "completedAt": "2026-12-01T16:22:53.849Z"
+  "confirmedAt": "2026-12-09",
+  "sells-placedAt": "2026-12-09",
+  "buys-placedAt": "2026-12-09",
+  "doneAt": "2026-12-09",
+  "completedAt": "2026-12-09T15:23:30.477Z"
 }
