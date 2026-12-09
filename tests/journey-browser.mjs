@@ -47,6 +47,7 @@ try{
  }
  await page.evaluate(()=>PFDuo.setMode('auto'));await page.setViewportSize({width:390,height:844});
  await nav('holdings','main');await settle();
+ await page.locator('[data-pc-view]').click();await settle();
  await page.locator('#pj-holding-search').fill('AAPL');
  assert.equal(await page.locator('#pos-table tbody tr:not([hidden]) .sym').count(),1);
  await page.locator('#pos-table tbody tr:not([hidden]) .az-link').first().scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollBy(0,40));await page.waitForTimeout(250);const before=await state();   // v242: the table sits below the position cards, so scroll to it first
@@ -72,6 +73,7 @@ try{
  await nav('analyze','main');await settle();assert.equal(await page.locator('#pj-symbol').inputValue(),'AAPL','selection is account-local');
  await page.evaluate(()=>setPrivacy(true));await settle();
  await nav('holdings','main');await settle();
+ await page.locator('[data-pc-view]').click();await settle();
  assert.doesNotMatch(await page.locator('.ws-pos').first().innerText(),/\$\d/,'position card is masked in privacy mode');await page.evaluate(()=>setPrivacy(false));await settle();
  assert.match(await page.locator('.ws-pos').first().innerText(),/\$\d/);
  await nav('plan','main');await settle();await nav('decisions','main');await settle();
@@ -97,7 +99,8 @@ try{
  await page.setViewportSize({width:320,height:844});await settle();await page.screenshot({path:path.join(out,(live?'live-':'')+'research-320.png')});
  await page.evaluate(()=>toggleTheme());await settle();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.screenshot({path:path.join(out,(live?'live-':'')+'research-320-dark.png')});
- await page.setViewportSize({width:390,height:844});await nav('holdings','main');await settle();await page.locator('#pj-clear').click();
+ await page.setViewportSize({width:390,height:844});await nav('holdings','main');await settle();await page.locator('[data-pc-view]').click();await settle();
+ await page.locator('#pj-clear').click();
  const row=page.locator('#pos-table .pj-row-toggle').first();await row.focus();await page.keyboard.press('Enter');assert.equal(await row.getAttribute('aria-expanded'),'true');
  // ── v235 Dashboard 2.0 Phase 1a folds; v255 (Jack, Nov 18 2026): the secondary cards now START OPEN; a header tap still folds and is remembered ──
  {

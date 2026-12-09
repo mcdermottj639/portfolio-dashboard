@@ -122,9 +122,23 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
       tapTable[acct+':'+route]={before:OLD_TAPS[acct][route],after:path.length,path};
       if(RAIL[route]||route==='holdings'){
         const sec=route==='holdings'?'holdings':{performance:'performance',heatmap:'heatmap',risk:'risk',income:'income',technicals:'technicals',fundamentals:'fundamentals',flow:'flow',log:'rebalance-log'}[route];
-        const box=await p.locator((acct==='main'?'#app':'#agentic-app')+` .card[data-sec="${sec}"]`).first().boundingBox();
+        const box=await p.locator(route==='holdings'?'#ws-poscards':(acct==='main'?'#app':'#agentic-app')+` .card[data-sec="${sec}"]`).first().boundingBox();
         assert.ok(box&&box.height>0,`${label}: card is rendered (v242: sections stay on Overview, the rail chips are gone)`);
-        if(route==='holdings'){const pb=await p.locator('.ws-pos').first().boundingBox();assert.ok(pb&&pb.y<844&&pb.y+pb.height>0,`${label}: first position card is on screen`);}
+        if(route==='holdings'){
+          // The chart stays above the new review queue. Its first holding now opens
+          // the full card directly, without scrolling through the chart or list.
+          const first=p.locator('#ws-poscards [data-pc-review],#ws-poscards .ws-pos').first();
+          const pb=await first.boundingBox();
+          assert.ok(pb&&pb.y<844&&pb.y+pb.height>0,label+': first holding is on screen');
+          const sym=await first.getAttribute('data-pc-review');
+          if(sym){
+            await first.click();await settle(p);
+            const opened=p.locator('.ws-pos.ws-open');
+            assert.equal(await opened.getAttribute('data-ws-sym'),sym);
+            const price=await opened.locator('.ws-pos-px').boundingBox();
+            assert.ok(price&&price.y>=0&&price.y+price.height<844,label+': selected share price is on screen');
+          }
+        }
       }
       if(!RAIL[route]&&route!=='holdings')await assertArea(p,route,acct,label);
       else assert.deepEqual(await areas(p),[expectedArea(route,acct)],label+': area');
