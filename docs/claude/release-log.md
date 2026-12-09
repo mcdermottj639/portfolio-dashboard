@@ -1,3 +1,10 @@
+## v303 — Analyze "eight answers" shipped from the lab, paper calls held back (2026-12-09)
+- Jack, Dec 9 1:55 PM ET: chose "Ship the safe pieces now" (lab page build + honest no-call answers; Experimental Paper Buys stay in the lab).
+- New `ui/analyze-answers.js|css` (lab build az7 source, paper card/banner inert), one hook at the end of `runAnalysis`, Browse-all-tickers sheet inline (3 anchors), `data/analyze-evidence.json` (lab aggregate results, no paper block).
+- Lab-only parts left out: coverage panel (describes lab SEC fundamentals), Experimental Paper Buys. No rule, threshold, Apex or Agentic change.
+- Checks: synthetic preview at 320/390/466/678/960/1440 + dark: board shows 8 answers, evidence loads, no Paper wording, no SELL/TRIM/REDUCE/AVOID on AAPL/IREN/NVDA, no sideways scroll, no page errors.
+- Not verified: a physical iPhone Duo; real (encrypted) data.
+
 ## December 9 · Skipped Apex review alert
 Jack, 10:37 AM ET: enforce the skipped-review alert in code. build-data counts in-range names with no usable review (missing, stale, future-dated or mismatched evidence). run.mjs carries the count in the snapshot commit subject. New Action apex-review-watchdog.yml opens an issue on a skip and closes it on a complete review. Files: producer/apex-ready.mjs, run.mjs, snapshot-publish.mjs, scripts/apex-review-verdict.cjs, the workflow, tests. No change to gates, sizing, senders or schedules. Synthetic tests only. NOT verified: a live flagged snapshot, the Action on a real push, timestamp capture (#386 open).
 
