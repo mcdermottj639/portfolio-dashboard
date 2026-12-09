@@ -150,3 +150,13 @@ test('no paid fallback, credential forwarding, leaked exception text or retries 
   await assert.rejects(scanPrices({},now,source().fetcher));
   await assert.rejects(scanPrices(env,now,()=>{throw Error(env.ALPACA_SECRET);}),e=>e.message==='Price coverage unavailable');
 });
+test('a new in-range close can wake independently of an old touch, never on replay alone',async()=>{
+  const read=async bars=>scanPrices({...env,REVIEW_MODE:'live'},now,source({pages:[{bars:{Y:bars}}]}).fetcher);
+  const bars=series();bars[0].l=99;
+  const x=await read(bars);
+  assert.equal(x.events[0].observed,99);
+  assert.equal(x.reviewAt,now-60000);
+  bars[4].c=104;
+  assert.equal((await read(bars)).reviewAt,undefined);
+  assert.equal((await read([{...bars[0],c:99}])).reviewAt,undefined);
+});

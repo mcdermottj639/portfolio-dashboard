@@ -130,3 +130,17 @@ test('an upgrade cannot certify a legacy check or send from an unversioned feed'
   assert.equal(after.lastScan,'2026-12-07T13:00:00Z');
   assert.deepEqual(after.watched,['Y']);
 });
+test('a previously observed price can wake a review without repeating a notification',async t=>{
+  const f=fixture();await f.pair();await f.confirm();
+  f.now=Date.parse(cut);f.events=[f.event()];
+  await f.tick();
+  const sent=f.sent.length;
+  let wakes=0;
+  t.mock.method(globalThis,'fetch',async()=>{wakes++;return Response.json({type:'routine_fire',claude_code_session_id:'session_example'});});
+  Object.assign(f.env,{REVIEW_MODE:'live',REVIEW_TASK:'trig_example',REVIEW_TOKEN:'synthetic'});
+  const scan=f.actor.scan;
+  f.actor.scan=async()=>({...await scan(),reviewAt:f.now-60000});
+  f.now+=300000;await f.tick();
+  f.now+=300000;await f.tick();
+  assert.equal(wakes,1);assert.equal(f.sent.length,sent);
+});

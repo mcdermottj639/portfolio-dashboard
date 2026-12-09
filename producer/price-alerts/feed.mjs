@@ -106,12 +106,19 @@ export async function scanPrices(env,now=Date.now(),fetcher=fetch){
     const bars=await barsFor(env,fetcher,rows,start,end);
     let partial=false;
     const events=[];
+    let recent=null;
     for(const r of rows){
       const {gap,event}=observe(r,bars.get(r.sym),start,end);
+      // First touch is retained for alert dedup. Only a recent completed
+      // in-range close can separately request a fresh private review.
+      const latest=bars.get(r.sym).at(-1);
+      if(!r.due&&latest&&latest.c>r.stop&&latest.c<=r.limit&&now-Date.parse(latest.t)<300000)
+        recent=Math.max(recent??0,Date.parse(latest.t));
       partial ||= gap;
       if(event)events.push({...event,key:await deliveryKey(scan,r)});
     }
     if(events.length)requireValid(await publication(fetcher)===bytes);
+    if(env.REVIEW_MODE==='live'&&recent!==null)coverage.reviewAt=recent;
     return {...coverage,status:partial?'partial':'ok',events};
   }catch{
     // Errors may contain headers, query strings, tokens or private context.
