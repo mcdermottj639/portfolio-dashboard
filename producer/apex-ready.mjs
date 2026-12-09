@@ -43,7 +43,7 @@ const index=rows=>Object.fromEntries((rows||[]).map(r=>[r.sym,r]));
 // cannot support the separate account and exit review.
 export const heldAvailable=(legacy,scan,now)=>Array.isArray(legacy?.heldLevels) &&
   Number.isFinite(Date.parse(scan?.heldAsOf)) && Date.parse(scan.heldAsOf)<=now;
-export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},now=Date.now()){
+export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,reviewSizes},now=Date.now()){
   const m=data.main;
   if(!m)return [];
   m.apexChecks={};
@@ -90,6 +90,9 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
   // The producer must additionally verify actual house margin, tax holds, earnings,
   // pending commitments and the entire proposed book at the exact quantities.
   const out=A.rules(st,{cfg,smaMap,review:true});
+  // Private worksheet only. A planned size is never a broker approval.
+  if(reviewSizes)for(const l of A.bookLines(st,out,cfg))
+    if(l.side==='buy'&&Number.isSafeInteger(l.qty)&&l.qty>0)reviewSizes[l.sym]=l.qty;
   diag.reason='missing';
   for(const raw of proof.rows){
     const a=scrub(raw), s=a.symbol;
@@ -135,6 +138,8 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
 // sidecar cannot accidentally trigger the existing protective push handler.
 export function buildPrivate(raw,feed,data,positions,prior){
   const file=join(raw,'apex-ready-private.json');
+  const audit=join(raw,'apex-review-private.json');
+  rmSync(audit,{force:true});
   rmSync(file,{force:true});
   if(!data.main)return;
   data.main.apexChecks={};
@@ -144,12 +149,28 @@ export function buildPrivate(raw,feed,data,positions,prior){
   const read=p=>JSON.parse(readFileSync(p,'utf8'));
   // Missing order coverage blocks approvals but must not discard a withdrawal.
   const optional=path=>{try{return read(path);}catch{return null;}};
-  let candidates=[];
+  let candidates=[],manifest;
+  const reviewSizes={};
   try{
-    candidates=prepare({scan:read(join(dirname(feed),'apex-live-v29.json')),legacy:optional(feed),
+    manifest=read(join(dirname(feed),'apex-live-v29.json'));
+    candidates=prepare({scan:manifest,reviewSizes,legacy:optional(feed),
       data,positions,proof:optional(join(raw,'apex-checks.json')),
       open:optional(join(raw,'main-open-orders.json')),filled:optional(join(raw,'main-orders-incremental.json'))});
   }catch(e){data.main.apexChecks={};delete data.main.apexDiagnostics;if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
+  const d=data.main.apexDiagnostics;
+  const rows=[];
+  if(d&&Array.isArray(manifest?.top5))for(const r of manifest.top5){
+    if(!validSymbol(r?.sym))continue;
+    const q=data.quotes?.[r.sym],last=Number(q?.last_trade_price);
+    const inRange=Number.isFinite(last)&&last>r.stop&&last<=r.limit;
+    const accepted=candidates.some(c=>c.symbol===r.sym);
+    rows.push({symbol:r.sym,inRange,tradeAt:q?.last_trade_at??null,
+      reviewOnlyQty:reviewSizes[r.sym]??null,
+      status:accepted?'candidate':d.symbols[r.sym]||d.reason});
+  }
+  const needsReview=!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,rows}),{mode:0o600});
+  if(needsReview)console.warn('APEX REVIEW INCOMPLETE. Inspect raw/apex-review-private.json now. Resolve each gap or record the specific block. Publication alone does not complete verification.');
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }
 

@@ -18,3 +18,16 @@ test('wait for deployment, match exact shares, reject late or mismatched evidenc
   assert.deepEqual((await poll(batch,opts)).tickets,[]);
   assert.equal((await poll({candidates:[]},opts)).state,'no-candidates');
 });
+test('share a publication across tickets, wait through slow deployment and distinguish denied access',async()=>{
+  let now=0,reads=0;
+  const batch={generatedAt:new Date(0).toISOString(),candidates:['X','Y'].map(symbol=>({symbol,key:symbol,qty:2,until:new Date(180000).toISOString()}))};
+  const opts={clock:()=>now,wait:async ms=>{now+=ms;},reader:async()=>{
+    reads++;
+    if(now<100000)throw Error('deployment-lag');
+    return async(b,k,terms)=>{terms(b.candidates.find(c=>c.key===k));return {mainHash:'x',servedHash:'x',generatedAt:b.generatedAt};};
+  }};
+  assert.equal((await poll(batch,opts)).tickets.length,2);
+  assert.equal(reads,21);
+  opts.reader=async()=>{throw Error('pages-access');};
+  assert.equal((await poll(batch,opts)).reason,'pages-access');
+});

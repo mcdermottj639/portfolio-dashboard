@@ -168,3 +168,18 @@ only. Continue to follow apex-dispatch.md for actual delivery. Do not wait for
 optional work before the authorized notification. Report missing or expired
 evidence separately. main.apexDiagnostics inside the encrypted book contains
 bounded reasons only. No client diagnostic can authorize an order.
+
+Every build also writes ignored raw/apex-review-private.json. Read it immediately,
+including on light runs. An in-range observation without an approved row requires
+a specific explanation or fresh review. Never report an instruments-only build
+as verification. The range flag compares a recorded trade with the price band
+only. Check its age, session, order type and all private evidence independently.
+reviewOnlyQty is the model's worksheet amount. Never send it, copy it to a public
+file, or treat it as proof. Verify the entire proposed book at those quantities,
+refresh the time-sensitive inputs, and rebuild. Only approved, still-current
+quantities may appear in actionable tickets. Do this before optional history,
+picks and options work. Preserve original timestamps for carried data.
+
+Readback shares one download per attempt across candidates. It retries deployment
+lag within the remaining evidence window. A denied Pages request, missing setup
+or differing main revision requires correction. Never claim delivery from readback.
