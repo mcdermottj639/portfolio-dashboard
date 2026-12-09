@@ -1,5 +1,12 @@
 # Release log (v148 → newest) and dated producer entries
 
+## December 9, 2026 · SEC quarterly refresh
+
+- Backfilled DECK, ECL, ELV, FAST, GWW, VMC, VRSK, XOM, SHEL and NVDA. NVIDIA evidence carries its late filing caution.
+- Added scheduled read-only collection, review output and tests. See [publication and fallback](../sec-refresh.md).
+- No strategy, execution, shell or freshness changes. AVGO and COST await newer reports.
+
+
 ## December 9, 2026 · Fundamentals cache merge fix (producer only)
 
 - Jack asked for a direct SEC check of the fundamentals fill (validation case: CSX). Found that `mergeQuarter` blended a new SEC row into an older FMP row for the same quarter, keeping FMP-only fields (capex, debt, equity, cash flow) under the SEC source label. A row from a removed provider is now replaced, never blended (`producer/fundamentals-cache.mjs`).

@@ -1,5 +1,8 @@
 name: SEC quarterly refresh
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/sec-refresh.yml", "producer/sec-refresh.mjs"]
   schedule:
     - cron: '12 8 * * 1-6'
   workflow_dispatch: {}
