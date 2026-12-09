@@ -9,7 +9,7 @@
      window.apexHeadline            the same stock P&L and scope as the Apex ticket and Performance card
      window.acctPerfStats           the deposit-adjusted Agentic account return
      window.agenticBook             invested / idle cash for ••••3900
-     window.__PF_AG_TARGET          the agentic target rows (drift) the plan already shows
+     window.__pfAgenticAllocation          the agentic target rows (drift) the plan already shows
      PFExperienceModel.ticketStatus the unified ticket wording (v240)
      PFExperience.actionsHTML       the Overview Action Center list, re-used as the Actions review queue
    Nothing here places, proposes or sizes an order, and no rule, threshold or model is read differently. A figure that is missing
@@ -170,7 +170,7 @@
     // v255: research age against the 14-day cycle it runs on.
     var rc=A&&A.target&&M&&typeof M.researchCycle==='function'?M.researchCycle(A.target.asOf):null;
     if(rc)out+=goRow('data-ex-route="acctresearch" data-ex-account="agentic"','Research',rc.days+'d',rc.overdue?(rc.days-rc.cycle)+'d past the '+rc.cycle+'-day cycle':'of a '+rc.cycle+'-day cycle',bar(rc.fill,null,rc.overdue));
-    var T=G.__PF_AG_TARGET;
+    var T=G.__pfAgenticAllocation?.();
     if(T&&Array.isArray(T.rows)&&T.rows.length){
       var dr=T.rows.filter(function(r){return num(r.drift)!==null;}).sort(function(a,b){return Math.abs(b.drift)-Math.abs(a.drift);})[0];
       if(dr)out+=goRow('data-ex-route="acctresearch" data-ex-account="agentic"','Largest drift',(dr.drift>0?'+':'−')+Math.abs(dr.drift).toFixed(1)+'pp',esc(dr.sym)+' vs its '+(num(dr.tgt)===null?'—':dr.tgt.toFixed(1)+'%')+' target'+(T.asOf?' · research '+esc(shortDate(T.asOf)):''));

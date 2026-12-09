@@ -6,7 +6,7 @@ const {chromium}=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const base=(process.env.PF_PREVIEW_URL||'http://127.0.0.1:8767/').replace(/\/?$/,'/');
 const sample=JSON.parse(fs.readFileSync('tmp/experience-preview/sample.json','utf8'));
 sample.agentic.positions=[{symbol:'AAPL',qty:1.25,avgCost:100,px:120,value:150},{symbol:'TINY',qty:.025,avgCost:10,px:20,value:.5}];
-Object.assign(sample.agentic.target.names[0],{ticker:'AAPL',stop:100,target:140});
+Object.assign(sample.agentic.target.names[0],{ticker:'AAPL',weightPct:75,stop:100,target:140,phaseOut:false});
 sample.agentic.cash=49.5;sample.agentic.equity=200;
 sample.quotes.AAPL={...(sample.quotes.AAPL||{}),previous_close:100,adjusted_previous_close:100};
 sample.quotes.TINY={previous_close:20};
@@ -35,7 +35,25 @@ try{
  assert.match(await shown.innerText(),/Share price/);
  assert.match(await shown.innerText(),/\$120\.00/);
  if(!await shown.locator('.pc-plan').count())await shown.locator('[data-ws-pos]').click();
+ // Opening Positions first must work without ever rendering Plan.
+ assert.match(await shown.innerText(),/Portfolio allocation/);
+ assert.match(await shown.innerText(),/75.0%/);
+ assert.equal(await cards.locator('[data-pc-review="AAPL"]').count(),0);
+ await shown.locator('.pc-plan summary').click();
  assert.equal(await shown.locator('.pc-price-range i').evaluate(el=>el.style.left),'50%');
+ // A price crossing alone is informational. Drift at the band and stop breaks still surface.
+ const update=async patch=>{await page.evaluate(p=>{
+   Object.assign(__DATA.agentic.target.names[0],p);PFExperience.refreshBlocks();
+ },patch);await settle();};
+ const warning=cards.locator('[data-pc-review="AAPL"]');
+ await update({target:119});assert.equal(await warning.count(),0);
+ await update({weightPct:70});assert.match(await warning.innerText(),/above target weight/);
+ await update({weightPct:75,stop:121,target:140});assert.match(await warning.innerText(),/research review/);
+ await update({stop:100});
+ await page.evaluate(()=>{window.savedAllocation=__DATA.agentic.target;__DATA.agentic.target=null;PFExperience.refreshBlocks();});await settle();
+ assert.equal(await cards.locator('.pc-notice').count(),1);
+ assert.equal(await cards.locator('[data-pc-review]').count(),0);
+ await page.evaluate(()=>{__DATA.agentic.target=window.savedAllocation;delete window.savedAllocation;PFExperience.refreshBlocks();});await settle();
  await search.fill('');
  await cards.locator('select').selectOption('symbol');
  const tiny=cards.locator('[data-ws-sym="TINY"]');

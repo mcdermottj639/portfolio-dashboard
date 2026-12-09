@@ -1,3 +1,9 @@
+## v308 — Agentic allocation display (Dec 9, 2026)
+Jack flagged repeated missing targets at about 5:25 PM ET. Positions depended on Plan opening first.
+- Both views and Book now use the same current allocation calculation. One missing-plan notice replaces repeated warnings. Confirmed parked holdings are separate from off-plan names.
+- Weight and drift lead. Research prices remain expandable. A price target alone creates no Agentic queue item. Stop breaks, phase-outs and drift still surface.
+- Dashboard, shell and synthetic direct-load checks only. No execution, risk, alert or Apex policy changes. Physical hardware and encrypted account contents unverified.
+
 ## v307 — Compact positions (Dec 9, 2026)
 Jack, around 5 PM ET, requested less scrolling and questioned the Apex chart.
 - Both accounts start collapsed. One responsive row per holding, full research bars and details on tap, original comparison retained. No automatic reordering on expansion.

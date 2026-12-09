@@ -576,3 +576,8 @@ html.pf-private .pc-rail{display:none}
   .pc-line>span:nth-of-type(5),.pc-line>span:nth-of-type(6){grid-column:span 3;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
   .pc-line>span:nth-of-type(6){justify-content:flex-end}
 }
+.pc-weight-range s{position:absolute;top:-5px;height:16px;width:2px;background:var(--ex-text);box-shadow:0 0 0 1px var(--ex-panel)}
+.pc-plan details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ex-accent)}
+.pc-plan details summary::before{content:'▸';margin-right:6px}
+.pc-plan details[open] summary::before{content:'▾'}
+.pc-notice{color:var(--ex-muted);font-size:14px}
