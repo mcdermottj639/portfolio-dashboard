@@ -117,3 +117,28 @@ test('card source is display-only: no order, ticket, Apex rules or private data 
   const part=src.slice(src.indexOf('Scoreboard (v264)'));
   assert.ok(!/fetch\(|localStorage|place_|Apex\./.test(part));
 });
+
+test('private reconstructed close fills only a missing fixed endpoint and labels it', async () => {
+  const {scoreClose}=await import('../producer/score-close.mjs');
+  const {recordedAccountReturn}=await import('../producer/agentic-account-return.mjs');
+  const point=(t,equity)=>({t,equity,cumFlow:0});
+  const history=[point('2026-11-30',100),point('2026-12-07',101),point('2026-12-09',104)];
+  const original=JSON.stringify(history);
+  const proof={equity:103,previousClose:101,reconciled:true};
+  const close=scoreClose(history,proof);
+  assert.deepEqual(scoreClose(history,close),close);
+  for(const bad of [{reconciled:false},{equity:NaN},{previousClose:103}])
+    assert.equal(scoreClose(history,{...proof,...bad}),null);
+  assert.equal(scoreClose([...history,history[1]],proof),null);
+  const p=paper();p.cohorts[0].picks.forEach(x=>x.entryDate='2026-12-01');
+  const run=(agentic,scoreClose)=>T.scoreboard({paper:p,today:'2026-12-10',agentic,scoreClose,accountReturn:recordedAccountReturn});
+  assert.equal(rowOf(run(history),5,'agentic').state,'missing');
+  const sb=run(history,close);
+  near(rowOf(sb,5,'agentic').value,3);
+  assert.match(rowOf(sb,5,'agentic').sub,/Reconstructed close/);
+  near(rowOf(sb,'start','agentic').value,4);
+  const actual=history.concat(point(close.t,102));
+  assert.equal(scoreClose(actual,proof),null);
+  near(rowOf(run(actual,close),5,'agentic').value,2);
+  assert.equal(JSON.stringify(history),original);
+});

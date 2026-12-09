@@ -31,6 +31,7 @@ import { deriveIncrementalOrders } from './order-incremental.mjs';
 import { deriveLog, mergeDecisions, spyClosesFrom, shiftDay, FETCH_DAYS } from './maindecisions.mjs';
 import { bookDrawdown } from './drawdown.mjs';
 import { appendEquityPoint, derivativesRealized, brokerageEquity } from './equityseries.mjs';
+import { scoreClose } from './score-close.mjs';
 import { applyRepairs } from './cumflow-repair.mjs';
 import { accountsLookSwapped } from './snapshotsanity.mjs';
 import { mergeEvents, detectClusters } from './polflow.mjs';
@@ -1415,6 +1416,16 @@ if (data.agentic) {
 }
 
 buildPrivate(RAWDIR,join(__dirname,'../data/apex-targets.json'),data,mainPositionsRaw,prior);
+// Attach only at publication, outside canonical account history.
+const scoreFile = join(RAWDIR, 'score-close-private.json');
+let estimate = prior?.agenticScoreClose;
+if (existsSync(scoreFile)) {
+  try { estimate = readJSON(scoreFile); } catch { estimate = null; }
+}
+const scorePoint = scoreClose(data.agentic?.equityHistory, estimate);
+if (scorePoint) data.agenticScoreClose = scorePoint;
+else delete data.agenticScoreClose;
+console.log('Agentic reconstructed scoreboard close', scorePoint ? 'available' : 'unused');
 await emit(data);
 console.log('built:',
   positions.length, 'positions ·', Object.keys(quotes).length, 'quotes ·',

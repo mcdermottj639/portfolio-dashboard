@@ -84,7 +84,7 @@
     if (paper === undefined) return head + '<span class="td-sb-pill td-sb-warn">Loading</span></div><p class="td-muted">Loading the score records…</p></section>';
     const data = state.options?.data;
     const sb = T.scoreboard({paper, today:new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'}), spyBars:data?.hist?.day?.SPY,
-      agentic:data?.agentic?.equityHistory, accountReturn:typeof window.recordedAccountReturn === 'function' ? window.recordedAccountReturn : null});
+      agentic:data?.agentic?.equityHistory, scoreClose:data?.agenticScoreClose, accountReturn:typeof window.recordedAccountReturn === 'function' ? window.recordedAccountReturn : null});
     const h = sb.chips.map(String).includes(state.sbH) ? state.sbH : '5', rows = sb.byHorizon[h];
     const pill = sb.pills ? sb.pills[h] : sb.pill;
     const peak = Math.max(1, ...rows.filter(r => r.state === 'ok').map(r => Math.abs(r.value)));
@@ -102,7 +102,7 @@
     const chips = '<div class="td-sb-chips" role="group" aria-label="Score horizon">' + sb.chips.map(c => '<button type="button" class="td-sb-chip" data-td-sb="' + c + '" aria-pressed="' + (String(c) === h) + '">' + names[c] + '</button>').join('') + '</div>';
     return head + '<span class="td-sb-pill td-sb-' + pill.tone + '" data-sb-pill>' + esc(pill.text) + '</span></div><p class="td-muted td-sb-line" data-sb-line>' + esc(line) + '</p>' +
       '<div class="td-sb-rows">' + body + '</div>' + chips +
-      jump('apexpaper','Compare account returns on matching dates','main')+'<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Both Apex rows model equal amounts in each pick at the open, before costs. Legacy tracks v2.8. SPY and Agentic start at the previous close. Agentic adjusts for estimated cash flows. Since start can use different end dates. A dash means no result yet.</p></details></section>';
+      jump('apexpaper','Compare account returns on matching dates','main')+'<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Both Apex rows model equal amounts in each pick at the open, before costs. Legacy tracks v2.8. SPY and Agentic start at the previous close. Agentic adjusts for estimated cash flows. A reconstructed close uses broker records to estimate a missing day and affects only this comparison. Since start can use different end dates. A dash means no result yet.</p></details></section>';
   }
 
   function attentionRow(item) {
