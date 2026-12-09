@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=307"></script>
-<script src="ui/experience-model.js?v=307"></script>
+<script src="ui/theme.js?v=308"></script>
+<script src="ui/experience-model.js?v=308"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -798,14 +798,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=307">
-<link rel="stylesheet" href="ui/journey.css?v=307">
-<link rel="stylesheet" href="ui/apex-paper.css?v=307">
-<link rel="stylesheet" href="ui/ticker.css?v=307">
-<link rel="stylesheet" href="ui/today.css?v=307">
-<link rel="stylesheet" href="ui/book.css?v=307">
-<link rel="stylesheet" href="ui/duo.css?v=307">
-<link rel="stylesheet" href="ui/living.css?v=307">
+<link rel="stylesheet" href="ui/experience.css?v=308">
+<link rel="stylesheet" href="ui/journey.css?v=308">
+<link rel="stylesheet" href="ui/apex-paper.css?v=308">
+<link rel="stylesheet" href="ui/ticker.css?v=308">
+<link rel="stylesheet" href="ui/today.css?v=308">
+<link rel="stylesheet" href="ui/book.css?v=308">
+<link rel="stylesheet" href="ui/duo.css?v=308">
+<link rel="stylesheet" href="ui/living.css?v=308">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -873,23 +873,23 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=307"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=307">
-<script src="ui/price-alerts.js?v=307"></script>
-<script src="ui/apex-live.js?v=307"></script>
-<script src="ui/apex-held.js?v=307"></script>
-<script src="ui/apex.js?v=307"></script>
-<script src="ui/apex-entry.js?v=307"></script>
-<script src="ui/apex-alternatives.js?v=307"></script>
-<script src="ui/apex-review.js?v=307"></script>
-<script src="ui/apex-reference.js?v=307"></script>
-<script src="ui/apex-reference-view.js?v=307"></script>
-<script src="ui/apex-stock-results.js?v=307"></script>
-<script src="ui/apex-performance.js?v=307"></script>
-<script src="ui/apex-benchmark.js?v=307"></script>
-<script src="ui/business.js?v=307"></script>
-<script src="ui/apex-paper.js?v=307"></script>
-<script src="ui/paper-comparison.js?v=307"></script>
+<script src="ui/sd-rules.js?v=308"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=308">
+<script src="ui/price-alerts.js?v=308"></script>
+<script src="ui/apex-live.js?v=308"></script>
+<script src="ui/apex-held.js?v=308"></script>
+<script src="ui/apex.js?v=308"></script>
+<script src="ui/apex-entry.js?v=308"></script>
+<script src="ui/apex-alternatives.js?v=308"></script>
+<script src="ui/apex-review.js?v=308"></script>
+<script src="ui/apex-reference.js?v=308"></script>
+<script src="ui/apex-reference-view.js?v=308"></script>
+<script src="ui/apex-stock-results.js?v=308"></script>
+<script src="ui/apex-performance.js?v=308"></script>
+<script src="ui/apex-benchmark.js?v=308"></script>
+<script src="ui/business.js?v=308"></script>
+<script src="ui/apex-paper.js?v=308"></script>
+<script src="ui/paper-comparison.js?v=308"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1010,7 +1010,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v307'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v308'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -4507,6 +4507,45 @@ function agCorrectnessCard(A){
   </div>`;
 }
 
+// Plan and Positions share one read-only calculation, independent of tab order.
+function agenticAllocationModel(A,T,names,heldPos,book){
+  const washMap=agenticWashMap(A);
+  const rows=names.map(n=>({sym:n.ticker,sector:n.sector||'—',tgt:+n.weightPct||0,px:agenticPxOf(n.ticker,heldPos),
+    _entry:n.entry||'',_stop:+n.stop||0,_tp:+n.target||0,thesis:n.thesis||'',phaseOut:!!n.phaseOut,
+    drivers:Array.isArray(n.drivers)?n.drivers:[],
+    curVal:(()=>{ const h=heldPos.find(p=>p.symbol===n.ticker); return h?Math.max(0,+h.value||0):0; })()}));
+  rows.forEach(x=>{ x.held=x.curVal>0; x.cur=book>0?x.curVal/book*100:0; x.drift=x.cur-x.tgt; });
+  rows.forEach(x=>{ x.buyGap=agenticBuyGap(x,book,(A&&A.parked)?A.parked.dollars:0); });
+  // Is the planner actually trying to BUY this name? Every buy-side badge on this page hangs off
+  // this — a guard on a trade nobody is making is noise, and worse, it outranks the real status.
+  const buyPending=(x)=>!!x&&!x.phaseOut&&(!(book>0)||x.buyGap>AG_BUY_GAP_MIN);
+  const {map:execMap,zoneAge,stale:zonesStale}=agenticExecMap(rows,T.asOf,washMap,{book,parked:(A&&A.parked)||null});
+  const statusOf=(x)=>{
+    if(washMap[x.sym]&&buyPending(x))return {t:'wash-sale hold',c:'#92400e',b:'#fef3c7'};
+    if(execMap[x.sym])return {t:execMap[x.sym].reason==='earnings'?'earnings blackout':execMap[x.sym].reason==='below-stop'?'below stop':execMap[x.sym].reason==='above-entry'?'above entry':'below entry',c:'#92400e',b:'#fef3c7'};
+    if(x.phaseOut)return {t:'phasing out',c:'#6b7280',b:'#f3f4f6'};
+    if(!x.held)return {t:'to open',c:'#1d4ed8',b:'#dbeafe'};
+    if(Math.abs(x.drift)>=AGENTIC_DRIFT)return {t:(x.drift>0?'over':'under')+' by '+fmt(Math.abs(x.drift),1)+'pp',c:'#991b1b',b:'#fee2e2'};
+    return {t:'on target',c:'#065f46',b:'#d1fae5'};
+  };
+  return {rows,washMap,buyPending,execMap,zoneAge,zonesStale,statusOf};
+}
+window.__pfAgenticAllocation=function(){
+  const A=window.__DATA?.agentic,T=A?.target;
+  const names=Array.isArray(T?.names)?T.names.filter(n=>n?.ticker):[];
+  if(!names.length)return null;
+  const {held,equity}=agenticBook(A),book=Math.max(0,equity);
+  const {rows,statusOf}=agenticAllocationModel(A,T,names,held,book);
+  return {asOf:T.asOf,band:AGENTIC_DRIFT,parked:+A.parked?.dollars>0?(A.parked.vehicle||AG_PARK_VEHICLE):null,
+    rows:rows.map((x,i)=>{
+      const raw=names[i].weightPct;
+      const tgt=(typeof raw==='number'||typeof raw==='string'&&raw.trim())&&Number.isFinite(+raw)&&+raw>=0?+raw:null;
+      const cur=book>0&&(x.held||!held.some(h=>h.symbol===x.sym))?x.cur:null;
+      const drift=tgt===null||cur===null?null:x.drift;
+      return {sym:x.sym,tgt,cur,drift,phaseOut:x.phaseOut,status:drift===null?'Allocation unavailable':statusOf(x).t};
+    })};
+};
+
 function renderAgenticPlan(){
   const host=document.getElementById('plan-agentic-app'); if(!host)return;
   const A=(window.__DATA&&window.__DATA.agentic)||null;
@@ -4530,17 +4569,7 @@ function renderAgenticPlan(){
   }
 
   // ── live state ───────────────────────────────────────────────────────────────────────────────
-  const washMap=agenticWashMap(A);
-  const rows=names.map(n=>({sym:n.ticker,sector:n.sector||'—',tgt:+n.weightPct||0,px:agenticPxOf(n.ticker,heldPos),
-    _entry:n.entry||'',_stop:+n.stop||0,_tp:+n.target||0,thesis:n.thesis||'',phaseOut:!!n.phaseOut,
-    drivers:Array.isArray(n.drivers)?n.drivers:[],
-    curVal:(()=>{ const h=heldPos.find(p=>p.symbol===n.ticker); return h?Math.max(0,+h.value||0):0; })()}));
-  rows.forEach(x=>{ x.held=x.curVal>0; x.cur=book>0?x.curVal/book*100:0; x.drift=x.cur-x.tgt; });
-  rows.forEach(x=>{ x.buyGap=agenticBuyGap(x,book,(A&&A.parked)?A.parked.dollars:0); });
-  // Is the planner actually trying to BUY this name? Every buy-side badge on this page hangs off
-  // this — a guard on a trade nobody is making is noise, and worse, it outranks the real status.
-  const buyPending=(x)=>!!x&&!x.phaseOut&&(!(book>0)||x.buyGap>AG_BUY_GAP_MIN);
-  const {map:execMap,zoneAge,stale:zonesStale}=agenticExecMap(rows,T.asOf,washMap,{book,parked:(A&&A.parked)||null});
+  const {rows,washMap,buyPending,execMap,zoneAge,zonesStale,statusOf}=agenticAllocationModel(A,T,names,heldPos,book);
   const tgtAge=daysSince(T.asOf);
   const heldSet=new Set(heldPos.map(p=>p.symbol));
   const targetSet=new Set(rows.map(x=>x.sym));
@@ -4593,16 +4622,6 @@ function renderAgenticPlan(){
     </div></div>`;
 
   // ── 2. the target and why ────────────────────────────────────────────────────────────────────
-  const statusOf=(x)=>{
-    if(washMap[x.sym]&&buyPending(x))return {t:'wash-sale hold',c:'#92400e',b:'#fef3c7'};
-    if(execMap[x.sym])return {t:execMap[x.sym].reason==='earnings'?'earnings blackout':execMap[x.sym].reason==='below-stop'?'below stop':execMap[x.sym].reason==='above-entry'?'above entry':'below entry',c:'#92400e',b:'#fef3c7'};
-    if(x.phaseOut)return {t:'phasing out',c:'#6b7280',b:'#f3f4f6'};
-    if(!x.held)return {t:'to open',c:'#1d4ed8',b:'#dbeafe'};
-    if(Math.abs(x.drift)>=AGENTIC_DRIFT)return {t:(x.drift>0?'over':'under')+' by '+fmt(Math.abs(x.drift),1)+'pp',c:'#991b1b',b:'#fee2e2'};
-    return {t:'on target',c:'#065f46',b:'#d1fae5'};
-  };
-  /* v242: the target weight, held weight, drift and status word this card already shows per name, handed to the Agentic position cards (display only). */
-  try{ window.__PF_AG_TARGET={asOf:T.asOf||null,rows:rows.map(x=>({sym:x.sym,tgt:x.tgt,cur:x.cur,drift:x.drift,held:!!x.held,status:statusOf(x).t}))}; }catch(_){}
   const tRows=rows.slice().sort((a,b)=>b.tgt-a.tgt).map(x=>{
     const s=statusOf(x);
     /* v179 — one row per name: target bar with the held weight ticked on it; levels open on tap. */
@@ -9589,15 +9608,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=307"></script>
-<script src="ui/today.js?v=307"></script>
-<script src="ui/experience.js?v=307"></script>
-<script src="ui/ticker.js?v=307"></script>
-<script src="ui/duo.js?v=307"></script>
-<script src="ui/compact.js?v=307"></script>
-<script src="ui/journey.js?v=307"></script>
-<script src="ui/book.js?v=307"></script>
-<script src="ui/living.js?v=307"></script>
+<script src="ui/today-model.js?v=308"></script>
+<script src="ui/today.js?v=308"></script>
+<script src="ui/experience.js?v=308"></script>
+<script src="ui/ticker.js?v=308"></script>
+<script src="ui/duo.js?v=308"></script>
+<script src="ui/compact.js?v=308"></script>
+<script src="ui/journey.js?v=308"></script>
+<script src="ui/book.js?v=308"></script>
+<script src="ui/living.js?v=308"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9944,11 +9963,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=307">
-<script src="ui/cleanup.js?v=307"></script>
-<link rel="stylesheet" href="ui/layout.css?v=307">
-<script src="ui/layout.js?v=307"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=307">
-<script src="ui/analyze-answers.js?v=307"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=308">
+<script src="ui/cleanup.js?v=308"></script>
+<link rel="stylesheet" href="ui/layout.css?v=308">
+<script src="ui/layout.js?v=308"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=308">
+<script src="ui/analyze-answers.js?v=308"></script>
 </body>
 </html>

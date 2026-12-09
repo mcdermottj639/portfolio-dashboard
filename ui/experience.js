@@ -323,7 +323,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   // Display and organisation only. One compact header, one tab row (Overview · Positions · Research · Actions) for Apex and Agentic,
   // freshness stamps, a position card, and an action list. Nothing here calculates a number the app does not already calculate: it reads
   // the table's own rows (window.__pfPosRows), the Apex review (window.__PF_APEX_REVIEW through Apex.actionLines / bookReviews / exitLevelsFor),
-  // the agentic target rows the plan already shows (window.__PF_AG_TARGET), the existing snapshot tiles (cloned) and Today's read-only model.
+  // the agentic target rows the plan already shows (window.__pfAgenticAllocation), the existing snapshot tiles (cloned) and Today's read-only model.
   const AREA_NAME = {apex:'Apex', agentic:'Agentic', research:'Research', more:'More'};
   const IDENT = {main:'Self-directed · ••••0741', agentic:'Automated · ••••3900'};
   const WS_TABS = [['overview','Overview','accounts'],['positions','Positions','holdings'],['research','Research','acctresearch'],['actions','Actions','plan']];
@@ -449,6 +449,18 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     const rail=(fraction,kind)=>'<div class="pc-rail '+kind+'" aria-hidden="true"><i style="left:'+
       Math.min(100,Math.max(0,100*fraction))+'%"></i></div>';
     const ends=(a,b)=>'<dl class="pc-ends">'+a+b+'</dl>';
+    if(ag){
+      const weight=o.tgt?.cur,goal=o.tgt?.tgt;
+      const known=Number.isFinite(weight)&&Number.isFinite(goal);
+      const scale=known?Math.max(weight,goal,1):1;
+      const bar=known?'<div class="pc-rail pc-weight-range" aria-hidden="true"><s style="left:'+100*goal/scale+'%"></s><i style="left:'+100*weight/scale+'%"></i></div>':'';
+      const allocation=o.tgt?'<b>Portfolio allocation</b>'+bar+
+        ends(cell('Current weight',Number.isFinite(weight)?fN(weight,1)+'%':'—'),cell('Target weight',Number.isFinite(goal)?fN(goal,1)+'%':'—'))+
+        (known?'<small>● Current &nbsp; | Target · Rebalance band ±'+o.band+' percentage points</small>':''):'';
+      const prices=stop>0||target>0?'<details><summary>Research prices</summary><small>Reaching the research target alone does not trigger a sale.</small>'+
+        planRange(r,o,false)+'</details>':'';
+      return allocation||prices?'<section class="pc-plan">'+allocation+prices+'</section>':'';
+    }
     if(valid&&Number.isFinite(px)&&px>0){
       const status=px<stop?'Below stop':px===stop?'At stop':px>target?'Above target':px===target?'At target':'';
       const gap=Math.abs(target-px);
@@ -458,12 +470,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
         (gap?' · '+dollars(gap)+(px>target?' above target':' to target'):'')+'</small></section>';
     }
     const partial=ends(cell('Research stop',stop>0?dollars(stop):'—'),cell('Research target',target>0?dollars(target):'—'));
-    const weight=o.tgt?.cur,goal=o.tgt?.tgt;
-    const fallback=ag&&Number.isFinite(weight)&&weight>=0&&Number.isFinite(goal)&&goal>0?
-      '<b>Portfolio weight</b>'+rail(weight/goal,'pc-weight-range')+
-      ends(cell('Current weight',fN(weight,1)+'%'),cell('Target weight',fN(goal,1)+'%'))+
-      (weight>goal?'<small>Above target weight</small>':''):'';
-    return '<section class="pc-plan">'+fallback+partial+'<small>Price range unavailable</small></section>';
+    return '<section class="pc-plan">'+partial+'<small>Price range unavailable</small></section>';
   }
   function posCard(r,o) {
     const sym=esc(r.symbol), ag=account()==='agentic', owner=!ag&&window.sdOwnerHold?.(r.symbol);
@@ -485,7 +492,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       cell('Position value',dollars(r.val))+cell('Total return',posPercent(r.pnlP),fS(r.pnlP))+
       cell(r.pnlD<0?'Total loss':'Total gain',dollars(r.pnlD),fS(r.pnlD));
     const details=cell('Day change',dollars(r.dayD),fS(r.dayD))+cell('Risk rating',r.r?'<span title="Position concentration, not a trade instruction">'+esc(r.r.level)+'</span>':'—')+
-      (ag?cell('Target weight',Number.isFinite(o.tgt?.tgt)?fN(o.tgt.tgt,1)+'%':'—')+
+      (ag?
           cell('Drift',Number.isFinite(o.tgt?.drift)?(o.tgt.drift>0?'+':'')+fN(o.tgt.drift,1)+'pp':'—'):'');
     const toggle=o.fixed?'':'<button type="button" data-ws-pos="'+sym+'" aria-expanded="'+o.open+'" aria-label="'+sym+' details">'+(o.open?'Less ⌃':'Details ⌄')+'</button>';
     return '<article class="ws-pos '+(o.open?'ws-open':'ws-compact')+'" data-ws-sym="'+sym+'"'+(o.selected?' data-selected="1"':'')+'>'+head+
@@ -496,7 +503,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   }
   // The per-row context a position card shows (next action, levels, research stamp, agentic target) — one source for the Positions list
   // and Book's selected-holding block (v248).
-  function posOpts(r, acct) {
+  function posOpts(r, acct, allocation) {
     const o={};
     const rs=stampOf('research'), rsTxt=rs?(rs.state==='stale'?'⚠ ':'')+esc(rs.text)+(rs.dateOnly?' (date only)':''):'';
     o.stale=rs?.state==='stale';
@@ -511,11 +518,14 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       const status=entry&&apexEntries().find(x=>x.sym===r.symbol);
       o.research=[held?esc(M.heldStamp(held,T.heldAsOf)):'',entry&&rsTxt?'v2.9 selection · '+rsTxt:'',status?.entryLabel?esc(status.entryLabel):''].filter(Boolean).join(' · ');
     } else {
-      const agT=window.__PF_AG_TARGET, names=window.__DATA?.agentic?.target?.names;
+      const agT=allocation, names=window.__DATA?.agentic?.target?.names;
       o.tgt=agT?.rows?.find(x=>x.sym===r.symbol)||null;
       const plan=Array.isArray(names)&&names.find(x=>x?.ticker===r.symbol);
       if(plan)o.levels={stop:Number(plan.stop),tp1:Number(plan.target)};
-      o.next=o.tgt?esc(o.tgt.status):'';
+      o.band=agT?.band;
+      o.parked=!o.tgt&&r.symbol===agT?.parked;
+      o.outside=!!agT&&!o.tgt&&!o.parked;
+      o.next=o.tgt?esc(o.tgt.status):o.parked?'Temporary parking allocation':o.outside?'Outside the current allocation':'Allocation plan unavailable';
       o.research=o.tgt&&rsTxt&&Array.isArray(names)&&names.some(x=>x&&x.ticker===r.symbol)?'Target research · '+rsTxt:'';
     }
     return o;
@@ -524,12 +534,20 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   function reviewReason(r,o,acct) {
     if(acct==='main'&&window.sdOwnerHold?.(r.symbol))return '';
     if(!(r.px>0))return 'Share price unavailable';
+    if(acct==='agentic'){
+      if(o.outside)return o.next;
+      if(!o.tgt)return '';
+      if(o.levels?.stop>0&&r.px<=o.levels.stop)return o.tgt.phaseOut?'Phase-out stop reached':'Stop reached · research review';
+      if(o.tgt.phaseOut)return 'Phasing out';
+      if(!Number.isFinite(o.tgt.drift))return 'Allocation unavailable';
+      if(Math.abs(o.tgt.drift)>=o.band)return fN(Math.abs(o.tgt.drift),1)+' pp '+(o.tgt.drift>0?'above':'below')+' target weight';
+      return '';
+    }
     const {stop,tp1}=o.levels||{};
     if(stop>0&&r.px<=stop)return 'At or below research stop';
     if(tp1>0&&r.px>=tp1)return 'At or above research target';
     if(stop>0&&(r.px-stop)/r.px<=0.03)return fN((r.px-stop)/r.px*100,2)+'% down to research stop';
     if(tp1>0&&(tp1-r.px)/r.px<=0.03)return fN((tp1-r.px)/r.px*100,2)+'% up to research target';
-    if(acct==='agentic')return !o.tgt?'No target record':o.next==='on target'?(o.stale?'Check dated research':''):o.next;
     if(o.pending)return 'Review account plan';
     if(!(stop>0&&tp1>0))return 'Research levels incomplete';
     return o.stale?'Check dated research':'';
@@ -558,7 +576,10 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     const acct=account(), rows=(window.__pfPosRows?.(acct)||[]).filter(r=>r&&r.symbol);
     if(!rows.length)return '<p class="ws-empty"><strong>No open positions</strong><span>'+(acct==='agentic'&&!Array.isArray(window.__DATA?.agentic?.positions)?'Agentic holdings unavailable in this snapshot.':'Nothing to show for this account.')+'</span></p>';
     const s=positionState(acct);
-    const list=rows.map(r=>{const o=posOpts(r,acct);return {r,o,reason:reviewReason(r,o,acct)};});
+    const allocation=acct==='agentic'?window.__pfAgenticAllocation?.():null;
+    const notice=acct!=='agentic'?'':!allocation?'<p class="pc-notice">Allocation plan unavailable. Weight comparisons are paused.</p>':
+      stampOf('research')?.state==='stale'?'<p class="pc-notice">Allocation research is overdue. Comparisons use the last available plan.</p>':'';
+    const list=rows.map(r=>{const o=posOpts(r,acct,allocation);return {r,o,reason:reviewReason(r,o,acct)};});
     list.sort((a,b)=>{
       if(s.sort==='symbol')return a.r.symbol.localeCompare(b.r.symbol);
       if(s.sort==='review'){
@@ -572,9 +593,9 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     const urgency=x=>/^(At or|below stop)/i.test(x.reason)?0:/research (stop|target)$/.test(x.reason)?1:2;
     const flags=list.filter(x=>x.reason).sort((a,b)=>urgency(a)-urgency(b));
     const flag=({r,reason})=>'<button type="button" data-pc-review="'+esc(r.symbol)+'"><b>'+esc(r.symbol)+'</b><span>'+reason+'</span><small>'+(r.px>0?dollars(r.px)+'/sh':'—')+'</small> ›</button>';
-    const attention=flags.length?'<section class="pc-review"><h2>Needs attention <span class="ws-count">'+flags.length+'</span></h2>'+
+    const attention=notice+(flags.length?'<section class="pc-review"><h2>Needs attention <span class="ws-count">'+flags.length+'</span></h2>'+
       flag(flags[0])+(flags.length>1?'<details class="pc-extra"><summary>More to review ('+(flags.length-1)+')</summary>'+flags.slice(1).map(flag).join('')+'</details>':'')+
-      '<small>'+(acct==='main'?'Last update · Within 3% of a research level, past it, or flagged for review. Research levels do not confirm broker orders.':'Last update · Target differences and research gaps. See the automated plan for status.')+'</small></section>':'';
+      '<small>'+(acct==='main'?'Last update · Within 3% of a research level, past it, or flagged for review. Research levels do not confirm broker orders.':'Allocation and stop exceptions · See the automated plan for execution status.')+'</small></section>':'');
     const bar='<div class="pc-bar">'+(s.table?'':'<h2 class="ws-h">All Positions <span class="ws-count">'+rows.length+'</span></h2>')+
       '<button type="button" data-pc-view aria-pressed="'+s.table+'">'+(s.table?'Show cards':'Compare table')+'</button></div>';
     if(s.table)return attention+bar;
@@ -608,7 +629,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     }
     const root=$('ws-poscards');if(!root?.contains(e.target))return;
     const view=e.target.closest('[data-pc-view]'),review=e.target.closest('[data-pc-review]'),card=e.target.closest('.ws-pos');
-    if((!view&&!review&&!card)||e.target.closest('.ws-stage')||(!view&&!review&&!e.target.closest('button')&&window.getSelection()?.toString()))return;
+    if((!view&&!review&&!card)||e.target.closest('.ws-stage, .pc-plan details')||(!view&&!review&&!e.target.closest('button')&&window.getSelection()?.toString()))return;
     const acct=account(),s=positionState(acct),sym=review?.dataset.pcReview||card?.dataset.wsSym;
     const anchor=card?.getBoundingClientRect().top;
     if(view)s.table=!s.table;
@@ -636,7 +657,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(document.documentElement.getAttribute('data-book')!=='on'||!pick||pick.acct!==acct)return null;
     const r=(typeof window.__pfPosRows==='function'?window.__pfPosRows(acct):[]).find(x=>x&&x.symbol===pick.sym);
     if(!r)return null;
-    return '<h2 class="ws-h"><span>Selected</span><button type="button" data-bk-clear aria-label="Close the selected holding">✕ Close</button></h2>'+posCard(r,{...posOpts(r,acct),open:true,selected:true,fixed:true});
+    return '<h2 class="ws-h"><span>Selected</span><button type="button" data-bk-clear aria-label="Close the selected holding">✕ Close</button></h2>'+posCard(r,{...posOpts(r,acct,acct==='agentic'?window.__pfAgenticAllocation?.():null),open:true,selected:true,fixed:true});
   }
   // ── placing the blocks (inside the active account's root, so a re-render of that root removes them and they are re-added) ──────
   function placeBlock(root, id, html, after) {
