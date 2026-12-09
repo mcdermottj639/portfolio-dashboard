@@ -467,6 +467,16 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   }
   function posCard(r,o) {
     const sym=esc(r.symbol), ag=account()==='agentic', owner=!ag&&window.sdOwnerHold?.(r.symbol);
+    if(!o.open){
+      const qty=Number.isFinite(r.qty)?fN(r.qty,r.qty<1?4:2):'—';
+      const item=(label,value,cls='')=>'<span class="'+cls+'"><small>'+label+'</small><b>'+value+'</b></span>';
+      return '<article class="ws-pos ws-compact" data-ws-sym="'+sym+'">'+
+        '<button type="button" class="pc-line" data-ws-pos="'+sym+'" aria-expanded="false" aria-label="Show '+sym+' details">'+
+        '<strong>'+sym+'</strong>'+item('Share price',r.px>0?dollars(r.px):'—','pc-quote')+
+        item('Shares','<span data-priv="val">'+qty+'</span>')+item('Avg cost',dollars(r.avg))+
+        item('Value',dollars(r.val))+item('Today',posPercent(r.dayP),fS(r.dayP))+
+        item('Return',posPercent(r.pnlP),fS(r.pnlP))+'<i aria-hidden="true">⌄</i></button></article>';
+    }
     const badge=owner?'Managed by you':ag?o.next:/\bhold\s*\/\s*no add\b/i.test(o.next)?'Hold':'';
     const head='<div class="ws-pos-h"><b class="ws-sym">'+sym+'</b>'+(badge?'<span class="pc-tag">'+badge+'</span>':'')+
       '<span class="pc-price">Share price<b class="ws-pos-px">'+(r.px>0?dollars(r.px):'—')+'</b></span></div>';
@@ -547,12 +557,12 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   function posCards() {
     const acct=account(), rows=(window.__pfPosRows?.(acct)||[]).filter(r=>r&&r.symbol);
     if(!rows.length)return '<p class="ws-empty"><strong>No open positions</strong><span>'+(acct==='agentic'&&!Array.isArray(window.__DATA?.agentic?.positions)?'Agentic holdings unavailable in this snapshot.':'Nothing to show for this account.')+'</span></p>';
-    const s=positionState(acct),sel=window.PFJourney?.state?.symbol||'';
+    const s=positionState(acct);
     const list=rows.map(r=>{const o=posOpts(r,acct);return {r,o,reason:reviewReason(r,o,acct)};});
     list.sort((a,b)=>{
       if(s.sort==='symbol')return a.r.symbol.localeCompare(b.r.symbol);
       if(s.sort==='review'){
-        const priority=x=>x.r.symbol===sel?2:x.reason?1:0;
+        const priority=x=>x.r.symbol===s.pinned?2:x.reason?1:0;
         if(priority(a)!==priority(b))return priority(b)-priority(a);
       }
       const k=s.sort==='review'?'val':s.sort;
@@ -570,7 +580,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(s.table)return attention+bar;
     const controls='<div class="pc-controls"><input type="search" aria-label="Find a holding" placeholder="Find a ticker" maxlength="20" value="'+esc(s.query)+'">'+
       '<select aria-label="Sort positions">'+Object.entries(sorts).map(([k,label])=>'<option value="'+k+'"'+(s.sort===k?' selected':'')+'>Sort · '+label+'</option>').join('')+'</select></div>';
-    const active=s.expanded===undefined?list[0].r.symbol:s.expanded;
+    const active=s.expanded;
     const t=window.__pfPosTotals?.(acct);
     const totals=t?'<section class="pc-totals"><b>Account totals · all positions</b><dl class="ws-grid">'+
       cell('Weight',t.tPct==null?'—':fN(t.tPct,1)+'%')+cell('Total cost',dollars(t.tCost))+cell('Market value',dollars(t.tVal))+
@@ -584,7 +594,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   });
   document.addEventListener('change',e=>{
     if(e.target.id==='pj-symbol'){
-      Object.assign(positionState(account()),{expanded:undefined,query:'',sort:'review'});
+      Object.assign(positionState(account()),{expanded:e.target.value,pinned:e.target.value,query:'',sort:'review'});
     }
     if(!e.target.matches('#ws-poscards .pc-controls select'))return;
     positionState(account()).sort=e.target.value;wsBlocks();$('ws-poscards')?.querySelector('select')?.focus({preventScroll:true});
@@ -593,13 +603,14 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     const pick=e.target.closest('[data-bk-sym]');
     if(pick&&routeKey==='holdings'){
       const s=positionState(account());
-      Object.assign(s,{table:false,query:'',sort:'review',expanded:pick.dataset.bkSym});
+      Object.assign(s,{table:false,query:'',sort:'review',expanded:pick.dataset.bkSym,pinned:pick.dataset.bkSym});
       wsRefresh();
     }
     const root=$('ws-poscards');if(!root?.contains(e.target))return;
     const view=e.target.closest('[data-pc-view]'),review=e.target.closest('[data-pc-review]'),card=e.target.closest('.ws-pos');
     if((!view&&!review&&!card)||e.target.closest('.ws-stage')||(!view&&!review&&!e.target.closest('button')&&window.getSelection()?.toString()))return;
     const acct=account(),s=positionState(acct),sym=review?.dataset.pcReview||card?.dataset.wsSym;
+    const anchor=card?.getBoundingClientRect().top;
     if(view)s.table=!s.table;
     else{
       s.table=false;if(review)s.query='';
@@ -611,7 +622,13 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(view&&s.table){const table=$(acct==='agentic'?'pos-table-ag':'pos-table');if(table)window.__pfFold?.open?.(table.closest('.card'));}
     const button=view?root.querySelector('[data-pc-view]'):[...root.querySelectorAll('[data-ws-pos]')].find(b=>b.dataset.wsPos===sym);
     button?.focus({preventScroll:true});
-    if(review||card)button?.closest('article')?.scrollIntoView({block:'start'});
+    const row=button?.closest('article');
+    if(review)row?.scrollIntoView({block:'start'});
+    else if(card&&row){
+      // Closing a tall row above this one must not move the tapped ticker off screen.
+      const top=Math.max(100,Math.min(anchor,window.innerHeight-250));
+      window.scrollBy(0,row.getBoundingClientRect().top-top);
+    }
   });
   // v248 Book: a holding tapped on the left page (ui/book.js sets window.__pfBookPick) opens at the top of Overview's right page.
   function selectedHTML() {

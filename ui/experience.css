@@ -554,3 +554,25 @@ html[data-ws-tab="positions"] #agentic-app:has(>#ws-poscards .pc-cards) #b-agent
 .pc-ends div:last-child{text-align:right}
 .pc-ends dd{margin:0;font-weight:650;overflow-wrap:anywhere}
 html.pf-private .pc-rail{display:none}
+
+/* One holding per line on the open Duo. Reflow inside the actual Book pane. */
+.pc-list{display:flex;flex-direction:column;align-items:stretch;gap:0;border:1px solid var(--ex-border);border-radius:12px;overflow:clip;background:var(--ex-panel)}
+.pc-list .ws-compact{padding:0;border:0;border-radius:0;background:transparent}
+.pc-list .ws-pos+.ws-pos{border-top:1px solid var(--ex-border)}
+#ws-poscards .pc-line{display:grid;align-items:center;grid-template-columns:minmax(54px,.8fr) repeat(6,minmax(0,1fr)) 14px;gap:5px;text-align:right;width:100%;padding:8px 10px;color:var(--ex-text);border:0;border-radius:0;line-height:1.24}
+.pc-line strong{text-align:left;font-size:16px}
+.pc-line small,.pc-line b{display:block}
+.pc-line small{color:var(--ex-muted);font-size:12px;font-weight:400}
+.pc-line b{font-size:14px}
+.pc-line .pc-quote b{font-size:16px}
+.pc-line i{font-style:normal;color:var(--ex-accent)}
+.pc-line:focus-visible{outline:2px solid var(--ex-accent);outline-offset:-3px}
+@container (max-width:680px){
+  #ws-poscards .pc-line{grid-template-columns:repeat(6,minmax(0,1fr));text-align:left;gap:6px;position:relative}
+  .pc-line strong,.pc-line>span{grid-column:span 2;overflow-wrap:anywhere}
+  .pc-line .pc-quote{grid-column:span 4;display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding-right:20px}
+  .pc-line i{position:absolute;top:8px;right:10px}
+  .pc-line>span:nth-of-type(4){text-align:right}
+  .pc-line>span:nth-of-type(5),.pc-line>span:nth-of-type(6){grid-column:span 3;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+  .pc-line>span:nth-of-type(6){justify-content:flex-end}
+}

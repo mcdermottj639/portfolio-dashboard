@@ -1,3 +1,9 @@
+## v307 — Compact positions (Dec 9, 2026)
+Jack, around 5 PM ET, requested less scrolling and questioned the Apex chart.
+- Both accounts start collapsed. One responsive row per holding, full research bars and details on tap, original comparison retained. No automatic reordering on expansion.
+- Apex chart labels the snapshot price, separates unavailable ranges from owner-managed names, counts order discrepancies and keeps entry comparisons with dated details. No changes to account data, research, orders or alerts.
+- UI, shell and synthetic workspace/Duo checks updated. Physical hardware and next encrypted held-plan publication unverified.
+
 ## v306 — Positions cards and comparison table (Dec 9, 2026)
 Expanded cards show a research stop-to-target rail with an edge label outside the range. Agentic uses its own levels or a labeled weight comparison. Privacy hides markers.
 Jack approved the combined layout at about 4:30 PM ET for both accounts. Keep the full table, totals and research.
