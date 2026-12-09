@@ -1,0 +1,41 @@
+name: SEC quarterly refresh
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/sec-refresh.yml", "producer/sec-refresh.mjs"]
+  schedule:
+    - cron: '12 8 * * 1-6'
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - '.github/workflows/sec-refresh.yml'
+      - 'producer/sec-refresh.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: sec-quarterly-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test producer/sec-refresh.test.mjs producer/fundamentals-cache.test.mjs
+      - name: Collect public SEC candidates
+        if: github.event_name != 'pull_request'
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || format('portfolio-dashboard {0}@users.noreply.github.com', github.repository_owner) }}
+        run: node producer/sec-refresh.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: sec-candidates
+          path: sec-output/
+          if-no-files-found: error
+          retention-days: 7

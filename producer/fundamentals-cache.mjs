@@ -72,6 +72,7 @@ export function evidenceFromCache(ticker, cache, asOf) {
   if (Number.isFinite(q.capex)) bits.push(`capex ${fmt(q.capex)}`);
   if (Number.isFinite(q.totalDebt)) bits.push(`total debt ${fmt(q.totalDebt)}`);
   if (Number.isFinite(q.totalEquity)) bits.push(`equity ${fmt(q.totalEquity)}`);
+  if (q.filingCaution) bits.push(q.filingCaution);
   return { source: q.source, asOf: q.periodEnd, claim: bits.join(', ') };
 }
 

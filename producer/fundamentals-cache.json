@@ -238,7 +238,23 @@
   ]
  },
  "DECK": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000910521/0001628280-26-068116",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1480554000,
+    "netIncome": 313135000,
+    "grossProfit": 895112000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "DUK": {
@@ -254,11 +270,39 @@
   "fmpDenied": "2026-12-02"
  },
  "ECL": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000031462/0001628280-26-068208",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 4694800000,
+    "netIncome": 551300000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "ELV": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-21",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001156039/0001156039-26-000071",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 51429000000,
+    "netIncome": 1365000000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "ETN": {
@@ -276,7 +320,23 @@
   "fmpDenied": "2026-12-02"
  },
  "FAST": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-19",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000815556/0000815556-26-000049",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 2463300000,
+    "netIncome": 401600000,
+    "grossProfit": 1104700000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "FCX": {
@@ -352,7 +412,23 @@
   ]
  },
  "GWW": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000277135/0000277135-26-000090",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 5181000000,
+    "netIncome": 587000000,
+    "grossProfit": 2011000000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "JNJ": {
@@ -589,16 +665,16 @@
   "quarters": [
    {
     "periodEnd": "2026-10-25",
-    "source": "mcp:FMP-statements/income-statement/NVDA",
-    "fetchedAt": "2026-12-02",
-    "filingDate": "2026-11-17",
     "revenue": 115844000000,
     "grossProfit": 86676000000,
     "netIncome": 65287000000,
-    "totalDebt": 38148000000,
-    "totalEquity": 266666000000,
     "operatingCashFlow": 48253000000,
-    "capex": 4422000000
+    "totalEquity": 266666000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
+    "filingDate": "2026-11-17",
+    "form": "8-K",
+    "fetchedAt": "2026-12-09",
+    "filingCaution": "Unaudited earnings exhibit. Delayed 10-Q and material weaknesses disclosed in NT 10-Q 0001045810-26-000095. Reconcile with the subsequent filing."
    },
    {
     "periodEnd": "2026-07-26",
@@ -712,7 +788,19 @@
   ]
  },
  "SHEL": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 92848000000,
+    "netIncome": 12057000000,
+    "operatingCashFlow": 21043000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026068044/quarterlyexhibit992-q32026.htm",
+    "filingDate": "2026-10-29",
+    "form": "6-K",
+    "fetchedAt": "2026-12-09",
+    "incomeBasis": "Income attributable to Shell plc shareholders, USD"
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "SHW": {
@@ -904,11 +992,41 @@
   ]
  },
  "VMC": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001396009/0001628280-26-068102",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 2184600000,
+    "netIncome": 362300000,
+    "grossProfit": 665600000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "VRSK": {
-  "quarters": [],
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001442145/0001437749-26-035083",
+    "fetchedAt": "2026-12-09",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 809000000,
+    "netIncome": 219200000
+   }
+  ],
   "fmpDenied": "2026-12-02"
  },
  "VZ": {
@@ -987,16 +1105,13 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/XOM",
-    "fetchedAt": "2026-12-02",
     "filingDate": "2026-11-02",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm",
+    "fetchedAt": "2026-12-09",
     "revenue": 110503000000,
-    "grossProfit": 26661000000,
     "netIncome": 15413000000,
-    "totalDebt": 34250000000,
-    "totalEquity": 265789000000,
-    "operatingCashFlow": 25650000000,
-    "capex": 7178000000
+    "revenueBasis": "Sales and other operating revenue, excluding equity affiliate and other income"
    },
    {
     "periodEnd": "2026-06-30",

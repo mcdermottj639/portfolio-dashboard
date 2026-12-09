@@ -29,19 +29,12 @@ Status words: **APPROVED** (terms read, use fits them) · **REMOVED** (do not ca
   filing content are free to access and reuse. <https://www.sec.gov/about/webmaster-frequently-asked-questions>
 - Automated access: scripted access is allowed; declare a User-Agent with a contact; stay at or under
   10 requests per second. <https://www.sec.gov/os/accessing-edgar-data>
-- CURRENT STATE (Dec 3 2026): the direct fetch below is built but NOT working. Two runs from GitHub-hosted
-  runners were refused with HTTP 403 (www.sec.gov: "Request Rate Threshold Exceeded"; data.sec.gov:
-  "Undeclared Automated Tool"), so the workflow's schedule is paused and no EDGAR cache file exists yet.
-  SEC filing data reaches the fundamentals cache today through the Robinhood SEC filing tools instead
-  (rows sourced `mcp:Robinhood-get_sec_filing/<id>`).
-- How we would use it: `.github/workflows/edgar.yml` runs `producer/edgar-fetch.mjs` (about 6 requests/second)
-  and writes `producer/edgar-cache.json` and `producer/edgar-coverage.json`. Each row carries
-  `sec:companyfacts/CIK…/<accession>`. The declared contact is the repository owner's GitHub no-reply address, composed at run time
-  (owner choice, Dec 3 2026); the repository variable `SEC_USER_AGENT` overrides it.
-- Storage, redistribution, research and grading use: permitted (public filing content).
-- Limits that are ours, not the SEC's: no estimates, no defaults, no carried-forward values; fourth
-  quarters and cash-flow quarters are derived from longer periods and flagged `derived`; companies that
-  file under IFRS (20-F/40-F) have no quarterly US-GAAP facts and are reported as not covered.
+- The active collection path is [SEC quarterly refresh](sec-refresh.md). It uses the current ticker
+  map, Company Facts and reviewed filing exhibits. The separate experimental edgar.yml stays manual
+  after hosted HTTP 403 responses. Its comparison files are not the live fundamentals cache.
+- Storage, redistribution, research and grading use are permitted for public filing content.
+- Never estimate missing fields or treat missing as zero. Review annual fourth-quarter calculations
+  and foreign issuer exhibits against the underlying filing before publication.
 
 ## FMP — REMOVED
 

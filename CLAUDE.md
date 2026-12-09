@@ -1,5 +1,8 @@
 # Portfolio Dashboard — agent instructions (default context)
 
+**SEC fundamentals (Dec 9)** — Read [collection, fallback and publication](docs/sec-refresh.md) before filling the cache. Check main and open refresh PRs first. Report missing coverage separately from company rejections.
+
+
 This file holds only what every task needs: the ACTIVE rules, the release gates, the efficient way to work,
 and where the deep reference lives. History and long reference were moved, verbatim, into `docs/claude/`
 on 2026-11-18 (docs/process-only PR; nothing was rewritten or deleted). Load those files only when the task
