@@ -173,13 +173,25 @@ const bare = (s) => String(s).replace(/[\s|]/g, '');
   const html = agMethodHtml(TARGET);
   const act = TARGET.names.filter((n) => !n.phaseOut).length;
   const ph = TARGET.names.length - act;
+  // The dashboard names the phase-out count only when there is one (index.html: `ph?' + '+ph+' phase-out':''`).
   ok('header states the active/phase-out split the prose does not',
-    html.includes(`${act} active`) && html.includes(`${ph} phase-out`), readable(html).slice(0, 200));
+    (ph ? html.includes(`<b>${act} active + ${ph} phase-out</b>`) : html.includes(`<b>${act} active</b>`)),
+    readable(html).slice(0, 200));
   // The prose's own figures can predate the final pass; these fields cannot.
   ok('header reports the authoritative defensive total',
     html.includes(`${TARGET.defensive.total.toFixed(1)}%`), TARGET.defensive.total);
   ok('header reports the authoritative diversifier',
     html.includes(`${TARGET.diversifier.direct.toFixed(1)}%`), TARGET.diversifier.direct);
+}
+{
+  // Regression (2026-12-09): synthetic targets, both sides of the zero rule — independent of the live research file.
+  const mk = (phase) => ({ method: 'Synthetic rationale | entry bands measured against X',
+    names: [{ ticker: 'AAA' }, { ticker: 'BBB' }, { ticker: 'CCC', phaseOut: phase }, { ticker: 'DDD', phaseOut: phase }] });
+  const zero = agMethodHtml(mk(false));
+  ok('zero phase-out: header says "4 active"', zero.includes('4 active'), readable(zero).slice(0, 120));
+  ok('zero phase-out: header omits the phase-out count', zero.includes('<b>4 active</b>') && !zero.includes('+ 0 phase-out'), readable(zero).slice(0, 120));
+  const two = agMethodHtml(mk(true));
+  ok('nonzero phase-out: header says "2 active + 2 phase-out"', two.includes('<b>2 active + 2 phase-out</b>'), readable(two).slice(0, 120));
 }
 {
   // A target with no structured blocks must still render its note rather than throwing.

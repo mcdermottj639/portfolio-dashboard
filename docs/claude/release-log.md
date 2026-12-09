@@ -6,6 +6,11 @@
 - Test: `producer/fundamentals-cache.test.mjs` (new case). No app files, no version bump. Windows (120d), funds rule and ingest validation unchanged.
 - Not fixed here: the shell and GitHub runners still cannot reach data.sec.gov, so the paused `edgar.yml` fallback stays paused.
 
+## December 9, 2026 · Agentic method header test (test only)
+
+- Jack approved fixing the red `test` check. `agentic-method.test.mjs` assumed the header always shows a phase-out count, but the dashboard omits it when the count is zero. The live check now follows that rule, and new synthetic cases cover zero and nonzero phase-out.
+- No change to `index.html`, the research target, methodology or dashboard behavior; no version bump.
+
 ## December 7, 2026 · Robinhood quote times
 
 - Jack asked why selected buys could remain pending. The account builder now reads the regular trade time supplied with the Robinhood price. See `producer/APEX-PROACTIVE.md`.
