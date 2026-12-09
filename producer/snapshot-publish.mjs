@@ -5,6 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { join } from 'node:path';
 import { decryptEnvelope } from './emit.mjs';
 
+// Daily Picks grading coverage marker (pickgrade.gradingMarker): "grades 31/34 2 pending was 28/34".
+export const GRADES_MARKER_RE = /^grades \d{1,3}\/\d{1,3}( \d{1,3} pending)?( was \d{1,3}\/\d{1,3})?$/;
+
 export async function assertEncryptedSnapshot(bytes, passphrase) {
   if (!passphrase) throw new Error('PF_PASSPHRASE is required; refusing to publish.');
   const envelope = JSON.parse(bytes.toString());
@@ -24,7 +27,7 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '' }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '' }) {
   await assertEncryptedSnapshot(bytes, passphrase);
   if (!/^[a-f0-9]{40,64}$/.test(sourceBlob || '')) throw new Error('Missing source snapshot identity.');
   const git = (args, options = {}) => execFileSync('git', args, {
@@ -51,6 +54,7 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     // Normal commit preserves configured Git hooks. Inspect the finished commit too:
     // a hook must not silently stage unrelated files or change the encrypted payload.
     workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '') +
+      (GRADES_MARKER_RE.test(grades) ? ` · ${grades}` : '') +
       (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : '')]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]);
@@ -84,4 +88,10 @@ export function reviewMarker(raw){
     if(!Array.isArray(a.rows)||!a.rows.length||!Number.isSafeInteger(a.skipped)||a.skipped<0)return '';
     return a.skipped?'apex review skipped '+Math.min(a.skipped,99):'apex review ok';
   }catch{return '';}
+}
+
+// Daily Picks grading coverage (Dec 9 2026): counts only, written by build-data. Missing → no marker.
+export function gradesMarker(raw){
+  try{ const m=JSON.parse(readFileSync(join(raw,'picks-grades-marker.json'),'utf8')).marker;
+    return GRADES_MARKER_RE.test(m)?m:''; }catch{return '';}
 }
