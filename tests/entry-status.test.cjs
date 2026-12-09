@@ -14,7 +14,8 @@ function plan({level={},view={},config={},earningsMap={}}={}){
   const t=A.ticket(st,out,cfg), row=t.buys[0], html=A.ticketHtml(t,String);
   const actions=A.actionLines(st,out,cfg);
   if(!row.actionable){
-    assert.equal(row.qty,null);
+    // v301: an in-range selection keeps its share count on screen; Confirm stays closed.
+    if(!row.inRange) assert.equal(row.qty,null);
     assert.equal(row.action,null);
     assert.deepEqual(actions,[]);
     assert.doesNotMatch(A.portfolioPrompt(st,out,cfg),/^• (BUY|ADD) /m);
@@ -31,6 +32,10 @@ test('missing proof or a missing, closed or stale quote stays selected, with no 
     const {row,html}=plan(opts);
     assert.equal(row.entryStatus,'pending');
     assert.equal(row.entryLabel,'Buy selected · verification pending');
+    if(row.inRange){ // v301: last quote within the limit keeps the ticket up (display only)
+      assert.match(html,/data-apex-in-range-box/);
+      continue;
+    }
     assert.match(html,/data-apex-selected="Y"/);
     assert.doesNotMatch(html,/data-apex-watch="Y"|data-apex-ticket-qty/);
   }
@@ -67,7 +72,9 @@ test('only a still-actionable selection displays ready, and expiry returns it to
   assert.equal(actions.length,1);
   assert.match(html,/Ready to buy · 1/);
   now+=300000;
-  assert.equal(plan({view}).row.entryStatus,'pending');
+  const later=plan({view}).row;
+  assert.equal(later.entryStatus,'pending');
+  assert.equal(later.inRange,true);
 });
 test('closed market and missing quote during market hours give distinct reasons',t=>{
   const R=require('../ui/apex-review.js');
