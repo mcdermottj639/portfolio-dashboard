@@ -90,32 +90,37 @@
     var asOf = T && T.heldAsOf ? fmtStamp(T.heldAsOf) : null, gen = fmtStamp(c.D.generatedAt);
     var stale = T && T.heldAsOf && (Date.now() - Date.parse(T.heldAsOf)) > 8 * 86400000;
     var h = '<div class="ll-head"><h2>Apex · research levels</h2>' + (stale ? '<span class="ll-pill">Research ' + ago(Date.now() - Date.parse(T.heldAsOf)) + ' old</span>' : '') + '</div>' +
-      '<p class="ll-sub">' + (asOf ? 'Held file ' + esc(asOf) : 'Held file date unavailable') + (gen ? ' · prices ' + esc(gen) : '') + (fresh ? '' : ' · ≈ = older prices') + '</p>';
+      '<p class="ll-sub">' + (asOf ? 'Weekly research ' + esc(asOf) : 'Held file date unavailable') + (gen ? ' · snapshot ' + esc(gen) : '') + (fresh ? '' : ' · ≈ = older prices') + '</p>';
     if (!hs.length) return h + '<p class="ll-empty">No Apex holdings in this snapshot.</p>';
     if (!rows.length) h += '<p class="ll-empty">' + (T ? 'No holding has research stop and target levels.' : 'No research levels loaded, so there is nothing to draw.') + '</p>';
     else {
-      h += '<div class="ll-legend" aria-hidden="true"><span></span><span><span>Stop</span><span>Entry</span><span>Target</span></span><span>vs entry</span></div>';
+      h += '<div class="ll-legend" aria-hidden="true"><span></span><span><span>Stop</span><span>Target</span></span><span>Share price</span></div>';
       h += rows.map(function (r) {
         var t = r.t, z = t.zone, label = r.sym + ', ' + (t.fromEntry === null ? 'no research entry' : pct(t.fromEntry, 0, true) + ' from entry') + (z === 'stop' ? ', within ' + ZONE + '% of the research stop' : z === 'target' ? ', within ' + ZONE + '% of the research target' : '');
-        var pe = t.fromEntry === null ? '—' : (fresh ? '' : '≈') + pct(t.fromEntry, 0, true);
-        return '<div class="ll-trk" role="group" aria-label="' + esc(label) + '" data-zone="' + (z || '') + '" data-est="' + (fresh ? 0 : 1) + '" data-sym="' + esc(r.sym) + '"><b>' + esc(r.sym) + '</b>' +
+        var pe = (fresh ? '' : '≈') + usd(r.px);
+        label += ', share price ' + pe;
+        return '<div class="ll-trk" data-priv="on" role="group" aria-label="' + esc(label) + '" data-zone="' + (z || '') + '" data-est="' + (fresh ? 0 : 1) + '" data-sym="' + esc(r.sym) + '"><b>' + esc(r.sym) + '</b>' +
           '<div class="ll-bar" aria-hidden="true"><span class="ll-z ll-zs" style="width:' + (t.sBand * 100).toFixed(1) + '%"></span><span class="ll-z ll-zt" style="width:' + (t.tBand * 100).toFixed(1) + '%"></span>' +
           (t.ePos === null ? '' : '<s style="left:' + (t.ePos * 100).toFixed(1) + '%"></s>') + '<u style="left:' + clamp(t.pos * 100, 2, 98).toFixed(1) + '%"></u></div>' +
-          '<span class="ll-pe ll-num ' + tone(t.fromEntry) + '">' + esc(pe) + '</span></div>';
+          '<span class="ll-pe ll-num">' + esc(pe) + '</span></div>';
       }).join('');
     }
-    if (rows.length) h += '<details class="ll-note"><summary>When these levels were set</summary>' +
-      rows.map(function (r) {
+    if (rows.length) h += ordersHtml(c, rows);
+    var owned = none.filter(function (sym) { return window.sdOwnerHold && window.sdOwnerHold(sym); });
+    var missing = none.filter(function (sym) { return owned.indexOf(sym) < 0; });
+    if (missing.length) h += '<p class="ll-sub">Research range unavailable · ' + esc(missing.join(', ')) + '</p>';
+    if (owned.length) h += '<p class="ll-sub">Managed by you · ' + esc(owned.join(', ')) + '</p>';
+    h += '<details class="ll-note"><summary>Levels, dates and chart guide</summary>';
+    if (rows.length) h += rows.map(function (r) {
         var held = T.heldLevels.find(function (x) { return x && x.sym === r.sym; });
         var ep = held && held.entryPlan, orig = '';
         /* Dec 9 2026: the original v2.9 buy plan stays visible after a weekly held plan replaces it. */
         if (ep && (ep.stop !== held.stop || ep.tp1 !== held.tp1)) orig = ' · original plan ' + (ep.limit ? 'entry ' + usd(ep.limit) + ', ' : '') + 'stop ' + usd(ep.stop) + ', target ' + usd(ep.tp1) + ' (' + (fmtStamp(ep.scan) || 'date unavailable') + ')';
         else if (ep && !held.asOf) orig = ' · from the v2.9 selection you bought on';
-        return '<p>' + esc(r.sym) + ' · ' + esc(window.PFExperienceModel.heldStamp(held,T.heldAsOf)) + esc(orig) + '</p>';
-      }).join('') + '</details>';
-    if (rows.length) h += ordersHtml(c, rows);
-    if (none.length) h += '<details class="ll-fold" data-ll-fold="nolevels"><summary>' + none.length + ' holding' + (none.length === 1 ? '' : 's') + ' without research levels</summary><p>' + esc(none.join(' · ')) + '</p></details>';
-    h += '<details class="ll-note"><summary>How this is drawn</summary><p>Left end is the research stop, right end the research target for existing positions. Each row uses only that holding’s exit plan. A line marks the recorded entry limit when available. The dot is the snapshot price' + (fresh ? '' : ' (≈: the snapshot is older than the app\'s price-freshness window)') + '.</p><p>Red zone: price within ' + ZONE + '% of the stop (or below it). Green zone: within ' + ZONE + '% of the target (or above it). Distance = |price − level| ÷ level. The right figure is price ÷ research entry − 1; a dash means no research entry. Sorted by the closer end. Your own order prices are never used.</p></details>';
+        var entryText = r.L.entry ? ' · research entry ' + usd(r.L.entry) + ' (' + pct(r.t.fromEntry, 1, true) + ' vs entry)' : ' · no research entry';
+        return '<p>' + esc(r.sym) + ' · stop ' + usd(r.L.stop) + ' · target ' + usd(r.L.tp) + esc(entryText) + ' · ' + esc(window.PFExperienceModel.heldStamp(held,T.heldAsOf)) + esc(orig) + '</p>';
+      }).join('');
+    h += '<p>Left end is the research stop, right end the research target for existing positions. Each row uses only that holding’s exit plan. A line marks the recorded entry limit when available. The dot is the snapshot price' + (fresh ? '' : ' (≈: the snapshot is older than the app\'s price-freshness window)') + '.</p><p>Red zone: price within ' + ZONE + '% of the stop (or below it). Green zone: within ' + ZONE + '% of the target (or above it). Distance = |price − level| ÷ level. The right figure is the snapshot share price. Research entry is the planned limit. Average purchase cost appears in All Positions. Sorted by the closer end. Your own order prices are never used.</p></details>';
     return h;
   }
 
@@ -131,12 +136,12 @@
     var lines = rows.map(function (r) {
       var o = O[r.sym] || {}, s = num(o.stop), l = num(o.limit), parts = [];
       if (s > 0) { if (near(s, r.L.stop)) parts.push('stop order ' + usd(s) + ' matches'); else { diff++; parts.push('stop order ' + usd(s) + ' vs research ' + usd(r.L.stop)); } }
-      else { diff++; parts.push('no stop order (research ' + usd(r.L.stop) + ')'); }
+      else { diff++; parts.push('no stop recorded here (research ' + usd(r.L.stop) + ')'); }
       if (l > 0) { if (near(l, r.L.tp)) parts.push('sell limit ' + usd(l) + ' matches'); else { diff++; parts.push('sell limit ' + usd(l) + ' vs target ' + usd(r.L.tp)); } }
       return '<p data-ll-order="' + esc(r.sym) + '">' + esc(r.sym) + ' · ' + esc(parts.join(' · ')) + '</p>';
     }).join('');
-    return '<details class="ll-note" data-ll-fold="orders"><summary>Your orders vs research' + (diff ? ' · ' + diff + ' to review' : ' · all match') + '</summary>' + lines +
-      '<p>Orders as of ' + esc(fmtStamp(M.openOrders.asOf) || 'this snapshot') + '. Within 1% counts as a match. Information only: the app never places, changes or cancels an order.</p></details>';
+    return '<details class="ll-note" data-ll-fold="orders"><summary>Your orders vs research' + (diff ? ' · ' + diff + (diff === 1 ? ' order discrepancy' : ' order discrepancies') : ' · all match') + '</summary>' + lines +
+      '<p>Orders as of ' + esc(fmtStamp(M.openOrders.asOf) || 'this snapshot') + '. Each missing or differing stop or sell limit counts separately. Within 1% counts as a match. Check the broker for current orders. Information only: the app never places, changes or cancels an order.</p></details>';
   }
 
   /* ---------- 2 · since you last looked ---------- */

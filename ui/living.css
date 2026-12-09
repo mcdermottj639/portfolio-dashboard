@@ -146,3 +146,9 @@ html.ws-on #page-portfolio > #ll-tracks, html.ws-on #page-picks > #ll-research {
    88px = the rail plus page padding (what duo.js measures as --duo-x0 on split pages; it is not set on unsplit ones). */
 html[data-duo-layout="book"]:not([data-duo-split="on"]) #options-app{grid-template-columns:calc(var(--fold-left,50%) - var(--duo-x0,88px)) minmax(0,1fr);column-gap:calc(var(--fold-right,50%) - var(--fold-left,50%))}
 [data-apex-lev] .snap-grid>.snap-tile{display:flex;flex-direction:column;justify-content:space-between}
+
+/* Reserve enough room for the snapshot price even in a narrow Book pane. */
+#ll-tracks :is(.ll-legend,.ll-trk){grid-template-columns:48px minmax(0,1fr) 86px;gap:5px}
+#ll-tracks .ll-trk{padding:5px 0}
+#ll-tracks .ll-note{margin-top:0}
+#ll-tracks .ll-pe{overflow-wrap:anywhere}

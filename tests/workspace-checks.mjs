@@ -98,6 +98,8 @@ const goArea=async(p,a)=>{await p.locator(area(a)).click();await settle(p);};
     const rows=await p.evaluate(a=>__pfPosRows(a).map(r=>r.symbol),acct);const cards=await p.locator('.ws-pos').count();
     assert.equal(cards,rows.length,A+': one card per holding');
     const table=await p.locator(acct==='main'?'#pos-table tbody':'#pos-table-ag tbody').innerText();
+    assert.equal(await p.locator('.ws-pos.ws-open').count(),0,A+': start compact');
+    await p.locator('.pc-line').first().click();await settle(p);
     const open1=p.locator('.ws-pos.ws-open').first(),sym=await open1.getAttribute('data-ws-sym');
     const dd=await open1.locator('dd').allInnerTexts();assert.ok(dd.length>=8,A+': summary and risk details');assert.match(await open1.innerText(),/Share price/);assert.match(await open1.innerText(),/Avg cost/);
     const row=(await p.locator((acct==='main'?'#pos-table':'#pos-table-ag')+' tbody tr',{has:p.locator('.sym',{hasText:sym})}).first().evaluate(e=>e.textContent)).replace(/\s+/g,' ');
