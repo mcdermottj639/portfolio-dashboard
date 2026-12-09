@@ -1,3 +1,11 @@
+## v305 — Apex held-name research levels persist (2026-12-09)
+- Jack, Dec 9 4:12 PM ET: full plan — SONY/XOM had no research stop/target because held exits read only the weekly file.
+- New `producer/apex-entry-plans.mjs`: a held name bought on a v2.9 selection gets those levels recorded once in the encrypted book (`main.apexEntryPlans`), never overwritten, dropped only when sold; positions not read keep all plans. IREN excluded.
+- `ui/apex-held.js` (new, outside the price-alert Worker bundle) merges them into held exits for the app (card + exit levels) and the private review (`apex-ready.mjs`); a weekly held plan keeps precedence and the original stays visible.
+- Card: "Your orders vs research" fold compares research stop/target with open protective orders (display only, never an input, never changes an order). Docs: APEX-DECISIONS.md.
+- Tests: apex-entry-plans.test.mjs (6), Apex suites, synthetic render at 320/390/960 (no sideways scroll, no errors).
+- NOT verified: live encrypted data until the next refresh after deploy; a physical iPhone Duo.
+
 ## December 9 · Apex review reasons (issue #389)
 Jack, 3:24 PM ET: allowed a targeted Apex reporting repair; refused verification must stay a visible failure. build-data now marks an in-range name "nobuy" when, using this run's broker positions, orders and account, the model itself proposes no new buy (e.g. already held at target). That counts as a completed review, not a skip. The private review audit and run log gain redacted reason classes (codes and counts only): valid blocks, missing evidence, selection not current. A refused or absent proof stays "proof" missing, so the watchdog keeps failing until a fresh review. File: producer/apex-ready.mjs + test. No gate, sizing, expiry, sender, schedule, marker format or UI change. NOT verified: a live run (next in-session run is Dec 10).
 ## v304 — Research grading coverage repair (2026-12-09)

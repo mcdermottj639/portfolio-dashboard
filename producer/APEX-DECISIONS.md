@@ -81,6 +81,16 @@ held field stays missing until researched. The app may display an ATR estimate
 when it detects an owner-entered stop, but that estimate cannot authorize a buy
 or serve as a held research stop. Never adjust levels merely to meet the R/R floor.
 
+Held-name entry plans (owner, December 9 2026). A holding bought on a v2.9
+selection keeps those selection levels in the encrypted book
+(`main.apexEntryPlans`, `producer/apex-entry-plans.mjs`), recorded once and never
+overwritten. Until the weekly research publishes a `heldLevels` row for it, the app
+and the private review use that original plan as its exit plan. Weekly research
+reassesses every holding, including names off the buy list; its row then takes
+precedence for exits, and the original plan stays visible. IREN is excluded. The
+app compares research levels with open protective orders for display only and
+never places, changes or cancels an order.
+
 ## Scheduled scan update still required
 
 The dashboard confirmation prompt follows this contract. The independently
