@@ -1,5 +1,9 @@
 # Release log (v148 → newest) and dated producer entries
 
+## December 9, 2026 · v299 private account refresh
+
+- Visible pages check publication headers every 30 seconds and on return. Changed account bytes refresh idle Apex views with remembered unlock. Editing or temporary unlock shows a refresh notice. Broker checks and expiry remain unchanged. The mobile test requires the exact proposed share count.
+
 ## December 9, 2026 · SEC quarterly refresh
 
 - Backfilled DECK, ECL, ELV, FAST, GWW, VMC, VRSK, XOM, SHEL and NVDA. NVIDIA evidence carries its late filing caution.

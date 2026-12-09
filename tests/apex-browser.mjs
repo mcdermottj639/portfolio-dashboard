@@ -74,7 +74,7 @@ try {
   { const tk = await page.evaluate(() => { const t = document.querySelector('#apex-ticket'); const rows = [...t.querySelectorAll('[data-apex-ticket-row]')];
       return { state: t.dataset.apexTicket, rows: rows.map(e => ({ sym: e.dataset.apexTicketRow, side: e.dataset.side, text: e.querySelector('summary').innerText })), first: document.querySelector('#apex-content').firstElementChild.contains(t) }; });
     assert.equal(tk.state, 'ready'); assert.ok(tk.first, 'ticket leads the Apex card');
-    const y = tk.rows.find(x => x.sym === 'Y' && x.side === 'buy'); assert.ok(y, 'Y buy row'); assert.match(y.text, /100\.00/); assert.match(y.text, /120\.00/); assert.match(y.text, /90\.00/);
+    const y = tk.rows.find(x => x.sym === 'Y' && x.side === 'buy'); assert.ok(y, 'Y buy row'); assert.match(y.text, /Proposed 20 sh\b/); assert.match(y.text, /100\.00/); assert.match(y.text, /120\.00/); assert.match(y.text, /90\.00/);
     assert.ok(tk.rows.some(x => x.sym === 'X' && x.side === 'stop'), 'held X shows its research stop'); assert.ok(!tk.rows.some(x => x.sym === 'IREN'), 'no IREN row'); }
   // A current price without a private review must never display a proposal.
   await render('normal');
