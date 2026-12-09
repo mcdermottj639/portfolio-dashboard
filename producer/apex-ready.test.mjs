@@ -5,6 +5,9 @@ import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {prepare,unsent,buildPrivate} from './apex-ready.mjs';
+import {reviewMarker} from './snapshot-publish.mjs';
+import {createRequire} from 'node:module';
+const {verdict}=createRequire(import.meta.url)('../scripts/apex-review-verdict.cjs');
 import R from '../ui/apex-review.js';
 const at='2026-12-07T16:00:00Z',now=Date.parse(at);
 const base=()=>{
@@ -157,4 +160,32 @@ test('instrument-only run exposes the gap and review size privately, never a tic
   assert.equal(audit.rows[0].reviewOnlyQty,20);
   assert.deepEqual(x.data.main.apexChecks,{});
   assert.ok(!JSON.stringify(x.data).includes('reviewOnlyQty'));
+});
+test('code counts a skipped in-range review and marks the commit; a recorded block or approval does not',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const run=mutate=>{
+    const x=base(),raw=mkdtempSync(join(tmpdir(),'apex-skip-'));
+    t.after(()=>rmSync(raw,{recursive:true,force:true}));
+    mutate(x);
+    for(const [name,value] of Object.entries({'apex-live-v29':x.scan,'apex-targets':x.legacy,'apex-checks':x.proof,'main-open-orders':x.open,'main-orders-incremental':x.filled}))
+      if(value!==undefined)writeFileSync(join(raw,name+'.json'),JSON.stringify(value));
+    buildPrivate(raw,join(raw,'apex-targets.json'),x.data,x.positions);
+    return [JSON.parse(readFileSync(join(raw,'apex-review-private.json'))),reviewMarker(raw)];
+  };
+  // No review row, no proof file at all, and a completion time in the future.
+  for(const skip of [x=>x.proof.rows=[],x=>x.proof=undefined,
+    x=>x.proof.rows[0].checkedAt=new Date(now+30000).toISOString()]){
+    const [audit,marker]=run(skip);
+    assert.equal(audit.skipped,1);assert.equal(marker,'apex review skipped 1');
+    assert.deepEqual(verdict('data: snapshot Dec 9 2026, 10:38 AM ET · picks current · '+marker),{state:'skipped',count:1});
+  }
+  // A reviewed block is a completed review. So is an approval or an out-of-range price.
+  for(const done of [x=>x.proof.rows[0][R.checks[0]]=false,x=>{},x=>x.data.quotes.Y.last_trade_price=1e6]){
+    const [audit,marker]=run(done);
+    assert.equal(audit.skipped,0);assert.equal(marker,'apex review ok');
+  }
+  assert.ok(!reviewMarker(tmpdir()+'/none'));
+  assert.equal(verdict('data: snapshot X · picks current · apex review ok').state,'ok');
+  for(const s of ['data: snapshot X · picks current','apex review skipped 0','apex review ok trailing',undefined])
+    assert.equal(verdict(s).state,'unknown');
 });

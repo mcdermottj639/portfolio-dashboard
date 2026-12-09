@@ -1,3 +1,6 @@
+## December 9 · Skipped Apex review alert
+Jack, 10:37 AM ET: enforce the skipped-review alert in code. build-data counts in-range names with no usable review (missing, stale, future-dated or mismatched evidence). run.mjs carries the count in the snapshot commit subject. New Action apex-review-watchdog.yml opens an issue on a skip and closes it on a complete review. Files: producer/apex-ready.mjs, run.mjs, snapshot-publish.mjs, scripts/apex-review-verdict.cjs, the workflow, tests. No change to gates, sizing, senders or schedules. Synthetic tests only. NOT verified: a live flagged snapshot, the Action on a real push, timestamp capture (#386 open).
+
 ## December 9 · Private review coverage
 Flag missing reviews on light and full runs, retain model sizes only in a private worksheet, and reuse one publication download across candidates. Tests cover an omitted whole-book review, delayed deployment and access denial. The optional price monitor request is separately gated and carries no trade authority. Live delivery still requires verification.
 

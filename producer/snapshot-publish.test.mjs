@@ -32,8 +32,9 @@ test('only encrypted data.json publishes; branch, staging area and worktree surv
   writeFileSync(join(root, 'code.txt'), 'staged'); git(root, ['add', 'code.txt']);
   writeFileSync(join(root, 'code.txt'), 'unstaged');
   const head = git(root, ['rev-parse', 'HEAD']), staged = git(root, ['diff', '--cached']);
-  const result = await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'synthetic test' });
+  const result = await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'synthetic test', note: 'picks current', review: 'apex review skipped 2' });
   assert.equal(result.published, true);
+  assert.equal(git(remote, ['log', '-1', '--format=%s', 'main']), 'data: snapshot synthetic test · picks current · apex review skipped 2');
   assert.equal(git(root, ['rev-parse', 'HEAD']), head);
   assert.equal(git(root, ['branch', '--show-current']), 'test-session');
   assert.equal(git(root, ['diff', '--cached']), staged);
@@ -49,7 +50,9 @@ test('reject plaintext, extra plaintext fields, missing passphrase and wrong key
   await assert.rejects(assertEncryptedSnapshot(bytes, 'wrong-key'));
 });
 test('newer remote data cannot be overwritten by a stale build', async () => fixture(async ({ root, sourceBlob, fresh }) => {
-  await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'first' });
+  await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'first', review: 'apex review ok; SONY 42' });
+  assert.equal(git(root, ['ls-remote', 'origin', 'refs/heads/main']).length > 0, true);
+  assert.equal(git(root, ['log', '-1', '--format=%s', 'origin/main']), 'data: snapshot first');
   const before = git(root, ['ls-remote', 'origin', 'refs/heads/main']);
   await assert.rejects(publishSnapshot({ root, bytes, passphrase, sourceBlob, label: 'stale' }), /Remote snapshot changed/);
   assert.equal(git(root, ['ls-remote', 'origin', 'refs/heads/main']), before);
