@@ -1,5 +1,11 @@
 # Release log (v148 → newest) and dated producer entries
 
+## December 9, 2026 · Fundamentals cache merge fix (producer only)
+
+- Jack asked for a direct SEC check of the fundamentals fill (validation case: CSX). Found that `mergeQuarter` blended a new SEC row into an older FMP row for the same quarter, keeping FMP-only fields (capex, debt, equity, cash flow) under the SEC source label. A row from a removed provider is now replaced, never blended (`producer/fundamentals-cache.mjs`).
+- Test: `producer/fundamentals-cache.test.mjs` (new case). No app files, no version bump. Windows (120d), funds rule and ingest validation unchanged.
+- Not fixed here: the shell and GitHub runners still cannot reach data.sec.gov, so the paused `edgar.yml` fallback stays paused.
+
 ## December 9, 2026 · Agentic method header test (test only)
 
 - Jack approved fixing the red `test` check. `agentic-method.test.mjs` assumed the header always shows a phase-out count, but the dashboard omits it when the count is zero. The live check now follows that rule, and new synthetic cases cover zero and nonzero phase-out.

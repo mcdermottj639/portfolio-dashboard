@@ -86,12 +86,15 @@ export function validateQuarter(q, asOf) {
   return null;
 }
 
-// Merge a quarter into the cache (same periodEnd: fields combine, new non-null values win). Keeps newest 5.
+// Merge a quarter into the cache (same periodEnd: fields combine, new non-null values win; a removed-provider row is replaced). Keeps newest 5.
 export function mergeQuarter(cache, ticker, q, { lastReportDate } = {}) {
   const t = up(ticker); const out = { ...(cache || {}) };
   const cur = out[t] || { quarters: [] };
   const rest = cur.quarters.filter((x) => x.periodEnd !== q.periodEnd);
-  const old = cur.quarters.find((x) => x.periodEnd === q.periodEnd) || {};
+  const prev = cur.quarters.find((x) => x.periodEnd === q.periodEnd) || {};
+  // A row from a removed provider (FMP / Alpha Vantage, owner 2026-12-02) is REPLACED, never blended:
+  // merging would carry its leftover fields (capex, debt, ...) under the new SEC source label.
+  const old = isRemovedSource(prev.source) && !isRemovedSource(q.source) ? {} : prev;
   const clean = Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined && v !== null));
   const merged = { ...old, ...clean };
   const quarters = [merged, ...rest].sort((a, b) => (a.periodEnd < b.periodEnd ? 1 : -1)).slice(0, KEEP_QUARTERS);
