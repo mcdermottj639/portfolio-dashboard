@@ -122,3 +122,23 @@ selection. Turning off the dashboard alone cannot stop the server. To retire
 the service completely, remove its cron trigger and revoke the paper key.
 Preserve the private suppression history. Never delete the object to retry
 a notification. A code rollback uses the repository's reviewed release process.
+
+## Optional private review request
+
+Disabled by default. An authorized operator can attach the existing publisher's
+single-routine fire token as the Worker secret REVIEW_TOKEN, its ID as REVIEW_TASK,
+and set REVIEW_MODE to live after testing. No token belongs in source, logs or chat.
+This sends an empty request only to the Anthropic routine endpoint. It cannot
+approve a ticket, change sender ownership or place orders. Keep the regular
+publisher and its publication revision checks. A wake is independent of price
+notice suppression and still requires a confirmed, subscribed device.
+
+The five-minute monitor looks for a completed IEX minute closing above the stop
+and at or below the limit, less than five minutes old. It can miss brief touches,
+other venues and breakouts. With the hourly publisher starting at :35, only
+:55 through :15 are eligible for extra requests, at least 45 minutes apart.
+These buffers reduce overlap but cannot guarantee a previous job finished.
+Check actual run durations before activation. Disable on overlap or schedule
+changes. An uncertain request stays blocked until the operator checks routine
+history and reconciles the private reviewWake reservation. Disable by removing
+REVIEW_MODE and revoke the routine token if retiring the integration.

@@ -1,5 +1,6 @@
 // A separate, single-owner price notifier. No dashboard credentials, broker
 // access, LLM, public tick endpoint or changes to the private approval protocol.
+import {requestReview} from './wake.mjs';
 import {scanPrices,isWindow} from './feed.mjs';
 import {sendPush,validateSubscription} from './push.mjs';
 
@@ -174,7 +175,7 @@ export class PrivateAlerts {
     if(last&&Math.floor(Date.parse(last.at)/300000)===Math.floor(now/300000))return json({});
     const record={at:iso(now),health:'gap'};
     await this.store.put('last',record);
-    const {status,events,strategy,scan,watched}=await this.scan(env,now);
+    const {status,events,strategy,scan,watched,reviewAt}=await this.scan(env,now);
     if(strategy!=='v2.9'||!(Date.parse(scan)<=now)||!Array.isArray(watched)||
        !['ok','partial','empty'].includes(status)||!Array.isArray(events))return error(503);
     Object.assign(record,{health:status,strategy,scan,watched});
@@ -205,6 +206,8 @@ export class PrivateAlerts {
       }
     }
     await this.store.put('last',record);
+    if(events.length&&state.confirmedAt&&state.subscription&&!state.expired)
+      await requestReview(this.store,env,reviewAt,this.clock());
     return json({},['expired','uncertain'].includes(record.health)?503:200);
   }
 }
