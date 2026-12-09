@@ -1,3 +1,10 @@
+## v306 — Positions cards and comparison table (Dec 9, 2026)
+Expanded cards show a research stop-to-target rail with an edge label outside the range. Agentic uses its own levels or a labeled weight comparison. Privacy hides markers.
+Jack approved the combined layout at about 4:30 PM ET for both accounts. Keep the full table, totals and research.
+- ui/experience.js and CSS add a review list, searchable cards, labeled price, shares, average cost, performance and expandable account context. Compare table retains all original columns and sorting. Agentic trade review remains accessible.
+- Proximity is a display cue within 3% of the snapshot price or beyond a research level. It does not verify orders, change plans or send alerts. Owner-managed holdings stay separate.
+- index.html shares the existing table totals. Shell and tests updated. Synthetic workspace and Duo checks cover account separation, navigation, privacy, fractional shares and totals. Physical Duo and private account rendering unverified.
+
 ## v305 — Apex held-name research levels persist (2026-12-09)
 - Jack, Dec 9 4:12 PM ET: full plan — SONY/XOM had no research stop/target because held exits read only the weekly file.
 - New `producer/apex-entry-plans.mjs`: a held name bought on a v2.9 selection gets those levels recorded once in the encrypted book (`main.apexEntryPlans`), never overwritten, dropped only when sold; positions not read keep all plans. IREN excluded.

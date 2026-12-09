@@ -288,7 +288,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       else legacyTabs.forEach(t=>{const page=$('page-'+t);if(page)page.style.display='none';});
     } finally {navigating=false;}
     header();renderCustom();wsBlocks();
-    // The Positions tab IS the holdings section now (cards, then the All Positions table): open at the top of it.
+    // The Positions tab IS the holdings section now (cards or comparison table): open at the top of it.
     if(r.section&&!(key==='holdings'&&wsOn()))placeSection(r.section,token);
     else if(!options.keepScroll)window.scrollTo(0,0);
     document.dispatchEvent(new CustomEvent('pf:route',{detail:{route:key,account:account()}}));
@@ -310,8 +310,6 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(e.target.closest('#ex-classic-more')){goClassic();return;}
     const wc=e.target.closest('[data-ws-card]');
     if(wc){ if(typeof window.__pfGoCard==='function')window.__pfGoCard(wc.dataset.wsCard.replace(/&amp;/g,'&'),wc.dataset.wsCardTab); return; }
-    const wp=e.target.closest('[data-ws-pos]');
-    if(wp){ if(window.PFJourney)window.PFJourney.select(wp.dataset.wsPos); wsRefresh(); return; }
     const b=e.target.closest('[data-ex-route],[data-ex-area]');if(!b)return;
     const area=b.dataset.exArea;
     // Apex always means pf_acct='main' and Agentic always 'agentic'; the existing switchTab reconciliation
@@ -441,56 +439,187 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       '<button type="button" class="ws-row" data-ws-card="Options Income &amp; History" data-ws-card-tab="options"><span>Options income &amp; history</span><span aria-hidden="true">›</span></button></div>';
   }
   // ── Position card ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  function posCard(r, o) {
-    const sym=esc(r.symbol), acct=account(), open=o.open;
-    const next=o.next?'<p class="ws-next"><span>Next</span><b>'+o.next+'</b></p>':'<p class="ws-next"><span>Next</span><b>—</b></p>';
-    const head='<div class="ws-pos-h"><b class="ws-sym">'+sym+'</b><span class="ws-pos-px">'+(r.px?'$'+fN(r.px):'—')+'</span><span class="ws-pos-w">'+(r.pct!=null?fN(r.pct,1)+'% of book':'— of book')+'</span></div>';
-    if(!open)return '<button type="button" class="ws-pos ws-compact" data-ws-pos="'+sym+'" aria-label="Show '+sym+' details">'+head+'<div class="ws-pos-s"><span class="'+fS(r.pnlP)+'">'+(r.pnlP==null?'—':fP(r.pnlP))+'</span><span>'+fD(r.val)+'</span></div>'+next+'</button>';
-    const cell=(l,v,cls)=>'<div><dt>'+l+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+v+'</dd></div>';
-    const day=(r.dayD!=null?fD(r.dayD):'—')+(r.dayP!=null?' · '+fP(r.dayP):'');
-    const grid=cell('Value',fD(r.val))+cell('Total gain',fD(r.pnlD),fS(r.pnlD))+cell('Return',r.pnlP==null?'—':fP(r.pnlP),fS(r.pnlP))+cell('Today',day,fS(r.dayD!=null?r.dayD:r.dayP))
-      +cell('Risk',r.r?'<span title="Position concentration label; not a trading instruction">'+esc(r.r.level)+'</span>':'—')
-      +(acct==='agentic'?cell('Target · drift',o.tgt?fN(o.tgt.tgt,1)+'% · '+(o.tgt.drift>0?'+':'')+fN(o.tgt.drift,1)+'pp':'—')
-        :cell('Stop · target',o.levels?(o.levels.stop>0?fD(o.levels.stop):'—')+' · '+(o.levels.tp1>0?fD(o.levels.tp1):'—'):'—'));
-    return '<article class="ws-pos ws-open" data-ws-sym="'+sym+'"'+(o.selected?' data-selected="1"':'')+'>'+head+'<dl class="ws-grid">'+grid+'</dl>'+next
-      +'<p class="ws-research"><span>Research</span><b>'+(o.research||'—')+'</b></p>'
-      +'<nav class="ws-stage" aria-label="'+sym+' stages"><span aria-current="step">Holding</span><i aria-hidden="true"></i><button type="button" data-pj-go="analyze" data-pj-sym="'+sym+'">Research · View thesis</button><i aria-hidden="true"></i><button type="button" data-pj-go="plan" data-pj-sym="'+sym+'" data-pj-focus="'+sym+'">Plan · Review plan</button></nav></article>';
+  const cell=(label,value,cls='')=>'<div><dt>'+label+'</dt><dd class="'+cls+'">'+value+'</dd></div>';
+  const dollars=n=>Number.isFinite(n)?fD(n):'—';
+  const posPercent=n=>Number.isFinite(n)?fP(n):'—';
+  // Keep the marker on the rail, but explicitly label any price outside the range.
+  function planRange(r,o,ag) {
+    const stop=o.levels?.stop,target=o.levels?.tp1,px=r.px;
+    const valid=Number.isFinite(stop)&&Number.isFinite(target)&&stop>0&&target>stop;
+    const rail=(fraction,kind)=>'<div class="pc-rail '+kind+'" aria-hidden="true"><i style="left:'+
+      Math.min(100,Math.max(0,100*fraction))+'%"></i></div>';
+    const ends=(a,b)=>'<dl class="pc-ends">'+a+b+'</dl>';
+    if(valid&&Number.isFinite(px)&&px>0){
+      const status=px<stop?'Below stop':px===stop?'At stop':px>target?'Above target':px===target?'At target':'';
+      const gap=Math.abs(target-px);
+      return '<section class="pc-plan"><b>Research plan</b>'+rail((px-stop)/(target-stop),'pc-price-range')+
+        ends(cell('Research stop',dollars(stop)),cell('Research target',dollars(target)))+
+        '<small>● Share price '+dollars(px)+(status?' · '+status:'')+
+        (gap?' · '+dollars(gap)+(px>target?' above target':' to target'):'')+'</small></section>';
+    }
+    const partial=ends(cell('Research stop',stop>0?dollars(stop):'—'),cell('Research target',target>0?dollars(target):'—'));
+    const weight=o.tgt?.cur,goal=o.tgt?.tgt;
+    const fallback=ag&&Number.isFinite(weight)&&weight>=0&&Number.isFinite(goal)&&goal>0?
+      '<b>Portfolio weight</b>'+rail(weight/goal,'pc-weight-range')+
+      ends(cell('Current weight',fN(weight,1)+'%'),cell('Target weight',fN(goal,1)+'%'))+
+      (weight>goal?'<small>Above target weight</small>':''):'';
+    return '<section class="pc-plan">'+fallback+partial+'<small>Price range unavailable</small></section>';
+  }
+  function posCard(r,o) {
+    const sym=esc(r.symbol), ag=account()==='agentic', owner=!ag&&window.sdOwnerHold?.(r.symbol);
+    const badge=owner?'Managed by you':ag?o.next:/\bhold\s*\/\s*no add\b/i.test(o.next)?'Hold':'';
+    const head='<div class="ws-pos-h"><b class="ws-sym">'+sym+'</b>'+(badge?'<span class="pc-tag">'+badge+'</span>':'')+
+      '<span class="pc-price">Share price<b class="ws-pos-px">'+(r.px>0?dollars(r.px):'—')+'</b></span></div>';
+    const facts=cell('Shares','<span data-priv="val">'+(Number.isFinite(r.qty)?fN(r.qty,r.qty<1?4:2):'—')+'</span>')+
+      cell('Avg cost / share',dollars(r.avg))+cell('Today',posPercent(r.dayP),fS(r.dayP))+
+      cell('Position value',dollars(r.val))+cell('Total return',posPercent(r.pnlP),fS(r.pnlP))+
+      cell(r.pnlD<0?'Total loss':'Total gain',dollars(r.pnlD),fS(r.pnlD));
+    const details=cell('Day change',dollars(r.dayD),fS(r.dayD))+cell('Risk rating',r.r?'<span title="Position concentration, not a trade instruction">'+esc(r.r.level)+'</span>':'—')+
+      (ag?cell('Target weight',Number.isFinite(o.tgt?.tgt)?fN(o.tgt.tgt,1)+'%':'—')+
+          cell('Drift',Number.isFinite(o.tgt?.drift)?(o.tgt.drift>0?'+':'')+fN(o.tgt.drift,1)+'pp':'—'):'');
+    const toggle=o.fixed?'':'<button type="button" data-ws-pos="'+sym+'" aria-expanded="'+o.open+'" aria-label="'+sym+' details">'+(o.open?'Less ⌃':'Details ⌄')+'</button>';
+    return '<article class="ws-pos '+(o.open?'ws-open':'ws-compact')+'" data-ws-sym="'+sym+'"'+(o.selected?' data-selected="1"':'')+'>'+head+
+      '<dl class="ws-grid">'+facts+'</dl><div class="pc-foot"><span>'+(r.pct!=null?fN(r.pct,1)+'%':'—')+' of book</span>'+toggle+'</div>'+
+      (o.open?'<dl class="ws-grid">'+details+'</dl>'+(owner?'':planRange(r,o,ag))+'<p class="ws-next"><span>Next</span><b>'+(o.next||'—')+'</b></p>'+
+        '<p class="ws-research"><span>Research</span><b>'+(o.research||'—')+'</b></p>'+
+        '<nav class="ws-stage" aria-label="'+sym+' stages"><span aria-current="step">Holding</span><i aria-hidden="true"></i><button type="button" data-pj-go="analyze" data-pj-sym="'+sym+'">Research · View thesis</button><i aria-hidden="true"></i><button type="button" data-pj-go="plan" data-pj-sym="'+sym+'" data-pj-focus="'+sym+'">Plan · Review plan</button></nav>':'')+'</article>';
   }
   // The per-row context a position card shows (next action, levels, research stamp, agentic target) — one source for the Positions list
   // and Book's selected-holding block (v248).
   function posOpts(r, acct) {
     const o={};
     const rs=stampOf('research'), rsTxt=rs?(rs.state==='stale'?'⚠ ':'')+esc(rs.text)+(rs.dateOnly?' (date only)':''):'';
+    o.stale=rs?.state==='stale';
     if(acct==='main'){
       const book=apexBook(), T=window.__APEX_TGT;
       const line=book?.lines.find(l=>l.sym===r.symbol), core=book?.c.out.find(x=>x.kind==='core'&&String(x.title).startsWith(r.symbol+' ')), rev=book?.reviews.find(x=>x.sym===r.symbol);
+      o.pending=!!line;
       o.next=line?qtyLabel(line)+(line.px?' <span class="ws-px">· '+esc(line.px)+'</span>':''):core?esc(core.title):rev?esc(rev.why):'';
       try{ o.levels=book?window.Apex.exitLevelsFor(book.c.cfg,r.symbol):null; }catch(_){ o.levels=null; }
       const held=Array.isArray(T?.heldLevels)&&T.heldLevels.find(x=>x&&x.sym===r.symbol), entry=Array.isArray(T?.top5)&&T.top5.some(x=>x&&x.sym===r.symbol);
+      o.stale=!!entry&&o.stale; // The entry scan clock does not date unrelated held levels.
       const status=entry&&apexEntries().find(x=>x.sym===r.symbol);
       o.research=[held?esc(M.heldStamp(held,T.heldAsOf)):'',entry&&rsTxt?'v2.9 selection · '+rsTxt:'',status?.entryLabel?esc(status.entryLabel):''].filter(Boolean).join(' · ');
     } else {
       const agT=window.__PF_AG_TARGET, names=window.__DATA?.agentic?.target?.names;
       o.tgt=agT?.rows?.find(x=>x.sym===r.symbol)||null;
+      const plan=Array.isArray(names)&&names.find(x=>x?.ticker===r.symbol);
+      if(plan)o.levels={stop:Number(plan.stop),tp1:Number(plan.target)};
       o.next=o.tgt?esc(o.tgt.status):'';
       o.research=o.tgt&&rsTxt&&Array.isArray(names)&&names.some(x=>x&&x.ticker===r.symbol)?'Target research · '+rsTxt:'';
     }
     return o;
   }
-  function posCards() {
-    const acct=account(), rows=(typeof window.__pfPosRows==='function'?window.__pfPosRows(acct):[]).filter(r=>r&&r.symbol);
-    if(!rows.length)return '<p class="ws-empty"><strong>No open positions</strong><span>'+(acct==='agentic'&&!Array.isArray(window.__DATA?.agentic?.positions)?'Agentic holdings unavailable in this snapshot.':'Nothing to show for this account.')+'</span></p>';
-    const sel=window.PFJourney?.state?.symbol||'';
-    const ordered=rows.slice().sort((a,b)=>(a.symbol===sel?-1:b.symbol===sel?1:0)||((b.val==null?-1:b.val)-(a.val==null?-1:a.val)));
-    return '<h2 class="ws-h">Positions <span class="ws-count">'+rows.length+'</span></h2>'+ordered.map((r,n)=>posCard(r,{...posOpts(r,acct),open:n===0,selected:r.symbol===sel})).join('');
+  // Display only. Proximity uses the snapshot price, never a broker order or an alert trigger.
+  function reviewReason(r,o,acct) {
+    if(acct==='main'&&window.sdOwnerHold?.(r.symbol))return '';
+    if(!(r.px>0))return 'Share price unavailable';
+    const {stop,tp1}=o.levels||{};
+    if(stop>0&&r.px<=stop)return 'At or below research stop';
+    if(tp1>0&&r.px>=tp1)return 'At or above research target';
+    if(stop>0&&(r.px-stop)/r.px<=0.03)return fN((r.px-stop)/r.px*100,2)+'% down to research stop';
+    if(tp1>0&&(tp1-r.px)/r.px<=0.03)return fN((tp1-r.px)/r.px*100,2)+'% up to research target';
+    if(acct==='agentic')return !o.tgt?'No target record':o.next==='on target'?(o.stale?'Check dated research':''):o.next;
+    if(o.pending)return 'Review account plan';
+    if(!(stop>0&&tp1>0))return 'Research levels incomplete';
+    return o.stale?'Check dated research':'';
   }
+  const positionUI={};
+  function positionState(acct){
+    if(!positionUI[acct]){
+      let table=false;
+      try{table=sessionStorage.getItem('pf-table-'+acct)==='yes';}catch(_){}
+      positionUI[acct]={table,query:'',sort:'review',expanded:undefined};
+    }
+    return positionUI[acct];
+  }
+  const sorts={review:'Review first',symbol:'Ticker',val:'Value',pct:'Weight / risk',qty:'Shares',avg:'Avg cost',px:'Share price',pnlD:'Gain / loss',pnlP:'Return',dayP:'Today'};
+  function filterCards(){
+    const root=$('ws-poscards');if(!root)return;
+    const query=positionState(account()).query.trim().toUpperCase();
+    let count=0;
+    for(const el of root.querySelectorAll('[data-ws-sym]')){
+      el.hidden=!el.dataset.wsSym.toUpperCase().includes(query);
+      if(!el.hidden)count++;
+    }
+    const empty=root.querySelector('.pc-empty');if(empty)empty.hidden=!!count;
+  }
+  function posCards() {
+    const acct=account(), rows=(window.__pfPosRows?.(acct)||[]).filter(r=>r&&r.symbol);
+    if(!rows.length)return '<p class="ws-empty"><strong>No open positions</strong><span>'+(acct==='agentic'&&!Array.isArray(window.__DATA?.agentic?.positions)?'Agentic holdings unavailable in this snapshot.':'Nothing to show for this account.')+'</span></p>';
+    const s=positionState(acct),sel=window.PFJourney?.state?.symbol||'';
+    const list=rows.map(r=>{const o=posOpts(r,acct);return {r,o,reason:reviewReason(r,o,acct)};});
+    list.sort((a,b)=>{
+      if(s.sort==='symbol')return a.r.symbol.localeCompare(b.r.symbol);
+      if(s.sort==='review'){
+        const priority=x=>x.r.symbol===sel?2:x.reason?1:0;
+        if(priority(a)!==priority(b))return priority(b)-priority(a);
+      }
+      const k=s.sort==='review'?'val':s.sort;
+      return (b.r[k]??-Infinity)-(a.r[k]??-Infinity);
+    });
+    // Keep crossed levels visible ahead of incomplete records, regardless of card sort.
+    const urgency=x=>/^(At or|below stop)/i.test(x.reason)?0:/research (stop|target)$/.test(x.reason)?1:2;
+    const flags=list.filter(x=>x.reason).sort((a,b)=>urgency(a)-urgency(b));
+    const flag=({r,reason})=>'<button type="button" data-pc-review="'+esc(r.symbol)+'"><b>'+esc(r.symbol)+'</b><span>'+reason+'</span><small>'+(r.px>0?dollars(r.px)+'/sh':'—')+'</small> ›</button>';
+    const attention=flags.length?'<section class="pc-review"><h2>Needs attention <span class="ws-count">'+flags.length+'</span></h2>'+
+      flag(flags[0])+(flags.length>1?'<details class="pc-extra"><summary>More to review ('+(flags.length-1)+')</summary>'+flags.slice(1).map(flag).join('')+'</details>':'')+
+      '<small>'+(acct==='main'?'Last update · Within 3% of a research level, past it, or flagged for review. Research levels do not confirm broker orders.':'Last update · Target differences and research gaps. See the automated plan for status.')+'</small></section>':'';
+    const bar='<div class="pc-bar">'+(s.table?'':'<h2 class="ws-h">All Positions <span class="ws-count">'+rows.length+'</span></h2>')+
+      '<button type="button" data-pc-view aria-pressed="'+s.table+'">'+(s.table?'Show cards':'Compare table')+'</button></div>';
+    if(s.table)return attention+bar;
+    const controls='<div class="pc-controls"><input type="search" aria-label="Find a holding" placeholder="Find a ticker" maxlength="20" value="'+esc(s.query)+'">'+
+      '<select aria-label="Sort positions">'+Object.entries(sorts).map(([k,label])=>'<option value="'+k+'"'+(s.sort===k?' selected':'')+'>Sort · '+label+'</option>').join('')+'</select></div>';
+    const active=s.expanded===undefined?list[0].r.symbol:s.expanded;
+    const t=window.__pfPosTotals?.(acct);
+    const totals=t?'<section class="pc-totals"><b>Account totals · all positions</b><dl class="ws-grid">'+
+      cell('Weight',t.tPct==null?'—':fN(t.tPct,1)+'%')+cell('Total cost',dollars(t.tCost))+cell('Market value',dollars(t.tVal))+
+      cell('Gain / loss',dollars(t.tPnlD),fS(t.tPnlD))+cell('Return',posPercent(t.tPnlP),fS(t.tPnlP))+cell('Today',posPercent(t.tDayP),fS(t.tDayP))+'</dl></section>':'';
+    return '<div class="pc-cards">'+attention+bar+controls+'<p class="pc-empty" hidden>No matching ticker.</p><div class="pc-list">'+
+      list.map(({r,o})=>posCard(r,{...o,open:r.symbol===active,selected:r.symbol===active})).join('')+'</div>'+totals+'</div>';
+  }
+  document.addEventListener('input',e=>{
+    if(!e.target.matches('#ws-poscards .pc-controls input'))return;
+    positionState(account()).query=e.target.value;filterCards();
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id==='pj-symbol'){
+      Object.assign(positionState(account()),{expanded:undefined,query:'',sort:'review'});
+    }
+    if(!e.target.matches('#ws-poscards .pc-controls select'))return;
+    positionState(account()).sort=e.target.value;wsBlocks();$('ws-poscards')?.querySelector('select')?.focus({preventScroll:true});
+  });
+  document.addEventListener('click',e=>{
+    const pick=e.target.closest('[data-bk-sym]');
+    if(pick&&routeKey==='holdings'){
+      const s=positionState(account());
+      Object.assign(s,{table:false,query:'',sort:'review',expanded:pick.dataset.bkSym});
+      wsRefresh();
+    }
+    const root=$('ws-poscards');if(!root?.contains(e.target))return;
+    const view=e.target.closest('[data-pc-view]'),review=e.target.closest('[data-pc-review]'),card=e.target.closest('.ws-pos');
+    if((!view&&!review&&!card)||e.target.closest('.ws-stage')||(!view&&!review&&!e.target.closest('button')&&window.getSelection()?.toString()))return;
+    const acct=account(),s=positionState(acct),sym=review?.dataset.pcReview||card?.dataset.wsSym;
+    if(view)s.table=!s.table;
+    else{
+      s.table=false;if(review)s.query='';
+      s.expanded=review||!card.classList.contains('ws-open')?sym:null;
+      if(s.expanded)window.PFJourney?.select(sym);
+    }
+    try{sessionStorage.setItem('pf-table-'+acct,s.table?'yes':'no');}catch(_){}
+    wsBlocks();
+    if(view&&s.table){const table=$(acct==='agentic'?'pos-table-ag':'pos-table');if(table)window.__pfFold?.open?.(table.closest('.card'));}
+    const button=view?root.querySelector('[data-pc-view]'):[...root.querySelectorAll('[data-ws-pos]')].find(b=>b.dataset.wsPos===sym);
+    button?.focus({preventScroll:true});
+    if(review||card)button?.closest('article')?.scrollIntoView({block:'start'});
+  });
   // v248 Book: a holding tapped on the left page (ui/book.js sets window.__pfBookPick) opens at the top of Overview's right page.
   function selectedHTML() {
     const acct=account(), pick=window.__pfBookPick;
     if(document.documentElement.getAttribute('data-book')!=='on'||!pick||pick.acct!==acct)return null;
     const r=(typeof window.__pfPosRows==='function'?window.__pfPosRows(acct):[]).find(x=>x&&x.symbol===pick.sym);
     if(!r)return null;
-    return '<h2 class="ws-h"><span>Selected</span><button type="button" data-bk-clear aria-label="Close the selected holding">✕ Close</button></h2>'+posCard(r,{...posOpts(r,acct),open:true,selected:true});
+    return '<h2 class="ws-h"><span>Selected</span><button type="button" data-bk-clear aria-label="Close the selected holding">✕ Close</button></h2>'+posCard(r,{...posOpts(r,acct),open:true,selected:true,fixed:true});
   }
   // ── placing the blocks (inside the active account's root, so a re-render of that root removes them and they are re-added) ──────
   function placeBlock(root, id, html, after) {
@@ -573,7 +702,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
         placeBlock(root,'ws-poscards',null,more);
       } else if(tab==='positions') {
         ['ws-strip','ws-selected','ws-actions','ws-more'].forEach(id=>placeBlock(root,id,null,hdr));
-        placeBlock(root,'ws-poscards',posCards(),hdr);
+        placeBlock(root,'ws-poscards',posCards(),hdr);filterCards();
       } else ['ws-strip','ws-selected','ws-actions','ws-more','ws-poscards'].forEach(id=>placeBlock(root,id,null,hdr));
       protect();
     } finally { blocksBusy=false; }

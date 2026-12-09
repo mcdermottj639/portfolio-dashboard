@@ -422,7 +422,7 @@ html[data-ws-tab="positions"] #page-portfolio>.pf-foldbar{order:15}
 html.ws-on #page-picks>.pf-foldbar{order:55}
 /* Pure pointer cards (Plan tab →, Rebalance Log →, Screens →, Agentic account →) were navigation layers; the bottom nav and tab row reach those places. */
 html.ws-on #app>.card:has(>.dp-link),html.ws-on #agentic-app>.card:has(>.dp-link),html.ws-on #picks-app>.card:has(>.dp-link):not(:has([data-apx-pointer])){display:none!important}
-/* One page, three tabs: the Accounts page is shown as Overview (summary, actions, then the existing cards) or Positions (cards, then All Positions). */
+/* One page, three tabs: the Accounts page is shown as Overview (summary, actions, then the existing cards) or Positions (cards or comparison table). */
 html.ws-on #page-portfolio:not([style*="display: none"]):not([style*="display:none"]),html.ws-on #page-picks:not([style*="display: none"]):not([style*="display:none"]){display:flex!important;flex-direction:column}
 html.ws-on #page-portfolio>#app:not([style*="display: none"]):not([style*="display:none"]),html.ws-on #page-portfolio>#agentic-app:not([style*="display: none"]):not([style*="display:none"]){display:contents!important}
 html.ws-on #page-portfolio>*,html.ws-on #app>*,html.ws-on #agentic-app>*,html.ws-on #page-picks>*{order:60}
@@ -501,3 +501,56 @@ html.ws-on[data-ws-tab="research"] #apex-content>[data-apex-business]{order:3!im
 
 /* v282 Apple HIG 44pt tap area (36px subnav buttons) */
 .ex-subnav button{position:relative}.ex-subnav button::after{content:"";position:absolute;inset:-4px 0}
+
+/* Keep the original comparison table intact. Hide it only after cards exist. */
+html[data-ws-tab="positions"] #app:has(>#ws-poscards .pc-cards)>[data-sec="holdings"]:has(#pos-table),
+html[data-ws-tab="positions"] #agentic-app:has(>#ws-poscards .pc-cards) :is([data-toggle="b-agentic"],#pos-table-ag,#pj-holding-filter-ag),
+#ws-poscards [hidden]{display:none!important}
+#ws-poscards>*{grid-column:1/-1;min-width:0}
+.pc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:10px;align-items:start}
+.pc-list .ws-pos,.pc-totals{min-width:0;margin:0;padding:14px;border-radius:15px;scroll-margin-top:100px}
+.pc-list .ws-open{border-color:var(--ex-accent)}
+.pc-bar,.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pc-bar{margin:12px 0 8px}
+.pc-bar .ws-h{margin:0}
+.pc-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#ws-poscards :is(input,select,button){min-height:44px;max-width:100%;min-width:0;font:inherit;color:var(--ex-accent);background:var(--ex-panel);border:1px solid var(--ex-border);border-radius:10px;padding:7px 10px}
+#ws-poscards :is(input,select){font-size:16px;color:var(--ex-text);width:100%}
+#ws-poscards button{cursor:pointer;font-weight:600}
+#ws-poscards .pc-foot button,#ws-poscards .ws-stage button{border:0;background:transparent}
+.pc-foot,.pc-price,.pc-review small{font-size:13px;color:var(--ex-muted)}
+.pc-price{margin-left:auto;text-align:right}
+.pc-price .ws-pos-px{display:block;color:var(--ex-text);font-size:24px;letter-spacing:-.5px}
+.pc-tag{padding:4px 9px;border-radius:16px;background:color-mix(in srgb,var(--ex-accent) 10%,var(--ex-panel));color:var(--ex-accent);font-size:13px}
+.ws-pos .ws-pos-h{align-items:center}
+.ws-pos .ws-sym{font-size:21px}
+#ws-poscards .ws-grid{gap:12px 8px;padding:12px 0 6px;border-top:1px solid var(--ex-border);margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,98px),1fr))}
+#ws-poscards .ws-grid:has(>div:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#ws-poscards .ws-grid dt{font-size:13px;letter-spacing:0;text-transform:none}
+#ws-poscards .ws-grid dd{font-size:15px}
+.pc-list .ws-pos,.pc-totals{container-type:inline-size}
+@container (max-width:315px){#ws-poscards .ws-grid:has(>div:nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pc-review summary{font-size:18px;font-weight:700;cursor:pointer;min-height:44px;padding:9px 0}
+#ws-poscards .pc-review button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;border-color:#b68b41;background:color-mix(in srgb,#e7a331 10%,var(--ex-panel));color:var(--ex-text)}
+.pc-review button span{flex:1;font-weight:400}
+.pc-totals{margin-top:12px;border:1px solid var(--ex-border);background:var(--ex-panel)}
+
+html[data-ws-tab="positions"] #agentic-app:has(>#ws-poscards .pc-cards) #b-agentic{display:block!important;max-height:none!important}
+#ws-poscards .pc-bar .ws-h{font-size:19px}
+.pc-review summary small{font-weight:400}
+.pc-review summary{line-height:1.4}
+.pc-review .pc-extra summary{font-size:14px;color:var(--ex-accent)}
+#ws-poscards .pc-review button small{white-space:nowrap}
+.pc-review h2{font-size:19px;margin:8px 0}
+.pc-review>small{display:block;margin:5px 0;line-height:1.4}
+.pc-list .ws-pos{cursor:pointer}
+.pc-list .ws-stage{cursor:default}
+.pc-plan{border-top:1px solid var(--ex-border);padding:13px 0 8px;margin-top:12px}
+.pc-plan small,.pc-ends dt{font-size:13px;color:var(--ex-muted)}
+.pc-rail{position:relative;height:6px;border-radius:6px;margin:22px 9px 13px;background:linear-gradient(90deg,#bf5145,#ddd5b8 42%,#148162)}
+.pc-weight-range{background:linear-gradient(90deg,#a6bdd0,#236a90)}
+.pc-rail i{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;background:#122636;border:3px solid white;box-shadow:0 0 0 1px #122636,0 0 0 2px white;border-radius:50%}
+.pc-ends{display:flex;justify-content:space-between;gap:12px;margin:10px 0}
+.pc-ends div:last-child{text-align:right}
+.pc-ends dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+html.pf-private .pc-rail{display:none}
