@@ -107,11 +107,36 @@
     if (rows.length) h += '<details class="ll-note"><summary>When these levels were set</summary>' +
       rows.map(function (r) {
         var held = T.heldLevels.find(function (x) { return x && x.sym === r.sym; });
-        return '<p>' + esc(r.sym) + ' · ' + esc(window.PFExperienceModel.heldStamp(held,T.heldAsOf)) + '</p>';
+        var ep = held && held.entryPlan, orig = '';
+        /* Dec 9 2026: the original v2.9 buy plan stays visible after a weekly held plan replaces it. */
+        if (ep && (ep.stop !== held.stop || ep.tp1 !== held.tp1)) orig = ' · original plan ' + (ep.limit ? 'entry ' + usd(ep.limit) + ', ' : '') + 'stop ' + usd(ep.stop) + ', target ' + usd(ep.tp1) + ' (' + (fmtStamp(ep.scan) || 'date unavailable') + ')';
+        else if (ep && !held.asOf) orig = ' · from the v2.9 selection you bought on';
+        return '<p>' + esc(r.sym) + ' · ' + esc(window.PFExperienceModel.heldStamp(held,T.heldAsOf)) + esc(orig) + '</p>';
       }).join('') + '</details>';
+    if (rows.length) h += ordersHtml(c, rows);
     if (none.length) h += '<details class="ll-fold" data-ll-fold="nolevels"><summary>' + none.length + ' holding' + (none.length === 1 ? '' : 's') + ' without research levels</summary><p>' + esc(none.join(' · ')) + '</p></details>';
     h += '<details class="ll-note"><summary>How this is drawn</summary><p>Left end is the research stop, right end the research target for existing positions. Each row uses only that holding’s exit plan. A line marks the recorded entry limit when available. The dot is the snapshot price' + (fresh ? '' : ' (≈: the snapshot is older than the app\'s price-freshness window)') + '.</p><p>Red zone: price within ' + ZONE + '% of the stop (or below it). Green zone: within ' + ZONE + '% of the target (or above it). Distance = |price − level| ÷ level. The right figure is price ÷ research entry − 1; a dash means no research entry. Sorted by the closer end. Your own order prices are never used.</p></details>';
     return h;
+  }
+
+  function usd(v) { return '$' + (+v).toFixed(2); }
+  /* Dec 9 2026 (Jack: flag differences between research levels and actual protective orders).
+     DISPLAY ONLY. Reads the producer's read-only open-order summary (main.openOrders, never carried forward).
+     Never an input to rules, scoring, R/R or Confirm (v211), and nothing here can change a Robinhood order. */
+  function ordersHtml(c, rows) {
+    var M = c.D && c.D.main, O = M && M.openOrders && M.openOrders.bySym ? M.openOrders.bySym : null;
+    var head = '<details class="ll-note" data-ll-fold="orders"><summary>Your orders vs research</summary>';
+    if (!O) return head + '<p>Open orders were not read in this snapshot, so nothing is compared.</p></details>';
+    var near = function (a, b) { return Math.abs(a - b) / b <= 0.01; }, diff = 0;
+    var lines = rows.map(function (r) {
+      var o = O[r.sym] || {}, s = num(o.stop), l = num(o.limit), parts = [];
+      if (s > 0) { if (near(s, r.L.stop)) parts.push('stop order ' + usd(s) + ' matches'); else { diff++; parts.push('stop order ' + usd(s) + ' vs research ' + usd(r.L.stop)); } }
+      else { diff++; parts.push('no stop order (research ' + usd(r.L.stop) + ')'); }
+      if (l > 0) { if (near(l, r.L.tp)) parts.push('sell limit ' + usd(l) + ' matches'); else { diff++; parts.push('sell limit ' + usd(l) + ' vs target ' + usd(r.L.tp)); } }
+      return '<p data-ll-order="' + esc(r.sym) + '">' + esc(r.sym) + ' · ' + esc(parts.join(' · ')) + '</p>';
+    }).join('');
+    return '<details class="ll-note" data-ll-fold="orders"><summary>Your orders vs research' + (diff ? ' · ' + diff + ' to review' : ' · all match') + '</summary>' + lines +
+      '<p>Orders as of ' + esc(fmtStamp(M.openOrders.asOf) || 'this snapshot') + '. Within 1% counts as a match. Information only: the app never places, changes or cancels an order.</p></details>';
   }
 
   /* ---------- 2 · since you last looked ---------- */
@@ -299,7 +324,7 @@
   }
 
   /* ---------- placement ---------- */
-  function sigOf(c, extra) { return JSON.stringify([c.D.generatedAt, c.T && c.T.asOf, c.T && c.T.heldAsOf, c.T && c.T.targets, window.__APEX_PAPER === undefined ? 'u' : window.__APEX_PAPER ? window.__APEX_PAPER.asOf || 1 : 0, c.R ? 1 : 0, !!window.ApexPaper, extra]); }
+  function sigOf(c, extra) { return JSON.stringify([c.D.generatedAt, c.T && c.T.asOf, c.T && c.T.heldAsOf, c.T && c.T.targets, c.T && Array.isArray(c.T.heldLevels) ? c.T.heldLevels.map(function (r) { return r && [r.sym, r.stop, r.tp1, r.limit, r.entryPlan ? 1 : 0].join(':'); }).join(',') : null, c.D.main && c.D.main.openOrders ? c.D.main.openOrders.asOf : null, window.__APEX_PAPER === undefined ? 'u' : window.__APEX_PAPER ? window.__APEX_PAPER.asOf || 1 : 0, c.R ? 1 : 0, !!window.ApexPaper, extra]); }
   function fill(el, html, key) { if (el && el.getAttribute('data-ll-sig') !== key) { var open = {}; el.querySelectorAll('details[open]').forEach(function (d, i) { open[i] = 1; }); el.innerHTML = html; el.querySelectorAll('details').forEach(function (d, i) { if (open[i]) d.open = true; }); el.setAttribute('data-ll-sig', key); try { window.__privScan && window.__privScan(); } catch (_) {} } }
 
   function syncPositions(c) {

@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import ApexLive from '../ui/apex-live.js';
+import ApexHeld from '../ui/apex-held.js';
 import {setupIdentity} from './apex-alert-source.mjs';
 
 const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
@@ -51,7 +52,8 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   // Diagnostic codes are private, reset every build and never authorize an order.
   const diag=m.apexDiagnostics={scan:manifest?.asOf,at:data.generatedAt,reason:'research',symbols:{}};
   try{ApexLive.validate(manifest,now);}catch{return [];}
-  const scan=ApexLive.build(legacy,manifest,now,proof?.instruments);
+  // Same held exit plans as the app: weekly held plans plus held-name v2.9 entry plans.
+  const scan=ApexHeld.withEntryPlans(ApexLive.build(legacy,manifest,now,proof?.instruments),m.apexEntryPlans);
   if(scan?.liveStatus!=='current'||scan.rulesVersion!=='v2.9')return [];
   const paused=new Set(m.apexPaused?.scan===scan.asOf ? m.apexPaused.names : []);
   // Withdrawal lasts for this scan even if a later refresh has no new evidence.

@@ -1,4 +1,5 @@
 import { buildPrivate } from './apex-ready.mjs';
+import { carryEntryPlans } from './apex-entry-plans.mjs';
 import { normalizePredictionAccount } from './prediction-account.mjs';
 import { buildSettlementLedger } from './prediction-settlements.mjs';
 import { observeTargets, riskDiagnostics } from './agentic-observatory.mjs';
@@ -1422,6 +1423,16 @@ if (data.agentic) {
     'need review · mailbox', s.mailbox.status + (s.mailbox.status === 'read' ? ' (+' + s.mailbox.added + ' new, ' + s.mailbox.rejected + ' rejected)' : ''));
 }
 
+// Apex held-name entry plans: the v2.9 selection levels a held name was bought on, kept in the
+// encrypted book across weekly changes (producer/apex-entry-plans.mjs). Research levels only.
+if (data.main) {
+  const opt = f => { try { return JSON.parse(readFileSync(join(__dirname, '../data', f), 'utf8')); } catch { return null; } };
+  const syms = m => (m && m.positionsCarried === false && Array.isArray(m.positions)) ? m.positions.map(p => p && p.symbol) : null;
+  const ep = carryEntryPlans({ prior: prior?.main?.apexEntryPlans || null, manifest: opt('apex-live-v29.json'),
+    legacy: opt('apex-targets.json'), held: syms(data.main), priorHeld: syms(prior?.main), at: data.generatedAt });
+  data.main.apexEntryPlans = { asOf: ep.asOf, plans: ep.plans };
+  console.log(`apex entry plans: ${Object.keys(ep.plans).length} kept · ${ep.added.length} added · ${ep.dropped.length} dropped (no longer held)`);
+}
 buildPrivate(RAWDIR,join(__dirname,'../data/apex-targets.json'),data,mainPositionsRaw,prior);
 // Attach only at publication, outside canonical account history.
 const scoreFile = join(RAWDIR, 'score-close-private.json');
