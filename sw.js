@@ -1,9 +1,9 @@
 /* Complete, immutable shells; normal waiting protects open tabs during updates.
    Cache ownership includes the exact registration scope. Legacy/sibling caches are read-only. */
-const CACHE_VERSION = 'pf-v300';
+const CACHE_VERSION = 'pf-v301';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "eeeb05d0d8c27785582c71fa308387ac148fa1debdfa17f35908bda349b5b5c1",
+  "build": "d7dd186cf03f38ee3d37badd233376f962296b8da89b51070e08bd82c5fbb516",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-uDFnd296RpfF5NElDsEEWC0kA24a/Xz0nzntXKhYwbI=",
+      "integrity": "sha256-n7maDcOWD0jOnAWhodHKTLhLn3oVrevI9+N/NKdwylA=",
       "kind": "html"
     },
     {
@@ -92,7 +92,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/apex.js?v=300",
-      "integrity": "sha256-weULSLE/AqRdXyEFdQqw0mLKMLKhgm5cnj/4lVqtBRM=",
+      "integrity": "sha256-pBW/eY3DHrvWF7ceZqojJZmsgbnjRCdFBzxBL9IJFqI=",
       "kind": "script"
     },
     {
