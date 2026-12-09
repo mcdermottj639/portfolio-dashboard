@@ -32,6 +32,7 @@ import { deriveLog, mergeDecisions, spyClosesFrom, shiftDay, FETCH_DAYS } from '
 import { bookDrawdown } from './drawdown.mjs';
 import { appendEquityPoint, derivativesRealized, brokerageEquity } from './equityseries.mjs';
 import { applyRepairs } from './cumflow-repair.mjs';
+import { applyGapFills } from './equity-gapfill.mjs';
 import { accountsLookSwapped } from './snapshotsanity.mjs';
 import { mergeEvents, detectClusters } from './polflow.mjs';
 import { updatePerf, tradeResult, scoreboard } from './smartmoney-perf.mjs';
@@ -122,6 +123,8 @@ async function loadPrior() {
 const prior = await loadPrior();
 // One-time cumFlow repairs (cumflow-repair.mjs) — before anything reads the equity series.
 for (const r of applyRepairs(prior)) console.warn(`${r.account}: repaired recorded cumFlow — ${r.flow} transfer on ${r.from} the noise floor had missed (one time only)`);
+// One-time fill of a missed close (equity-gapfill.mjs) — same place, same reason.
+for (const r of applyGapFills(prior)) console.warn(`${r.account}: ${r.day} equity gap ${r.applied ? 'filled from broker records (reconstructed)' : 'not filled — ' + r.reason}`);
 const refreshInputStatus = await checkRaw(RAWDIR, prior, needsResearchRefresh(prior));
 refreshInputStatus.fullAttempts = (prior?.generatedAt && etDate(new Date(prior.generatedAt)) === etDate(new Date()) ? prior?.refreshInputs?.fullAttempts || 0 : 0) + (refreshInputStatus.full ? 1 : 0);
 for (const issue of refreshInputStatus.missing) console.warn('REFRESH_PARTIAL: ' + issue);
