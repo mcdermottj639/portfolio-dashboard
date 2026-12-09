@@ -33,11 +33,21 @@ export const EPISODE_GAP_DAYS = 14;   // re-picks of a name inside ~2 weeks are 
 export const GRADE_HORIZON_DAYS = 60; // a swing pick's life ("4-8 weeks"); past this an unresolved episode EXPIRES
 export const BAR_REACH_DAYS = 5;      // the series must reach within this many days of the measure-through date
 export const UNIVERSE_CAP = 30;       // most symbols to ask the producer to refresh in one run
+export const START_GAP_DAYS = 4;      // the first close after a scan must land within this many days of its first session
+export const PENDING_SESSIONS = 1;    // up to this many completed sessions since the scan with no close yet = PENDING, not missing
 
 const DAY = 864e5;
 const dnum = (iso) => { const t = Date.parse(String(iso).slice(0, 10) + 'T00:00:00Z'); return Number.isFinite(t) ? t / DAY : null; };
 const iso = (n) => new Date(Math.round(n) * DAY).toISOString().slice(0, 10);
 const barT = (b) => String((b && (b.begins_at || b.t)) || '').slice(0, 10);
+const isWeekday = (n) => { const w = new Date(Math.round(n) * DAY).getUTCDay(); return w !== 0 && w !== 6; };
+/* Weekdays in [from, to): completed sessions between a scan date and the measure date (holidays count — a
+   conservative over-count that only makes PENDING end a day early). */
+export function sessionsBetween(fromISO, toISO) {
+  const f = dnum(fromISO), a = dnum(toISO); if (f == null || a == null) return 0;
+  let k = 0; for (let d = f; d < a; d++) if (isWeekday(d)) k++; return k;
+}
+const firstSession = (f) => { let d = f; while (!isWeekday(d)) d++; return d; };
 const barC = (b) => { const c = +(b && (b.close_price ?? b.c)); return Number.isFinite(c) && c > 0 ? c : null; };
 
 /* Usable closing bars, ascending, deduped by date (latest wins). Drops interpolated placeholders and
@@ -97,6 +107,20 @@ export function gradeEpisode(pk, bars, { from, asOf, horizonDays = GRADE_HORIZON
   const expired = (f != null && a != null) && a > f + horizonDays;
 
   const win = all.filter((b) => (f == null || dnum(b.t) >= f) && (through == null || b.t <= through));
+  /* Dec 9 2026 (Jack: "Distinguish missing, stale and pending prices"). Every UNMEASURED result now says
+     WHY: `pending` = no session has closed since the scan yet (nothing is wrong); `missing` = sessions
+     closed but we hold no close for the first of them (the series starts after the scan, or is empty);
+     `stale` = the series began on time but stops short of the measure date. A series that STARTS days
+     after the scan cannot rule out a stop hit in the gap, so it is not graded either — before this it
+     could be graded OPEN or even resolved off a window with its first sessions missing. */
+  const unmeasured = (reason) => ({
+    status: 'UNMEASURED', reason, resolved: false, entry, exitPx: null,
+    ret: null, retAsOf: null, retBasis: null, measuredThrough: win.length ? win[win.length - 1].t : null, lastBar,
+  });
+  if (f != null && a != null) {
+    if (!win.length) return unmeasured(sessionsBetween(from, asOf) <= PENDING_SESSIONS ? 'pending' : 'missing');
+    if (dnum(win[0].t) > firstSession(f) + START_GAP_DAYS) return unmeasured('missing');
+  }
   let status = null, statusDate = null, exitPx = null, banked = false;
   for (const b of win) {
     if (sl != null && b.c <= sl) { status = banked ? 'TP1' : 'STOPPED'; statusDate = b.t; exitPx = banked ? tp1 : sl; break; }
@@ -112,12 +136,8 @@ export function gradeEpisode(pk, bars, { from, asOf, horizonDays = GRADE_HORIZON
   }
   // Not resolved. Did we actually WATCH it to `through`, or did the series just stop? (rule (a))
   const reached = lastBar != null && throughN != null && dnum(lastBar) >= throughN - BAR_REACH_DAYS;
-  if (!win.length || !reached) {
-    return {
-      status: 'UNMEASURED', resolved: false, entry, exitPx: null,
-      ret: null, retAsOf: null, retBasis: null, measuredThrough: win.length ? win[win.length - 1].t : null, lastBar,
-    };
-  }
+  if (!win.length) return unmeasured('missing');
+  if (!reached) return unmeasured('stale');
   const last = win[win.length - 1];
   return {
     status: expired ? 'EXPIRED' : 'OPEN', resolved: false, entry, exitPx: null,
@@ -171,23 +191,40 @@ export function gradeAll(history, barsBySym = {}, { asOf, prior, horizonDays = G
    (resolved at its exit, running at its last real close) and silently excludes the unmeasured ones —
    never averaging a number we just said we cannot compute. */
 export function gradeStats(episodes) {
-  let wins = 0, losses = 0, open = 0, expired = 0, unmeasured = 0, retSum = 0, retN = 0;
+  let wins = 0, losses = 0, open = 0, expired = 0, unmeasured = 0, pending = 0, stale = 0, missing = 0, retSum = 0, retN = 0;
   for (const e of Array.isArray(episodes) ? episodes : []) {
     const s = e && e.status;
     if (s === 'TP1' || s === 'TP2') wins++;
     else if (s === 'STOPPED') losses++;
     else if (s === 'EXPIRED') expired++;
-    else if (s === 'UNMEASURED') unmeasured++;
+    else if (s === 'UNMEASURED') { unmeasured++; if (e.reason === 'pending') pending++; else if (e.reason === 'stale') stale++; else missing++; }
     else open++;
     if (e && Number.isFinite(e.ret)) { retSum += e.ret; retN++; }
   }
   const resolved = wins + losses;
+  const n = Array.isArray(episodes) ? episodes.length : 0;
+  // Coverage: how many picks have enough prices to grade. `graded` = resolved + open + expired.
+  const graded = n - unmeasured;
   return {
-    n: (Array.isArray(episodes) ? episodes.length : 0),
-    wins, losses, open, expired, unmeasured, resolved,
+    n, wins, losses, open, expired, unmeasured, resolved, pending, stale, missing, graded,
+    coverage: n ? Math.round(graded / n * 100) : null,
     hitRate: resolved ? Math.round(wins / resolved * 100) : null,
     avgRet: retN ? retSum / retN : null, avgRetN: retN,
   };
+}
+
+/* Public commit-subject marker (counts only, no symbols): "grades 31/34 · 2 pending · was 28/34".
+   `was` = the prior snapshot's stats; old snapshots carry no `graded`, so it is derived. */
+export function gradingMarker(st, was) {
+  if (!st || !Number.isInteger(st.n)) return '';
+  const g = Number.isInteger(st.graded) ? st.graded : st.n - (st.unmeasured || 0);
+  let m = `grades ${g}/${st.n}`;
+  if (st.pending) m += ` ${st.pending} pending`;
+  if (was && Number.isInteger(was.n)) {
+    const wg = Number.isInteger(was.graded) ? was.graded : was.n - (was.unmeasured || 0);
+    if (wg !== g || was.n !== st.n) m += ` was ${wg}/${was.n}`;
+  }
+  return m;
 }
 
 /* The symbols whose prices the producer must keep fresh for the record to mean anything: episodes
@@ -202,9 +239,13 @@ export function gradingUniverse(history, { asOf, grades, horizonDays = GRADE_HOR
   const want = [];
   for (const ep of pickEpisodes(history)) {
     const f = dnum(ep.firstTs);
-    if (f == null || a == null || a > f + horizonDays) continue;   // outside its life — never needed again
+    if (f == null || a == null) continue;
     const g = byKey.get(ep.key);
     if (g && g.resolved) continue;                                  // frozen — never needed again
+    // Past its life it is needed only to BACKFILL a grade we never managed to make (Dec 9 2026): an
+    // ungraded episode still inside the 40-scan history keeps asking until it grades (EXPIRED or a hit)
+    // and then drains. `pending` cannot happen past the horizon, but is excluded for clarity.
+    if (a > f + horizonDays && !(g && g.status === 'UNMEASURED' && g.reason !== 'pending')) continue;
     const have = g && g.measuredThrough ? dnum(g.measuredThrough) : f;
     want.push({ sym: ep.sym, lag: a - (have ?? f) });
   }
@@ -239,10 +280,24 @@ export function gradingStarts(history, { asOf, grades, horizonDays = GRADE_HORIZ
   for (const ep of pickEpisodes(history)) {
     if (!want.has(ep.sym)) continue;
     const f = dnum(ep.firstTs);
-    if (f == null || a == null || a > f + horizonDays) continue;
+    if (f == null || a == null) continue;
     const g = byKey.get(ep.key); if (g && g.resolved) continue;
+    if (a > f + horizonDays && !(g && g.status === 'UNMEASURED' && g.reason !== 'pending')) continue;
     const start = iso(f - GRADE_START_SLACK_DAYS);
     if (!out[ep.sym] || start < out[ep.sym]) out[ep.sym] = start;
+  }
+  return out;
+}
+/* Earliest open (or backfill) episode start per symbol in the grading universe — the date a quote close
+   may start an empty series from (addQuoteCloses). Pure. */
+export function gradingFirstTs(history, { asOf, grades, horizonDays = GRADE_HORIZON_DAYS, cap = UNIVERSE_CAP } = {}) {
+  const want = new Set(gradingUniverse(history, { asOf, grades, horizonDays, cap }));
+  const eps = Array.isArray(grades) ? grades : (grades && Array.isArray(grades.episodes) ? grades.episodes : []);
+  const done = new Set(eps.filter((e) => e && e.key && e.resolved).map((e) => e.key));
+  const out = {};
+  for (const ep of pickEpisodes(history)) {
+    if (!want.has(ep.sym) || done.has(ep.key)) continue;
+    if (!out[ep.sym] || ep.firstTs < out[ep.sym]) out[ep.sym] = ep.firstTs;
   }
   return out;
 }
@@ -262,13 +317,22 @@ export function quoteCloseBars(quotes, symbols) {
    would let the grader walk straight past a stop hit inside the gap and FREEZE the wrong outcome, so a
    gapped (or empty) series waits for hist-plan's `pick` backfill instead. Returns the count added. */
 export const QUOTE_BAR_MAX_GAP_DAYS = 5;
-export function addQuoteCloses(day, closeBars, { maxGapDays = QUOTE_BAR_MAX_GAP_DAYS } = {}) {
+export function addQuoteCloses(day, closeBars, { maxGapDays = QUOTE_BAR_MAX_GAP_DAYS, starts = {} } = {}) {
   let n = 0;
   for (const [sym, bar] of Object.entries(closeBars || {})) {
     const arr = Array.isArray(day[sym]) ? day[sym] : null;
     const d = bar.t.slice(0, 10);
     const cs = closeSeries(arr);
-    if (!cs.length) continue;
+    if (!cs.length) {
+      /* Dec 9 2026 — the FALLBACK for a pick on no bench (MS, CRM): its daily series never existed, so a
+         missed `pick` fetch left it ungradeable for its whole life. The quote's dated close may START the
+         series, but only when it is the close of the FIRST session on or after the scan (`starts[sym]`) —
+         then there is no hole inside the graded window, and every later run extends it contiguously. */
+      const st = starts && starts[sym];
+      if (!st || d < st || sessionsBetween(st, d) > 0) continue;
+      day[sym] = [bar]; n++;
+      continue;
+    }
     const last = cs.at(-1).t;
     if (last >= d || dnum(d) - dnum(last) > maxGapDays) continue;
     arr.push(bar); n++;

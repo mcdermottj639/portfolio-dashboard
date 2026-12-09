@@ -1,6 +1,6 @@
 // producer/hist-plan.test.mjs — the historicals planner's grouping, caps and batching.
 // Pure: no snapshot, no network, no raw files. Run: node producer/hist-plan.test.mjs
-import { spyPurchaseRepair, planHistoricals, batches, lastBarDate, HIST_TAIL_DAYS, HIST_TAIL_LOOKBACK,
+import { spyPurchaseRepair, planHistoricals, coversFrom, batches, lastBarDate, HIST_TAIL_DAYS, HIST_TAIL_LOOKBACK,
   HIST_TAIL_BATCH, HIST_FULL_BATCH, HIST_FULL_CAP, HIST_MONTH_CAP, HIST_MONTH_STALE_DAYS } from './hist-plan.mjs';
 
 let pass = 0, fail = 0;
@@ -120,10 +120,14 @@ ok('the caps are the ones the runbook quotes', HIST_FULL_CAP === 30 && HIST_MONT
   for (let i = 0; i < 40; i++) { uni.push('S' + i); hist.day['S' + i] = stale('2026-09-01'); }   // 40 stale names ahead in priority
   uni.push('BAC'); hist.day.BAC = stale('2026-10-21');                                              // open pick, 19 days stale
   uni.push('CMCSA');                                                                                // open pick, no series at all
-  uni.push('NFLX'); hist.day.NFLX = stale('2026-11-03');                                            // open pick, tail-able
-  const p = planHistoricals(uni, hist, today, { pinned: { BAC: '2026-10-20', CMCSA: '2026-10-04', NFLX: '2026-10-20' } });
+  uni.push('NFLX'); hist.day.NFLX = [...stale('2026-10-21'), ...stale('2026-11-03')];                // open pick, tail-able, covers its scan
+  uni.push('MS'); hist.day.MS = stale('2026-11-06');                                                 // open pick, fresh tail but BEGINS after its scan
+  const p = planHistoricals(uni, hist, today, { pinned: { BAC: '2026-10-20', CMCSA: '2026-10-04', NFLX: '2026-10-20', MS: '2026-10-20' } });
   eq('the YTD cap is still 30 for unpinned names', p.full.length, 30);
-  eq('pinned stale names skip the cap', p.pin.map((r) => r.sym), ['BAC', 'CMCSA']);
+  eq('pinned stale names skip the cap', p.pin.map((r) => r.sym), ['BAC', 'CMCSA', 'MS']);
+  // Dec 9 2026: a fresh series that begins AFTER the scan still gets the since-the-scan fetch.
+  eq('a pick whose series starts after its scan is pinned back to the scan date', p.pin.find((r) => r.sym === 'MS').start, '2026-10-20');
+  ok('coversFrom needs a real close within a week of the start', coversFrom(stale('2026-10-22'), '2026-10-20') && !coversFrom(stale('2026-11-06'), '2026-10-20') && !coversFrom([], '2026-10-20'));
   eq('a pinned fetch starts the day after the last bar (no hole in the series)', p.pin.find((r) => r.sym === 'BAC').start, '2026-10-20');
   eq('…and reaches back to the scan date when that is earlier than the last bar + 1', planHistoricals(['X'], { day: { X: stale('2026-10-25') } }, today, { pinned: { X: '2026-10-20' } }).pin[0].start, '2026-10-20');
   eq('no series ⇒ YTD start', p.pin.find((r) => r.sym === 'CMCSA').start, '2026-01-01');

@@ -42,7 +42,7 @@ import { mergeOrderPages } from './order-pages.mjs';
 import { summarizeOpenOrders, summarizeBuyOrders } from './open-orders.mjs';
 import { compactHist, histBytes, mergeHist, mergeBars } from './histbars.mjs';
 import { heldHistoryGaps } from './hist-plan.mjs';
-import { gradeAll, gradingUniverse, quoteCloseBars, addQuoteCloses } from './pickgrade.mjs';
+import { gradeAll, gradingUniverse, gradingFirstTs, quoteCloseBars, addQuoteCloses, gradeStats, gradingMarker } from './pickgrade.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAWDIR = join(__dirname, 'raw');
@@ -240,9 +240,10 @@ if (prior && prior.hist) {
 try {
   const pk = prior && prior.picks;
   if (pk && Array.isArray(pk.history)) {
-    const open = gradingUniverse(pk.history, { asOf: etDate(new Date()), grades: pk.grades });
+    const asOfQ = etDate(new Date());
+    const open = gradingUniverse(pk.history, { asOf: asOfQ, grades: pk.grades });
     hist.day = hist.day || {};
-    const added = addQuoteCloses(hist.day, quoteCloseBars(quotes, open));
+    const added = addQuoteCloses(hist.day, quoteCloseBars(quotes, open), { starts: gradingFirstTs(pk.history, { asOf: asOfQ, grades: pk.grades }) });
     if (added) console.log(`picks grading: added ${added} quote close bar(s) for open picks`);
   }
 } catch (e) { console.warn('picks grading: quote-close bars skipped —', e.message); }
@@ -1079,7 +1080,13 @@ if (data.picks) {
     graded.universe = gradingUniverse(history, { asOf: asOfET, grades: graded });
     data.picks.grades = graded;
     const st = graded.stats;
-    console.log(`picks track record: ${st.n} episode(s) — ${st.wins}W ${st.losses}L · ${st.open} open · ` +
+    // Dec 9 2026 — public coverage marker (counts only) for the snapshot commit subject: the snapshot is
+    // encrypted, so this is how a run proves from GitHub whether grading recovered. `was` = the prior snapshot.
+    try {
+      const was = priorGrades && Array.isArray(priorGrades.episodes) ? gradeStats(priorGrades.episodes) : null;
+      writeFileSync(join(RAWDIR, 'picks-grades-marker.json'), JSON.stringify({ marker: gradingMarker(st, was) }));
+    } catch (e) { console.warn('picks: coverage marker not written —', e.message); }
+    console.log(`picks track record: ${st.n} episode(s) — graded ${st.graded}/${st.n} (${st.pending} pending · ${st.stale} stale · ${st.missing} missing) — ${st.wins}W ${st.losses}L · ${st.open} open · ` +
       `${st.expired} expired · ${st.unmeasured} unmeasured` +
       (st.hitRate == null ? ' · hit rate n/a' : ` · hit rate ${st.hitRate}%`));
     if (st.unmeasured) {

@@ -95,6 +95,23 @@ export function lastBarDate(bars) {
 }
 
 /**
+ * Dec 9 2026 — does a series hold a real close within `slackDays` after `start`? A pick whose series is
+ * fresh but BEGINS after its scan (a name first fetched by a later tail) has a hole exactly where the
+ * grade needs prices, and the tail path never reaches back to fill it. Pure.
+ */
+export const PIN_COVER_DAYS = 7;
+export function coversFrom(bars, start, slackDays = PIN_COVER_DAYS) {
+  if (!Array.isArray(bars) || !start) return false;
+  const s = Date.parse(String(start).slice(0, 10) + 'T00:00:00Z'), lim = s + slackDays * 864e5;
+  for (const b of bars) {
+    if (!b || b.interpolated || b.live) continue;
+    const t = Date.parse(String(b.t ?? b.begins_at ?? '').slice(0, 10) + 'T00:00:00Z');
+    if (Number.isFinite(t) && t >= s && t <= lim) return true;
+  }
+  return false;
+}
+
+/**
  * Pure grouping — the whole decision, testable without a snapshot.
  *
  * @param {string[]} universe  symbols in FETCH PRIORITY order (holdings → target → benches)
@@ -123,8 +140,9 @@ export function planHistoricals(universe, hist, today, dials = {}) {
     const age = last ? daysBetween(last, today) : null;
     // A future-dated bar (clock skew, a bad fixture) is not evidence of staleness — treat it as 0.
     const a = age == null ? null : Math.max(0, age);
-    if (a != null && a <= 0) fresh.push({ sym, age: a, last });
-    else if (a != null && a <= d.tailDays) tail.push({ sym, age: a, last });
+    const pinGap = pinned[sym] && !coversFrom(day[sym], pinned[sym]);   // open pick, prices missing since its scan
+    if (!pinGap && a != null && a <= 0) fresh.push({ sym, age: a, last });
+    else if (!pinGap && a != null && a <= d.tailDays) tail.push({ sym, age: a, last });
     else if (pinned[sym]) {
       // Start the day after the last bar we hold (never leave a hole that skews a moving average), or
       // YTD with no series — and never later than the scan date the grade needs.

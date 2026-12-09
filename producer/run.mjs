@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMarketOpen, etDate } from './market.mjs';
-import { assertEncryptedSnapshot, publishSnapshot, reviewMarker } from './snapshot-publish.mjs';
+import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, gradesMarker } from './snapshot-publish.mjs';
 import { resolveLabel } from './snapshot-label.mjs';
 import { picksStatusNote } from './preflight-directives.mjs';
 import { decryptEnvelope } from './emit.mjs';
@@ -133,13 +133,15 @@ if (existsSync(join(RAW, 'option-watchlist.json')))
 // 5c. Skipped Apex review marker. Counted by build-data, carried in the commit subject so the
 // GitHub watchdog (apex-review-watchdog.yml) raises it without relying on this run's own report.
 const review = reviewMarker(RAW);
+const grades = gradesMarker(RAW);   // Daily Picks grading coverage, counts only (pickgrade.gradingMarker)
+if (grades) log(`Daily Picks grading: ${grades}`);
 if (review.includes('skipped')) console.error(`[run] APEX REVIEW SKIPPED — ${review}. The published commit is flagged; the watchdog opens an issue. Do a fresh review now.`);
 
 // 6. Publish from a detached worktree. Keep the caller's branch and edits intact.
 if (flags.has('--no-push')) { log('built and validated · --no-push set (not published).'); process.exit(0); }
 try {
   const result = await publishSnapshot({ root: ROOT, bytes: readFileSync(join(ROOT, 'data.json')),
-    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review });
+    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades });
   log("Remote publication checked",new Date().toISOString());
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`
     : `UNCHANGED ${result.commit} — data.json already matches origin/main`);

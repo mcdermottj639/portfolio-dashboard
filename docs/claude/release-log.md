@@ -1,3 +1,10 @@
+## v304 — Research grading coverage repair (2026-12-09)
+- Jack, Dec 9 3:07 PM ET: repair Research (Daily Picks) grading — root cause, price collection, backfill, fallback, missing/stale/pending, one coverage line. No new tasks, pages or alerts.
+- Cause (code): an open pick was graded only if its whole series reached; a missed `pick` fetch was silent (no refresh check), the quote-close fallback refused an EMPTY series (names on no bench: MS, CRM), a series that began after its scan never got pinned, and nothing past 60 days was ever re-asked.
+- Fix: `pickgrade.mjs` reasons + start-gap rule + coverage stats + past-horizon backfill + first-session quote start; `hist-plan.mjs` `coversFrom` pin; build-data marker; run/snapshot-publish carry it in the commit subject; track-record card: Pending / Missing prices / Stale prices + "Graded X of Y".
+- Tests: pickgrade (10 new groups), hist-plan (2 new), full producer + node + validators.
+- Not verified: real (encrypted) grades until a refresh publishes the marker; a physical iPhone Duo.
+
 ## v303 — Analyze "eight answers" shipped from the lab, paper calls held back (2026-12-09)
 - Jack, Dec 9 1:55 PM ET: chose "Ship the safe pieces now" (lab page build + honest no-call answers; Experimental Paper Buys stay in the lab).
 - New `ui/analyze-answers.js|css` (lab build az7 source, paper card/banner inert), one hook at the end of `runAnalysis`, Browse-all-tickers sheet inline (3 anchors), `data/analyze-evidence.json` (lab aggregate results, no paper block).
