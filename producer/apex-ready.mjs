@@ -48,6 +48,8 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
   if(!m)return [];
   m.apexChecks={};
   m.apexLiveChecks={};
+  // Diagnostic codes are private, reset every build and never authorize an order.
+  const diag=m.apexDiagnostics={scan:manifest?.asOf,at:data.generatedAt,reason:'research',symbols:{}};
   try{ApexLive.validate(manifest,now);}catch{return [];}
   const scan=ApexLive.build(legacy,manifest,now,proof?.instruments);
   if(scan?.liveStatus!=='current'||scan.rulesVersion!=='v2.9')return [];
@@ -56,15 +58,19 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
   for(const s of proof?.scan===scan.asOf && Array.isArray(proof.withdrawn)?proof.withdrawn:[])
     if(validSymbol(s)&&s!=='IREN'&&Object.hasOwn(scan.targets||{},s))paused.add(s);
   m.apexPaused={scan:scan.asOf,names:[...paused]};
+  diag.reason="proof";
   if(proof?.schema!==1 || proof.scan!==scan.asOf)return [];
   // Validate the closed instrument schema before copying it to the encrypted
   // account. Keep private negative checks even when no approval passes.
+  diag.reason="instrument";
   try{ApexLive.validateChecks(manifest,proof.instruments,now);}catch{return [];}
   m.apexLiveChecks=proof.instruments;
   const session=strictSession(etDate(new Date(now)));
+  diag.reason=!heldAvailable(legacy,scan,now)?"held":!session||now<session.openAt||now>=session.closeAt?"session":"proof";
   if(!heldAvailable(legacy,scan,now)||!session||now<session.openAt||now>=session.closeAt||
      !Array.isArray(proof.withdrawn)||!proof.withdrawn.every(validSymbol))return [];
   const pending=orders(open), done=orders(filled);
+  diag.reason=!pending?"open":!done?"history":!Array.isArray(proof.rows)?"proof":"account";
   if(!pending||!done||!Array.isArray(proof.rows)||!Array.isArray(positions)||
      !Number.isFinite(m.cash)||!(m.equity>0)||!Number.isFinite(m.equity)||m.positionsCarried!==false||
      !A.researchStatus(scan,now).ready||!Array.isArray(scan.top5))return [];
@@ -84,17 +90,26 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
   // The producer must additionally verify actual house margin, tax holds, earnings,
   // pending commitments and the entire proposed book at the exact quantities.
   const out=A.rules(st,{cfg,smaMap,review:true});
+  diag.reason='missing';
   for(const raw of proof.rows){
     const a=scrub(raw), s=a.symbol;
-    if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s)||
-       proof.instruments[s]?.tradable!==true||cfg.levels[s]?.watchOnly!==false||
-       proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1||
-       pending.some(o=>o.symbol===s&&o.side==='buy')||
+    if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s))continue;
+    diag.symbols[s]='instrument';
+    if(proof.instruments[s]?.tradable!==true||cfg.levels[s]?.watchOnly!==false)continue;
+    diag.symbols[s]='duplicate';
+    if(proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1)continue;
+    diag.symbols[s]='conflict';
+    if(pending.some(o=>o.symbol===s&&o.side==='buy')||
        done.some(o=>o.symbol===s&&o.side==='buy'&&!filledBefore(o,scan.asOf)))continue;
     // An extended-hours field must never stand in for a fresh regular trade.
     const q=data.quotes?.[s], observed=R.review(cfg.levels[s],scan.asOf,data,now);
+    diag.symbols[s]="quote";
     if(!q||Date.parse(observed.quoteAsOf)!==Date.parse(q.last_trade_at)||observed.quote!==Number(q.last_trade_price)||
        !Entry.sameOpenSession(q.last_trade_at,now)||A.levelsFor(cfg,s)?.ownerStop)continue;
+    const times=[data.generatedAt,a.accountAt,a.ordersAt,a.askAt,a.checkedAt,q.last_trade_at].map(Date.parse);
+    diag.symbols[s]=R.checks.find(k=>a[k]!==true) ||
+      (times.some(t=>!Number.isFinite(t)||t>now||now-t>=300000)?'stale':
+       !(a.ask>cfg.levels[s].stop&&a.ask<=cfg.levels[s].limit)?'ask':'sizing');
     m.apexChecks[s]=a;
   }
   Object.assign(cfg,R.context(scan,data,cfg,st,out,{},now));
@@ -104,6 +119,7 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions},
     const a=m.apexChecks[sym], v=cfg.entryReviews[sym], lv=A.levelsFor(cfg,sym);
     const key=createHash('sha256').update(setupIdentity(scan,cfg.levels[sym])).digest('hex');
     const until=Math.min(v.approval.until,session.closeAt);
+    delete diag.symbols[sym];
     accepted[sym]=a;
     candidates.push({key,strategy:scan.rulesVersion,symbol:sym,qty,scan:a.scan,until:new Date(until).toISOString(),
       message:['Apex v2.9 · '+sym+' ready for your review',qty+' shares · '+(a.orderType==='limit'?'':'trigger $'+a.trigger.toFixed(2)+' · ')+
@@ -123,6 +139,7 @@ export function buildPrivate(raw,feed,data,positions,prior){
   if(!data.main)return;
   data.main.apexChecks={};
   data.main.apexLiveChecks={};
+  delete data.main.apexDiagnostics;
   data.main.apexPaused=prior?.main?.apexPaused??null;
   const read=p=>JSON.parse(readFileSync(p,'utf8'));
   // Missing order coverage blocks approvals but must not discard a withdrawal.
@@ -130,9 +147,9 @@ export function buildPrivate(raw,feed,data,positions,prior){
   let candidates=[];
   try{
     candidates=prepare({scan:read(join(dirname(feed),'apex-live-v29.json')),legacy:optional(feed),
-      data,positions,proof:read(join(raw,'apex-checks.json')),
+      data,positions,proof:optional(join(raw,'apex-checks.json')),
       open:optional(join(raw,'main-open-orders.json')),filled:optional(join(raw,'main-orders-incremental.json'))});
-  }catch(e){data.main.apexChecks={};if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
+  }catch(e){data.main.apexChecks={};delete data.main.apexDiagnostics;if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
   writeFileSync(file,JSON.stringify({generatedAt:data.generatedAt,candidates}),{mode:0o600});
 }
 

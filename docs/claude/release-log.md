@@ -1,3 +1,6 @@
+## December 9 · v300 · Apex verification
+Jack requested timely verified tickets. Show expired checks separately, preserve fresh exact quantities, and record bounded private failure reasons. Added optional expedited publication and private Pages readback. No change to risk, expiry or alert ownership. Synthetic tests cover recovery, expiry and publication lag. Live broker timing, scheduling and notification receipt require independent checks.
+
 # Release log (v148 → newest) and dated producer entries
 
 ## December 9, 2026 · v299 private account refresh

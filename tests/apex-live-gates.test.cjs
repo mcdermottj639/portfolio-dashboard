@@ -154,3 +154,23 @@ test('an add requires its own held plan and stays within the remaining position 
   assert.equal(x.ticket().stops[0].stop,88);
   assert.equal(x.ticket().buys[0].stop,90);
 });
+
+test('expired evidence is explained without offering an old share count',t=>{
+  t.mock.method(Date,'now',()=>now+300000);
+  const x=run(fixture());
+  assert.match(x.html(),/Checks expired/);
+  assert.match(x.html(),/Fresh Robinhood checks required/);
+  assert.equal(x.ticket().buys[0].qty,null);
+  assert.deepEqual(x.actions(),[]);
+});
+test('private failure reasons are bound to the current publication and cannot grant permission',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const f=fixture();delete f.data.main.apexChecks;
+  const d=f.data.main.apexDiagnostics={scan:scanAt,at,reason:'history',symbols:{}};
+  assert.match(run(f).html(),/Order history was incomplete/);
+  d.at=scanAt;
+  assert.doesNotMatch(run(f).html(),/Order history was incomplete/);
+  d.at=at;d.reason='private arbitrary text';
+  assert.doesNotMatch(run(f).html(),/private arbitrary text/);
+  assert.deepEqual(run(f).actions(),[]);
+});

@@ -1170,6 +1170,8 @@
       return status('watch','Price is above the entry limit.'+(missing?' '+missing:''));
     if (quoted && breakout && r.trigger>0 && v.quote<r.trigger)
       return status('watch','Waiting for the breakout trigger.'+(missing?' '+missing:''));
+    if(v.expiredAt)return status('pending','Checks expired '+etStamp(v.expiredAt)+'. Fresh Robinhood checks required.');
+    if(v.issue&&(quoted||!v.quoteAsOf&&v.marketOpen&&!v.calendarUnavailable))return status('pending','Last refresh · '+v.issue+(!quoted?' A fresh regular-session quote is required.':'')+(missing?' '+missing:''));
     const reason = v.calendarUnavailable ? 'Apex needs a verified session calendar.' :
       v.marketOpen===false ? 'Market closed. Apex needs a fresh ask and account checks during regular hours.' :
       !quoted ? 'Apex needs a fresh regular-session quote and account checks.' :
@@ -1297,7 +1299,7 @@
       if (v.atStop) return 'Review stop';
       if (v.reviewDue) return 'Review due';
       if (r.actionable) return 'Checks passed';
-      if (r.entryStatus==='pending') return 'Checks pending';
+      if (r.entryStatus==='pending') return v.expiredAt?'Checks expired':v.issue&&v.sessionOpen?'Not verified':'Checks needed';
       if (r.entryStatus==='review') return 'Needs review';
       if (r.entryStatus==='watch') return r.orderType!=='limit' && r.review.quote<r.trigger ? 'Await trigger' : 'Above limit';
       if (r.blocked) return 'Watch only';

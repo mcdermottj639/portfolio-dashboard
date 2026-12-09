@@ -151,3 +151,20 @@ Stop the optional watcher and private entry sender and remove optional proof inp
 Restore a fallback owner only after verifying v2.9 coverage and suppression history. Preserve protective alerts, research, order history and
 the delivery ledger. Use a scoped reviewed revert. Bump the shell version and
 regenerate integrity only for a shell change.
+
+### Time-sensitive publication (December 9)
+
+The existing publisher may use `node producer/run.mjs --apex-fast` after staging
+normal core inputs, protective checks and complete fresh broker evidence. It
+defers optional network enrichment, picks and options rebuilds. Keep timestamps
+honest. Preserve normal coverage and resume deferred work with fresh inputs
+and a clean checkout based on the published revision. Never overlap writers.
+
+Immediately run `node producer/apex-readback.mjs`. It checks the exact encrypted
+publication against main and Pages, authenticated terms, shares and expiry.
+Read only the new private raw/apex-readback-private.json. Exit 2 means no complete
+match. Exit 1 means no usable result. Recheck time before use. This is evidence
+only. Continue to follow apex-dispatch.md for actual delivery. Do not wait for
+optional work before the authorized notification. Report missing or expired
+evidence separately. main.apexDiagnostics inside the encrypted book contains
+bounded reasons only. No client diagnostic can authorize an order.
