@@ -389,16 +389,12 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/JPM",
-    "fetchedAt": "2026-12-02",
-    "filingDate": "2026-11-03",
-    "revenue": 76192000000,
-    "grossProfit": 47429000000,
+    "revenue": 50172000000,
     "netIncome": 15305000000,
-    "totalDebt": 1234891000000,
-    "totalEquity": 372368000000,
-    "operatingCashFlow": 33161000000,
-    "capex": 0
+    "source": "sec:companyfacts/CIK0000019617/0001628280-26-069523",
+    "filingDate": "2026-11-03",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-09"
    },
    {
     "periodEnd": "2026-06-30",
@@ -759,16 +755,12 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
-    "source": "mcp:FMP-statements/income-statement/T",
-    "fetchedAt": "2026-12-02",
-    "filingDate": "2026-10-21",
     "revenue": 32322000000,
-    "grossProfit": 19880000000,
     "netIncome": 891000000,
-    "totalDebt": 178147000000,
-    "totalEquity": 106775000000,
-    "operatingCashFlow": 10519000000,
-    "capex": 5061000000
+    "source": "sec:companyfacts/CIK0000732717/0000732717-26-000372",
+    "filingDate": "2026-10-21",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-09"
    },
    {
     "periodEnd": "2026-06-30",
