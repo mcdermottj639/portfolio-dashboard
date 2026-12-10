@@ -1,7 +1,7 @@
 {
   "_comment": "Index-parking ledger for the agentic account (\u2022\u2022\u2022\u20223900) \u2014 the 'waiting ground'. When agentic-deploy.mjs defers a target name (below/above entry, earnings, policy, wash), its dollars are parked in a broad-market placeholder instead of idling in cash, and released to fund the name when it clears. raw/ is wiped every run and the executor may not write data.json, so this COMMITTED file is the only place the state can live (same pattern as agentic-target.json / agentic-decisions.json). build-data.mjs reads it into data.agentic.parked; the executor rewrites it after a park or release FILLS. dollars = cost basis currently parked on behalf of forNames (not market value).",
   "vehicle": "VTI",
-  "dollars": 2434.98,
+  "dollars": 660.45,
   "forNames": [
     "NEM",
     "MSFT"
@@ -150,6 +150,16 @@
         "MSFT"
       ],
       "note": "waiting ground \u2014 holds $1,609.88 of deferred weight (NEM, MSFT) in VTI instead of cash; released when they clear \u2014 ticket 2026-12-09-sq70lc; MSFT harvested for a -$212.60 ST loss and rebuy-blocked 30d, proceeds parked; filled 4.504483 VTI @ $357.395. Pool now $2,434.98 (NEM, MSFT)."
+    },
+    {
+      "date": "2026-12-10",
+      "action": "release",
+      "dollars": -1774.53,
+      "forNames": [
+        "NEM",
+        "MSFT"
+      ],
+      "note": "Ticket 2026-12-10-u5ge6q: released 5.01761 VTI @ $353.5986 = $1,774.53 (realized -$19.68 ST per broker PnL) to fund META/MA/LLY/AMZN/AAPL/WM/SPY topping up toward target. MSFT and NEM remain wash-blocked (until 2027-01-08 / 2026-12-20) \u2014 $660.45 stays parked for them."
     }
   ]
 }

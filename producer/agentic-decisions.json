@@ -3067,6 +3067,132 @@
           "weightAfter": null
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-10-rebalance",
+      "date": "2026-12-10",
+      "kind": "rebalance",
+      "targetAsOf": "2026-12-09",
+      "book": 9360.05,
+      "equityAtDecision": 9360.05,
+      "spyAt": 715.82,
+      "rationale": "EXEC_AUTO (turnover $3,829.80 <= auto cap, executed unattended by the scheduled executor). Released $1,774.53 from the VTI waiting ground (5.01761 sh @ 353.5986, realized -$19.68 ST per broker PnL) to fund META/MA/LLY/AMZN/AAPL/WM/SPY. Cash $561.48 + release proceeds deployed: META $32.11, MA $215.82, LLY $236.24, AMZN $795.60, AAPL $28.36, WM $608.40, SPY $138.74. MSFT and NEM stayed deferred (wash-sale, until 2027-01-08 / 2026-12-20) -- $2,433.61 held. Sells UNP and COST held by the 14d min-hold (unlock 2026-12-14/15).",
+      "trades": [
+        {
+          "sym": "VTI",
+          "side": "SELL",
+          "dollars": 1774.53,
+          "shares": 5.01761,
+          "priceAt": 353.5986,
+          "weightBefore": null,
+          "weightAfter": null
+        },
+        {
+          "sym": "META",
+          "side": "BUY",
+          "dollars": 32.11,
+          "shares": 0.04863,
+          "priceAt": 660.28,
+          "weightBefore": 12.66,
+          "weightAfter": 13,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum"
+          ]
+        },
+        {
+          "sym": "MA",
+          "side": "BUY",
+          "dollars": 215.82,
+          "shares": 0.322755,
+          "priceAt": 668.6802,
+          "weightBefore": 7.69,
+          "weightAfter": 10,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "LLY",
+          "side": "BUY",
+          "dollars": 236.24,
+          "shares": 0.168841,
+          "priceAt": 1399.1822,
+          "weightBefore": 7.48,
+          "weightAfter": 10,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AMZN",
+          "side": "BUY",
+          "dollars": 795.6,
+          "shares": 3.113345,
+          "priceAt": 255.545,
+          "weightBefore": 0,
+          "weightAfter": 8.5,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AAPL",
+          "side": "BUY",
+          "dollars": 28.36,
+          "shares": 0.0812,
+          "priceAt": 349.26,
+          "weightBefore": 6.2,
+          "weightAfter": 6.5,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "WM",
+          "side": "BUY",
+          "dollars": 608.4,
+          "shares": 2.508039,
+          "priceAt": 242.5799,
+          "weightBefore": 0,
+          "weightAfter": 6.5,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "SPY",
+          "side": "BUY",
+          "dollars": 138.74,
+          "shares": 0.193683,
+          "priceAt": 716.3247,
+          "weightBefore": 8.52,
+          "weightAfter": 10
+        }
+      ]
     }
   ]
 }
