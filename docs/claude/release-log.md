@@ -1,3 +1,8 @@
+## v310 — Positions open on the Compare table (Dec 9, 2026)
+Jack asked at about 7:05 PM ET for Apex and Agentic Positions to start on the Compare table, with cards secondary.
+- Fresh sessions open the table (unfolded) for both accounts; "Show cards" switches views and the choice is kept per account for the session. Review flags, Book picks and the holding selector still open the matching card.
+- Display default only. No data, research, order, alert or account-policy changes. Synthetic browser checks updated; physical hardware unverified.
+
 ## v309 — Agentic forward record: missing closes (Dec 9, 2026)
 Jack, 7:18 PM ET: Dec 1/Dec 2 vintages still "pending" a week later; Nov 11's last point was Nov 20 (SPY −8.89% = Nov 20 close).
 - `agentic-observatory`: a vintage owed a completed session names the symbols with no close (`waitingOn`, status `missing-prices`); `shadowNeeds` lists the first owed day per symbol.

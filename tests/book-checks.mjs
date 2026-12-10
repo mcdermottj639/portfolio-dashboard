@@ -9,6 +9,7 @@ const ctx=await browser.newContext({viewport:{width:951,height:669},timezoneId:'
 const p=await ctx.newPage();
 p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
 await p.addInitScript(stub);
+await p.addInitScript(()=>{for(const a of ['main','agentic'])if(!sessionStorage.getItem('pf-posview-'+a))sessionStorage.setItem('pf-posview-'+a,'cards');});   // v310: table is the default; these checks start from cards
 await p.addInitScript(()=>{if(!sessionStorage.getItem('book-init')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','accounts');localStorage.setItem('pf:duo-mode','book');sessionStorage.setItem('book-init','1');}});
 await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
 await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await mockApexFeeds(p);

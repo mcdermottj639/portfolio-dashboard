@@ -555,8 +555,9 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   const positionUI={};
   function positionState(acct){
     if(!positionUI[acct]){
-      let table=false;
-      try{table=sessionStorage.getItem('pf-table-'+acct)==='yes';}catch(_){}
+      // v310 (Jack, Dec 9 2026): Compare table is the default for Apex and Agentic; cards are the secondary view.
+      let table=true;
+      try{table=sessionStorage.getItem('pf-posview-'+acct)!=='cards';}catch(_){}
       positionUI[acct]={table,query:'',sort:'review',expanded:undefined};
     }
     return positionUI[acct];
@@ -598,7 +599,11 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       '<small>'+(acct==='main'?'Last update · Within 3% of a research level, past it, or flagged for review. Research levels do not confirm broker orders.':'Allocation and stop exceptions · See the automated plan for execution status.')+'</small></section>':'');
     const bar='<div class="pc-bar">'+(s.table?'':'<h2 class="ws-h">All Positions <span class="ws-count">'+rows.length+'</span></h2>')+
       '<button type="button" data-pc-view aria-pressed="'+s.table+'">'+(s.table?'Show cards':'Compare table')+'</button></div>';
-    if(s.table)return attention+bar;
+    if(s.table){
+      // The default table must arrive open, not as a folded header under the review list.
+      if(!s.tableShown){s.tableShown=true;setTimeout(()=>{const t=$(acct==='agentic'?'pos-table-ag':'pos-table');if(t)window.__pfFold?.open?.(t.closest('.card'));},0);}
+      return attention+bar;
+    }
     const controls='<div class="pc-controls"><input type="search" aria-label="Find a holding" placeholder="Find a ticker" maxlength="20" value="'+esc(s.query)+'">'+
       '<select aria-label="Sort positions">'+Object.entries(sorts).map(([k,label])=>'<option value="'+k+'"'+(s.sort===k?' selected':'')+'>Sort · '+label+'</option>').join('')+'</select></div>';
     const active=s.expanded;
@@ -615,7 +620,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   });
   document.addEventListener('change',e=>{
     if(e.target.id==='pj-symbol'){
-      Object.assign(positionState(account()),{expanded:e.target.value,pinned:e.target.value,query:'',sort:'review'});
+      Object.assign(positionState(account()),{table:false,expanded:e.target.value,pinned:e.target.value,query:'',sort:'review'});   // v310: picking one holding opens its card
     }
     if(!e.target.matches('#ws-poscards .pc-controls select'))return;
     positionState(account()).sort=e.target.value;wsBlocks();$('ws-poscards')?.querySelector('select')?.focus({preventScroll:true});
@@ -638,7 +643,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       s.expanded=review||!card.classList.contains('ws-open')?sym:null;
       if(s.expanded)window.PFJourney?.select(sym);
     }
-    try{sessionStorage.setItem('pf-table-'+acct,s.table?'yes':'no');}catch(_){}
+    try{sessionStorage.setItem('pf-posview-'+acct,s.table?'table':'cards');}catch(_){}
     wsBlocks();
     if(view&&s.table){const table=$(acct==='agentic'?'pos-table-ag':'pos-table');if(table)window.__pfFold?.open?.(table.closest('.card'));}
     const button=view?root.querySelector('[data-pc-view]'):[...root.querySelectorAll('[data-ws-pos]')].find(b=>b.dataset.wsPos===sym);
