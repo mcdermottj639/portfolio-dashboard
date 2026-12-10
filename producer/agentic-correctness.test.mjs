@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { riskAdjustWeights, validateTarget } from './riskweights.mjs';
 import { gradeDecision, gradeDecisions, buyStats, applyMarks, markFromBars } from './agentic-ledger.mjs';
 import { observeTargets, riskDiagnostics, compareActual, shadowSymbols, shadowNeeds, sessionsBetween } from './agentic-observatory.mjs';
-import { shadowPins } from './hist-plan.mjs';
+import { shadowPins, planHistoricals } from './hist-plan.mjs';
 import { assessResearch, validEvidence } from './agentic-evidence.mjs';
 import { targetIdentity } from './agentic-model.mjs';
 import { finalTargetExplanation } from './agentic-target-facts.mjs';
@@ -231,11 +231,31 @@ test('Dec 1 vintage: a symbol with no closes after observation is named, pinned,
   const stuck=observeTargets({prior:first,target:tgt,histDay:holey,asOf:'2026-12-09T16:00:00Z'});
   assert.equal(stuck.tracks[0].status,'missing-prices'); assert.deepEqual(stuck.tracks[0].waitingOn,['BBB']);
   const need=shadowNeeds(stuck,'2026-12-09'); assert.equal(need.BBB,'2026-12-02');
-  const pins=shadowPins({},need,{day:holey}); assert.deepEqual(Object.keys(pins),['BBB']);
+  const pins=shadowPins({},need,{day:holey},'2026-12-09'); assert.deepEqual(Object.keys(pins),['BBB']);
   const fixed=observeTargets({prior:stuck,target:tgt,histDay:{...holey,BBB:bars(days,20)},asOf:'2026-12-09T17:00:00Z'});
   const t=fixed.tracks[0]; assert.equal(t.startDay,'2026-12-02'); assert.equal(t.status,'tracking'); assert.deepEqual(t.waitingOn,[]);
   assert.equal(t.points.at(-1).day,'2026-12-08');
   assert.deepEqual(sessionsBetween('2026-11-25','2026-11-30'),['2026-11-27']);
   assert.deepEqual(shadowNeeds(fixed,'2026-12-09'),{});
+});
+test('Dec 10: a hole that opens AFTER the first owed day is still pinned, and the stuck rows name it',()=>{
+  const S=['2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-27','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09'];
+  const bars=(days)=>days.map((d,i)=>({t:d+'T00:00:00Z',c:100+i}));
+  const hole=(sym,d)=>(sym==='BBB'&&d>'2026-11-24')||(sym==='CCC'&&d>='2026-11-23'&&d<='2026-11-25');
+  const syms=['AAA','BBB','CCC','DDD','SPY'];
+  const hist=(upto,fixed=false)=>Object.fromEntries(syms.map(s=>[s,bars(S.filter(d=>d<=upto&&(fixed||!hole(s,d))))]));
+  const tgt={...target,asOf:'2026-11-18'};
+  let st=observeTargets({target:tgt,histDay:hist('2026-11-17'),asOf:'2026-11-18T16:00:00Z'});
+  st=observeTargets({prior:st,target:tgt,histDay:hist('2026-11-20'),asOf:'2026-11-21T16:00:00Z'});
+  st=observeTargets({prior:st,target:tgt,histDay:hist('2026-12-09'),asOf:'2026-12-10T16:00:00Z'});
+  const t0=st.tracks[0]; assert.equal(t0.latest.day,'2026-11-20'); assert.deepEqual(t0.waitingOn,['BBB','CCC']);
+  const pins=shadowPins({},shadowNeeds(st,'2026-12-10'),{day:hist('2026-12-09')},'2026-12-10');
+  assert.equal(pins.BBB,'2026-11-25'); assert.equal(pins.CCC,'2026-11-23');   // v309 pinned neither (closes within 7 days)
+  const plan=planHistoricals(['AAA','BBB','CCC','DDD','SPY'],{day:hist('2026-12-09')},'2026-12-10',{pinned:pins,fullCap:30});
+  assert.deepEqual(plan.pin.map(r=>r.sym).sort(),['BBB','CCC']);
+  const fixed=observeTargets({prior:st,target:tgt,histDay:hist('2026-12-09',true),asOf:'2026-12-10T17:00:00Z'});
+  assert.equal(fixed.tracks[0].latest.day,'2026-12-09'); assert.deepEqual(fixed.tracks[0].waitingOn,[]);
+  // yesterday's bar not landed yet (plan runs before the morning fetch): left to the tail, no pin
+  const early=shadowPins({},{AAA:'2026-12-09'},{day:hist('2026-12-08',true)},'2026-12-10'); assert.equal(early.AAA,undefined);
 });
 console.log(`${tests} correctness regressions passed`);

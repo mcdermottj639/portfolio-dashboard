@@ -1,3 +1,9 @@
+## Agentic forward record: shadow holes that open later get fetched (Dec 10, 2026 — producer only, no version bump)
+Jack, 5:12 PM ET: the Nov 11 / Dec 1 / Dec 2 rows were still stuck after v309.
+- `hist-plan` `shadowPins`: v309 asked only "any close within 7 days of the FIRST owed day?", so a series with closes there and a hole later (or a mid-range gap) counted as covered and was never fetched. Now pins from the first completed session the series actually lacks; those pins are forced past `coversFrom` in `planHistoricals`. Holes in the last 5 days stay with the tail.
+- `agentic-observatory`: `waitingOn` lists a symbol missing ANY owed close (v309 required all, so the stuck Nov 11 row named nothing).
+- Tests: Dec 10 regression in `agentic-correctness.test.mjs` (fails on v309); full producer/node/data gates. Not verified: the real stuck symbols (snapshot encrypted) until the next FETCH_ALL run.
+
 ## v316 — Rules card: duplicate money tiles removed (Dec 10, 2026)
 Jack, Dec 10: "Remove the duplicate exposure/equity tiles inside the Rules card."
 - `index.html` `renderActionPlan` (Apex branch): Exposure / Your equity / Margin debt tiles removed; they lead the Apex card since v315. Non-Apex fallback unchanged.

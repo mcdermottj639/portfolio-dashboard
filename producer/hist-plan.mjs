@@ -1,4 +1,4 @@
-import { shadowSymbols, shadowNeeds } from './agentic-observatory.mjs';
+import { shadowSymbols, shadowNeeds, sessionsBetween } from './agentic-observatory.mjs';
 // producer/hist-plan.mjs — the day's HISTORICALS plan, printed as batches the agent can execute.
 //
 // Mirrors av-plan.mjs: a deterministic planner that reads what we already hold, decides what to
@@ -111,14 +111,31 @@ export function coversFrom(bars, start, slackDays = PIN_COVER_DAYS) {
   return false;
 }
 
-/** Dec 9 2026 — merge Agentic shadow needs ({SYM: firstOwedDay}) into the pick pins: only symbols whose
- *  daily series has no real close within PIN_COVER_DAYS of that day; the earlier date wins. Pure. */
-export function shadowPins(pinned = {}, needs = {}, hist = {}) {
-  const day = (hist && (hist.day || hist.daily)) || {}, out = { ...pinned };
+/** Dec 9 2026 — merge Agentic shadow needs ({SYM: firstOwedDay}) into the pick pins; the earlier date wins. Pure.
+ *  Dec 10 2026 fix: v309 only looked for a close within PIN_COVER_DAYS of the FIRST owed day, so a hole that
+ *  opened later (a name with closes Nov 23–27 and none after, or a mid-range gap) was called "covered" and
+ *  never fetched — the Nov 11 / Dec 1 / Dec 2 vintages stayed stuck. Now the pin starts at the first completed
+ *  session on or after the need that the series actually lacks. A hole in the last SHADOW_TAIL_TRUST_DAYS on a series the
+ *  tail keeps current is left to the tail (the plan runs before the morning fetch lands yesterday's bar). Returns the pins;
+ *  the symbols it added are listed in `out[FORCED]` so planHistoricals fetches them even if closes follow soon. */
+export const FORCED = Symbol('forcedPins');
+export const SHADOW_TAIL_TRUST_DAYS = 5;   // only a hole this recent (the last session or two) is left to the tail
+export function shadowPins(pinned = {}, needs = {}, hist = {}, today = null) {
+  const day = (hist && (hist.day || hist.daily)) || {}, out = { ...pinned }, forced = new Set(pinned[FORCED] || []);
+  const end = today || new Date().toISOString().slice(0, 10);
+  const tailFloor = isoAgo(SHADOW_TAIL_TRUST_DAYS, end).slice(0, 10);
   for (const [sym, need] of Object.entries(needs || {})) {
-    if (coversFrom(day[sym], need)) continue;
-    if (!out[sym] || need < out[sym]) out[sym] = need;
+    const have = new Set((Array.isArray(day[sym]) ? day[sym] : []).filter((b) => b && !b.interpolated && !b.live)
+      .map((b) => String(b.t ?? b.begins_at ?? '').slice(0, 10)));
+    const prev = new Date(Date.parse(String(need).slice(0, 10) + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    const hole = sessionsBetween(prev, end).find((d) => !have.has(d));
+    if (!hole) continue;
+    const last = lastBarDate(day[sym]);
+    if (hole >= tailFloor && last && daysBetween(last, end) <= HIST_TAIL_DAYS) continue;   // the tail reaches it
+    if (!out[sym] || hole < out[sym]) out[sym] = hole;
+    forced.add(sym);
   }
+  out[FORCED] = [...forced];
   return out;
 }
 
@@ -151,7 +168,7 @@ export function planHistoricals(universe, hist, today, dials = {}) {
     const age = last ? daysBetween(last, today) : null;
     // A future-dated bar (clock skew, a bad fixture) is not evidence of staleness — treat it as 0.
     const a = age == null ? null : Math.max(0, age);
-    const pinGap = pinned[sym] && !coversFrom(day[sym], pinned[sym]);   // open pick, prices missing since its scan
+    const pinGap = pinned[sym] && ((pinned[FORCED] || []).includes(sym) || !coversFrom(day[sym], pinned[sym]));   // open pick (or shadow hole, Dec 10) missing prices
     if (!pinGap && a != null && a <= 0) fresh.push({ sym, age: a, last });
     else if (!pinGap && a != null && a <= d.tailDays) tail.push({ sym, age: a, last });
     else if (pinned[sym]) {
@@ -286,7 +303,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         pinned = gradingStarts((pk && pk.history) || [], { asOf: today, grades: pk && pk.grades }); } catch { grading = []; pinned = {}; }
   // Dec 9 2026: Agentic shadow vintages pin the same way. A vintage owed a completed close for a symbol
   // whose series has a hole there gets a since-the-hole fetch outside the YTD cap (shadowPins).
-  try { pinned = shadowPins(pinned, shadowNeeds(snap?.agentic?.correctness?.shadow, today), (snap && snap.hist) || {}); } catch { /* best-effort */ }
+  try { pinned = shadowPins(pinned, shadowNeeds(snap?.agentic?.correctness?.shadow, today), (snap && snap.hist) || {}, today); } catch { /* best-effort */ }
   const base = analyzeUniverse({ positions, target });
   const pri = new Set([...positions, ...target].map((x) => String(x || '').toUpperCase()));
   const universe = [...new Set([...base.filter((x) => pri.has(x)), ...shadowSymbols(snap?.agentic?.correctness?.shadow), ...grading.map((x) => String(x).toUpperCase()), ...base.filter((x) => !pri.has(x))])];
