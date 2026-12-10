@@ -53,7 +53,12 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     const nav=p.locator('#apex-ticket .ws-ticket-account'), line=nav.locator('.ws-ticket-return');
     const button=key=>nav.locator('[data-ex-route="'+key+'"][data-ex-account="main"]');
     const state=()=>p.evaluate(()=>[PFExperience.route,PFExperience.account]);
-    await line.waitFor();
+    // v315 Option A: the Stock P&L text line stays in the DOM but is hidden; the figure shows in the top tile.
+    await line.waitFor({state:'attached'});
+    const tile=p.locator('#apex-content [data-apex-pnl-tile]');
+    await tile.waitFor();
+    assert.match(await tile.innerText(),/\+\$175\.00/);
+    assert.equal(await line.isVisible(),false,'P&L shows once, in the tile');
     // Test the loaded browser dependencies on an open holding too.
     assert.equal(await p.evaluate(()=>{
       const t='2026-12-07T16:00:00Z';
@@ -64,9 +69,9 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     assert.deepEqual(await state(),['plan','main']);
     const headline=/Stock P&L.*\+\$175\.00/s;
     const caption=/Nov(?:ember)? 6.*Excludes IREN/is;
-    assert.match(await line.innerText(),headline);
-    assert.match(await line.innerText(),caption);
-    assert.match(await line.innerText(),/Dec(?:ember)? 7, 2026/);
+    assert.match(await line.textContent(),headline);
+    assert.match(await line.textContent(),caption);
+    assert.match(await line.textContent(),/Dec(?:ember)? 7, 2026/);
     // The holdings benchmark can be missing independently of recorded trades.
     assert.deepEqual(await p.evaluate(()=>{
       const host=document.createElement('div');
@@ -74,7 +79,7 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
       return [host.querySelector('[data-apex-recorded-return]').textContent.includes('+$175.00'),
         host.querySelector('[data-apex-account-period]').textContent.includes('12.50%')];
     }),[true,true]);
-    assert.doesNotMatch(await line.innerText(),/12\.50?%/);
+    assert.doesNotMatch(await line.textContent(),/12\.50?%/);
     assert.equal(await nav.count(),1);
     assert.equal(await nav.locator('[data-apex-benchmark]').count(),0);
     assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -186,16 +191,16 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
       delete m.decisions;
       PFExperience.refreshBlocks();
     });
-    assert.match(await line.innerText(),/unavailable/i);
+    assert.match(await line.textContent(),/unavailable/i);
     await p.evaluate(()=>{
       const m=__DATA.main;
       m.decisions=structuredClone(window.__savedApexDecisions);
       Object.assign(m.decisions.decisions[1].trades[0],{priceAt:100,dollars:200});
       PFExperience.refreshBlocks();
     });
-    assert.match(await line.innerText(),/Stock P&L.*\$0\.00/);
+    assert.match(await line.textContent(),/Stock P&L.*\$0\.00/);
     await p.evaluate(()=>{__DATA.main.decisions=window.__savedApexDecisions;PFExperience.refreshBlocks();});
-    assert.match(await line.innerText(),headline);
+    assert.match(await line.textContent(),headline);
     await p.setViewportSize({width:951,height:669});
     await p.evaluate(()=>PFDuo.setMode('book'));
     const book=p.locator('#pf-book .bk-apex-perf');
