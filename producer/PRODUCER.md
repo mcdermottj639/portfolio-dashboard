@@ -607,14 +607,15 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
 
    **Apex before step 4, both fetch modes.** Follow [private readiness](APEX-PROACTIVE.md).
    Use only this week's verified `data/apex-live-v29.json` for new entries. Quote every
-   selected name. Save fresh read-only instrument proof in `instruments` and separate
-   account reviews in `rows` inside ignored `producer/raw/apex-checks.json`. Include
-   the exact scan timestamp. Keep all broker evidence private. Continue independent
-   stop and target coverage for actual holdings even without a current selection.
-   Preserve actual regular trade timestamps. Recheck in-range names against the whole
-   book immediately before building. The ordinary incremental order file alone cannot
-   prove complete coverage. Withhold unverified rows. Write confirmed withdrawals
-   even with no approvals. Missing entry evidence must never interrupt the normal build.
+   selected name. **Code runs the review (December 10 2026):** save
+   `get_equity_tradability { account_number: <account>, symbols: [selected] }` verbatim to
+   `producer/raw/apex-tradability.json` and `get_earnings_calendar { symbols: [selected], days: 14 }`
+   to `producer/raw/apex-earnings.json` as `{ "request": {...same arguments...}, "payload": <entire response> }`.
+   Write no rows, times, sizes or pass marks. Read portfolio, positions, both order files,
+   tradability and quotes last, together, then build at once. Keep all broker evidence private.
+   Continue independent stop and target coverage for actual holdings even without a current
+   selection. After the build read `raw/apex-review-private.json`; status `evidence` means a
+   raw file is missing. Missing entry evidence must never interrupt the normal build.
 
 4. **Build + validate + publish — ONE command.** Once every raw file from steps 2–3c is in
    `producer/raw/`, run the orchestrator. It does everything deterministically (optional AV

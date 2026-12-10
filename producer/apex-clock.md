@@ -1,5 +1,8 @@
 # Capture times for a new private review
 
+> HISTORICAL path since December 10 2026. The build now measures every time itself
+> ([code-run review](APEX-PROACTIVE.md)). Use this helper only for reviewer rows.
+
 Use an isolated clean checkout. Plan and stage slow work first. Never use this
 helper on a previous review. It does not inspect a broker or certify any check.
 

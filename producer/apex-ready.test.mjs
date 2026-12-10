@@ -156,7 +156,9 @@ test('instrument-only run exposes the gap and review size privately, never a tic
   buildPrivate(raw,join(raw,'apex-targets.json'),x.data,x.positions);
   const audit=JSON.parse(readFileSync(join(raw,'apex-review-private.json')));
   assert.equal(audit.needsReview,true);
-  assert.equal(audit.rows[0].status,'missing');
+  // No reviewer rows: the code-run review takes over and reports its missing raw files.
+  assert.equal(audit.rows[0].status,'evidence');assert.equal(audit.mode,'code');
+  assert.ok(audit.missingFiles.includes('apex-tradability.json'));
   assert.equal(audit.rows[0].reviewOnlyQty,20);
   assert.deepEqual(x.data.main.apexChecks,{});
   assert.ok(!JSON.stringify(x.data).includes('reviewOnlyQty'));
@@ -209,13 +211,13 @@ test('a name already held at target is a code-derived valid block; a refused or 
   assert.deepEqual(x0candidates(audit),[]);
   // The reviewer cannot buy its way to "nobuy": a proposed buy with no row is still missing.
   [audit,marker]=run(x=>{x.proof.rows=[];});
-  assert.equal(audit.rows[0].status,'missing');assert.equal(marker,'apex review skipped 1');
-  assert.deepEqual(audit.reasons.missing,{missing:1});
+  assert.equal(audit.rows[0].status,'evidence');assert.equal(marker,'apex review skipped 1');
+  assert.deepEqual(audit.reasons.missing,{evidence:1});
   // A refused or absent proof write cannot be reclassified, even when Y is held at target.
   for(const refused of [x=>x.proof=undefined,x=>{x.positions.push({symbol:'Y',qty:20,px:100,average_cost:100});x.proof=undefined;}]){
     [audit,marker]=run(refused);
     assert.equal(audit.skipped,1);assert.equal(marker,'apex review skipped 1');
-    assert.deepEqual(audit.reasons.missing,{proof:1});
+    assert.deepEqual(audit.reasons.missing,{evidence:1});
   }
   // A stale row for a name the model still wants to buy stays missing evidence.
   [audit]=run(x=>x.proof.rows[0].askAt='2026-12-07T15:54:00Z');

@@ -74,12 +74,12 @@ Publication grants no trading authority. Jack reviews each proposed order.
 On **both** normal refresh modes compare the weekly file on main and Pages,
 include `node producer/apex-quotes.cjs` names in the read-only quote request
 even when unheld, and collect Robinhood instrument evidence. Preserve actual
-trade times. Use a fresh ignored `producer/raw/apex-checks.json` with `schema:1`,
-the exact `scan` timestamp, `instruments` keyed by symbol, `withdrawn` and
-`rows`. Each instrument carries `source:"Robinhood"`, the same `scan`, boolean
-`tradable` and zoned `tradableAt`. Record an exact, independently verified
-breakout trigger only where applicable. Never infer it from the padded limit or
-a simulated fill. Leave uncertain names unapproved. The encrypted snapshot
+trade times. Since December 10 2026 the build derives instruments and whole-book
+reviews from saved raw Robinhood results (`producer/apex-evidence.mjs`). The
+reviewer-written `producer/raw/apex-checks.json` rows remain accepted for
+breakouts: record an exact, independently verified breakout trigger only where
+applicable. Never infer it from the padded limit or a simulated fill. Leave
+uncertain names unapproved. The encrypted snapshot
 keeps `main.apexLiveChecks` separate from the time-limited whole-book reviews
 in `main.apexChecks`. Follow [private readiness](APEX-PROACTIVE.md) for all
 required checks, withdrawal persistence and notification ownership.

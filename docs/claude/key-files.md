@@ -11,6 +11,7 @@
 - `index.html`
 - `sw.js`
 - `producer/apex-ready.mjs`, `producer/apex-dispatch.mjs`, `producer/apex-dispatch-publication.mjs`, `producer/apex-watch.mjs`, `producer/apex-watch-claude.mjs` — private readiness, one-time delivery, publication verification and optional price monitoring. See [Apex procedures](../../producer/APEX-PROACTIVE.md).
+- `producer/apex-evidence.mjs` — code-run Apex entry review: reads saved raw Robinhood results and derives every check, time and share row for `apex-ready.mjs`. See [Apex procedures](../../producer/APEX-PROACTIVE.md).
 - `producer/run.mjs`
 - `producer/preflight.mjs`
 - `producer/market.mjs`

@@ -24,43 +24,62 @@ refresh and protective notifications running independently. No second research w
    against original source times. Equal rounded timestamps alone cannot establish
    the sequence. Respect holidays, early closes and gaps. Keep missed touches for evaluation. A prior low,
    stale trade, after-hours print or unverified breakout sequence cannot authorize Ready.
-3. Only when a current trade is in range, obtain the live executable ask and recheck
-   the whole proposed book together. Use the unchanged Apex rules and exact whole-share
-   sizing. Verify available funds after pending commitments, margin and maintenance,
-   concentration, exposure, risk/reward at the original limit, earnings, wash restrictions,
-   tradability, thesis and independent exit priority. Reconcile all open orders including
-   older GTC, advanced legs, partial fills, cancellations with fills, and actual executions.
-   Verify account identity, order coverage, paging and the absence of conflicting orders.
-   Follow existing tax restrictions. Keep other books and IRAs out of sizing.
-4. Start each run with fresh ignored inputs. Write producer/raw/apex-checks.json only
-   from verified private evidence. If uncertain, omit the row. Never manufacture timestamps
-   or mark every check true by default. Keep source references in private task storage.
-   Missing input produces no new ready entries. Private checks expire five minutes after
-   the oldest evidence, or at regular close if sooner. This is a freshness limit, unrelated
-   to the polling frequency. Refresh stale evidence before building. Do not extend it.
-5. File format is an object with schema 1, scan (original asOf), withdrawn (array of
-   invalidated symbols), instruments (object) and rows (array). Carry withdrawals forward for the same scan in
-   task storage, including on runs with zero approvals. Withdraw on confirmed invalidation.
-   A temporary missing input simply withholds readiness. Check the five-session review
-   independently and never cancel an order.
-6. Key `instruments` by selected symbol. Each value contains `source` (literal
-   `Robinhood`), `scan` (exact manifest asOf), `tradable` (verified boolean) and
-   `tradableAt` (actual zoned ISO timestamp). For a breakout include `trigger`
-   only with the verified original numeric level. A padded limit or simulated
-   fill cannot establish it. Omit unknown instruments. Never put this map in
-   public research. Use `version: "v2.9"` on approved rows. For plain limits
-   use the same numeric value for trigger and limit. Each row needs the following
-   evidence.
+3. **Code runs the review (owner, December 10 2026).** "Claude should supply the
+   facts. Code should apply the rules." The run saves raw Robinhood results
+   verbatim in ignored `producer/raw/`. `producer/apex-evidence.mjs` derives every
+   check, time and share count inside the normal build. The reviewer writes no
+   row, timestamp, size or pass mark.
 
-| Fields | Evidence |
+| Raw file (saved verbatim) | Tool and arguments | Feeds |
+| --- | --- | --- |
+| `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741 | account, buyingPower, sizing |
+| `main-open-orders.json`, `main-orders-incremental.json` | Existing EVERY-RUN reads | allOrders, noConflict, resting buy commitments |
+| `quotes.json` | Existing read, with every selected name | regular trade, `ask_price`, `venue_ask_time` |
+| `apex-tradability.json` | `get_equity_tradability { account_number: ••••0741, symbols: [selected] }` | tradable, instruments |
+| `apex-earnings.json` | `get_earnings_calendar { symbols: [selected], days: 14 }` saved as `{ "request": {...same arguments...}, "payload": <entire response> }` | earnings |
+| `main-trades.json`, `agentic-trades.json` | Existing EVERY-RUN reads | wash (existing cross-account ledger), account identity |
+
+| Check | Passes only when |
 | --- | --- |
-| book, symbol, scan, version | Literal Apex, ticker, scan asOf, rulesVersion |
-| qty, limit, trigger, stop, tp1, orderType | Exact approved shares and unchanged research terms |
-| ask, askAt | Executable ask and actual zoned quote timestamp |
-| accountAt, ordersAt, checkedAt | Oldest underlying account and order read times, then review completion, all zoned ISO |
-| triggerAt | For breakouts, proved trigger time before the in-range observation |
-| account, allOrders, noConflict, exposure, buyingPower | Explicit true only with fresh evidence for each check |
-| earnings, wash, thesis, tradable, exits | Explicit true only if each independent review passed |
+| account | The trade history echoes an account ending 0741 and no position row names another. Read inside five minutes |
+| allOrders | Both order files are complete, unpaged and read inside five minutes |
+| noConflict | No resting buy in the name and no buy filled since the scan |
+| exposure | Whole proposed book plus every resting buy stays at or under cruise leverage, and the name at or under the per-name cap (`Apex.C`) |
+| buyingPower | Robinhood buying power covers the whole proposed book plus every resting buy |
+| earnings | The saved calendar request covers the name and shows no unreported date inside the earnings guard |
+| wash | Both trade files were read and the 31-day cross-account ledger has no loss in the name |
+| thesis | The frozen Monday pick is not withdrawn (owner, December 10: "Pass unless withdrawn") |
+| tradable | Robinhood reports the name active, tradeable for an individual account, with no halt |
+| exits | No risk-guard sale is open and the book is not above the leverage cap |
+
+4. Times are measured, never typed. `askAt` is Robinhood's `venue_ask_time`.
+   `accountAt`, `ordersAt` and `tradableAt` are the oldest save time of their files
+   less a 30-second write allowance (`WRITE_ALLOWANCE_MS`). `checkedAt` is the build
+   clock. Fetch portfolio, positions, both order files, tradability and quotes last,
+   together, then build at once. The five-minute expiry is unchanged.
+5. Missing, paged, mislabeled or unreadable evidence never passes. The private
+   worksheet reports it as `evidence` (unfinished verification, counted as skipped)
+   and lists the raw file names not found. A restriction the evidence actually
+   shows is a recorded block under its own check name. Read
+   `raw/apex-review-private.json` after every build.
+6. Withdrawals persist in the encrypted book. To withdraw a name on confirmed
+   invalidation write `{ "schema": 1, "scan": "<asOf>", "withdrawn": ["SYM"], "rows": [] }`
+   to `raw/apex-checks.json`. Nothing else belongs in that file on this path.
+7. Limits of the code-run review. It approves plain limit entries only. A breakout
+   needs an ordered trigger sequence one quote cannot prove, so it stays watch-only
+   unless a reviewer supplies the legacy rows below. House margin beyond Robinhood's
+   own buying power figure is not read separately.
+
+### Reviewer rows (HISTORICAL path, still accepted)
+
+A non-empty `rows` array in `raw/apex-checks.json` takes the reviewer path and the
+code-run review stands aside. The object has schema 1, scan (original asOf),
+withdrawn, instruments keyed by selected symbol (`source` literal `Robinhood`,
+`scan`, verified boolean `tradable`, zoned `tradableAt`, and for a breakout the
+verified original `trigger`) and rows. Each row carries book, symbol, scan, version,
+qty, limit, trigger, stop, tp1, orderType, ask, askAt, accountAt, ordersAt,
+checkedAt, triggerAt for breakouts, and an explicit true for every check in the
+table above. `apex-clock.mjs` belongs to this path only.
 
 The build recomputes the proposal using the current account and requires the same quantity.
 The encrypted account carries validated instruments in `main.apexLiveChecks`, approved
@@ -78,12 +97,11 @@ duties add evidence. They never loosen a check, an expiry or ownership.
    ticket sender. No other watcher or parallel run. A separate December 9
    "Apex entry trigger" task is disabled. GPT price-only notices are unchanged.
 2. On every refresh between 9:30 AM and 4:00 PM ET on a market day, in either fetch
-   mode, write `instruments` for every picked, non-withdrawn selection, held or
-   not and in range or not, from a tradability read taken in that run.
-3. When a regular trade is in range, read the account, every order page and the
-   live ask last, immediately before the build, so the five-minute evidence window
-   covers the build and publication. If the build's recomputed quantity differs,
-   omit the row and record why.
+   mode, save `apex-tradability.json` and `apex-earnings.json` for every picked,
+   non-withdrawn selection, held or not and in range or not.
+3. Read the account, every order page, tradability and the quotes last,
+   immediately before the build, so the five-minute evidence window covers the
+   build and publication.
 4. After publication, poll the served `data.json` (up to six tries, 30 seconds
    apart) until its bytes equal the commit. Authenticate it in memory only and
    confirm the published quantity and levels for each approved row. Record checked,
@@ -175,8 +193,9 @@ a specific explanation or fresh review. Never report an instruments-only build
 as verification. The range flag compares a recorded trade with the price band
 only. Check its age, session, order type and all private evidence independently.
 reviewOnlyQty is the model's worksheet amount. Never send it, copy it to a public
-file, or treat it as proof. Verify the entire proposed book at those quantities,
-refresh the time-sensitive inputs, and rebuild. Only approved, still-current
+file, or treat it as proof. On the code-run path the same build already checked the
+whole proposed book at those quantities: resolve an `evidence` status by saving the
+missing raw file and rebuilding. Only approved, still-current
 quantities may appear in actionable tickets. Do this before optional history,
 picks and options work. Preserve original timestamps for carried data.
 
