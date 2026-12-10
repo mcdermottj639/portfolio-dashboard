@@ -88,9 +88,11 @@ try {
   await page.evaluate(()=>{ document.documentElement.removeAttribute('data-theme'); window.SD_APEX_RUNS=undefined; renderPicksStatic(); });   // the page order is chosen at render time
   await render('funded',true);
   const apexPlan=await page.locator('#plan-content').innerText();
-  assert.match(apexPlan,/Buys come from the Apex book above/,'Step 2 points at Apex');
+  // v311 (Jack, Dec 9): the Deploy pointer is cut (it repeated the Apex card) and the guardrails moved to their own Research card.
+  assert.doesNotMatch(apexPlan,/Buys come from the Apex book above|Guardrails/,'no Deploy pointer and no rules on Actions');
   assert.match(apexPlan,/Margin posture — Apex's band/);
-  assert.match(apexPlan,/Leverage band/,'guardrails are Apex rules');
+  assert.match(await page.locator('#sd-rules-content').innerText(),/Leverage band/,'guardrails are Apex rules, on their own card');
+  assert.equal(await page.locator('#plan-content .snap').count(),3,'one leverage readout: no Leverage tile beside the posture verdict');
   assert.doesNotMatch(apexPlan,/buy ~\d+ sh MSFT/,'the plan sizes no buys');
   assert.doesNotMatch(apexPlan,/Press room|cruise band|70% ceiling/,'no credit-line bands');
   assert.equal(await page.getByText('Confirm this buy with Claude',{exact:false}).count(),0,'no SD buy button');

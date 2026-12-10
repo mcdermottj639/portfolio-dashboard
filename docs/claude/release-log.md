@@ -1,3 +1,12 @@
+## v311 — Apex and Agentic Actions cleanup (Dec 9, 2026)
+Jack, ~8:40 PM ET, after an Actions review: cut Apex duplicates, move rules off Actions, show the executor-off state, fix stale data-source text, align cards ("no wasted space"), and a bug (screenshot: Agentic plan printed under Apex at PC/iPad width).
+- Bug: `#plan-agentic-app{display:block!important}` (≥740px, non-Book Actions) beat its inline `display:none` on Apex. Now scoped to `:not([style*="none"])`.
+- Apex ≥1101px: ticket left; Why these actions, Margin and Review with Claude stacked from the top on the right (was an empty first row). Agentic Actions: status over waiting ground left, blocked right.
+- Apex: "2 · Deploy" pointer, the Leverage tile (leverage now leads the posture verdict) and the ticket's Positions link removed. Apex guardrails moved to a Research-tab card (`#sd-rules-content`); Agentic Guardrails and How the loop runs moved to Research. Same rules and wording.
+- New `data/agentic-executor.json` (owner run state, no balances): when `state:"off"` the green header says "executor off" and "Where the plan stands" shows since/why/turns-on-when. Whoever toggles the executor task updates it.
+- Disclaimers no longer name Alpha Vantage (Robinhood + SEC filings, v2.8.5).
+- Tests: sd-plan-browser, apex-account-browser, journey-browser, node/producer/data gates. Not verified: a physical iPhone Duo; the executor file reflects Jack's Dec 7 "keep waiting" decision, not a live scheduler read.
+
 ## v310 — Positions open on the Compare table (Dec 9, 2026)
 Jack asked at about 7:05 PM ET for Apex and Agentic Positions to start on the Compare table, with cards secondary.
 - Fresh sessions open the table (unfolded) for both accounts; "Show cards" switches views and the choice is kept per account for the session. Review flags, Book picks and the holding selector still open the matching card.

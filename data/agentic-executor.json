@@ -1,0 +1,9 @@
+{
+  "readme": "Owner-set run state of the Agentic ••••3900 executor, shown on Agentic > Actions. Public: no balances. Whoever turns the executor scheduled task on or off updates this file in the same change. state: on | off.",
+  "state": "off",
+  "since": "2026-12-02",
+  "updated": "2026-12-09",
+  "reason": "Held until a clean research target: NVDA (a prior-target name) is still waiting on a fresh SEC quarter.",
+  "resume": "You review a clean target and say \"turn on executor\".",
+  "waitingOn": "SEC filing (outside your control), then you"
+}

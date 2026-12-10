@@ -93,6 +93,7 @@ Agentic ••••3900 (guarded; dials in `producer/AGENTIC.md` + `AG_*` const
 - **Mandate A — beat SPY** over rolling 12 months; unlevered, 10–12 names, research-driven, churn-governed;
   relative drawdown breaker; cluster caps are the primary downside control; never market timing.
   Full text: `producer/AGENTIC.md` § THE MANDATE.
+- Executor run state (owner on/off) is published in `data/agentic-executor.json` (v311) and shown on Agentic > Actions; whoever turns the executor scheduled task on or off updates that file in the same change.
 - Research target refresh is **fortnightly** (`agentic-due.mjs`); the momentum-off shadow and any paper
   experiment never allocate money. NVDA has no wash-sale hold on ••••3900 (v208, `WASH_WAIVED`).
 

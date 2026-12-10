@@ -165,7 +165,8 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     await nav.waitFor();
     await p.waitForFunction(()=>{const r=document.querySelector('.ws-ticket-account')?.getBoundingClientRect();return r&&r.bottom>0&&r.top<innerHeight;});
     assert.deepEqual(await state(),['plan','main']);
-    await button('holdings').click();
+    assert.equal(await button('holdings').count(),0,'v311: no Positions link on the ticket — the tab row has it');
+    await p.locator('#ex-subnav [data-ws-tab="positions"]').click();
     assert.deepEqual(await state(),['holdings','main']);
     await p.locator('#app .ws-pos').first().waitFor();
     assert.doesNotMatch(await p.locator('#app .ws-pos').first().innerText(),/\$\d/);
