@@ -59,6 +59,173 @@
    }
   ]
  },
+ "ABNB": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001559720/0001559720-26-000032",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 4869000000,
+    "netIncome": 1890000000
+   }
+  ]
+ },
+ "ABT": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000001800/0001628280-26-070154",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 13013000000,
+    "netIncome": 920000000
+   }
+  ]
+ },
+ "ACN": {
+  "quarters": [
+   {
+    "periodEnd": "2026-08-31",
+    "revenue": 18679110000,
+    "netIncome": 1991267000,
+    "source": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000037/q4fy26earnings8-kexhibit.htm",
+    "filingDate": "2026-10-01",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   }
+  ]
+ },
+ "ADBE": {
+  "quarters": [
+   {
+    "periodEnd": "2026-11-27",
+    "revenue": 6866000000,
+    "grossProfit": 6053000000,
+    "netIncome": 1865000000,
+    "operatingCashFlow": 2802000000,
+    "totalEquity": 12161000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbeex991q426.htm",
+    "filingDate": "2026-12-09",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   }
+  ]
+ },
+ "ADP": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-30",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000008670/0000008670-26-000044",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 5490700000,
+    "netIncome": 1125200000
+   }
+  ]
+ },
+ "ALB": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000915913/0000915913-26-000129",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1553097000,
+    "netIncome": 296755000,
+    "grossProfit": 300724000
+   }
+  ]
+ },
+ "AMAT": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-25",
+    "revenue": 10409000000,
+    "netIncome": 2718000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm",
+    "filingDate": "2026-11-12",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   }
+  ]
+ },
+ "AMD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-26",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000002488/0000002488-26-000191",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 13377000000,
+    "netIncome": 2428000000,
+    "grossProfit": 7210000000
+   }
+  ]
+ },
+ "AMGN": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000318154/0000318154-26-000155",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 10365000000,
+    "netIncome": 3864000000
+   }
+  ]
+ },
+ "AMKR": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-27",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001047127/0001047127-26-000052",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1990557000,
+    "netIncome": 190613000,
+    "grossProfit": 363529000
+   }
+  ]
+ },
  "AMT": {
   "quarters": [
    {
@@ -101,8 +268,57 @@
    }
   ]
  },
+ "ANET": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001596532/0001596532-26-000254",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 3657600000,
+    "netIncome": 1560400000,
+    "grossProfit": 2325700000
+   }
+  ]
+ },
+ "APP": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001751008/0001751008-26-000069",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 2184815000,
+    "netIncome": 1438902000
+   }
+  ]
+ },
  "AVGO": {
   "quarters": [
+   {
+    "periodEnd": "2026-11-01",
+    "revenue": 35442000000,
+    "grossProfit": 23985000000,
+    "netIncome": 15719000000,
+    "operatingCashFlow": 14289000000,
+    "capex": 945000000,
+    "totalEquity": 112488000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+    "filingDate": "2026-12-09",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   },
    {
     "periodEnd": "2026-08-02",
     "revenue": 29591000000,
@@ -112,6 +328,23 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "BAC": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-30",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000070858/0000070858-26-000548",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 29958000000,
+    "netIncome": 6933000000
+   }
+  ]
  },
  "BKNG": {
   "quarters": [
@@ -124,6 +357,23 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "BLK": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0002012383/0001193125-26-447043",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 7752000000,
+    "netIncome": 1659000000
+   }
+  ]
  },
  "CAT": {
   "quarters": [
@@ -148,6 +398,76 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "CIFR": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-02",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001819989/0001819989-26-000050",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 26701000,
+    "netIncome": 31605000
+   }
+  ]
+ },
+ "CL": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-30",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000021665/0000021665-26-000048",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 5369000000,
+    "netIncome": 751000000,
+    "grossProfit": 3233000000
+   }
+  ]
+ },
+ "CME": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-23",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001156375/0001156375-26-000068",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 1737300000,
+    "netIncome": 1036900000
+   }
+  ]
+ },
+ "CMG": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001058090/0001058090-26-000104",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 3293162000,
+    "netIncome": 339874000
+   }
+  ]
  },
  "COST": {
   "quarters": [
@@ -179,6 +499,63 @@
    }
   ]
  },
+ "CRDO": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-31",
+    "filingDate": "2026-12-02",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001807794/0001628280-26-076748",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 540189000,
+    "netIncome": 156977000,
+    "grossProfit": 345018000
+   }
+  ]
+ },
+ "CRM": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-31",
+    "filingDate": "2026-12-03",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001108524/0001108524-26-000260",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 11630000000,
+    "netIncome": 2034000000,
+    "grossProfit": 9049000000
+   }
+  ]
+ },
+ "CRWD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-31",
+    "filingDate": "2026-11-23",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001535527/0001535527-26-000038",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerIncludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1583419000,
+    "netIncome": 24856000,
+    "grossProfit": 1202154000
+   }
+  ]
+ },
  "CSX": {
   "quarters": [
    {
@@ -206,6 +583,23 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "CVS": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000064803/0000064803-26-000108",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 108399000000,
+    "netIncome": 2172000000
+   }
+  ]
  },
  "CVX": {
   "quarters": [
@@ -257,6 +651,19 @@
   ],
   "fmpDenied": "2026-12-02"
  },
+ "DIS": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-03",
+    "revenue": 25947000000,
+    "netIncome": 2612000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000065/fy2026_q4xerxex991.htm",
+    "filingDate": "2026-11-17",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   }
+  ]
+ },
  "DUK": {
   "quarters": [
    {
@@ -305,6 +712,53 @@
   ],
   "fmpDenied": "2026-12-02"
  },
+ "EMR": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "revenue": 5201000000,
+    "netIncome": 744000000,
+    "source": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000049/a2026q4release_ex991.htm",
+    "filingDate": "2026-11-04",
+    "form": "8-K",
+    "fetchedAt": "2026-12-10"
+   }
+  ]
+ },
+ "EOG": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000821189/0000821189-26-000227",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 8549000000,
+    "netIncome": 2781000000
+   }
+  ]
+ },
+ "EQIX": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-28",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001101239/0001101239-26-000180",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 2571000000,
+    "netIncome": 489000000
+   }
+  ]
+ },
  "ETN": {
   "quarters": [
    {
@@ -351,6 +805,23 @@
   ],
   "fmpDenied": "2026-12-02"
  },
+ "GD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-04",
+    "filingDate": "2026-10-30",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000040533/0000040533-26-000038",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 14566000000,
+    "netIncome": 1229000000
+   }
+  ]
+ },
  "GE": {
   "quarters": [
    {
@@ -378,6 +849,42 @@
     "totalEquity": 17640000000,
     "operatingCashFlow": 3195000000,
     "capex": 335000000
+   }
+  ]
+ },
+ "GILD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-30",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000882095/0000882095-26-000039",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 8300000000,
+    "netIncome": 2429000000
+   }
+  ]
+ },
+ "GNRC": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-03",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001474735/0001437749-26-034665",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1294779000,
+    "netIncome": 109224000,
+    "grossProfit": 516041000
    }
   ]
  },
@@ -411,6 +918,23 @@
    }
   ]
  },
+ "GS": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-02",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000886982/0000886982-26-000532",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenuesNetOfInterestExpense",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 18679000000,
+    "netIncome": 5294000000
+   }
+  ]
+ },
  "GWW": {
   "quarters": [
    {
@@ -430,6 +954,133 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "HCA": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000860730/0001193125-26-437871",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 19849000000,
+    "netIncome": 1579000000
+   }
+  ]
+ },
+ "HD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-11-01",
+    "filingDate": "2026-11-20",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000354950/0001628280-26-075287",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 43398000000,
+    "netIncome": 3713000000,
+    "grossProfit": 14220000000
+   }
+  ]
+ },
+ "HON": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-22",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000773840/0000773840-26-000143",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 4994000000,
+    "netIncome": 664000000
+   }
+  ]
+ },
+ "IBM": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-22",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000051143/0000051143-26-000095",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 17103000000,
+    "netIncome": 2190000000,
+    "grossProfit": 9714000000
+   }
+  ]
+ },
+ "ICE": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001571949/0001571949-26-000015",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 3630000000,
+    "netIncome": 940000000
+   }
+  ]
+ },
+ "INIO": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-27",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0002109150/0001628280-26-067448",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1167900000,
+    "netIncome": 111000000,
+    "grossProfit": 367700000
+   }
+  ]
+ },
+ "ISRG": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-21",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001035267/0001035267-26-000071",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 3048700000,
+    "netIncome": 522800000,
+    "grossProfit": 2084300000
+   }
+  ]
  },
  "JNJ": {
   "quarters": [
@@ -484,6 +1135,42 @@
     "totalEquity": 374598000000,
     "operatingCashFlow": -25283000000,
     "capex": 0
+   }
+  ]
+ },
+ "KLAC": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-29",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000319201/0000319201-26-000034",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 4136015000,
+    "netIncome": 1548588000
+   }
+  ]
+ },
+ "KMB": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000055785/0001628280-26-070754",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 4134000000,
+    "netIncome": 1793000000,
+    "grossProfit": 1441000000
    }
   ]
  },
@@ -553,6 +1240,44 @@
   ],
   "fmpDenied": "2026-12-02"
  },
+ "LMT": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-27",
+    "filingDate": "2026-10-22",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000936468/0001628280-26-066928",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 20711000000,
+    "netIncome": 1845000000,
+    "grossProfit": 2436000000
+   }
+  ]
+ },
+ "LOW": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-30",
+    "filingDate": "2026-11-25",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0000060667/0000060667-26-000130",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 22756000000,
+    "netIncome": 1673000000,
+    "grossProfit": 7497000000
+   }
+  ]
+ },
  "MA": {
   "quarters": [
    {
@@ -564,6 +1289,23 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "MAR": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-02",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001048286/0001048286-26-000043",
+    "fetchedAt": "2026-12-10",
+    "tags": {
+     "revenue": "Revenues",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 7005000000,
+    "netIncome": 794000000
+   }
+  ]
  },
  "MCD": {
   "quarters": [
@@ -668,13 +1410,16 @@
     "revenue": 115844000000,
     "grossProfit": 86676000000,
     "netIncome": 65287000000,
-    "operatingCashFlow": 48253000000,
     "totalEquity": 266666000000,
-    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
-    "filingDate": "2026-11-17",
-    "form": "8-K",
-    "fetchedAt": "2026-12-09",
-    "filingCaution": "Unaudited earnings exhibit. Delayed 10-Q and material weaknesses disclosed in NT 10-Q 0001045810-26-000095. Reconcile with the subsequent filing."
+    "operatingCashFlow": 48253000000,
+    "fieldSources": {
+     "operatingCashFlow": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+    },
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "filingDate": "2026-12-09",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-10",
+    "filingCaution": "Delayed 10-Q filed Dec 9. Material weaknesses remain. Prior control conclusions and the related audit opinion are unreliable. NVIDIA reported no resulting financial statement misstatement. Quarterly operating cash flow comes from the Nov 17 SEC earnings exhibit."
    },
    {
     "periodEnd": "2026-07-26",
