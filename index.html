@@ -3993,7 +3993,7 @@ function renderAgenticPage(){
     <div class="card" data-sec="rebalance-log"><div class="card-title collapsible" data-toggle="b-agentic-log" onclick="toggleSection('b-agentic-log')"><span>🧾 Rebalance Log <span class="card-hint">(decisions graded vs SPY)</span></span><span class="chevron">▼</span></div><div id="b-agentic-log">
       <div id="agentic-log-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Grading decisions…</div></div>
     </div></div>
-    <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks · ⚡ Action Center →</span></div>
+    <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks · Rules →</span></div>
     <div class="disclaimer">Agentic account ••••3900 — research target refreshed every two weeks, rebalanced by the executor within your approved limits.${asOf?` Snapshot ${asOf}.`:''} Not financial advice.</div>`;
   // Fault isolation, same rule as load()'s enrichment block: each card renders independently so one
   // throw (a bad series, a Chart.js hiccup, a missing CDN) can't leave every card below it stuck on
@@ -5359,7 +5359,7 @@ async function load(){
       ${smalls.length>0?`<div class="card" data-sec="smalls"><div class="card-title collapsible" data-toggle="b-small" onclick="toggleSection('b-small')"><span>🧹 Positions Under $${SMALL_THR}</span><span class="chevron">▼</span></div><div id="b-small"><div class="smalls-wrap">${smalls.sort((a,b)=>b.val-a.val).map(p=>`<div class="small-chip">${p.symbol} ${fmtD(p.val)}</div>`).join('')}</div><div style="font-size:12px;color:#9ca3af;margin-top:10px">${smalls.length} positions · ${fmtD(smalls.reduce((s,p)=>s+p.val,0))} total — too small to move the needle; consider consolidating.</div></div></div>`:''}
       <div class="card" data-sec="flow"><div class="card-title collapsible" data-toggle="b-flow" onclick="toggleSection('b-flow')"><span>🏛️ Flow &amp; Positioning <span class="card-hint">(who's acting on ••••0741's names)</span></span><span class="chevron">▼</span></div><div id="b-flow"><div id="flow-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Reading flow…</div></div></div></div>
       <div class="card" data-sec="rebalance-log"><div class="card-title collapsible" data-help="sd rebalance log" data-toggle="b-sd-log" onclick="toggleSection('b-sd-log')"><span>🧾 Rebalance Log <span class="card-hint">(your trades, graded vs SPY)</span></span><span class="chevron">▼</span></div><div id="b-sd-log"><div id="sd-log-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Grading decisions…</div></div></div></div>
-      <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks + ⚡ Action Center (raise cash · redeploy plan) →</span></div>
+      <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks + Rules (mandate · plan · alerts) →</span></div>
       <div class="disclaimer">Live from Robinhood + SEC filings. Research only — not financial advice.</div>`;
 
     renderSnapshot(stats,null);

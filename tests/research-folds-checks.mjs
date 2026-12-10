@@ -62,12 +62,12 @@ export async function runResearchFoldChecks({browser,base,sample,stub,writes=[]}
   assert.ok(find(c,/How the loop runs/).chars>400,'loop body text present while folded');
   assert.equal(await page.locator(AG+' [data-sec="agp-loop"] > .disclaimer').isVisible(),true,'the "Not financial advice / monitor-only" disclaimer stays visible while the explainer is folded');
   assert.match(await page.locator(AG+' [data-sec="agp-loop"] > .disclaimer').innerText(),/Levels are monitor-only/);
-  // self-directed Plan: nothing folded, Apex and Action Center open and rendered
+  // self-directed Plan: nothing folded, Apex and Rules (was Action Center, v315) open and rendered
   await nav('plan','main');await settle();
   c=await cardsOf(MAIN);
   assert.ok(c.length>=3,'self-directed Plan cards present');
   assert.ok(c.every(x=>!x.folded&&x.sec===null),'self-directed Plan: no card folded, none carries a fold key');
-  for(const re of [/Apex/,/Action Center/]){const x=find(c,re);assert.equal(x.folded,false);assert.ok(x.chars>50,x.title+' content present');}
+  for(const re of [/^Apex$/,/^Rules$/]){const x=find(c,re);assert.equal(x.folded,false);assert.ok(x.chars>50,x.title+' content present');}
   assert.ok(await page.locator('#apex-content').innerText().then(t=>t.length>100),'#apex-content rendered');
   assert.ok(await page.evaluate(()=>!!window.__PF_APEX_REVIEW),'__PF_APEX_REVIEW still built');
   // Screens
