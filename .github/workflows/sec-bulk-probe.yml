@@ -1,0 +1,47 @@
+name: SEC bulk access probe
+
+# One-off test (owner request, Dec 9 2026): can a GitHub-hosted runner download the SEC's nightly BULK
+# files, given that the per-company API answers HTTP 403 from these runners? Runs only on pushes to the
+# throwaway branch probe/sec-bulk-access. Reads public SEC files, writes nothing, commits nothing.
+# SEC fair access: one declared contact, a handful of sequential requests, no retries on a denial.
+on:
+  push:
+    branches: [probe/sec-bulk-access]
+    paths: ['.github/workflows/sec-bulk-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      UA: ${{ vars.SEC_USER_AGENT || format('portfolio-dashboard {0}@users.noreply.github.com', github.repository_owner) }}
+    steps:
+      - name: Small requests (status only)
+        run: |
+          probe() { # label, url, extra curl args
+            local label="$1" url="$2"; shift 2
+            code=$(curl -sS -o body.bin -D head.txt -w '%{http_code}' --max-time 60 -A "$UA" "$@" "$url" || echo "curl-failed")
+            size=$(stat -c %s body.bin 2>/dev/null || echo 0)
+            echo "RESULT | $label | HTTP $code | $size bytes | $(grep -i '^content-range\|^content-length' head.txt | tr -d '\r' | tr '\n' ' ')"
+            case "$code" in 2*) ;; *) echo "  reason: $(head -c 400 body.bin | tr -d '\n' | sed 's/<[^>]*>/ /g' | tr -s ' ' | head -c 300)";; esac
+            sleep 2
+          }
+          probe "ticker map (www.sec.gov)"            https://www.sec.gov/files/company_tickers.json
+          probe "per-company API (data.sec.gov)"      https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/NetIncomeLoss.json
+          probe "BULK companyfacts.zip, first 1 KB"   https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip -r 0-1023
+          probe "BULK submissions.zip, first 1 KB"    https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip -r 0-1023
+          probe "BULK statement data set 2026q3, first 1 KB" https://www.sec.gov/files/dera/data/financial-statement-data-sets/2026q3.zip -r 0-1023
+          probe "daily index listing"                 https://www.sec.gov/Archives/edgar/daily-index/index.json
+      - name: Full bulk download (only if the first 1 KB was allowed)
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -A "$UA" -r 0-1023 https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip || echo failed)
+          if [ "$code" != "206" ] && [ "$code" != "200" ]; then echo "RESULT | full companyfacts.zip | SKIPPED (HTTP $code on the first 1 KB)"; exit 0; fi
+          sleep 2
+          start=$(date +%s)
+          code=$(curl -sS -o companyfacts.zip -w '%{http_code}' --max-time 900 -A "$UA" https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip || echo failed)
+          secs=$(( $(date +%s) - start ))
+          echo "RESULT | full companyfacts.zip | HTTP $code | $(stat -c %s companyfacts.zip) bytes | ${secs}s"
+          files=$(unzip -l companyfacts.zip | tail -1)
+          echo "RESULT | zip contents | $files"
+          unzip -p companyfacts.zip CIK0000320193.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);const g=j.facts['us-gaap'];console.log('RESULT | sample company | '+j.entityName+' | '+Object.keys(g).length+' us-gaap concepts | Revenues tag present: '+('RevenueFromContractWithCustomerExcludingAssessedTax' in g))})"
