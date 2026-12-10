@@ -1,3 +1,10 @@
+## v309 — Agentic forward record: missing closes (Dec 9, 2026)
+Jack, 7:18 PM ET: Dec 1/Dec 2 vintages still "pending" a week later; Nov 11's last point was Nov 20 (SPY −8.89% = Nov 20 close).
+- `agentic-observatory`: a vintage owed a completed session names the symbols with no close (`waitingOn`, status `missing-prices`); `shadowNeeds` lists the first owed day per symbol.
+- `hist-plan`: `shadowPins` pins those symbols (series with no close within 7 days of the owed day) like open picks, outside the YTD cap.
+- UI: the forward-record row shows "Missing closes: …". Method, fills and grading unchanged.
+- Tests: Dec 1 regression in `agentic-correctness.test.mjs`; full producer/node/data gates. Not verified: which symbol the encrypted snapshot lacks, until the next FETCH_ALL run.
+
 ## v308 — Agentic allocation display (Dec 9, 2026)
 Jack flagged repeated missing targets at about 5:25 PM ET. Positions depended on Plan opening first.
 - Both views and Book now use the same current allocation calculation. One missing-plan notice replaces repeated warnings. Confirmed parked holdings are separate from off-plan names.

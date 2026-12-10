@@ -1,4 +1,4 @@
-import { shadowSymbols } from './agentic-observatory.mjs';
+import { shadowSymbols, shadowNeeds } from './agentic-observatory.mjs';
 // producer/hist-plan.mjs — the day's HISTORICALS plan, printed as batches the agent can execute.
 //
 // Mirrors av-plan.mjs: a deterministic planner that reads what we already hold, decides what to
@@ -109,6 +109,17 @@ export function coversFrom(bars, start, slackDays = PIN_COVER_DAYS) {
     if (Number.isFinite(t) && t >= s && t <= lim) return true;
   }
   return false;
+}
+
+/** Dec 9 2026 — merge Agentic shadow needs ({SYM: firstOwedDay}) into the pick pins: only symbols whose
+ *  daily series has no real close within PIN_COVER_DAYS of that day; the earlier date wins. Pure. */
+export function shadowPins(pinned = {}, needs = {}, hist = {}) {
+  const day = (hist && (hist.day || hist.daily)) || {}, out = { ...pinned };
+  for (const [sym, need] of Object.entries(needs || {})) {
+    if (coversFrom(day[sym], need)) continue;
+    if (!out[sym] || need < out[sym]) out[sym] = need;
+  }
+  return out;
 }
 
 /**
@@ -273,6 +284,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let grading = [], pinned = {};
   try { const pk = snap && snap.picks; grading = gradingUniverse((pk && pk.history) || [], { asOf: today, grades: pk && pk.grades });
         pinned = gradingStarts((pk && pk.history) || [], { asOf: today, grades: pk && pk.grades }); } catch { grading = []; pinned = {}; }
+  // Dec 9 2026: Agentic shadow vintages pin the same way. A vintage owed a completed close for a symbol
+  // whose series has a hole there gets a since-the-hole fetch outside the YTD cap (shadowPins).
+  try { pinned = shadowPins(pinned, shadowNeeds(snap?.agentic?.correctness?.shadow, today), (snap && snap.hist) || {}); } catch { /* best-effort */ }
   const base = analyzeUniverse({ positions, target });
   const pri = new Set([...positions, ...target].map((x) => String(x || '').toUpperCase()));
   const universe = [...new Set([...base.filter((x) => pri.has(x)), ...shadowSymbols(snap?.agentic?.correctness?.shadow), ...grading.map((x) => String(x).toUpperCase()), ...base.filter((x) => !pri.has(x))])];
