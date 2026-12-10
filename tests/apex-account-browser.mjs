@@ -32,6 +32,7 @@ export async function runApexAccountChecks({browser,base,sample,stub}) {
     data.main.orderHistoryRefresh={status:'fetched',historicalCoverage:'fetched',coveredFrom:'2026-11-06',attemptedAt:data.generatedAt};
     data.agentic.equityHistory=[{t:'2026-03-02',equity:1000,cumFlow:0},{t:'2026-03-03',equity:900,cumFlow:0}];
     await p.addInitScript(stub);
+    await p.addInitScript(()=>{for(const a of ['main','agentic'])if(!sessionStorage.getItem('pf-posview-'+a))sessionStorage.setItem('pf-posview-'+a,'cards');});   // v310: table is the default; these checks start from cards
     await p.addInitScript(()=>{
       if(!sessionStorage.getItem('ticket-test')){
         localStorage.setItem('pf_acct','agentic');

@@ -33,6 +33,7 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
     await p.addInitScript(stub);
+    await p.addInitScript(()=>{for(const a of ['main','agentic'])if(!sessionStorage.getItem('pf-posview-'+a))sessionStorage.setItem('pf-posview-'+a,'cards');});   // v310: table is the default; these checks start from cards
     await p.addInitScript(s=>{if(!sessionStorage.getItem('navb-init')){const d={pf_acct:'main',pf_experience_route:'today',...s};for(const[k,v]of Object.entries(d)){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}sessionStorage.setItem('navb-init','1');}},seed);
     await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     if(block)await p.route(block,r=>r.abort());

@@ -13,6 +13,7 @@ async function open({data=sample,viewport={width:390,height:844},inset=null,seed
   const ctx=await browser.newContext({viewport,timezoneId:'America/New_York',serviceWorkers:'block'});const p=await ctx.newPage();
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
   await p.addInitScript(stub);
+  await p.addInitScript(()=>{for(const a of ['main','agentic'])if(!sessionStorage.getItem('pf-posview-'+a))sessionStorage.setItem('pf-posview-'+a,'cards');});   // v310: table is the default; these checks start from cards
   await p.addInitScript(s=>{if(!sessionStorage.getItem('ws-init')){const d={pf_acct:'main',pf_experience_route:'today',...s};for(const[k,v]of Object.entries(d))localStorage.setItem(k,v);sessionStorage.setItem('ws-init','1');}},seed);
   await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:data}));await mockApexFeeds(p);
