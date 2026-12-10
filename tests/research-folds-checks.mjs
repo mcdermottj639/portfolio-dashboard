@@ -32,7 +32,7 @@ export async function runResearchFoldChecks({browser,base,sample,stub,writes=[]}
   const reload=async keep=>{await page.evaluate(([k,keep])=>{if(!keep)localStorage.removeItem(k);},[KEY,!!keep]);await page.reload();await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);await settle();};
   // A new render of one page with the saved choices cleared (the cheap way back to the defaults); reload() is used only where a reload is the thing under test.
   const fresh=async which=>{await page.evaluate(k=>localStorage.removeItem(k),KEY);
-    if(which==='ag'){await nav('plan','agentic');await page.evaluate(()=>renderAgenticPlan());}else{await nav('screens');await page.evaluate(()=>renderScreensPage());}await settle();};
+    if(which==='ag'){await nav('acctresearch','agentic');await page.evaluate(()=>renderAgenticPlan());}else{await nav('screens');await page.evaluate(()=>renderScreensPage());}await settle();};
   const stored=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),KEY);
   const noOverflow=async label=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label+': no horizontal overflow');
   // Every top-level card of a page root: its title, data-sec, fold state and how much content its body holds.
@@ -46,7 +46,7 @@ export async function runResearchFoldChecks({browser,base,sample,stub,writes=[]}
   const find=(cards,re)=>{const c=cards.find(x=>re.test(x.title));assert.ok(c,'card '+re+' exists');return c;};
   const hdr=(root,re)=>page.locator(root+' > .card > .card-title',{hasText:re}).first();
   const AG='#plan-agentic-app', SC='#screens-app', MAIN='#picks-app', PR='#predictions-app';
-  const toPlanAg=async()=>{await nav('plan','agentic');await settle();};
+  const toPlanAg=async()=>{await nav('acctresearch','agentic');await settle();};   // v311: How the loop runs and Guardrails moved to the account's Research tab
   const toScreens=async()=>{await nav('screens');await settle();};
   await page.evaluate(()=>{localStorage.removeItem('pf_card_fold_v1');localStorage.removeItem('pf_pins');});
 
