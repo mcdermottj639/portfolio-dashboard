@@ -1,0 +1,54 @@
+name: SEC cache delivery
+on:
+  pull_request:
+    paths:
+      - producer/fundamentals-cache.json
+      - producer/fundamentals-cache.mjs
+      - producer/sec-delivery.mjs
+      - producer/sec-refresh.mjs
+      - producer/sec-refresh.test.mjs
+      - .github/workflows/sec-delivery.yml
+  push:
+    branches: [main]
+    paths:
+      - producer/fundamentals-cache.json
+      - producer/fundamentals-cache.mjs
+      - producer/sec-delivery.mjs
+      - producer/sec-refresh.mjs
+      - producer/sec-refresh.test.mjs
+      - .github/workflows/sec-delivery.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  verify-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test producer/sec-refresh.test.mjs producer/fundamentals-cache.test.mjs
+      - name: Check research evidence
+        run: node producer/sec-delivery.mjs > delivery.json
+      - name: Verify deployed bytes after publication
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL --max-time 20 "https://mcdermottj639.github.io/portfolio-dashboard/producer/fundamentals-cache.json?rev=$GITHUB_SHA&attempt=$attempt" -o "$RUNNER_TEMP/served.json" &&
+               node producer/sec-delivery.mjs "$RUNNER_TEMP/served.json" > verified.json; then
+              mv verified.json delivery.json
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then sleep 60; fi
+          done
+          exit 1
+      - run: cat delivery.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sec-delivery
+          path: delivery.json
+          retention-days: 14

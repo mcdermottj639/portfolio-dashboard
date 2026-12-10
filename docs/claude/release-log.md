@@ -1,3 +1,9 @@
+## December 10, 2026 · SEC recovery and delivery verification
+
+- The publisher recovered 58 omitted quarterly filings, bringing coverage to 157 of 163 eligible names. The collector supports bounded batches and records unattempted names.
+- The collection slot moved earlier. A separate read-only check verifies evidence and deployed bytes on cache changes even when hosted retrieval fails.
+- See [SEC refresh](../sec-refresh.md). No change to strategy, evidence windows or execution.
+
 ## v314 — Apex v2.9 picks shown once on Research (Dec 9, 2026)
 Jack, ~11 PM ET, chose "Drop the lower one": Apex > Research listed the v2.9 picks twice (compact living card + the Apex card block).
 - `ui/apex.js`: the v2.9 `data-apex-research` block (liveResearch, v312) is removed; v2.8 researchBlock unchanged. `ui/living.css` v312 card styles removed.
