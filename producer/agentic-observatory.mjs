@@ -49,7 +49,7 @@ export function observeTargets({ prior = {}, target, histDay = {}, asOf, totalRe
     }
     if (!t.startDay) {
       const owed = sessionsBetween(t.observedDay, today);
-      t.waitingOn = owed.length ? syms.filter(sym => !owed.some(d => maps[sym]?.has(d))) : [];
+      t.waitingOn = syms.filter(sym => owed.some(d => !maps[sym]?.has(d)));   // Dec 10: any owed close missing, not only all of them
       t.status = owed.length ? 'missing-prices' : 'awaiting-next-close';
       continue;
     }
@@ -67,7 +67,7 @@ export function observeTargets({ prior = {}, target, histDay = {}, asOf, totalRe
     // Dec 9 2026: name the symbols whose closes are missing for sessions that have already closed,
     // instead of a silent "awaiting-next-close" (Dec 1/Dec 2 vintages sat pending for a week).
     const owed = sessionsBetween(trackAfter(t), today);
-    t.waitingOn = owed.length ? syms.filter(sym => !owed.some(d => maps[sym]?.has(d))) : [];
+    t.waitingOn = syms.filter(sym => owed.some(d => !maps[sym]?.has(d)));   // Dec 10: any owed close missing, not only all of them
     if (!last && t.waitingOn.length) t.status = 'missing-prices';
     t.accountEstimate = recordedAccountReturn(equityHistory,t.startDay,last?.day);
     t.actual = compareActual(accountRows,t.startDay,last?.day,t.basis,last);
