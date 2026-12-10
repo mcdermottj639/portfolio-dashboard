@@ -1,0 +1,33 @@
+/* Option A (Jack, Dec 10 2026): Apex account tiles, leverage band and the To do / Watching /
+   Recently done sections. Colour rule from Jack the same day: the Income & Tax tile style —
+   soft tinted tile, small coloured uppercase label, big dark number, coloured one-line note. */
+.ax-top{margin:0 0 14px}
+.ax-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ax-t{border-radius:14px;padding:12px 13px 11px;min-width:0}
+.ax-g{background:#eaf6ef}.ax-r{background:#fbecec}.ax-n{background:#eef1f5}.ax-a{background:#fdf4e3}
+.ax-lab{font-size:11px;font-weight:750;letter-spacing:.085em;text-transform:uppercase}
+.ax-g .ax-lab,.ax-g .ax-sub,.ax-gt{color:#23804d}.ax-r .ax-lab,.ax-r .ax-sub,.ax-rt{color:#bd3f39}
+.ax-n .ax-lab,.ax-n .ax-sub{color:#566578}.ax-a .ax-lab,.ax-a .ax-sub,.ax-at{color:#9a6208}
+.ax-big{font-size:24px;font-weight:800;letter-spacing:-.02em;color:#10151c;margin:3px 0 1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ax-sub{font-size:12px;font-weight:550}
+.ax-lev{margin-top:9px;border:1px solid var(--border,#e7e7e2);border-radius:14px;padding:11px 13px 6px}
+.ax-levtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ax-levtop b{font-size:16px;font-weight:800}.ax-levtop span{font-size:12px;font-weight:700}
+.ax-track{position:relative;height:8px;border-radius:99px;margin:12px 0 4px;background:linear-gradient(90deg,#cfeedd 0 95%,#fbe2b6 95% 99%,#f6c9c6 99%)}
+.ax-track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:#10151c;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(-50%)}
+.ax-marks{text-align:right;font-size:11px;font-weight:650;color:#6a7482;padding-bottom:4px}
+#apex-ticket .at-todo .at-title,#apex-ticket [data-apex-watchlist] .at-title,#apex-ticket .at-done .at-title{display:flex;align-items:center;justify-content:space-between}
+#apex-ticket .at-count{font-size:12px;font-weight:750;border-radius:99px;padding:2px 9px;background:#10151c;color:#fff}
+#apex-ticket .at-count.at-zero{background:#eef1f5;color:#566578}
+#apex-ticket .at-grp{font-size:11px;font-weight:750;letter-spacing:.085em;text-transform:uppercase;margin:10px 2px 6px}
+#apex-ticket .at-grp-protect{color:#bd3f39}#apex-ticket .at-grp-buy{color:#23804d}
+#apex-ticket .at-grp-wait{color:#9a6208}#apex-ticket .at-grp-done{color:#566578}
+#apex-ticket .at-ok{display:flex;align-items:center;gap:8px;background:#eaf6ef;color:#1d7445;border-radius:12px;padding:12px 13px;font-weight:700}
+#apex-ticket .at-ok::before{content:'✓';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;font-size:11px}
+#apex-ticket .at-alert{background:#fbecec;color:#9f2f2a;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px}
+/* Stock P&L moved into a tile; the old text line would repeat it. The Performance link stays. */
+#apex-ticket .ws-ticket-account .ws-ticket-return{display:none}
+html[data-theme="dark"] .ax-g{background:#123323}html[data-theme="dark"] .ax-r{background:#3a1b1b}
+html[data-theme="dark"] .ax-n{background:#1f2630}html[data-theme="dark"] .ax-a{background:#3a2c12}
+html[data-theme="dark"] .ax-big{color:#f3f4f6}
+.ax-tiles>.ax-t:last-child:nth-child(odd){grid-column:1/-1}
