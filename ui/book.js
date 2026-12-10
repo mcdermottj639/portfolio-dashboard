@@ -192,7 +192,7 @@
       try{var ns=G.__DATA&&G.__DATA.agentic&&G.__DATA.agentic.target&&G.__DATA.agentic.target.names;
         (Array.isArray(ns)?ns:[]).forEach(function(n){if(n&&n.ticker)add(n.ticker,n.phaseOut?'phase-out':'target');});}catch(_){}
     } else {
-      nav=jumpRow('[data-apex-research]','Apex v2.9 research')+jumpRow('[data-apex-opps]','Ranked opportunities')+jumpRow('[data-apex-veto]','Screened out')
+      nav=jumpRow('#ll-research','Apex v2.9 selections')+jumpRow('[data-apex-research]','Apex research')+jumpRow('[data-apex-opps]','Ranked opportunities')+jumpRow('[data-apex-veto]','Screened out')
         +jumpRow('[data-apex-weights]','Weights vs target')+jumpRow('[data-apex-business]','Business check')
         +goRow('data-ex-route="apexpaper" data-ex-account="main"','Apex Simulation','','Compare account and simulated returns');
       try{var T=G.__APEX_TGT||{}, entries=G.PFExperience?.apexEntries?.()||[];

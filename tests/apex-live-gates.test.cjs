@@ -171,10 +171,12 @@ test('private failure reasons are bound to the current publication and cannot gr
   t.mock.method(Date,'now',()=>now);
   const f=fixture();delete f.data.main.apexChecks;
   const d=f.data.main.apexDiagnostics={scan:scanAt,at,reason:'history',symbols:{}};
-  assert.match(run(f).html(),/Order history was incomplete/);
+  // v314: the reason shows on the Research selections card (ui/living.js reads ticket().buys[].watchReason), no longer in the Apex card HTML.
+  const why=x=>x.ticket().buys.map(b=>b.watchReason||'').join(' ')+' '+x.html();
+  assert.match(why(run(f)),/Order history was incomplete/);
   d.at=scanAt;
-  assert.doesNotMatch(run(f).html(),/Order history was incomplete/);
+  assert.doesNotMatch(why(run(f)),/Order history was incomplete/);
   d.at=at;d.reason='private arbitrary text';
-  assert.doesNotMatch(run(f).html(),/private arbitrary text/);
+  assert.doesNotMatch(why(run(f)),/private arbitrary text/);
   assert.deepEqual(run(f).actions(),[]);
 });
