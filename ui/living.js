@@ -261,16 +261,20 @@
     h += '<p class="ll-sub">Research ' + esc(fmtStamp(T.asOf) || 'date not in the file') + ' · ' + (num(T.gatedCount) !== null && num(T.universeCount) !== null ? T.gatedCount + ' of ' + T.universeCount + ' passed the gates' : 'gate counts not in the file') + '</p>';
     if (!picks.length) h += '<p class="ll-empty">' + esc(T.liveReason || 'No active selections.') + '</p>';
     else {
-      h += '<p class="ll-sub">These are research weights. Check Apex Actions for entry eligibility and order size.</p><div class="ll-gatehead" aria-hidden="true">' + GATE_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
+      /* v313 (Jack, Dec 9 2026: "Lot of space for a small amount of info"): one compact row per pick — ticker, six small gate marks, score · R/R · weight,
+         status chip; the reason is one muted line. Rows sit two-up on wide screens. The column header moved into How to read (same six gates, same order). */
+      h += '<p class="ll-sub">Research weights · entry eligibility and order size live on Apex Actions.</p><div class="ll-picks">';
       h += picks.map(function (r) {
         var segs = gateSegs(c, r), rr = c.A.displayEntryRR(r), w = T.targets && num(T.targets[r.sym]);
         var status = entries.find(function (x) { return x.sym === r.sym; });
-        var detail = status ? '<p class="ll-sub" data-priv="on"><strong>' + esc(status.entryLabel) + '</strong>' + (status.watchReason ? ' · ' + esc(status.watchReason) : '') + '</p>' : '';
-        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% research weight' : null].filter(Boolean).join(' · ');
-        return '<div class="ll-pick" data-sym="' + esc(r.sym) + '"><div><b>' + esc(r.sym) + '</b><small>' + esc(line || '—') + '</small></div><div class="ll-gates" role="img" aria-label="' + esc(r.sym + ': ' + segs.map(function (s, i) { return GATE_LABELS[i] + ' ' + (s.s === 'p' ? 'passed' : s.s === 'f' ? 'failed' : 'not in the file'); }).join(', ')) + '">' +
+        var st = status && status.entryStatus, tn = st === 'ready' || st === 'placed' ? 'ok' : st === 'pending' ? 'warn' : st === 'review' ? 'bad' : 'muted';
+        var chip = status ? '<span class="ll-chip" data-tone="' + tn + '" data-priv="on">' + esc(status.entryLabel) + '</span>' : '';
+        var detail = status && status.watchReason ? '<p class="ll-why" data-priv="on" title="' + esc(status.watchReason) + '">' + esc(status.watchReason) + '</p>' : '';
+        var line = [num(r.composite) !== null ? r.composite.toFixed(1) + ' score' : null, rr !== null ? 'R/R ' + c.A.formatRR(rr) : null, w !== null ? w + '% wt' : null].filter(Boolean).join(' · ');
+        return '<div class="ll-pick" data-sym="' + esc(r.sym) + '"><div class="ll-pick-top"><b>' + esc(r.sym) + '</b><small>' + esc(line || '—') + '</small>' + chip + '</div><div class="ll-gates" role="img" aria-label="' + esc(r.sym + ': ' + segs.map(function (s, i) { return GATE_LABELS[i] + ' ' + (s.s === 'p' ? 'passed' : s.s === 'f' ? 'failed' : 'not in the file'); }).join(', ')) + '">' +
           segs.map(function (s) { return '<i class="' + (s.s === 'p' ? '' : s.s) + '" title="' + esc(s.t) + '"></i>'; }).join('') + '</div>' + detail + '</div>';
-      }).join('');
-      h += '<details class="ll-note"><summary>How to read these picks</summary><p>Dark marks show recorded v2.9 research fields. Red marks a reward/risk ratio below the minimum. Stripes indicate missing data.</p></details>';
+      }).join('') + '</div>';
+      h += '<details class="ll-note"><summary>How to read these picks</summary><p>The six marks, left to right: ' + esc(GATE_LABELS.join(' · ')) + '.</p><p>Dark marks show recorded v2.9 research fields. Red marks a reward/risk ratio below the minimum. Stripes indicate missing data.</p></details>';
     }
     return h + study();
   }

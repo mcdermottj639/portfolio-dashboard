@@ -1,3 +1,8 @@
+## v313 — Compact Apex v2.9 selections rows (Dec 9, 2026)
+Jack, ~10:25 PM ET, Apex > Research living card: "Lot of space for a small amount of info".
+- `ui/living.js` researchHtml + `ui/living.css`: one line per pick (ticker · six small gate marks · score · R/R · weight · status chip), reason as one muted line, two-up when wide. The six-column header moved into How to read (same gates, same order). Footer link smaller and inline.
+- Same fields and gate colours; nothing recomputed. Not verified: a physical iPhone Duo.
+
 ## v312 — Apex selections cards, Agentic Research two columns (Dec 9, 2026)
 Jack, ~10:03 PM ET: "Make this look nicer" (Apex > Research, v2.9 selections) and "how the loop runs could be vertical card on the right".
 - `ui/apex.js` liveResearch: one card per selection (ticker + score, status chip by entry status, limit that never wraps, reason clamped to 3 lines, notes folded); method sentence folded under the stamp. Holdings-vs-weights v2.9 sub-lines use the same quiet style as the rest. CSS in `ui/living.css` (both themes).
