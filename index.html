@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=310"></script>
-<script src="ui/experience-model.js?v=310"></script>
+<script src="ui/theme.js?v=311"></script>
+<script src="ui/experience-model.js?v=311"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -147,6 +147,9 @@ html { overflow-x: clip; }
 
 /* Snapshot row */
 .snap-grid { display:grid; grid-template-columns: repeat(5,1fr); gap:10px; }
+.snap-grid.sd-snap3{ grid-template-columns: repeat(3,minmax(0,1fr)); }
+html[data-duo-split="on"][data-duo-layout="book"] .snap-grid.sd-snap3>.snap:last-child{ grid-column:1/-1; }
+@media (max-width:760px){ .snap-grid.sd-snap3{ grid-template-columns: repeat(2,minmax(0,1fr));} .snap-grid.sd-snap3>.snap:last-child{ grid-column:1/-1; } }
 @media (max-width:760px){ .snap-grid{ grid-template-columns: repeat(2,1fr);} }
 /* v237: the agentic snapshot is four tiles (Account Value / Day Change moved into its header): one row of four, or 2x2 on a phone. Self-directed stays six. */
 #agentic-app [data-sec="snapshot"] .snap-grid{ grid-template-columns: repeat(4,1fr); }
@@ -798,14 +801,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=310">
-<link rel="stylesheet" href="ui/journey.css?v=310">
-<link rel="stylesheet" href="ui/apex-paper.css?v=310">
-<link rel="stylesheet" href="ui/ticker.css?v=310">
-<link rel="stylesheet" href="ui/today.css?v=310">
-<link rel="stylesheet" href="ui/book.css?v=310">
-<link rel="stylesheet" href="ui/duo.css?v=310">
-<link rel="stylesheet" href="ui/living.css?v=310">
+<link rel="stylesheet" href="ui/experience.css?v=311">
+<link rel="stylesheet" href="ui/journey.css?v=311">
+<link rel="stylesheet" href="ui/apex-paper.css?v=311">
+<link rel="stylesheet" href="ui/ticker.css?v=311">
+<link rel="stylesheet" href="ui/today.css?v=311">
+<link rel="stylesheet" href="ui/book.css?v=311">
+<link rel="stylesheet" href="ui/duo.css?v=311">
+<link rel="stylesheet" href="ui/living.css?v=311">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -873,23 +876,23 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=310"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=310">
-<script src="ui/price-alerts.js?v=310"></script>
-<script src="ui/apex-live.js?v=310"></script>
-<script src="ui/apex-held.js?v=310"></script>
-<script src="ui/apex.js?v=310"></script>
-<script src="ui/apex-entry.js?v=310"></script>
-<script src="ui/apex-alternatives.js?v=310"></script>
-<script src="ui/apex-review.js?v=310"></script>
-<script src="ui/apex-reference.js?v=310"></script>
-<script src="ui/apex-reference-view.js?v=310"></script>
-<script src="ui/apex-stock-results.js?v=310"></script>
-<script src="ui/apex-performance.js?v=310"></script>
-<script src="ui/apex-benchmark.js?v=310"></script>
-<script src="ui/business.js?v=310"></script>
-<script src="ui/apex-paper.js?v=310"></script>
-<script src="ui/paper-comparison.js?v=310"></script>
+<script src="ui/sd-rules.js?v=311"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=311">
+<script src="ui/price-alerts.js?v=311"></script>
+<script src="ui/apex-live.js?v=311"></script>
+<script src="ui/apex-held.js?v=311"></script>
+<script src="ui/apex.js?v=311"></script>
+<script src="ui/apex-entry.js?v=311"></script>
+<script src="ui/apex-alternatives.js?v=311"></script>
+<script src="ui/apex-review.js?v=311"></script>
+<script src="ui/apex-reference.js?v=311"></script>
+<script src="ui/apex-reference-view.js?v=311"></script>
+<script src="ui/apex-stock-results.js?v=311"></script>
+<script src="ui/apex-performance.js?v=311"></script>
+<script src="ui/apex-benchmark.js?v=311"></script>
+<script src="ui/business.js?v=311"></script>
+<script src="ui/apex-paper.js?v=311"></script>
+<script src="ui/paper-comparison.js?v=311"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1010,7 +1013,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v310'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v311'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -2267,6 +2270,15 @@ function bizLoad(){
     try{ if(typeof _planAgInit!=='undefined'&&_planAgInit)renderAgenticPlan(); }catch(_){} } }).catch(()=>{});
   return null;
 }
+/* v311 (Jack, Dec 9 2026: "Agentic executor-off state"): the executor's on/off state is an owner decision that lives in a scheduled task,
+   not in the snapshot, so it is published as data/agentic-executor.json (no balances). Unknown or missing file = no claim either way. */
+function agExecLoad(){
+  if(window.__AGX!==undefined)return window.__AGX;
+  window.__AGX=null;
+  fetch('data/agentic-executor.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(j&&(j.state==='on'||j.state==='off')){ window.__AGX=j; try{ if(typeof _planAgInit!=='undefined'&&_planAgInit)renderAgenticPlan(); }catch(_){} } }).catch(()=>{});
+  return null;
+}
 function bizPaint(slot,symbols,positions,core){
   if(!slot)return;
   if(typeof Business==='undefined'){ slot.innerHTML='<div class="tech-empty">Business check didn\'t load (old cached build) — tap the version badge to update.</div>'; return; }
@@ -3314,7 +3326,8 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
     const levCol=sdApexLevColor(lev), overCap=M.debt>0&&lev>B.cap, aboveCruise=!overCap&&M.debt>0&&lev>B.cruise;
     const roomCruise=Math.max(0,B.cruise*equity-exposure), pastCap=Math.max(0,exposure-B.cap*equity);
     const washList=Object.keys(wash).sort().map(s=>`${s} to ${wash[s].clear}`);
-    const verdict=overCap?`⚠️ Over Apex's ${fmt(B.cap,2)}× cap — the Apex card sells into strength`:aboveCruise?`✓ Inside Apex's band, above ${fmt(B.cruise,2)}× cruise — no new buys`:`✓ Under Apex's ${fmt(B.cruise,2)}× cruise — Apex can build`;
+    const levTxt=`<b style="color:${levCol}">${fmt(lev,2)}×</b>`;   // v311: the leverage tile left (it repeated the Apex card's Margin line); the number leads the verdict
+    const verdict=overCap?`⚠️ ${levTxt} — over Apex's ${fmt(B.cap,2)}× cap — the Apex card sells into strength`:aboveCruise?`✓ ${levTxt} — inside Apex's band, above ${fmt(B.cruise,2)}× cruise — no new buys`:`✓ ${levTxt} — under Apex's ${fmt(B.cruise,2)}× cruise — Apex can build`;
     // the numbers (leverage, debt, room to cruise / past the cap) are the tiles just above — the posture is the verdict
     const posture=`<div style="font-size:11.5px;font-weight:700;color:var(--text);opacity:.75;margin:12px 0 6px">Margin posture — Apex's band</div>
       <div class="sd-verdict ${overCap?'bad':'ok'}">${verdict}</div>
@@ -3332,10 +3345,9 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
       <b>Apex runs this book.</b> You manage IREN. Monday’s v2.9 research supplies new candidates for manual review. The account targets ${fmt(B.cruise,2)}× leverage with a ${fmt(B.cap,2)}× cap. Buys, trims, stops and de-levering come from the <span class="dp-link" onclick="sdScrollToApex()">Apex card</span>; this plan only flags <b>broken theses</b> — a rolled-over trend or a −${stopP}% stop. The August plan's credit-line bands (cruise ${fmt(SD_UTIL_CRUISE*100,0)}% / ceiling ${fmt(SD_UTIL_MAX*100,0)}% of the line) are retired: they allowed far more borrowing than Apex's cap. Its momentum list is folded at the bottom as a watchlist.${beta!=null?` Book beta ≈ <b>${fmt(beta,2)}</b> — a 10% SPY drop ≈ ${fmtP(-10*beta)}.`:''}
     </div></details>
 
-    <div class="snap-grid" style="margin-bottom:12px">
+    <div class="snap-grid sd-snap3" style="margin-bottom:12px">
       <div class="snap"><div class="snap-lbl">Exposure</div><div class="snap-val">${fmtD(exposure)}</div><div class="snap-sub">what the book controls</div></div>
       <div class="snap"><div class="snap-lbl">Your equity</div><div class="snap-val">${fmtD(equity)}</div><div class="snap-sub">what you actually own</div></div>
-      <div class="snap"><div class="snap-lbl">Leverage</div><div class="snap-val" style="color:${levCol}">${fmt(lev,2)}×</div><div class="snap-sub">Apex band ${fmt(B.cruise,2)}× / ${fmt(B.cap,2)}×</div></div>
       <div class="snap"><div class="snap-lbl">${onMargin?'Margin debt':'Idle cash'}</div><div class="snap-val">${fmtD(onMargin?debt:cashAvail)}</div><div class="snap-sub">${pastCap>0?`${fmtD(pastCap)} past the ${fmt(B.cap,2)}× cap`:`${fmtD(roomCruise)} room to ${fmt(B.cruise,2)}×`}</div></div>
     </div>
 
@@ -3348,11 +3360,10 @@ ${step1ExitsHtml}
 ${lockedBoxHtml}
 ${step1TailHtml}
 
-    <div class="col-title" style="margin-top:14px">2 · Deploy <span class="card-hint">(buys come from Apex)</span></div>
-    <div class="sd-verdict ok" data-sd-apex-deploy>↑ Buys come from the Apex book above</div>
-    <div class="fund-note">Apex v2.9 supplies Monday’s candidates. The account targets ${fmt(B.cruise,2)}×, never past ${fmt(B.cap,2)}×. Review each line and confirm the whole book before placing any order. This plan no longer borrows or sizes buys on its own. <span class="dp-link" onclick="sdScrollToApex()">Open the Apex card ↑</span></div>
-
-    <div class="col-title" style="margin-top:14px">3 · Guardrails <span class="card-hint">(Apex's rules · tap for the why)</span></div>
+`;
+    /* v311 (Jack, Dec 9 2026: "Move rules off Actions"; "Apex: cut duplicates"): the "2 · Deploy" pointer repeated the Apex card and left;
+       Apex's guardrails moved to their own card on the Research tab (#sd-rules-content). Same rules, same chips, same wording. */
+    const rulesHtml=`
     ${sdGuardrails([
       {ic:'📏',t:'Leverage band',chip:`${fmt(lev,2)}× of ${fmt(B.cap,2)}×`,tone:overCap?'bad':aboveCruise?'warn':'ok',
        b:`Stock value divided by equity is now ${fmt(lev,2)}×. Apex sizes eligible entries toward ${fmt(B.cruise,2)}×, with a ${fmt(B.cap,2)}× cap. Unused room can stay in cash.`},
@@ -3375,6 +3386,8 @@ ${step1TailHtml}
       {ic:'🪨',t:'IREN',chip:'your call',tone:'ok',
        b:`Owner-managed: no rule proposes selling, trimming or adding IREN. Apex builds the rest of the book around it and sizes buys down when room is short.`}
     ])}`;
+    const rulesEl=document.getElementById('sd-rules-content');
+    if(rulesEl){ if(rulesEl.dataset.src!==rulesHtml){rulesEl.innerHTML=rulesHtml;rulesEl.dataset.src=rulesHtml;} } else el.innerHTML+=rulesHtml;
     return;
   }
   if(ideasFold) ideasFold.innerHTML='';
@@ -4585,6 +4598,10 @@ function renderAgenticPlan(){
   const cashPct=book>0?cash/book*100:0;
 
   // ── hero ─────────────────────────────────────────────────────────────────────────────────────
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const agx=agExecLoad(), agxOff=!!(agx&&agx.state==='off');
+  const agxD=d=>{ const t=Date.parse(String(d||'').slice(0,10)+'T12:00:00Z'); return isFinite(t)?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):''; };
+  const agxBanner=agxOff?`<div class="box-warn" data-agx-off role="status" style="border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;margin-bottom:8px"><b>⏸ Executor off${agx.since?' since '+agxD(agx.since):''}</b> — no orders go out, even inside the auto tier.${agx.reason?'<br>'+esc(agx.reason):''}${agx.resume?'<br><b>Turns back on when:</b> '+esc(agx.resume):''}${agx.waitingOn?'<br><span style="opacity:.8">Waiting on: '+esc(agx.waitingOn)+'</span>':''}</div>`:'';
   const ageTxt=tgtAge==null?'':(tgtAge<=0?'refreshed today':tgtAge+' day'+(tgtAge===1?'':'s')+' old');
   const ageCol=(tgtAge!=null&&tgtAge>7)?'#fca5a5':'rgba(255,255,255,0.9)';
   const hero=`
@@ -4592,13 +4609,14 @@ function renderAgenticPlan(){
       <div>
         <div class="ph-label">Agentic Strategy · ••••3900</div>
         <div class="ph-date">Target as of ${T.asOf||'—'}</div>
-        <div class="ph-stale">Research target <span style="color:${ageCol};font-weight:600">${ageTxt||'—'}</span> · ${rows.length} names · refreshed every two weeks (or early on a deposit / big move) · executor checks hourly</div>
+        <div class="ph-stale">Research target <span style="color:${ageCol};font-weight:600">${ageTxt||'—'}</span> · ${rows.length} names · refreshed every two weeks (or early on a deposit / big move) · ${agxOff?'<b style="color:#fca5a5">executor off</b>':agx?'executor checks hourly':'executor runs hourly when on'}</div>
         <div style="margin-top:10px"><button type="button" class="wp-btn" onclick="openHelp('agentic-whole-plan')">📖 The whole plan</button></div>
       </div>
     </div>`;
 
   // ── 1. status & next action ──────────────────────────────────────────────────────────────────
   const pendLine=(()=>{
+    if(!pend&&agxOff)return `<div class="fund-note" style="margin:0">No rebalance ticket outstanding. Nothing re-plans or trades while the executor is off.</div>`;
     if(!pend)return `<div class="fund-note" style="margin:0">No rebalance ticket outstanding. The executor re-plans every hour the market is open; it opens a ticket when the target and the book have drifted far enough apart to be worth the trades.</div>`;
     const lg=pend.legs||{}, ns=(lg.sells||[]).length, nb=(lg.buysNow||[]).length+(lg.buysT1||[]).length, tax=pend.taxSummary;
     const st=agTicketSt(pend);
@@ -4609,7 +4627,7 @@ function renderAgenticPlan(){
   const statusCard=`
     <div class="card" data-ws="actions"><div class="card-title collapsible" data-toggle="b-agp-status" onclick="toggleSection('b-agp-status')"><span>🤖 Where the plan stands <span class="card-hint">(ticket · cash · next action)</span></span><span class="chevron">▼</span></div><div id="b-agp-status">
       <details class="sd-more ag-intro"><summary>About this card</summary><div class="ag-intro-b">This account runs itself between your confirmations: research sets the destination, a deterministic planner turns drift into a ticket, and an hourly executor places what falls inside the auto tier. Everything below is state the producer and executor own — this page reads it, it never places an order.</div></details>
-      ${pendLine}
+      ${agxBanner}${pendLine}
       <div class="pk-metrics" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
         <div class="pk-m"><div class="pk-m-l">Book</div><div class="pk-m-v">${book>0?fmtD(book):'—'}</div></div>
         <div class="pk-m"><div class="pk-m-l">Idle cash</div><div class="pk-m-v">${fmtD(cash)}${book>0?` <span style="font-size:11px;color:#9ca3af">${fmt(cashPct,1)}%</span>`:''}</div></div>
@@ -4723,7 +4741,7 @@ function renderAgenticPlan(){
   // ── 5. the rulebook ──────────────────────────────────────────────────────────────────────────
   const rule=(icon,name,val,why)=>`<details class="gr-row"><summary><span class="gr-ic">${icon}</span><b>${name}</b>${(()=>{const c=String(val).replace(/<[^>]+>/g,'');return c.length<=16?`<span class="gr-chip">${c}</span>`:'';})()}<i class="oh-chev"></i></summary><p><b>${val}</b> — ${why}</p></details>`;
   const rulesCard=`
-    <div class="card" data-priv="off" data-ws="actions"><div class="card-title collapsible" data-toggle="b-agp-rules" onclick="toggleSection('b-agp-rules')"><span>📏 Guardrails <span class="card-hint">the standing rules the executor can't cross</span></span><span class="chevron">▼</span></div><div id="b-agp-rules">
+    <div class="card" data-priv="off" data-ws="research"><div class="card-title collapsible" data-toggle="b-agp-rules" onclick="toggleSection('b-agp-rules')"><span>📏 Guardrails <span class="card-hint">the standing rules the executor can't cross</span></span><span class="chevron">▼</span></div><div id="b-agp-rules">
       <details class="sd-more ag-intro"><summary>About this card</summary><div class="ag-intro-b">Every one of these is enforced in code, not prose — most were added after a specific mistake. They bind the automated executor whether or not a target "says so".</div></details>
       <div class="gr-list">
       ${rule('🧬','Correlation-cluster cap',AG_CLUSTER_CAP+'% megacap-tech','A "sector-diversified" label hid the fact that NVDA/MSFT/GOOGL/AMZN/META/AAPL all trade as one bet. Payments cap 20%, staples 25%; index is uncapped.')}
@@ -4751,7 +4769,7 @@ function renderAgenticPlan(){
   // ── 6. how the loop runs ─────────────────────────────────────────────────────────────────────
   const step=(n,title,body)=>`<details class="gr-row"><summary><span class="gr-ic lp-n">${n}</span><b>${title}</b><i class="oh-chev"></i></summary><p>${body}</p></details>`;
   const loopCard=`
-    <div class="card" data-priv="off" data-sec="agp-loop" data-ws="actions"><div class="card-title collapsible" data-toggle="b-agp-loop" onclick="toggleSection('b-agp-loop')"><span>🔁 How the loop runs <span class="card-hint">research → target → ticket → fill</span></span><span class="chevron">▼</span></div><div id="b-agp-loop">
+    <div class="card" data-priv="off" data-sec="agp-loop" data-ws="research"><div class="card-title collapsible" data-toggle="b-agp-loop" onclick="toggleSection('b-agp-loop')"><span>🔁 How the loop runs <span class="card-hint">research → target → ticket → fill</span></span><span class="chevron">▼</span></div><div id="b-agp-loop">
       <div class="gr-list">
         ${step('1','Research — weekly, or early','A multi-sleeve deep research run (momentum · quality · growth · catalyst, with an adversarial verify pass) proposes names and weights. It also runs early when a deposit lands or a held name gaps ≥6% — the system reacts to events, not just the calendar.')}
         ${step('2','Finalize — caps re-enforced','<code>finalize-target.mjs</code> re-applies the cluster and vol-scaled caps to whatever the research returned, and a held name the research dropped is retained one cycle as a <b>phase-out</b> (zero trades) unless the verdict was explicitly business-broken. A target refresh expresses intent; it is not an execution order.')}
@@ -5163,7 +5181,7 @@ function renderFundamentals(enriched, ovMap, opts){
   function pec(v){if(!v)return'#374151';if(v>60)return'#ef4444';if(v>35)return'#f97316';if(v>20)return'#374151';return'#10b981';}
   let h='<table><thead><tr><th>Symbol</th><th class="tr">P/E</th><th class="tr">Fwd P/E</th><th class="tr">Rev Growth</th><th class="tr">EPS</th><th class="tr">Div Yld</th><th class="tr">Mkt Cap</th></tr></thead><tbody>';
   for(const p of rows){ const ov=ovMap[p.symbol]||{}; const pe=parseFloat(ov.PERatio)||null, fpe=parseFloat(ov.ForwardPE)||null, rg=parseFloat(ov.QuarterlyRevenueGrowthYOY); const eps=parseFloat(ov.EPS)||null, m=parseFloat(ov.MarketCapitalization)||null, dy=parseFloat(ov.DividendYield); let t=''; if(pe&&fpe){const r=fpe/pe; t=r<0.75?' 📉':r<0.9?' ↓':r>1.1?' ↑':'';} h+=`<tr><td><span class="sym">${p.symbol}</span></td><td class="tr" style="font-weight:700;color:${pec(pe)}">${pe?fmt(pe,1):'—'}</td><td class="tr" style="color:${fpe&&pe?(fpe<pe?'#10b981':fpe>pe*1.1?'#f97316':'#374151'):'#374151'}">${fpe?fmt(fpe,1)+t:'—'}</td><td class="tr"><span class="${!isNaN(rg)?sc(rg):'neu'}">${!isNaN(rg)?fmtP(rg*100):'—'}</span></td><td class="tr">${eps?'$'+fmt(eps,2):'—'}</td><td class="tr">${!isNaN(dy)&&dy>0?fmt(dy*100,2)+'%':'—'}</td><td class="tr" style="color:#6b7280;font-size:11.5px">${mc(m)}</td></tr>`; }
-  h+='</tbody></table><div class="fund-note">Fwd P/E ↓ vs P/E = earnings expected to grow. Rev Growth = latest quarter YoY. Top holdings, via Alpha Vantage (cached daily).</div>';
+  h+='</tbody></table><div class="fund-note">Fwd P/E ↓ vs P/E = earnings expected to grow. Rev Growth = latest quarter YoY. Top holdings, from Robinhood fundamentals and SEC filings (cached daily).</div>';
   el.innerHTML=h;
 }
 
@@ -5346,7 +5364,7 @@ async function load(){
       <div class="card" data-sec="flow"><div class="card-title collapsible" data-toggle="b-flow" onclick="toggleSection('b-flow')"><span>🏛️ Flow &amp; Positioning <span class="card-hint">(who's acting on ••••0741's names)</span></span><span class="chevron">▼</span></div><div id="b-flow"><div id="flow-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Reading flow…</div></div></div></div>
       <div class="card" data-sec="rebalance-log"><div class="card-title collapsible" data-help="sd rebalance log" data-toggle="b-sd-log" onclick="toggleSection('b-sd-log')"><span>🧾 Rebalance Log <span class="card-hint">(your trades, graded vs SPY)</span></span><span class="chevron">▼</span></div><div id="b-sd-log"><div id="sd-log-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Grading decisions…</div></div></div></div>
       <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks + ⚡ Action Center (raise cash · redeploy plan) →</span></div>
-      <div class="disclaimer">Live from Robinhood + Alpha Vantage. Research only — not financial advice.</div>`;
+      <div class="disclaimer">Live from Robinhood + SEC filings. Research only — not financial advice.</div>`;
 
     renderSnapshot(stats,null);
     renderHeatmap();
@@ -8693,7 +8711,7 @@ function screensCardsHtml(top3Hint){
 }
 function screensDiscHtml(){
   return `
-    <div class="disclaimer">⚠️ Not financial advice. Scan generated ${ANALYSIS_DATE}; live prices &amp; RSI via Robinhood + Alpha Vantage. Research independently before entering any position.</div>
+    <div class="disclaimer">⚠️ Not financial advice. Scan generated ${ANALYSIS_DATE}; live prices &amp; RSI via Robinhood; fundamentals from Robinhood and SEC filings. Research independently before entering any position.</div>
 `;
 }
 function screensRenderAll(){
@@ -8742,12 +8760,13 @@ function renderPicksStatic(){
 `;
   const pAction=apexPage?`
     <div class="card" data-ws="actions"><div class="card-title collapsible" data-toggle="b-action" onclick="toggleSection('b-action')"><span>⚡ Action Center <span class="card-hint">(your book: do now · the plan)</span></span><span class="chevron">▼</span></div><div id="b-action">
-      <div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 10px;line-height:1.5">What to do with what you already own: margin and earnings now, then the broken-thesis check. Buys come from the Apex card above.</div>
+      <div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 10px;line-height:1.5">What to do with what you already own: margin and earnings now, then the broken-thesis check. Buys come from the Apex card.</div>
       <div class="ac-tier" style="margin-top:0">⚡ Do now <span class="card-hint">(live signals, ranked)</span></div>
       <div id="act-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:10px 0"><span class="spin-sm"></span> Building actions…</div></div>
       <div class="ac-tier">🧭 The plan <span class="card-hint">(cut broken · Apex runs the rest)</span></div>
       <div id="plan-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Building plan…</div></div>
     </div></div>
+    <div class="card" data-ws="research" data-sd-rules><div class="card-title collapsible" data-toggle="b-sd-rules" onclick="toggleSection('b-sd-rules')"><span>📏 Apex rules <span class="card-hint">the guardrails every Apex ticket follows · tap for the why</span></span><span class="chevron">▼</span></div><div id="b-sd-rules"><div id="sd-rules-content"></div></div></div>
 `:`
     <div class="card" data-ws="actions"><div class="card-title collapsible" data-toggle="b-action" onclick="toggleSection('b-action')"><span>⚡ Action Center <span class="card-hint">(your book: do now · the plan)</span></span><span class="chevron">▼</span></div><div id="b-action">
       <div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 10px;line-height:1.5">What to do with what you already own — the live-signal feed and the raise-cash → redeploy plan. Step 2 of the plan redeploys into the ideas below.</div>
@@ -9267,7 +9286,7 @@ function renderMarketsShell(){
     <div class="card"><div class="card-title"><span>🏦 Macro Signals</span></div><div id="mkt-macro"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:14px 0"><span class="spin-sm"></span> Fetching macro…</div></div></div>
     <div class="card"><div class="card-title"><span>📊 Breadth, Movers &amp; News <span class="card-hint">sector &amp; index leaders/laggards · sentiment</span></span></div><div id="mkt-breadth"><div class="tech-empty">Loading…</div></div></div>
     <div class="card"><div class="card-title"><span>🗣️ Retail Buzz <span class="card-hint">most-talked-about on Reddit · ApeWisdom</span></span></div><div id="mkt-social"><div class="tech-empty">Loading…</div></div></div>
-    <div class="disclaimer">Live from Robinhood + Alpha Vantage · ~15-min delayed. Not financial advice.</div>`;
+    <div class="disclaimer">Live from Robinhood + SEC filings · ~15-min delayed. Not financial advice.</div>`;
 }
 
 async function fetchMarkets(){
@@ -9608,15 +9627,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=310"></script>
-<script src="ui/today.js?v=310"></script>
-<script src="ui/experience.js?v=310"></script>
-<script src="ui/ticker.js?v=310"></script>
-<script src="ui/duo.js?v=310"></script>
-<script src="ui/compact.js?v=310"></script>
-<script src="ui/journey.js?v=310"></script>
-<script src="ui/book.js?v=310"></script>
-<script src="ui/living.js?v=310"></script>
+<script src="ui/today-model.js?v=311"></script>
+<script src="ui/today.js?v=311"></script>
+<script src="ui/experience.js?v=311"></script>
+<script src="ui/ticker.js?v=311"></script>
+<script src="ui/duo.js?v=311"></script>
+<script src="ui/compact.js?v=311"></script>
+<script src="ui/journey.js?v=311"></script>
+<script src="ui/book.js?v=311"></script>
+<script src="ui/living.js?v=311"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9778,13 +9797,15 @@ load();
 @media (min-width:1101px){
   html:not([data-duo-split="on"]) #apex-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:start}
   html:not([data-duo-split="on"]) #apex-content>*{grid-column:1/-1;min-width:0}
-  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:first-child{grid-column:1;grid-row:1/span 2}
-  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:nth-child(2){grid-column:1;grid-row:3;margin:8px 0 0}
-  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]{grid-column:1;grid-row:4}
-  html:not([data-duo-split="on"]) #apex-content>[data-apex-lev]{grid-column:2;grid-row:1;margin-top:26px}
-  html:not([data-duo-split="on"]) #apex-content>[data-apex-rules]{grid-column:2;grid-row:2/span 3}
+  /* v311 (Jack, Dec 9: "align the cards better so no wasted space"): the ticket fills the left column; "Why these actions", Margin and
+     Review with Claude stack from the top of the right one. The old rows put "Why" under an empty first row and split the left column. */
+  html:not([data-duo-split="on"]) #apex-content{grid-template-rows:auto auto 1fr}
+  html:not([data-duo-split="on"]) #apex-content>[data-ws="actions"]:first-child{grid-column:1;grid-row:1/span 3}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-rules]{grid-column:2;grid-row:1}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-lev]{grid-column:2;grid-row:2;margin:0}
+  html:not([data-duo-split="on"]) #apex-content>[data-apex-book]{grid-column:2;grid-row:3}
   html:not([data-duo-split="on"]) #apex-content>[data-apex-book]:empty{display:none}
-  html:not([data-duo-split="on"]) #plan-content .gr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+  html:not([data-duo-split="on"]) :is(#plan-content,#sd-rules-content) .gr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
 }
 /* lab12 · Agentic: same treatment as Apex. The page is two balanced columns on Duo open and PC (status, blocked and
    waiting ground beside the Guardrails) instead of one long column or stretched half-empty cards; the green header is
@@ -9804,9 +9825,15 @@ load();
   #plan-agentic-app>.picks-hero .ph-date{grid-column:1/-1!important;margin-top:2px}
 }
 @media (min-width:740px){
-  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app{display:block!important;columns:2;column-gap:14px}
-  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.picks-hero{column-span:all}
-  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card{break-inside:avoid;margin-bottom:12px}
+  /* v311: only when the agentic plan is the page shown (its inline display:none is set on Apex). The old display:block!important beat
+     that inline style, so on PC/iPad-width Apex > Actions the whole Agentic plan printed under Apex (Jack's screenshot, Dec 9).
+     Three cards now (Guardrails and How the loop runs moved to Research): status over waiting ground on the left, blocked on the right. */
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app:not([style*="none"]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start;grid-template-rows:auto auto 1fr}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>*{grid-column:1/-1;min-width:0}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card{margin-bottom:12px}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card:has(>#b-agp-status){grid-column:1;grid-row:2}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card:has(>#b-agp-park){grid-column:1;grid-row:3}
+  html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app>.card:has(>#b-agp-block){grid-column:2;grid-row:2/span 2}
 }
 @media (min-width:1101px){
   html:not([data-duo-split="on"])[data-ws-tab="actions"] #plan-agentic-app #b-agp-status>.pk-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -9963,11 +9990,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=310">
-<script src="ui/cleanup.js?v=310"></script>
-<link rel="stylesheet" href="ui/layout.css?v=310">
-<script src="ui/layout.js?v=310"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=310">
-<script src="ui/analyze-answers.js?v=310"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=311">
+<script src="ui/cleanup.js?v=311"></script>
+<link rel="stylesheet" href="ui/layout.css?v=311">
+<script src="ui/layout.js?v=311"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=311">
+<script src="ui/analyze-answers.js?v=311"></script>
 </body>
 </html>

@@ -700,7 +700,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       nav.className='ws-block ws-ticket-account';
       nav.setAttribute('aria-label','Apex account');
       nav.setAttribute('data-priv','on');
-      nav.innerHTML='<span class="ws-ticket-return"></span>'+jump('performance','Performance','main')+jump('holdings','Positions','main');
+      nav.innerHTML='<span class="ws-ticket-return"></span>'+jump('performance','Performance','main');   // v311: Positions left (the tab row above already has it)
       const title=ticket.querySelector(':scope>.ac-tier');
       if(title)title.after(nav);else ticket.prepend(nav);
     }
