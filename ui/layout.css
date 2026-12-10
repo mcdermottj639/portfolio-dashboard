@@ -9,6 +9,8 @@
       align-items:start !important;
       align-content:start;
     }
+    /* v312: Agentic > Research is two columns on PC too (it was one wide column above 1100px). ui/layout.js places the cards. */
+    &.ws-on[data-ws-tab="research"] #plan-agentic-app:not([style*="none"]) {display:grid !important}
     & #page-ex-today .td-layout[data-stack-grid] {
       grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) !important;
     }

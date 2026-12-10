@@ -61,7 +61,9 @@
           if(more)lanes[cards.indexOf(more)]='right';
           else cards.forEach((e,i)=>{if(e.matches('.header,#ws-strip,#ws-selected'))lanes[i]='wide';});
         }
-        if(type==='research' && lanes.filter(l=>l==='auto').length%2)lanes[lanes.lastIndexOf('auto')]='wide';
+        // v312 (Jack, Dec 9: "how the loop runs could be vertical card on the right"): the loop explainer stays a column card, so it
+        // fills the shorter column beside Guardrails instead of spanning the page under it.
+        if(type==='research' && lanes.filter(l=>l==='auto').length%2){const i=lanes.lastIndexOf('auto');if(!cards[i].matches('[data-sec="agp-loop"]'))lanes[i]='wide';}
         cards.forEach((e,i)=>{
           const full=lanes[i]==='wide';
           mark(e,'data-stack-col',full?'full':'half');

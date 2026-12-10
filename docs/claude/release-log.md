@@ -1,3 +1,9 @@
+## v312 — Apex selections cards, Agentic Research two columns (Dec 9, 2026)
+Jack, ~10:03 PM ET: "Make this look nicer" (Apex > Research, v2.9 selections) and "how the loop runs could be vertical card on the right".
+- `ui/apex.js` liveResearch: one card per selection (ticker + score, status chip by entry status, limit that never wraps, reason clamped to 3 lines, notes folded); method sentence folded under the stamp. Holdings-vs-weights v2.9 sub-lines use the same quiet style as the rest. CSS in `ui/living.css` (both themes).
+- `ui/layout.css` + `ui/layout.js`: Agentic > Research is two columns above 1100px too; How the loop runs stays a column card beside Guardrails instead of spanning under it.
+- Same fields; nothing recomputed. Not verified: a physical iPhone Duo.
+
 ## v311 — Apex and Agentic Actions cleanup (Dec 9, 2026)
 Jack, ~8:40 PM ET, after an Actions review: cut Apex duplicates, move rules off Actions, show the executor-off state, fix stale data-source text, align cards ("no wasted space"), and a bug (screenshot: Agentic plan printed under Apex at PC/iPad width).
 - Bug: `#plan-agentic-app{display:block!important}` (≥740px, non-Book Actions) beat its inline `display:none` on Apex. Now scoped to `:not([style*="none"])`.
