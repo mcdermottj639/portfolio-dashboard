@@ -1,3 +1,8 @@
+## v316 — Rules card: duplicate money tiles removed (Dec 10, 2026)
+Jack, Dec 10: "Remove the duplicate exposure/equity tiles inside the Rules card."
+- `index.html` `renderActionPlan` (Apex branch): Exposure / Your equity / Margin debt tiles removed; they lead the Apex card since v315. Non-Apex fallback unchanged.
+- Release markers v316 / pf-v316. Not verified: a physical iPhone Duo.
+
 ## v315 — Apex page Option A: tiles on top, one To do list (Dec 10, 2026)
 Jack, 11:54 AM ET, picked mockup "A"; colour rule the same day: Income & Tax tile style app-wide.
 - `ui/apex.js`: account tiles (equity, stock P&L, exposure, margin debt) and leverage band on top; ticket regrouped as To do (Protect first, then buys), Watching, Recently done. Same rows, markers, rules and Confirm.
