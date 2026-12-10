@@ -63,10 +63,29 @@ export async function getJson(url,ua,request=fetch,pause=wait){
       r=await request(url,{headers:{'User-Agent':ua,Accept:'application/json'},signal:AbortSignal.timeout(25000)});
       if(r.ok)return await r.json();
     }catch{if(i===2)throw Error('network or invalid JSON')}
-    if(r && r.status!==429 && r.status<500)throw Error('HTTP '+r.status);
+    if(r && r.status<500)throw Error('HTTP '+r.status);
     if(i===2)throw Error('HTTP '+r.status);
-    await pause(Math.max(2000*2**i,1000*(Number(r?.headers?.get('retry-after'))||0)));
+    const retry=r?.headers?.get('retry-after');
+    const delay=/^\d+$/.test(retry)?1000*Number(retry):Date.parse(retry)-Date.now();
+    if(delay>120000)throw Error('Defer collection until '+retry);
+    await pause(Math.max(2000*2**i,delay||0));
   }
+}
+
+// Keep these exclusions local to SEC collection. No broker or strategy changes.
+const funds=new Set([...FUND_TICKERS,...'GLD IBIT EEM EFA HYG TLT XLB XLC XLE XLF XLI XLK XLP XLRE XLU XLV XLY'.split(' ')]);
+export function collectionPlan(all,cache,requested=''){
+  const eligible=[...new Set(all)].filter(t=>!funds.has(t));
+  const selected=requested.trim()?new Set(requested.toUpperCase().split(',').map(t=>t.trim())):null;
+  if(selected && [...selected].some(t=>!eligible.includes(t)))throw Error('Unknown or excluded SEC symbol');
+  // Missing names first so a blocked run does not repeatedly spend its budget on current rows.
+  const names=eligible.filter(t=>!selected||selected.has(t)).sort((a,b)=>
+    (newestQuarter(cache,a)?.periodEnd||'').localeCompare(newestQuarter(cache,b)?.periodEnd||'')||a.localeCompare(b));
+  return {names,universeSize:eligible.length};
+}
+export function coverage(report,names){
+  const unattempted=names.filter(t=>!Object.hasOwn(report.results,t));
+  return {unattempted,allRead:!report.failure && !unattempted.length && report.read===report.universeSize};
 }
 
 async function run(){
@@ -74,8 +93,8 @@ async function run(){
   if(!ua?.includes('@'))throw Error('Set SEC_USER_AGENT with a contact');
   const asOf=new Date().toISOString().slice(0,10);
   const cache=JSON.parse(readFileSync(new URL('./fundamentals-cache.json',import.meta.url)));
-  const names=universe().filter(t=>!FUND_TICKERS.has(t));
-  const report={asOf,base:process.env.GITHUB_SHA||null,expected:names.length,results:{}};
+  const {names,universeSize}=collectionPlan(universe(),cache,process.env.SEC_SYMBOLS);
+  const report={asOf,universeSize,base:process.env.GITHUB_SHA||null,expected:names.length,results:{}};
   mkdirSync('sec-output'); // Refuse to mix runs or publish stale candidates.
   let read=0,errors=0;
   try{
@@ -91,19 +110,20 @@ async function run(){
         let status=classify(old,q,asOf);
         // XOM's consolidated Revenues includes affiliate and other income.
         if(t==='XOM' && q && status==='candidate')status='review operating sales';
-        if(t==='XOM' && old?.revenueBasis && old?.periodEnd===q?.periodEnd &&
-          old.filingDate===q.filingDate && old.netIncome===q.netIncome)status='current';
+        if(t==='XOM' && q && old?.revenueBasis && old.periodEnd===q.periodEnd && old.revenue!==q.revenue)
+          status='review operating sales';
         report.results[t]={status,cik,...(['candidate','review same period','review operating sales'].includes(status)?{quarter:q}:{})};
       }catch(e){
         report.results[t]={status:'review',reason:e.message,cik};
         errors++;
-        if(/^HTTP (403|429)$/.test(e.message)||(!read&&errors>=3))throw e;
+        if(/^(HTTP (403|429)$|Defer collection)/.test(e.message)||(!read&&errors>=3))throw e;
       }
     }
     if(!read||errors>names.length/4)throw Error('Insufficient SEC coverage');
   }catch(e){report.failure=e.message;process.exitCode=1}
   report.read=read;
   report.errors=errors;
+  Object.assign(report,coverage(report,collectionPlan(universe(),cache).names));
   // Prepare input files for the existing cache ingester, never executable code.
   // Publication validates them again against current main and the filing.
   mkdirSync('sec-output/rows',{recursive:true});
@@ -114,7 +134,7 @@ async function run(){
   writeFileSync('sec-output/report.json',JSON.stringify(report,null,2)+'\n');
   const counts={};
   for(const {status} of Object.values(report.results))counts[status]=(counts[status]||0)+1;
-  const summary=['SEC reads '+read+'/'+names.length,JSON.stringify(counts),report.failure||'See sec-candidates for review. No direct writes to main.'].join('\n');
+  const summary=[report.allRead?'All eligible issuers read':'Partial collection. Publisher must review gaps.', 'SEC reads '+read+'/'+names.length,JSON.stringify(counts),report.failure||'See sec-candidates for review. No direct writes to main.'].join('\n');
   console.log(summary);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary+'\n');
 }

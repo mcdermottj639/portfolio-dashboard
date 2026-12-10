@@ -42,6 +42,33 @@ test('stop on denial and back off transient failures',async()=>{
   const pause=async()=>{};
   await assert.rejects(getJson('url','ua',async()=>{calls++;return {status:403}},pause),/403/);
   assert.equal(calls,1);
+  await assert.rejects(getJson('url','ua',async()=>({status:429}),pause),/429/);
   const result=await getJson('url','ua',async()=>++calls===2?{status:503}:{ok:true,json:()=>42},pause);
   assert.equal(result,42);
+});
+
+import {collectionPlan,coverage} from './sec-refresh.mjs';
+import {audit} from './sec-delivery.mjs';
+test('prioritize gaps, exclude funds and distinguish limited batches',()=>{
+  const cache=mergeQuarter({},'AAA',read(doc()));
+  const all=['AAA','BBB','IBIT','XLE','SPY'];
+  assert.deepEqual(collectionPlan(all,cache).names,['BBB','AAA']);
+  const plan=collectionPlan(all,cache,'aaa');
+  assert.deepEqual(plan,{names:['AAA'],universeSize:2});
+  assert.throws(()=>collectionPlan(all,cache,'IBIT'));
+  const report={universeSize:2,read:1,results:{AAA:{}}};
+  assert.equal(coverage(report,plan.names).allRead,false);
+  assert.deepEqual(coverage(report,['AAA','BBB']).unattempted,['BBB']);
+  report.results.BBB={};report.read++;
+  assert.equal(coverage(report,['AAA','BBB']).allRead,true);
+  assert.equal(coverage({...report,failure:'HTTP 403'},['AAA','BBB']).allRead,false);
+});
+test('delivery requires exact bytes and distinguishes stale evidence from a mismatch',()=>{
+  const q=read(doc()),bytes=Buffer.from(JSON.stringify(mergeQuarter({},'AAA',q)));
+  assert.equal(audit(bytes,day).servedMatched,false);
+  assert.equal(audit(bytes,day,bytes).usable,1);
+  assert.deepEqual(audit(bytes,'2027-03-01',bytes).missing,['AAA']);
+  assert.throws(()=>audit(bytes,day,Buffer.from('{}')),/differs/);
+  assert.throws(()=>audit(bytes,'2026-10-15'),/future/);
+  assert.throws(()=>audit(Buffer.from(JSON.stringify({AAA:{quarters:[q,q]}})),day),/duplicate/);
 });
