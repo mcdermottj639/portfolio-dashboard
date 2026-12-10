@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=314"></script>
-<script src="ui/experience-model.js?v=314"></script>
+<script src="ui/theme.js?v=316"></script>
+<script src="ui/experience-model.js?v=316"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -801,14 +801,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=314">
-<link rel="stylesheet" href="ui/journey.css?v=314">
-<link rel="stylesheet" href="ui/apex-paper.css?v=314">
-<link rel="stylesheet" href="ui/ticker.css?v=314">
-<link rel="stylesheet" href="ui/today.css?v=314">
-<link rel="stylesheet" href="ui/book.css?v=314">
-<link rel="stylesheet" href="ui/duo.css?v=314">
-<link rel="stylesheet" href="ui/living.css?v=314">
+<link rel="stylesheet" href="ui/experience.css?v=316">
+<link rel="stylesheet" href="ui/journey.css?v=316">
+<link rel="stylesheet" href="ui/apex-paper.css?v=316">
+<link rel="stylesheet" href="ui/ticker.css?v=316">
+<link rel="stylesheet" href="ui/today.css?v=316">
+<link rel="stylesheet" href="ui/book.css?v=316">
+<link rel="stylesheet" href="ui/duo.css?v=316">
+<link rel="stylesheet" href="ui/living.css?v=316">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -876,23 +876,24 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=314"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=314">
-<script src="ui/price-alerts.js?v=314"></script>
-<script src="ui/apex-live.js?v=314"></script>
-<script src="ui/apex-held.js?v=314"></script>
-<script src="ui/apex.js?v=314"></script>
-<script src="ui/apex-entry.js?v=314"></script>
-<script src="ui/apex-alternatives.js?v=314"></script>
-<script src="ui/apex-review.js?v=314"></script>
-<script src="ui/apex-reference.js?v=314"></script>
-<script src="ui/apex-reference-view.js?v=314"></script>
-<script src="ui/apex-stock-results.js?v=314"></script>
-<script src="ui/apex-performance.js?v=314"></script>
-<script src="ui/apex-benchmark.js?v=314"></script>
-<script src="ui/business.js?v=314"></script>
-<script src="ui/apex-paper.js?v=314"></script>
-<script src="ui/paper-comparison.js?v=314"></script>
+<script src="ui/sd-rules.js?v=316"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=316">
+<link rel="stylesheet" href="ui/apex-top.css?v=316">
+<script src="ui/price-alerts.js?v=316"></script>
+<script src="ui/apex-live.js?v=316"></script>
+<script src="ui/apex-held.js?v=316"></script>
+<script src="ui/apex.js?v=316"></script>
+<script src="ui/apex-entry.js?v=316"></script>
+<script src="ui/apex-alternatives.js?v=316"></script>
+<script src="ui/apex-review.js?v=316"></script>
+<script src="ui/apex-reference.js?v=316"></script>
+<script src="ui/apex-reference-view.js?v=316"></script>
+<script src="ui/apex-stock-results.js?v=316"></script>
+<script src="ui/apex-performance.js?v=316"></script>
+<script src="ui/apex-benchmark.js?v=316"></script>
+<script src="ui/business.js?v=316"></script>
+<script src="ui/apex-paper.js?v=316"></script>
+<script src="ui/paper-comparison.js?v=316"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1013,7 +1014,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v314'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v316'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -3324,7 +3325,6 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
     const rrMin=AC.RR_MIN||1.5, capEq=Math.round((AC.SINGLE_MAX_EQ||0.20)*100), trimG=Math.round((AC.TRIM_GAIN||0.25)*100),
           trimG2=Math.round((AC.TRIM_GAIN_2||0.50)*100), trimF=Math.round((AC.TRIM_FRAC||0.25)*100), stopP=Math.round((AC.STOP||0.25)*100), earnD=AC.EARN_DAYS||3;
     const levCol=sdApexLevColor(lev), overCap=M.debt>0&&lev>B.cap, aboveCruise=!overCap&&M.debt>0&&lev>B.cruise;
-    const roomCruise=Math.max(0,B.cruise*equity-exposure), pastCap=Math.max(0,exposure-B.cap*equity);
     const washList=Object.keys(wash).sort().map(s=>`${s} to ${wash[s].clear}`);
     const levTxt=`<b style="color:${levCol}">${fmt(lev,2)}×</b>`;   // v311: the leverage tile left (it repeated the Apex card's Margin line); the number leads the verdict
     const verdict=overCap?`⚠️ ${levTxt} — over Apex's ${fmt(B.cap,2)}× cap — the Apex card sells into strength`:aboveCruise?`✓ ${levTxt} — inside Apex's band, above ${fmt(B.cruise,2)}× cruise — no new buys`:`✓ ${levTxt} — under Apex's ${fmt(B.cruise,2)}× cruise — Apex can build`;
@@ -3345,11 +3345,7 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
       <b>Apex runs this book.</b> You manage IREN. Monday’s v2.9 research supplies new candidates for manual review. The account targets ${fmt(B.cruise,2)}× leverage with a ${fmt(B.cap,2)}× cap. Buys, trims, stops and de-levering come from the <span class="dp-link" onclick="sdScrollToApex()">Apex card</span>; this plan only flags <b>broken theses</b> — a rolled-over trend or a −${stopP}% stop. The August plan's credit-line bands (cruise ${fmt(SD_UTIL_CRUISE*100,0)}% / ceiling ${fmt(SD_UTIL_MAX*100,0)}% of the line) are retired: they allowed far more borrowing than Apex's cap. Its momentum list is folded at the bottom as a watchlist.${beta!=null?` Book beta ≈ <b>${fmt(beta,2)}</b> — a 10% SPY drop ≈ ${fmtP(-10*beta)}.`:''}
     </div></details>
 
-    <div class="snap-grid sd-snap3" style="margin-bottom:12px">
-      <div class="snap"><div class="snap-lbl">Exposure</div><div class="snap-val">${fmtD(exposure)}</div><div class="snap-sub">what the book controls</div></div>
-      <div class="snap"><div class="snap-lbl">Your equity</div><div class="snap-val">${fmtD(equity)}</div><div class="snap-sub">what you actually own</div></div>
-      <div class="snap"><div class="snap-lbl">${onMargin?'Margin debt':'Idle cash'}</div><div class="snap-val">${fmtD(onMargin?debt:cashAvail)}</div><div class="snap-sub">${pastCap>0?`${fmtD(pastCap)} past the ${fmt(B.cap,2)}× cap`:`${fmtD(roomCruise)} room to ${fmt(B.cruise,2)}×`}</div></div>
-    </div>
+    <!-- v316 (Jack, Dec 10 2026): Exposure / equity / margin tiles removed here; they lead the Apex card (Option A). -->
 
 ${step1ExitsHtml}
     ${posture}
@@ -3997,7 +3993,7 @@ function renderAgenticPage(){
     <div class="card" data-sec="rebalance-log"><div class="card-title collapsible" data-toggle="b-agentic-log" onclick="toggleSection('b-agentic-log')"><span>🧾 Rebalance Log <span class="card-hint">(decisions graded vs SPY)</span></span><span class="chevron">▼</span></div><div id="b-agentic-log">
       <div id="agentic-log-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Grading decisions…</div></div>
     </div></div>
-    <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks · ⚡ Action Center →</span></div>
+    <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks · Rules →</span></div>
     <div class="disclaimer">Agentic account ••••3900 — research target refreshed every two weeks, rebalanced by the executor within your approved limits.${asOf?` Snapshot ${asOf}.`:''} Not financial advice.</div>`;
   // Fault isolation, same rule as load()'s enrichment block: each card renders independently so one
   // throw (a bad series, a Chart.js hiccup, a missing CDN) can't leave every card below it stuck on
@@ -5363,7 +5359,7 @@ async function load(){
       ${smalls.length>0?`<div class="card" data-sec="smalls"><div class="card-title collapsible" data-toggle="b-small" onclick="toggleSection('b-small')"><span>🧹 Positions Under $${SMALL_THR}</span><span class="chevron">▼</span></div><div id="b-small"><div class="smalls-wrap">${smalls.sort((a,b)=>b.val-a.val).map(p=>`<div class="small-chip">${p.symbol} ${fmtD(p.val)}</div>`).join('')}</div><div style="font-size:12px;color:#9ca3af;margin-top:10px">${smalls.length} positions · ${fmtD(smalls.reduce((s,p)=>s+p.val,0))} total — too small to move the needle; consider consolidating.</div></div></div>`:''}
       <div class="card" data-sec="flow"><div class="card-title collapsible" data-toggle="b-flow" onclick="toggleSection('b-flow')"><span>🏛️ Flow &amp; Positioning <span class="card-hint">(who's acting on ••••0741's names)</span></span><span class="chevron">▼</span></div><div id="b-flow"><div id="flow-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Reading flow…</div></div></div></div>
       <div class="card" data-sec="rebalance-log"><div class="card-title collapsible" data-help="sd rebalance log" data-toggle="b-sd-log" onclick="toggleSection('b-sd-log')"><span>🧾 Rebalance Log <span class="card-hint">(your trades, graded vs SPY)</span></span><span class="chevron">▼</span></div><div id="b-sd-log"><div id="sd-log-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Grading decisions…</div></div></div></div>
-      <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks + ⚡ Action Center (raise cash · redeploy plan) →</span></div>
+      <div class="card" style="text-align:center"><span class="dp-link" onclick="switchTab('picks')">🎯 Plan tab — Daily Picks + Rules (mandate · plan · alerts) →</span></div>
       <div class="disclaimer">Live from Robinhood + SEC filings. Research only — not financial advice.</div>`;
 
     renderSnapshot(stats,null);
@@ -8753,16 +8749,14 @@ function renderPicksStatic(){
     <div class="card" style="text-align:center"><span class="dp-link" onclick="setPlanAccount('agentic')">🤖 Agentic account (••••3900) — its target, deferrals &amp; guardrails →</span><div style="font-size:11px;color:#9ca3af;margin-top:4px">The <b>Agentic</b> toggle above holds that account's <i>plan</i>. Its <b>holdings, drift, performance and rebalance log</b> live on the Accounts tab's Agentic side, along with 🏛️ Flow &amp; Positioning.</div></div>
 `;
   const pApex=`
-    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>Apex v2.9 · Manual review</span><span class="chevron">▼</span></div><div id="b-apex">
-      <button type="button" class="pa-launch" data-price-alerts aria-haspopup="dialog">Price alerts</button>
+    <div class="card" id="apex-card"><div class="card-title collapsible" data-toggle="b-apex" onclick="toggleSection('b-apex')"><span>Apex</span><span class="chevron">▼</span></div><div id="b-apex">
       <div id="apex-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:10px 0"><span class="spin-sm"></span> Reading the book…</div></div>
     </div></div>
 `;
   const pAction=apexPage?`
-    <div class="card" data-ws="actions"><div class="card-title collapsible" data-toggle="b-action" onclick="toggleSection('b-action')"><span>⚡ Action Center <span class="card-hint">(your book: do now · the plan)</span></span><span class="chevron">▼</span></div><div id="b-action">
-      <div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 10px;line-height:1.5">What to do with what you already own: margin and earnings now, then the broken-thesis check. Buys come from the Apex card.</div>
-      <div class="ac-tier" style="margin-top:0">⚡ Do now <span class="card-hint">(live signals, ranked)</span></div>
-      <div id="act-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:10px 0"><span class="spin-sm"></span> Building actions…</div></div>
+    <div class="card" data-ws="actions" data-apex-rules-card><div class="card-title collapsible" data-toggle="b-action" onclick="toggleSection('b-action')"><span>Rules <span class="card-hint">mandate · plan · alerts</span></span><span class="chevron">▼</span></div><div id="b-action">
+      <!-- Option A (Jack, Dec 10 2026): the Do now feed is gone; urgent items lead the Apex To do list. -->
+      <button type="button" class="pa-launch" data-price-alerts aria-haspopup="dialog">Price alerts</button>
       <div class="ac-tier">🧭 The plan <span class="card-hint">(cut broken · Apex runs the rest)</span></div>
       <div id="plan-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Building plan…</div></div>
     </div></div>
@@ -9627,15 +9621,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=314"></script>
-<script src="ui/today.js?v=314"></script>
-<script src="ui/experience.js?v=314"></script>
-<script src="ui/ticker.js?v=314"></script>
-<script src="ui/duo.js?v=314"></script>
-<script src="ui/compact.js?v=314"></script>
-<script src="ui/journey.js?v=314"></script>
-<script src="ui/book.js?v=314"></script>
-<script src="ui/living.js?v=314"></script>
+<script src="ui/today-model.js?v=316"></script>
+<script src="ui/today.js?v=316"></script>
+<script src="ui/experience.js?v=316"></script>
+<script src="ui/ticker.js?v=316"></script>
+<script src="ui/duo.js?v=316"></script>
+<script src="ui/compact.js?v=316"></script>
+<script src="ui/journey.js?v=316"></script>
+<script src="ui/book.js?v=316"></script>
+<script src="ui/living.js?v=316"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9990,11 +9984,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=314">
-<script src="ui/cleanup.js?v=314"></script>
-<link rel="stylesheet" href="ui/layout.css?v=314">
-<script src="ui/layout.js?v=314"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=314">
-<script src="ui/analyze-answers.js?v=314"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=316">
+<script src="ui/cleanup.js?v=316"></script>
+<link rel="stylesheet" href="ui/layout.css?v=316">
+<script src="ui/layout.js?v=316"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=316">
+<script src="ui/analyze-answers.js?v=316"></script>
 </body>
 </html>

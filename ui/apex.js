@@ -543,6 +543,31 @@
   function round(x) { return Math.round(x * 100) / 100; }
 
   /* ── render ─────────────────────────────────────────────────────────────── */
+  /* Option A (Jack, Dec 10 2026): account tiles on top, Income & Tax colour style (his rule that day):
+     soft tinted tile, small coloured label, big dark number, coloured one-line note. Display only. */
+  function topTiles(st) {
+    if (!(st && st.equity > 0)) return '';
+    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const k = (x) => Math.round(x).toLocaleString('en-US');
+    const room = Math.max(0, C.LEV_NORMAL * st.equity - st.exposure);
+    const levOk = Number.isFinite(st.lev);
+    const at = (x) => Math.max(0, Math.min(100, x / C.LEV_CAP * 100));
+    const band = !levOk ? 'Check now' : st.lev > C.LEV_CAP ? 'Over the cap' : st.lev > C.LEV_NORMAL ? 'Above cruise' : 'Inside the band';
+    const tone = !levOk || st.lev > C.LEV_CAP ? 'r' : st.lev > C.LEV_NORMAL ? 'a' : 'g';
+    const tl = (c, l, b, s, extra = '') => `<div class="ax-t ax-${c}"${extra}><div class="ax-lab">${l}</div><div class="ax-big">${b}</div><div class="ax-sub">${s}</div></div>`;
+    let pnl = null;
+    try { pnl = typeof window !== 'undefined' && window.apexHeadline ? window.apexHeadline() : null; } catch (_) { pnl = null; }
+    const pm = pnl && /([+-]?\$[\d,.]+)/.exec(pnl.headline || '');
+    const pnlTile = pm ? tl(pm[1].startsWith('-') ? 'r' : 'g', 'Stock P&amp;L', esc(pm[1].startsWith('$') ? '+' + pm[1] : pm[1]), 'since Nov 6 · excl. IREN', ' data-apex-pnl-tile') : '';
+    return `<section class="ax-top" data-apex-top data-ws="actions" data-priv="on"><div class="ax-tiles">
+      ${tl('g', 'Your equity', '$' + k(st.equity), 'what you actually own')}${pnlTile}
+      ${tl('n', 'Exposure', '$' + k(st.exposure), 'what the book controls')}
+      ${tl(st.debt > 0 ? 'r' : 'n', 'Margin debt', '$' + k(st.debt), '$' + k(room) + ' room to ' + C.LEV_NORMAL.toFixed(2) + '×')}</div>
+      <div class="ax-lev"><div class="ax-levtop"><b>${levOk ? st.lev.toFixed(2) + '× leverage' : 'Leverage unavailable'}</b><span class="ax-${tone}t">${band}</span></div>
+      <div class="ax-track"><i style="left:${levOk ? at(st.lev).toFixed(1) : 0}%"></i></div>
+      <div class="ax-marks">Cruise ${C.LEV_NORMAL.toFixed(2)}× · cap ${C.LEV_CAP.toFixed(2)}×</div></div></section>`;
+  }
+
   function render(el, st, out, cfg, research) {
     if (!el) return;
     cfg = Object.assign({}, DEFAULT_CFG, cfg || {});
@@ -590,7 +615,9 @@
       (r.kind==='review'&&/trim/i.test(r.title)));
     const alerts = urgent.length ? `<div data-apex-priority role="status" style="border-left:3px solid #d97706;padding:6px 10px;margin-bottom:8px;font-size:13px">${urgent.map(r=>'<b>'+esc(r.title)+'</b>').join('<br>')}<br>Review the rules below before acting.</div>` : '';
     const plan = ticket(st, out, cfg);
-    el.innerHTML = `<div data-ws="actions">${alerts}${ticketHtml(plan, esc)}</div>
+    plan.urgent = urgent.map(r => r.title);   // Option A: urgent risk rows lead the To do list
+    void alerts;
+    el.innerHTML = `<div data-ws="actions">${topTiles(st)}${ticketHtml(plan, esc)}</div>
       <details data-apex-lev data-ws="actions"${st.eqPct<st.guardPct||st.lev>C.LEV_CAP?' open':''}><summary style="${disclosure}">Margin · ${Number.isFinite(st.lev)?st.lev.toFixed(2)+'×':'Check now'} · $${k(Math.abs(st.cushion))} ${st.cushion < 0 ? 'shortfall' : 'cushion'}</summary>
       <div style="font-size:12px">Cruise ${C.LEV_NORMAL}× · cap ${C.LEV_CAP.toFixed(2)}× · maintenance ${pct(st.maint)}</div>
       <div class="snap-grid">${tile('Leverage', st.lev === Infinity ? 'call' : st.lev.toFixed(2) + 'x', levCol)}${tile('Margin debt', '$' + k(st.debt), st.debt > 0 ? '#ef4444' : 'var(--text)')}${tile('Cushion to call', '$' + k(Math.max(0, st.cushion)), cushCol)}${tile('Band', bandTxt, levCol, 'snap-val-txt')}</div>
@@ -1447,15 +1474,36 @@
       paused.length?'<details class="at-fold" data-apex-paused><summary>Needs review · '+paused.length+'</summary>'+
         paused.map(r=>line(r.sym+' · '+buyStatus(r))+line(r.watchReason)+cue(r)).join('')+'</details>':'';
     const heading=(name,color,n)=>'<span style="border-left:4px solid '+color+';padding-left:8px">'+name+' · '+n+'</span>';
-    const title=heading(live?entryLabels.ready:'Ready to act','#16a36b',ready.length);
-    const rangeBox=inRange.length?box('buy',heading('Buy · in range','#16a36b',inRange.length),inRange).replace('<section class="at-box"','<section class="at-box" data-apex-in-range-box'):'';
-    const buys = stale ? '' : (ready.length ? box('buy',title,ready) : inRange.length ? '' :
-      '<section class="at-box"><div class="at-title"><b>'+title+'</b></div><div class="at-empty" data-apex-no-entry>No new buys ready</div></section>') + rangeBox + selected + watch + reviewOnly +
-      (recorded.length ? box('buy','Orders on file',recorded) : '');
+    /* Option A (Jack, Dec 10 2026 11:54 AM ET, "A"): one To do list. Protective actions on what he
+       owns come first, then verified new buys. Waiting names live under Watching, finished work under
+       Recently done. Same rows, markers, rules and Confirm as before: layout only. */
     const held=T.sells.concat(T.stops);
-    const exits = box('sell',heading('Current holdings','#478ad8',held.length)+' · Exit levels',held) ||
-      '<section class="at-box"><div class="at-title"><b>'+heading('Current holdings','#478ad8',0)+'</b></div><div class="at-empty">No managed positions</div></section>';
-    return '<div id="apex-ticket" data-apex-ticket="'+T.state+'">'+style+notice+(T.sells.length?exits+earlier+buys:earlier+buys+exits)+scan+'</div>';
+    const protect=held.filter(r=>!r.placed), heldPlaced=held.filter(r=>r.placed);
+    const urgent=(T.urgent||[]).map(u=>`<div class="at-alert" data-apex-priority role="status"><b>${esc(u)}</b></div>`).join('');
+    const grp=(cls,label)=>`<div class="at-grp at-grp-${cls}">${label}</div>`;
+    const buyNow=stale?[]:ready;
+    const todoN=(T.urgent||[]).length+protect.length+buyNow.length+(stale?0:inRange.length);
+    const todoBody=(urgent||protect.length?grp('protect','Protect first')+urgent+protect.map(row).join(''):'')+
+      (buyNow.length?grp('buy',(live?entryLabels.ready:'Ready to act')+' · '+buyNow.length)+buyNow.map(row).join(''):'')+
+      (!stale&&inRange.length?'<div data-apex-in-range-box>'+grp('buy','Buy · in range · '+inRange.length)+inRange.map(row).join('')+'</div>':'')+
+      (!stale&&!buyNow.length&&!inRange.length?'<div class="at-empty" data-apex-no-entry>No new buys ready</div>':'');
+    const verifyDate=stale&&protect.length?`<span class="at-verify">Verify levels · ${esc(date)}</span>`:'';
+    const todo=`<section class="at-box at-todo" data-apex-todo><div class="at-title"><b>To do</b>${verifyDate}<span class="at-count${todoN?'':' at-zero'}">${todoN}</span></div>
+      ${todoN?todoBody:'<div class="at-ok"'+(stale?'':' data-apex-no-entry')+'>Nothing new to do right now</div>'}</section>`;
+    const watchingN=(stale?0:watching.length+(live?pending.length:0)+paused.length);
+    const watchBox=stale?'':`<section class="at-box" data-apex-watchlist>
+      <div class="at-title"><b>Watching</b><span class="at-count at-zero">${watchingN}</span></div>
+      ${live&&pending.length?'<div data-apex-pending>'+grp('wait',entryLabels.pending+' · '+pending.length)+pending.map(r=>waitingRow(r,true)).join('')+'</div>':''}
+      ${watching.map(r=>waitingRow(r,false)).join('')}
+      ${paused.length&&live?'<div data-apex-paused>'+grp('wait','Needs review · '+paused.length)+paused.map(r=>'<details class="at-row"><summary><strong>'+esc(r.sym)+'</strong>'+line(r.watchReason)+
+        '</summary><div class="at-more">'+line(r.name)+cue(r)+'</div></details>').join('')+'</div>':reviewOnly}
+      ${watchingN?'':'<div class="at-empty">No waiting entries</div>'}</section>`;
+    const done=(recorded.length||heldPlaced.length)?`<section class="at-box at-done" data-apex-done>
+      <div class="at-title"><b>Recently done</b></div>
+      ${recorded.length?'<div data-apex-recorded>'+grp('done','<b>Orders on file</b>')+fold('buy',recorded)+'</div>':''}
+      ${heldPlaced.length?grp('done','Current holdings · Exit levels')+fold('sell',heldPlaced):''}</section>`:'';
+    void selected; void watch;
+    return '<div id="apex-ticket" data-apex-ticket="'+T.state+'">'+style+notice+todo+watchBox+earlier+done+scan+'</div>';
   }
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.

@@ -81,14 +81,14 @@ try {
   const pendingY=page.locator('#apex-ticket [data-apex-pending] [data-apex-selected="Y"]');
   const watchY=page.locator('#apex-ticket [data-apex-watch="Y"]');
   const checkPending=async()=>{
-    assert.match(await page.locator('#apex-ticket').innerText(),/Ready to buy · 0/);
+    assert.doesNotMatch(await page.locator('#apex-ticket').innerText(),/Ready to buy · [1-9]/i); // Option A (Dec 10): zero ready shows no group
     assert.match(await page.locator('#apex-ticket [data-apex-pending]').innerText(),/Buy selected · verification pending/i);
     assert.equal(await pendingY.isVisible(),true);
     assert.match(await pendingY.innerText(),/100\.00/);
     assert.equal(await watchY.count(),0,'a pending selection is not a price watch');
     assert.equal(await page.locator('[data-apex-trade="Y"], [data-apex-confirm]').count(),0,'no action or confirmation without all checks');
   };
-  assert.match(await page.locator('#apex-ticket').innerText(),/Ready to buy · 1/);
+  assert.match(await page.locator('#apex-ticket').innerText(),/Ready to buy · 1/i); // group labels are uppercase via CSS
   assert.match(await page.evaluate(()=>labAzModelsInner('Y')),/Ready to buy/);
   assert.equal(await pendingY.count(),0);
   assert.equal(await watchY.count(),0);
@@ -97,7 +97,7 @@ try {
   const inRangeY=page.locator('#apex-ticket [data-apex-in-range-box] [data-apex-ticket-row="Y"]');
   const checkInRange=async()=>{
     const all=await page.locator('#apex-ticket').innerText();
-    assert.match(all,/Buy · in range · 1/);
+    assert.match(all,/Buy · in range · 1/i);
     assert.doesNotMatch(all,/No new buys ready/);
     assert.equal(await inRangeY.isVisible(),true);
     const t=await inRangeY.innerText();

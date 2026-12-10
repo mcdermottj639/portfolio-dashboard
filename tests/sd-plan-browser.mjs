@@ -92,7 +92,7 @@ try {
   assert.doesNotMatch(apexPlan,/Buys come from the Apex book above|Guardrails/,'no Deploy pointer and no rules on Actions');
   assert.match(apexPlan,/Margin posture — Apex's band/);
   assert.match(await page.locator('#sd-rules-content').innerText(),/Leverage band/,'guardrails are Apex rules, on their own card');
-  assert.equal(await page.locator('#plan-content .snap').count(),3,'one leverage readout: no Leverage tile beside the posture verdict');
+  assert.equal(await page.locator('#plan-content .snap').count(),0,'v316: no money tiles in Rules; they lead the Apex card (no Leverage tile beside the posture verdict either)');
   assert.doesNotMatch(apexPlan,/buy ~\d+ sh MSFT/,'the plan sizes no buys');
   assert.doesNotMatch(apexPlan,/Press room|cruise band|70% ceiling/,'no credit-line bands');
   assert.equal(await page.getByText('Confirm this buy with Claude',{exact:false}).count(),0,'no SD buy button');

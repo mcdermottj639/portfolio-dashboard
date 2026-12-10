@@ -1,3 +1,14 @@
+## v316 — Rules card: duplicate money tiles removed (Dec 10, 2026)
+Jack, Dec 10: "Remove the duplicate exposure/equity tiles inside the Rules card."
+- `index.html` `renderActionPlan` (Apex branch): Exposure / Your equity / Margin debt tiles removed; they lead the Apex card since v315. Non-Apex fallback unchanged.
+- Release markers v316 / pf-v316. Not verified: a physical iPhone Duo.
+
+## v315 — Apex page Option A: tiles on top, one To do list (Dec 10, 2026)
+Jack, 11:54 AM ET, picked mockup "A"; colour rule the same day: Income & Tax tile style app-wide.
+- `ui/apex.js`: account tiles (equity, stock P&L, exposure, margin debt) and leverage band on top; ticket regrouped as To do (Protect first, then buys), Watching, Recently done. Same rows, markers, rules and Confirm.
+- `ui/apex-top.css` (new). Action Center renamed Rules; its Do now feed removed (urgent items lead To do); Price alerts button moved into Rules.
+- Tests: label checks case-insensitive; empty To do reads "Nothing new to do right now". Not verified: a physical iPhone Duo.
+
 ## December 10, 2026 · Code-run Apex entry review (producer only, no shell change)
 Jack, ~11 AM ET, on ChatGPT's simplification plan: "Claude builds"; thesis "Pass unless withdrawn"; verified buy alerts only; ticket stays up.
 - `producer/apex-evidence.mjs` (new): derives all ten entry checks, the ask, read times and rows from raw Robinhood files. `apex-ready.mjs` uses it whenever no reviewer rows exist.
