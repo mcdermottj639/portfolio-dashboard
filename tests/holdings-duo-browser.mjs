@@ -17,10 +17,23 @@ try{
  const page=await browser.newPage({viewport:{width:373,height:678},timezoneId:'America/New_York',serviceWorkers:'block'});
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
  await page.addInitScript(stub);
+ await page.addInitScript(()=>{if(!sessionStorage.getItem('posview-test-init')){sessionStorage.setItem('pf-posview-main','cards');sessionStorage.setItem('pf-posview-agentic','cards');sessionStorage.setItem('posview-test-init','1');}});   // v310: table is the default; these flows start from cards
  await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
  await mockApexFeeds(page);
  await page.goto(base);await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);
+ // v310 (Jack, Dec 9): a fresh session opens Positions on the Compare table for both accounts; cards are secondary.
+ {const fresh=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
+  await fresh.addInitScript(stub);await fresh.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await fresh.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));await mockApexFeeds(fresh);
+  await fresh.goto(base);await fresh.waitForFunction(()=>window.__SNAP&&window.PFJourney);
+  for(const [acct,id] of [['main','#pos-table'],['agentic','#pos-table-ag']]){
+   await fresh.evaluate(a=>PFExperience.navigate('holdings',{account:a}),acct);await fresh.waitForTimeout(400);
+   assert.equal(await fresh.locator('#ws-poscards .pc-list').count(),0,acct+': cards are not the default');
+   assert.equal(await fresh.locator('[data-pc-view]').innerText(),'Show cards',acct+': cards are the secondary toggle');
+   assert.ok(await fresh.locator(id+' .sym').first().isVisible(),acct+': compare table opens first');
+  }
+  await fresh.close();}
  const settle=()=>page.waitForTimeout(300);
  const nav=async(route,account='agentic')=>{await page.evaluate(({route,account})=>PFExperience.navigate(route,{account}),{route,account});await settle();};
  await nav('holdings');

@@ -14,6 +14,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/New_York',serviceWorkers:'block'});
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
  await page.addInitScript(stub);
+ await page.addInitScript(()=>{if(!sessionStorage.getItem('posview-test-init')){sessionStorage.setItem('pf-posview-main','cards');sessionStorage.setItem('pf-posview-agentic','cards');sessionStorage.setItem('posview-test-init','1');}});   // v310: table is the default; these flows start from cards
  await page.addInitScript(()=>{
   if(!sessionStorage.getItem('journey-test-initialized')){localStorage.setItem('pf_acct','main');localStorage.setItem('pf_experience_route','today');sessionStorage.setItem('journey-test-initialized','1');}
  });
