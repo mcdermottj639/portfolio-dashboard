@@ -10,6 +10,7 @@ import {dirname,join} from 'node:path';
 import ApexLive from '../ui/apex-live.js';
 import ApexHeld from '../ui/apex-held.js';
 import {setupIdentity} from './apex-alert-source.mjs';
+import {collect,instruments as codeInstruments,rows as codeRows} from './apex-evidence.mjs';
 
 const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 export const expiryLine=until=>'Check expires by '+localTime.format(until)+'. Recheck before placing. No order sent.';
@@ -44,7 +45,7 @@ const index=rows=>Object.fromEntries((rows||[]).map(r=>[r.sym,r]));
 // cannot support the separate account and exit review.
 export const heldAvailable=(legacy,scan,now)=>Array.isArray(legacy?.heldLevels) &&
   Number.isFinite(Date.parse(scan?.heldAsOf)) && Date.parse(scan.heldAsOf)<=now;
-export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,reviewSizes},now=Date.now()){
+export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,reviewSizes,evidence},now=Date.now()){
   const m=data.main;
   if(!m)return [];
   m.apexChecks={};
@@ -93,29 +94,44 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   // pending commitments and the entire proposed book at the exact quantities.
   const out=A.rules(st,{cfg,smaMap,review:true});
   // Private worksheet only. A planned size is never a broker approval.
-  const proposed=new Set();
+  const proposed=new Set(), sizes={};
   for(const l of A.bookLines(st,out,cfg))if(l.side==='buy'&&Number.isSafeInteger(l.qty)&&l.qty>0){
     proposed.add(l.sym);
+    sizes[l.sym]=l.qty;
     if(reviewSizes)reviewSizes[l.sym]=l.qty;
   }
+  const conflict=s=>pending.some(o=>o.symbol===s&&o.side==='buy')||
+    done.some(o=>o.symbol===s&&o.side==='buy'&&!filledBefore(o,scan.asOf));
+  // Code-run review (December 10 2026). With no reviewer rows, every row is
+  // derived here from this run's raw broker files. `evidence` is supplied only
+  // by buildPrivate, never read from the proof file.
+  const code=evidence&&!proof.rows.length?codeRows({ev:evidence,scan,cfg,st,out,sizes,pending,conflict,data,paused,now}):null;
   diag.reason='missing';
-  for(const raw of proof.rows){
+  // A proposed buy the code could not build a row for (no usable ask, or a
+  // breakout) is unfinished verification, never a quiet block.
+  if(code)for(const s of proposed)if(Object.hasOwn(scan.targets,s)&&!code.rows.some(r=>r.symbol===s))diag.symbols[s]='evidence';
+  for(const raw of code?code.rows:proof.rows){
     const a=scrub(raw), s=a.symbol;
     if(!validSymbol(s)||s==='IREN'||!Object.hasOwn(scan.targets,s))continue;
     diag.symbols[s]='instrument';
+    // Code-run: an unread tradability file is unfinished verification. A read
+    // that says untradable stays a recorded block.
+    if(code&&typeof proof.instruments[s]?.tradable!=='boolean')diag.symbols[s]='evidence';
     if(proof.instruments[s]?.tradable!==true||cfg.levels[s]?.watchOnly!==false)continue;
     diag.symbols[s]='duplicate';
-    if(proof.rows.filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1)continue;
+    if((code?code.rows:proof.rows).filter(x=>x?.symbol===s).length!==1||scan.top5.filter(x=>x.sym===s).length!==1)continue;
     diag.symbols[s]='conflict';
-    if(pending.some(o=>o.symbol===s&&o.side==='buy')||
-       done.some(o=>o.symbol===s&&o.side==='buy'&&!filledBefore(o,scan.asOf)))continue;
+    if(conflict(s))continue;
     // An extended-hours field must never stand in for a fresh regular trade.
     const q=data.quotes?.[s], observed=R.review(cfg.levels[s],scan.asOf,data,now);
     diag.symbols[s]="quote";
     if(!q||Date.parse(observed.quoteAsOf)!==Date.parse(q.last_trade_at)||observed.quote!==Number(q.last_trade_price)||
        !Entry.sameOpenSession(q.last_trade_at,now)||A.levelsFor(cfg,s)?.ownerStop)continue;
     const times=[data.generatedAt,a.accountAt,a.ordersAt,a.askAt,a.checkedAt,q.last_trade_at].map(Date.parse);
-    diag.symbols[s]=R.checks.find(k=>a[k]!==true) ||
+    const failed=R.checks.find(k=>a[k]!==true);
+    // Code-run: a check that failed for want of evidence is reported apart
+    // from a check the evidence actually failed.
+    diag.symbols[s]=(failed&&code?.gaps[s]?.includes(failed)?'evidence':failed) ||
       (times.some(t=>!Number.isFinite(t)||t>now||now-t>=300000)?'stale':
        !(a.ask>cfg.levels[s].stop&&a.ask<=cfg.levels[s].limit)?'ask':'sizing');
     m.apexChecks[s]=a;
@@ -123,7 +139,10 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   // A completed review, not missing evidence: with this run's broker positions,
   // orders and account, the model itself proposes no new buy (e.g. already held at
   // target). Computed by code, never asserted by the reviewer. No ticket can follow.
-  for(const r of scan.top5)if(validSymbol(r?.sym)&&!proposed.has(r.sym))diag.symbols[r.sym]='nobuy';
+  // Code-run: with no tradability read the model cannot size the name, so its
+  // silence is unfinished verification, never "no buy".
+  for(const r of scan.top5)if(validSymbol(r?.sym)&&!proposed.has(r.sym))
+    diag.symbols[r.sym]=code&&!paused.has(r.sym)&&typeof proof.instruments[r.sym]?.tradable!=='boolean'?'evidence':'nobuy';
   Object.assign(cfg,R.context(scan,data,cfg,st,out,{},now));
   const ready=A.actionLines(st,out,cfg).filter(l=>l.side==='buy');
   const accepted={}, candidates=[];
@@ -158,12 +177,22 @@ export function buildPrivate(raw,feed,data,positions,prior){
   const read=p=>JSON.parse(readFileSync(p,'utf8'));
   // Missing order coverage blocks approvals but must not discard a withdrawal.
   const optional=path=>{try{return read(path);}catch{return null;}};
-  let candidates=[],manifest;
+  let candidates=[],manifest,evidence=null;
   const reviewSizes={};
   try{
     manifest=read(join(dirname(feed),'apex-live-v29.json'));
-    candidates=prepare({scan:manifest,reviewSizes,legacy:optional(feed),
-      data,positions,proof:optional(join(raw,'apex-checks.json')),
+    // Reviewer-written rows remain accepted during the transition. Without
+    // them the code reads this run's raw broker files and derives the review.
+    let proof=optional(join(raw,'apex-checks.json'));
+    if(!(Array.isArray(proof?.rows)&&proof.rows.length)){
+      const names=(Array.isArray(manifest?.top5)?manifest.top5:[]).map(r=>r?.sym).filter(validSymbol);
+      evidence=collect(raw,names);
+      const same=proof?.schema===1&&proof.scan===manifest?.asOf;
+      const found=codeInstruments(evidence,manifest);
+      proof={schema:1,scan:manifest?.asOf,rows:[],withdrawn:same&&Array.isArray(proof.withdrawn)?proof.withdrawn:[],
+        instruments:Object.keys(found).length||!same||!proof.instruments?found:proof.instruments};
+    }
+    candidates=prepare({scan:manifest,reviewSizes,legacy:optional(feed),data,positions,proof,evidence,
       open:optional(join(raw,'main-open-orders.json')),filled:optional(join(raw,'main-orders-incremental.json'))});
   }catch(e){data.main.apexChecks={};delete data.main.apexDiagnostics;if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
   const d=data.main.apexDiagnostics;
@@ -183,7 +212,7 @@ export function buildPrivate(raw,feed,data,positions,prior){
   // completed review. A refused or absent proof write stays missing ('proof') and
   // keeps the watchdog failing until a fresh review resolves it.
   const gap=r=>r.inRange&&r.status!=='candidate'&&
-    (!Object.hasOwn(d.symbols,r.symbol)||['stale','quote'].includes(r.status))&&r.status!=='research';
+    (!Object.hasOwn(d.symbols,r.symbol)||['stale','quote','evidence'].includes(r.status))&&r.status!=='research';
   const skipped=rows.filter(gap).length;
   // Redacted reason classes: codes and counts only, no symbols, sizes or prices.
   // 'research' (selection not current) keeps its existing uncounted treatment but is
@@ -193,7 +222,10 @@ export function buildPrivate(raw,feed,data,positions,prior){
     if(gap(r))reasons.missing[r.status]=(reasons.missing[r.status]||0)+1;
     else if(r.status==='research')reasons.research++;
     else reasons.blocked[r.status]=(reasons.blocked[r.status]||0)+1;}
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,needsReview,skipped,reasons,rows}),{mode:0o600});
+  // File names only. Which raw broker files the code-run review could not read.
+  const mode=evidence?'code':'reviewer', missingFiles=evidence?evidence.missing:[];
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,missingFiles,needsReview,skipped,reasons,rows}),{mode:0o600});
+  if(evidence)console.log('[apex] code-run review'+(missingFiles.length?' · raw files not found: '+missingFiles.join(', '):' · all raw files read'));
   const fmt=o=>Object.entries(o).map(([k,v])=>k+' '+v).join(', ')||'none';
   console.log(`[apex] review: in range ${rows.filter(r=>r.inRange).length} · ready ${candidates.length} · valid blocks (${fmt(reasons.blocked)}) · missing evidence (${fmt(reasons.missing)})`+(reasons.research?` · selection not current ${reasons.research}`:''));
   if(needsReview)console.warn('APEX REVIEW INCOMPLETE. Inspect raw/apex-review-private.json now. Resolve each gap or record the specific block. Publication alone does not complete verification.');

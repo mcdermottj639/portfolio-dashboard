@@ -98,3 +98,18 @@ export function apexRecoveryDirective(mode, now, readPublicTargets) {
   } catch { /* missing or unreadable public export. Never interpolate file contents or errors. */ }
   return APEX_RECOVERY;
 }
+
+// Code-run Apex review (owner, December 10 2026). The run saves raw Robinhood
+// results. build-data derives every check, time and share count from them.
+export const apexEvidenceDirective = (names) => {
+  const list = JSON.stringify(names);
+  return 'CODE RUNS THE APEX CHECK (producer/APEX-PROACTIVE.md). Save two more read-only Robinhood results verbatim: ' +
+    `(1) get_equity_tradability { account_number: <Apex ••••0741>, symbols: ${list} } → producer/raw/apex-tradability.json. ` +
+    `(2) get_earnings_calendar { symbols: ${list}, days: 14 } → producer/raw/apex-earnings.json as ` +
+    `{ "request": { "symbols": ${list}, "days": 14 }, "payload": <entire response> }. ` +
+    'Fetch portfolio, positions, the open and filled order files, the tradability file and the quotes LAST, together, ' +
+    'then run the build at once: the check needs those six saved inside the last four minutes. ' +
+    'main-trades.json, agentic-trades.json and the earnings file may be saved earlier in the same run. ' +
+    'Do NOT write rows, times, sizes or pass marks in producer/raw/apex-checks.json, and do not use apex-clock.mjs. ' +
+    'After the build read producer/raw/apex-review-private.json: status "evidence" names a raw file to fetch again.';
+};

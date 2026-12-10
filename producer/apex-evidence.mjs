@@ -1,0 +1,182 @@
+// Code-run broker evidence for Apex entry reviews (owner, December 10 2026:
+// "Claude should supply the facts. Code should apply the rules.").
+//
+// The broker-connected run saves raw Robinhood tool results into ignored
+// producer/raw/. This module reads those files and derives every check itself.
+// Nothing here is typed by the reviewer: no timestamps, booleans or sizes.
+// Missing, partial or unreadable evidence leaves a check false. It never
+// passes by default. Nothing here contacts a broker or sends a message.
+import {readFileSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+import A from '../ui/apex.js';
+import Entry from '../ui/apex-entry.js';
+
+// A file is saved after its tool result arrives. Read time is taken as the
+// oldest save time of the group, less this allowance. It is a measured clock,
+// never a reviewer's estimate, and it can only make evidence look older.
+export const WRITE_ALLOWANCE_MS=30000;
+export const FILES=Object.freeze({
+  portfolio:'portfolio.json',positions:'positions.json',
+  open:'main-open-orders.json',filled:'main-orders-incremental.json',
+  tradability:'apex-tradability.json',earnings:'apex-earnings.json',
+  mainTrades:'main-trades.json',agenticTrades:'agentic-trades.json'});
+
+const validSymbol=s=>typeof s==='string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(s);
+const partial=x=>!!x && !!(x.next || x.next_cursor || x.next_page_token || x.has_more || x.truncated);
+// Saved results arrive bare, in an MCP envelope, or as {request, payload}.
+// Walk to the first object that satisfies `has`. An error anywhere is no evidence.
+function unwrap(x,has){
+  for(let i=0;i<8 && x && typeof x==='object';i++){
+    if(Array.isArray(x)){
+      if(!(x.length && x.every(c=>c?.type==='text' && typeof c.text==='string')))return null;
+      x={content:x};
+    }
+    if(x.isError||x.error||partial(x)||partial(x.pagination)||partial(x.page_info))return null;
+    if(has(x))return x;
+    let text;
+    if(typeof x.content?.[0]?.text==='string'){try{text=JSON.parse(x.content[0].text);}catch{return null;}}
+    x=x.payload??x.structuredContent??x.data??x.result??text;
+  }
+  return null;
+}
+const money=v=>(typeof v==='number'||(typeof v==='string' && /^-?\d+(?:\.\d+)?$/.test(v))) && Number.isFinite(+v)?+v:null;
+
+// One row per selected name. true only when Robinhood says this account can
+// trade it in the regular session and reports no halt.
+function tradable(r){
+  if(r?.tradeable!==true||r.state!=='active')return false;
+  const types=r.account_type_tradabilities;
+  if(!Array.isArray(types)||!types.some(t=>t?.account_type==='individual' && t.account_type_tradability==='tradable'))return false;
+  return !Object.keys(r).some(k=>/halt/i.test(k) && r[k]!=null && r[k]!==false &&
+    !(Array.isArray(r[k]) && !r[k].length) && r[k]!=='');
+}
+
+export function collect(dir,symbols,now=Date.now(),io={}){
+  const read=io.read??(f=>JSON.parse(readFileSync(join(dir,f),'utf8')));
+  const mtime=io.mtime??(f=>statSync(join(dir,f)).mtimeMs);
+  const missing=[];
+  const file=(key)=>{
+    try{const at=mtime(FILES[key]);return {json:read(FILES[key]),at};}
+    catch{missing.push(FILES[key]);return null;}
+  };
+  const f=Object.fromEntries(Object.keys(FILES).map(k=>[k,file(k)]));
+  const readAt=(...group)=>{
+    const ts=group.map(x=>x?.at);
+    return ts.every(t=>Number.isFinite(t) && t<=now+2000)?Math.min(now,Math.min(...ts)-WRITE_ALLOWANCE_MS):NaN;
+  };
+  const ev={accountAt:readAt(f.portfolio,f.positions),ordersAt:readAt(f.open,f.filled),
+    tradableAt:readAt(f.tradability),account:false,buyingPower:null,tradable:{},earnings:{},trades:false,missing};
+
+  // Account identity. Robinhood echoes the account number only in the trade
+  // history, so that echo must name the Apex account, and no position row may
+  // name another. The build's own account mix-up guard has already passed.
+  const named=(x,tail)=>typeof x?.account_number==='string' && /^\d+$/.test(x.account_number) && x.account_number.endsWith(tail);
+  const trades=key=>unwrap(f[key]?.json,y=>Array.isArray(y.trades));
+  const pos=unwrap(f.positions?.json,x=>Array.isArray(x.positions))?.positions;
+  ev.account=Array.isArray(pos) && pos.length>0 && pos.every(p=>p && (p.account_number==null||named(p,'0741'))) &&
+    named(trades('mainTrades'),'0741');
+
+  // The broker's own spendable figure. Never derived from balances.
+  const pf=unwrap(f.portfolio?.json,x=>x.buying_power!==undefined);
+  const bp=money(pf?.buying_power?.buying_power??pf?.buying_power);
+  ev.buyingPower=bp!==null && bp>=0?bp:null;
+
+  const tr=unwrap(f.tradability?.json,x=>Array.isArray(x.results))?.results;
+  if(Array.isArray(tr))for(const s of symbols){
+    const rows=tr.filter(r=>r?.symbol===s);
+    if(rows.length===1)ev.tradable[s]=tradable(rows[0]);
+  }
+
+  // The calendar does not echo what was asked. Only a saved request proves a
+  // quiet result covers this name from today. A report inside the earnings
+  // guard, or one with an unreadable date, fails the check.
+  const e=f.earnings?.json, req=e?.request;
+  const cal=unwrap(e?.payload,x=>Array.isArray(x.results))?.results;
+  if(Array.isArray(cal) && Array.isArray(req?.symbols) && req.start_date==null && req.end_date==null &&
+     req.filter==null && Number.isInteger(req.days) && req.days>=7 && req.days<=31)
+    for(const s of symbols)if(req.symbols.includes(s)){
+      const due=cal.filter(r=>r?.symbol===s && r.eps?.actual==null);
+      ev.earnings[s]=!cal.some(r=>!validSymbol(r?.symbol)) && !due.some(r=>
+        !/^\d{4}-\d\d-\d\d$/.test(r.report?.date??'') || Entry.withinSessions(r.report.date,now,A.C.EARN_DAYS));
+    }
+
+  // Realized trades for both taxable accounts feed the existing wash ledger.
+  // Without both complete files this run, that ledger cannot clear a name.
+  ev.trades=named(trades('mainTrades'),'0741') && named(trades('agenticTrades'),'3900');
+  return ev;
+}
+
+// Private instrument map in the existing closed schema. Unknown names are omitted.
+export function instruments(ev,manifest){
+  const out={};
+  if(!Number.isFinite(ev?.tradableAt))return out;
+  for(const r of Array.isArray(manifest?.top5)?manifest.top5:[])
+    if(validSymbol(r?.sym) && typeof ev.tradable[r.sym]==='boolean')
+      out[r.sym]={source:'Robinhood',scan:manifest.asOf,tradable:ev.tradable[r.sym],
+        tradableAt:new Date(Math.max(ev.tradableAt,Date.parse(manifest.asOf))).toISOString()};
+  return out;
+}
+
+const instant=s=>typeof s==='string' && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(s)?Date.parse(s):NaN;
+// Remaining cash committed by resting buy orders, any symbol. A market buy or
+// an order without a usable price has no bound, so the result is unknown (null).
+export function pendingBuys(open){
+  let total=0;
+  for(const o of open){
+    if(o.side!=='buy')continue;
+    const qty=money(o.quantity), done=money(o.cumulative_quantity)??0;
+    const px=money(o.price)??money(o.stop_price), cash=money(o.dollar_based_amount?.amount);
+    if(qty!==null && px!==null && px>0)total+=Math.max(0,qty-done)*px;
+    else if(cash!==null && cash>0)total+=cash;
+    else return null;
+  }
+  return total;
+}
+
+// Derive one review row per proposed buy. `sizes` is the model's own whole
+// share proposal for the whole book, computed in this build from this run's
+// positions. The row is complete or it carries the failing check.
+export function rows({ev,scan,cfg,st,out,sizes,pending,conflict,data,paused,now}){
+  const result=[], gaps={}, C=A.C;
+  const buys=Object.entries(sizes).filter(([s,q])=>cfg.levels[s] && Number.isSafeInteger(q) && q>0);
+  const cost=buys.reduce((t,[s,q])=>t+q*cfg.levels[s].limit,0);
+  const resting=pendingBuys(pending);
+  const iso=t=>Number.isFinite(t)?new Date(t).toISOString():null;
+  // Protective exits come first. An open risk-guard sale or a book above the
+  // cap blocks every new entry in this run.
+  const exitsClear=!out.some(r=>r.kind==='risk'||(r.kind==='lev' && st.lev>C.LEV_CAP));
+  const losses=data.agentic?.recentLosses;
+  for(const [s,qty] of buys){
+    const lv=cfg.levels[s], q=data.quotes?.[s];
+    // Limit entries only. A breakout needs an ordered trigger sequence that a
+    // single quote cannot prove, so code never approves one.
+    if(lv.orderType!=='limit'||lv.trigger!==lv.limit)continue;
+    const ask=money(q?.ask_price), askAt=instant(q?.venue_ask_time);
+    if(ask===null||!(ask>0)||!Number.isFinite(askAt)||askAt>now||q.state!=='active'||q.has_traded===false)continue;
+    const held=st.positions.find(p=>p.symbol===s);
+    const after=(held?held.qty*held.px:0)+qty*lv.limit;
+    // Checks that are false because evidence is absent, not because it failed.
+    gaps[s]=['account','allOrders',
+      ...(resting===null?['exposure','buyingPower']:ev.buyingPower===null?['buyingPower']:[]),
+      ...(ev.earnings[s]===undefined?['earnings']:[]),
+      ...(ev.trades!==true||!Array.isArray(losses)?['wash']:[]),
+      ...(typeof ev.tradable[s]!=='boolean'?['tradable']:[])];
+    result.push({book:'Apex',symbol:s,scan:scan.asOf,version:scan.rulesVersion,qty,
+      orderType:lv.orderType,limit:lv.limit,trigger:lv.trigger,stop:lv.stop,tp1:lv.tp1,
+      ask,askAt:iso(askAt),accountAt:iso(ev.accountAt),ordersAt:iso(ev.ordersAt),checkedAt:iso(now),
+      account:ev.account===true && Number.isFinite(ev.accountAt),
+      allOrders:Number.isFinite(ev.ordersAt),
+      noConflict:conflict(s)===false,
+      // Whole proposed book plus resting buys, against the cruise line the model adds to.
+      exposure:resting!==null && st.equity>0 && (st.exposure+cost+resting)/st.equity<=C.LEV_NORMAL+1e-9 &&
+        after/st.equity<=C.SINGLE_MAX_EQ+1e-9,
+      buyingPower:resting!==null && ev.buyingPower!==null && ev.buyingPower>=cost+resting,
+      earnings:ev.earnings[s]===true,
+      wash:ev.trades===true && Array.isArray(losses) && !losses.some(l=>l?.sym===s),
+      // Owner, December 10 2026: a frozen Monday pick passes unless withdrawn.
+      thesis:!paused.has(s) && !(Array.isArray(scan.withdrawn) && scan.withdrawn.includes(s)),
+      tradable:ev.tradable[s]===true,
+      exits:exitsClear});
+  }
+  return {rows:result,gaps};
+}

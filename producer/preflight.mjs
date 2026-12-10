@@ -18,7 +18,7 @@ import { needsResearchRefresh } from './refresh-check.mjs';
 import { decryptEnvelope } from './emit.mjs';
 import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
 import { isMarketOpen, isWeekday, isHoliday, closeMinutes, etDate, etMinutes } from './market.mjs';
-import { PICKS_DIRECTIVE, picksCatchup, apexRecoveryDirective } from './preflight-directives.mjs';
+import { PICKS_DIRECTIVE, picksCatchup, apexRecoveryDirective, apexEvidenceDirective } from './preflight-directives.mjs';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', 'data.json');
 // Step 2e (Predict payout emails) is EVERY-RUN, but the producer Routine's prompt (http_api — not
@@ -37,8 +37,7 @@ function decide(mode, code, msg) {
     console.log(MAIL_DIRECTIVE);
     const names = liveQuoteSymbols(now.getTime());
     const action = names === null ? 'No verified current Monday file. Withhold entries and report the gap.'
-      : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' +
-        'Use read-only Robinhood evidence per producer/APEX-PROACTIVE.md. Save fresh instruments and separate review rows privately in producer/raw/apex-checks.json.'
+      : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' + apexEvidenceDirective(names)
       : 'Verified empty Monday selection. No new entries.';
     console.log('PREFLIGHT ALSO: Apex v2.9 only (data/apex-live-v29.json). ' + action +
       ' Preserve held protection independently. No orders, simulation substitutes or legacy entries. Always continue normal publication.');

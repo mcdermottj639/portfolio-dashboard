@@ -1,3 +1,11 @@
+## December 10, 2026 · Code-run Apex entry review (producer only, no shell change)
+Jack, ~11 AM ET, on ChatGPT's simplification plan: "Claude builds"; thesis "Pass unless withdrawn"; verified buy alerts only; ticket stays up.
+- `producer/apex-evidence.mjs` (new): derives all ten entry checks, the ask, read times and rows from raw Robinhood files. `apex-ready.mjs` uses it whenever no reviewer rows exist.
+- New raw inputs `apex-tradability.json`, `apex-earnings.json`; the preflight directive asks for them and forbids hand-written rows.
+- Missing evidence reports `evidence` (counted as skipped); a real restriction keeps its own check name. Five-minute expiry, sizing, caps and approval rules unchanged.
+- HISTORICAL: reviewer rows and `apex-clock.mjs` remain accepted (breakouts need them).
+- Tests: `producer/apex-evidence.test.mjs` (8), `apex-ready.test.mjs` (11). Not verified: a real scheduled run, a real Ready ticket, phone delivery. Read time uses file save time less 30 s.
+
 ## December 10, 2026 · SEC recovery and delivery verification
 
 - The publisher recovered 58 omitted quarterly filings, bringing coverage to 157 of 163 eligible names. The collector supports bounded batches and records unattempted names.
