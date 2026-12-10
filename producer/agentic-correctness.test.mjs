@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { riskAdjustWeights, validateTarget } from './riskweights.mjs';
 import { gradeDecision, gradeDecisions, buyStats, applyMarks, markFromBars } from './agentic-ledger.mjs';
-import { observeTargets, riskDiagnostics, compareActual, shadowSymbols } from './agentic-observatory.mjs';
+import { observeTargets, riskDiagnostics, compareActual, shadowSymbols, shadowNeeds, sessionsBetween } from './agentic-observatory.mjs';
+import { shadowPins } from './hist-plan.mjs';
 import { assessResearch, validEvidence } from './agentic-evidence.mjs';
 import { targetIdentity } from './agentic-model.mjs';
 import { finalTargetExplanation } from './agentic-target-facts.mjs';
@@ -220,4 +221,21 @@ test('a lagging financials feed is labelled STALE FEED, never passed off as rese
   assert.match(prompts['quality-retry'],/get_sec_filing_index/); assert.doesNotMatch(prompts['quality-retry'],/get_financials\b(?!,)[^.]*first/);
   tests++;console.log('ok fundamentals cache: cached name listed CACHED in quality prompt and skipped by the retry list');
 }
+test('Dec 1 vintage: a symbol with no closes after observation is named, pinned, then the vintage starts',()=>{
+  const bars=(days,px)=>days.map(d=>({t:d+'T00:00:00Z',c:px}));
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08'];
+  const tgt={...target,asOf:'2026-12-01'};
+  const holey={AAA:bars(days,10),CCC:bars(days,30),DDD:bars(days,40),SPY:bars(days,100),BBB:bars(days.slice(0,2),20)};
+  const first=observeTargets({target:tgt,histDay:holey,asOf:'2026-12-01T16:00:00Z'});
+  assert.equal(first.tracks[0].status,'awaiting-next-close'); assert.deepEqual(first.tracks[0].waitingOn,[]);
+  const stuck=observeTargets({prior:first,target:tgt,histDay:holey,asOf:'2026-12-09T16:00:00Z'});
+  assert.equal(stuck.tracks[0].status,'missing-prices'); assert.deepEqual(stuck.tracks[0].waitingOn,['BBB']);
+  const need=shadowNeeds(stuck,'2026-12-09'); assert.equal(need.BBB,'2026-12-02');
+  const pins=shadowPins({},need,{day:holey}); assert.deepEqual(Object.keys(pins),['BBB']);
+  const fixed=observeTargets({prior:stuck,target:tgt,histDay:{...holey,BBB:bars(days,20)},asOf:'2026-12-09T17:00:00Z'});
+  const t=fixed.tracks[0]; assert.equal(t.startDay,'2026-12-02'); assert.equal(t.status,'tracking'); assert.deepEqual(t.waitingOn,[]);
+  assert.equal(t.points.at(-1).day,'2026-12-08');
+  assert.deepEqual(sessionsBetween('2026-11-25','2026-11-30'),['2026-11-27']);
+  assert.deepEqual(shadowNeeds(fixed,'2026-12-09'),{});
+});
 console.log(`${tests} correctness regressions passed`);

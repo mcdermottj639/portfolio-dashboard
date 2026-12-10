@@ -3,9 +3,22 @@ import { recordedAccountReturn } from './agentic-account-return.mjs';
 import { closeIndex } from './agentic-ledger.mjs';
 import { provenance, targetIdentity } from './agentic-model.mjs';
 import { validateTarget } from './riskweights.mjs';
+import { strictSession } from './market.mjs';
 const round = n => Number.isFinite(n) ? +n.toFixed(4) : null;
 const dayAge = (a,b) => (Date.parse(b)-Date.parse(a))/86400000;
 const mapSeries = rows => new Map(rows || []);
+// Completed NYSE sessions strictly after `after` and strictly before `today` (weekday fallback only
+// outside the verified calendar). Used to tell "no session has closed yet" from "prices are missing".
+export function sessionsBetween(after, today) {
+  const out = []; if (!after || !today || after >= today) return out;
+  for (let t = Date.parse(after + 'T00:00:00Z') + 864e5, end = Date.parse(today + 'T00:00:00Z'); t < end; t += 864e5) {
+    const day = new Date(t).toISOString().slice(0, 10), s = strictSession(day);
+    if (s || (s === undefined && ![0, 6].includes(new Date(t).getUTCDay()))) out.push(day);
+  }
+  return out;
+}
+const trackSyms = t => [...new Set([...(t.names || []).map(n => n.ticker), 'SPY'])];
+const trackAfter = t => (t.points || []).at(-1)?.day || t.observedDay;
 export function observeTargets({ prior = {}, target, histDay = {}, asOf, totalReturn = {}, actualCloses = [], equityHistory = [] } = {}) {
   const today = String(asOf || '').slice(0,10), prices = closeIndex(histDay);
   totalReturn = totalReturn && typeof totalReturn === 'object' ? totalReturn : {};
@@ -34,7 +47,12 @@ export function observeTargets({ prior = {}, target, histDay = {}, asOf, totalRe
     if (!t.startDay && dates.length) {
       t.startDay = dates[0]; t.startPrices = Object.fromEntries(syms.map(sym=>[sym,maps[sym].get(t.startDay)]));
     }
-    if (!t.startDay) continue;
+    if (!t.startDay) {
+      const owed = sessionsBetween(t.observedDay, today);
+      t.waitingOn = owed.length ? syms.filter(sym => !owed.some(d => maps[sym]?.has(d))) : [];
+      t.status = owed.length ? 'missing-prices' : 'awaiting-next-close';
+      continue;
+    }
     for (const day of dates.filter(d=>d>=t.startDay)) {
       if (t.points.some(p=>p.day===day)) continue; // observed outcomes immutable
       const weightSum = t.names.reduce((sum,n)=>sum+n.weightPct,0);
@@ -46,6 +64,11 @@ export function observeTargets({ prior = {}, target, histDay = {}, asOf, totalRe
     const last = t.points.at(-1);
     t.status = !last ? 'awaiting-next-close' : dayAge(last.day,today)>5 ? 'stale-coverage' : 'tracking';
     t.latest = last || null;
+    // Dec 9 2026: name the symbols whose closes are missing for sessions that have already closed,
+    // instead of a silent "awaiting-next-close" (Dec 1/Dec 2 vintages sat pending for a week).
+    const owed = sessionsBetween(trackAfter(t), today);
+    t.waitingOn = owed.length ? syms.filter(sym => !owed.some(d => maps[sym]?.has(d))) : [];
+    if (!last && t.waitingOn.length) t.status = 'missing-prices';
     t.accountEstimate = recordedAccountReturn(equityHistory,t.startDay,last?.day);
     t.actual = compareActual(accountRows,t.startDay,last?.day,t.basis,last);
   }
@@ -75,6 +98,20 @@ export function compareActual(rows,start,end,basis,model) {
   }
   return {status:'aligned',nav:round(nav),returnPct:round(nav-100),implementationGapPp:round(nav-model.model),
     note:'Actual minus frictionless shadow includes timing, cash, fees, taxes and execution constraints; not pure trading skill.'};
+}
+/**
+ * Dec 9 2026 — per symbol, the first day a shadow vintage still needs a close for. Only vintages that
+ * are owed at least one completed session count. hist-plan pins these (like open Daily Picks), so a
+ * hole is fetched from where it starts instead of waiting behind the YTD cap. Pure.
+ */
+export function shadowNeeds(state={}, today) {
+  const need = {};
+  for (const t of state?.tracks || []) {
+    const owed = sessionsBetween(trackAfter(t), today);
+    if (!owed.length) continue;
+    for (const sym of trackSyms(t)) if (!need[sym] || owed[0] < need[sym]) need[sym] = owed[0];
+  }
+  return need;
 }
 export function shadowSymbols(state={}) {
   return [...new Set(['SPY',...(state.tracks||[]).flatMap(t=>(t.names||[]).map(n=>n.ticker))])];
