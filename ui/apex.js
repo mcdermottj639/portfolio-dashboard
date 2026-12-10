@@ -577,7 +577,7 @@
       /* v211: the research exit levels sit under every held target name — these, not Jack's own order prices, are what the card alerts on. */
       const ex = p && (L.stop > 0 || L.tp1 > 0) ? `<br><span data-apex-exit="${esc(s)}">research exit: stop <b>${L.stop > 0 ? money(L.stop) : 'unverified'}</b> · target <b>${L.tp1 > 0 ? money(L.tp1) : 'unverified'}</b></span>` : '';
       if (cfg.researchVersion === 'v2.9' && !actionable.has(s))
-        return `<div style="font-size:12px;margin:-2px 0 6px 52px">${held}${wk}${ex}</div>`;
+        return `<div style="font-size:10.5px;color:#6b7280;margin:-2px 0 6px 52px">${held}${wk}${ex}</div>`;   // v312: same quiet sub-line as every other weight row
       return `<div style="font-size:10.5px;color:#6b7280;margin:-2px 0 6px 52px">${held} · target $${k(tgtD)}${tgtSh != null ? ` (${tgtSh} sh${p ? '' : ' at the scan limit'})` : ''}${wk}${ex}</div>`;
     };
     const mix = Object.keys(cfg.targets).map((s) => { const w = (st.weights[s] || 0) * 100, tg = cfg.targets[s];
@@ -1029,25 +1029,31 @@
       <details class="sd-more" style="margin-top:4px"><summary style="font-size:10.5px;color:#6b7280">ⓘ How to read this</summary><div style="font-size:10.5px;color:#6b7280;line-height:1.45">The scan groups are for review only. Low R/R estimates use the highest whole cent that passes the app’s calculation with the scan stop and target unchanged. At an exact boundary, rounding can make this one cent lower. A fresh scan must check all rules.</div></details>`;
   }
 
+  /* v312 (Jack, Dec 9 2026: "Make this look nicer", screenshot of Apex > Research): one tidy card per selection — ticker + score,
+     a status chip, the limit on its own line (never wraps), the reason as one muted line and the notes folded. Same fields, nothing
+     recomputed. The method sentence moved into a fold under the source stamp. */
   function liveResearch(plan, research, esc) {
     const title = '<div class="ac-tier">Apex v2.9 selections</div>';
     if (plan.state === 'stale' || !plan.buys.length)
       return title + '<div class="tech-empty">' + esc(plan.researchStatus?.reason || 'No active selections.') + '</div>';
-    const tiles = plan.buys.map(r => {
+    const tone = s => s === 'ready' || s === 'placed' ? 'ok' : s === 'pending' ? 'warn' : s === 'review' ? 'bad' : 'muted';
+    const cards = plan.buys.map(r => {
       const info = research?.rows?.find(x=>x.sym===r.sym);
-      const score = Number.isFinite(info?.score) ? ' · ' + info.score.toFixed(1) + '/10' : '';
-      const status = r.entryLabel;
+      const score = Number.isFinite(info?.score) ? `<span class="lr-score">${info.score.toFixed(1)}<small>/10</small></span>` : '';
       const type = r.orderType==='limit' ? 'Limit' :
         (r.trigger>0 ? 'Trigger '+money(r.trigger) : 'Trigger pending')+' · limit';
-      return `<div class="snap-tile" style="min-width:0;overflow-wrap:anywhere">
-        <b>${esc(r.sym)}${score}</b><div>${esc(status)}</div>
-        <div>${type} ${money(r.entry)}</div>
-        <div style="font-size:12px">${esc(r.watchReason || '')}</div>
-        ${info?.why ? '<details><summary>Research notes</summary>'+esc(info.why)+'</details>' : ''}
-      </div>`;
+      return `<article class="lr-card" data-lr-sym="${esc(r.sym)}" data-lr-tone="${tone(r.entryStatus)}">
+        <div class="lr-top"><b class="lr-sym">${esc(r.sym)}</b>${score}</div>
+        <span class="lr-chip">${esc(r.entryLabel || '')}</span>
+        <div class="lr-px"><span>${type}</span> <b>${money(r.entry)}</b></div>
+        ${r.watchReason ? `<div class="lr-why">${esc(r.watchReason)}</div>` : ''}
+        ${info?.why ? '<details class="lr-notes"><summary>Research notes</summary><div>'+esc(info.why)+'</div></details>' : ''}
+      </article>`;
     }).join('');
-    return title + '<div class="card-hint">' + esc([research?.source,plan.researchStamp].filter(Boolean).join(' · ')) +
-      ' · Check the Apex ticket for order status and separate exits on current holdings.</div><div class="snap-grid">' + tiles + '</div>';
+    const stamp = [research?.source,plan.researchStamp].filter(Boolean).join(' · ');
+    return title + (stamp ? '<div class="lr-stamp">' + esc(stamp) + '</div>' : '') +
+      '<details class="sd-more lr-how"><summary>How to read this</summary><div>Check the Apex ticket for order status and separate exits on current holdings.</div></details>' +
+      '<div class="lr-grid">' + cards + '</div>';
   }
 
   /* v188 — weekly research, top 5. `research` = {asOf, source, rows:[{sym, score, px, rs3, fromHi, s50, why}]}
