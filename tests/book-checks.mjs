@@ -186,7 +186,7 @@ for(const m of ['standard','folded']){await p.evaluate(m=>PFDuo.setMode(m),m);aw
 await p.evaluate(()=>PFDuo.setMode('book'));await nav('plan','main');await settle();
 const edge=sel=>p.evaluate(sel=>{const fr=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fold-right'));const es=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length);return {n:es.length,maxR:Math.max(0,...es.map(e=>e.getBoundingClientRect().right)),minW:Math.min(...es.map(e=>e.getBoundingClientRect().width)),page:innerWidth-fr,iw:innerWidth};},sel);
 let ed=await edge('#apex-content>*');ed.page=await p.evaluate(()=>document.querySelector('#apex-content').clientWidth);assert.ok(ed.n>2&&ed.minW>=ed.page*0.8,'book Actions: every Apex block is one full-width column '+JSON.stringify(ed));
-ed=await edge('#plan-content .snap');assert.ok(ed.n>=3&&ed.maxR<=ed.iw+1,'book Actions: no plan tile runs off the page (v311: three tiles, the Leverage tile left) '+JSON.stringify(ed));
+assert.equal(await p.locator('#plan-content .snap').count(),0,'book Actions: v316, no money tiles in Rules');ed=await edge('#apex-content .ax-t');assert.ok(ed.n>=3&&ed.maxR<=ed.iw+1,'book Actions: no Apex top tile runs off the page (v315 tiles moved there) '+JSON.stringify(ed));
 await nav('markets','main');await settle();ed=await edge('#markets-app .mkt-tile');assert.ok(ed.n>=4&&ed.maxR<=ed.iw+1,'book Markets: no tile runs off the page '+JSON.stringify(ed));
 // ── 9. v251 trial: on Actions in Book the right page is its own scroller and the document is locked (independent of the left panel) ──
 await nav('plan','main');await settle();
