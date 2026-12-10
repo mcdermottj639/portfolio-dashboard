@@ -602,7 +602,7 @@
       <div data-apex-business data-ws="research"></div>
       <div data-apex-weights data-ws="research"><div class="ac-tier">${cfg.researchVersion==='v2.9'?'Holdings vs v2.9 weights':'Weights vs target'} <span class="card-hint">(% of equity · held / model · cap ${pct(C.SINGLE_MAX_EQ)})</span></div>${mix}
       ${themeHtml(st, cfg)}</div>
-      <div data-apex-research data-ws="research">${cfg.researchVersion === 'v2.9' ? liveResearch(plan, research, esc) : researchBlock(research, esc)}</div>`;
+      ${cfg.researchVersion === 'v2.9' ? '' : `<div data-apex-research data-ws="research">${researchBlock(research, esc)}</div>`}`;   // v314 (Jack, Dec 9): v2.9 picks show once, in the compact card at the top of Research (ui/living.js)
   }
 
   /* v224 (rules v2.8): one bar — the capped theme's share of the stock outside the core, a tick at the cap. The
@@ -1027,33 +1027,6 @@
       ${group('watch', '👀', 'Watch', 'review at the next scan', O.watch, '#9ca3af', firstOpen === 'w')}
       ${O.belowTrend ? `<div style="font-size:11px;color:#9ca3af;margin-top:6px">${O.belowTrend} more are under their 200-day average and are not ranked.</div>` : ''}
       <details class="sd-more" style="margin-top:4px"><summary style="font-size:10.5px;color:#6b7280">ⓘ How to read this</summary><div style="font-size:10.5px;color:#6b7280;line-height:1.45">The scan groups are for review only. Low R/R estimates use the highest whole cent that passes the app’s calculation with the scan stop and target unchanged. At an exact boundary, rounding can make this one cent lower. A fresh scan must check all rules.</div></details>`;
-  }
-
-  /* v312 (Jack, Dec 9 2026: "Make this look nicer", screenshot of Apex > Research): one tidy card per selection — ticker + score,
-     a status chip, the limit on its own line (never wraps), the reason as one muted line and the notes folded. Same fields, nothing
-     recomputed. The method sentence moved into a fold under the source stamp. */
-  function liveResearch(plan, research, esc) {
-    const title = '<div class="ac-tier">Apex v2.9 selections</div>';
-    if (plan.state === 'stale' || !plan.buys.length)
-      return title + '<div class="tech-empty">' + esc(plan.researchStatus?.reason || 'No active selections.') + '</div>';
-    const tone = s => s === 'ready' || s === 'placed' ? 'ok' : s === 'pending' ? 'warn' : s === 'review' ? 'bad' : 'muted';
-    const cards = plan.buys.map(r => {
-      const info = research?.rows?.find(x=>x.sym===r.sym);
-      const score = Number.isFinite(info?.score) ? `<span class="lr-score">${info.score.toFixed(1)}<small>/10</small></span>` : '';
-      const type = r.orderType==='limit' ? 'Limit' :
-        (r.trigger>0 ? 'Trigger '+money(r.trigger) : 'Trigger pending')+' · limit';
-      return `<article class="lr-card" data-lr-sym="${esc(r.sym)}" data-lr-tone="${tone(r.entryStatus)}">
-        <div class="lr-top"><b class="lr-sym">${esc(r.sym)}</b>${score}</div>
-        <span class="lr-chip">${esc(r.entryLabel || '')}</span>
-        <div class="lr-px"><span>${type}</span> <b>${money(r.entry)}</b></div>
-        ${r.watchReason ? `<div class="lr-why">${esc(r.watchReason)}</div>` : ''}
-        ${info?.why ? '<details class="lr-notes"><summary>Research notes</summary><div>'+esc(info.why)+'</div></details>' : ''}
-      </article>`;
-    }).join('');
-    const stamp = [research?.source,plan.researchStamp].filter(Boolean).join(' · ');
-    return title + (stamp ? '<div class="lr-stamp">' + esc(stamp) + '</div>' : '') +
-      '<details class="sd-more lr-how"><summary>How to read this</summary><div>Check the Apex ticket for order status and separate exits on current holdings.</div></details>' +
-      '<div class="lr-grid">' + cards + '</div>';
   }
 
   /* v188 — weekly research, top 5. `research` = {asOf, source, rows:[{sym, score, px, rs3, fromHi, s50, why}]}

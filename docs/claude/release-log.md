@@ -1,3 +1,9 @@
+## v314 — Apex v2.9 picks shown once on Research (Dec 9, 2026)
+Jack, ~11 PM ET, chose "Drop the lower one": Apex > Research listed the v2.9 picks twice (compact living card + the Apex card block).
+- `ui/apex.js`: the v2.9 `data-apex-research` block (liveResearch, v312) is removed; v2.8 researchBlock unchanged. `ui/living.css` v312 card styles removed.
+- `ui/book.js`: the Book left page jumps to `#ll-research` ("Apex v2.9 selections").
+- Display only. Not verified: a physical iPhone Duo.
+
 ## v313 — Compact Apex v2.9 selections rows (Dec 9, 2026)
 Jack, ~10:25 PM ET, Apex > Research living card: "Lot of space for a small amount of info".
 - `ui/living.js` researchHtml + `ui/living.css`: one line per pick (ticker · six small gate marks · score · R/R · weight · status chip), reason as one muted line, two-up when wide. The six-column header moved into How to read (same gates, same order). Footer link smaller and inline.

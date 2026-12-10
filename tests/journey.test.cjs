@@ -34,10 +34,10 @@ test('selection choices deduplicate but retain a researched, unheld name',()=>{
 test('missing source coverage creates no invented holding',()=>assert.deepEqual(M.choices(null,null,''),[]));
 test('new assets, version and offline shell move together',()=>{
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
- for(const name of ['price-alerts.js','price-alerts.css','apex-live.js','apex-held.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=313'));assert.ok(sw.includes('ui/'+name+'?v=313'));}
- assert.ok(html.includes('ui/duo.css?v=313')&&sw.includes('ui/duo.css?v=313'),'Duo layouts are linked and precached');
- assert.ok(html.includes('ui/duo.js?v=313')&&sw.includes('ui/duo.js?v=313'),'side-status measure script is linked and precached');
- assert.ok(html.includes("APP_VERSION='v313'"));assert.ok(sw.includes("'pf-v313'"));
+ for(const name of ['price-alerts.js','price-alerts.css','apex-live.js','apex-held.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=314'));assert.ok(sw.includes('ui/'+name+'?v=314'));}
+ assert.ok(html.includes('ui/duo.css?v=314')&&sw.includes('ui/duo.css?v=314'),'Duo layouts are linked and precached');
+ assert.ok(html.includes('ui/duo.js?v=314')&&sw.includes('ui/duo.js?v=314'),'side-status measure script is linked and precached');
+ assert.ok(html.includes("APP_VERSION='v314'"));assert.ok(sw.includes("'pf-v314'"));
 });
 test('freshness header shows the full date and time with AM/PM and ET (Jack, Nov 17 2026)',()=>{
  const html=fs.readFileSync('index.html','utf8');
