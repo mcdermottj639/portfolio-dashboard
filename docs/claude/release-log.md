@@ -1,3 +1,12 @@
+## v320 — Agentic: deferred money waits in cash, not VTI; v318 + v319 merged with it (Dec 11, 2026)
+Jack, Dec 11 5:33 PM ET ("Move to cash"; 5:37 PM "do it all", merge PRs 414/415 with it): money waiting out a wash-sale window sits in the high-yield sweep.
+- `producer/agentic-deploy.mjs`: `PARK_DATED_REASONS` emptied — no new VTI park for any reason. Releases and the off-target exemption untouched (`parkingOn` stays true), so held VTI keeps funding NEM (12-20) / MSFT (01-08) as they clear; no forced sale.
+- Held cap: releasable pool = min(ledger $, live VTI value), so a release can never sell more shares than exist. `parking.forNames` keeps naming the still-blocked names while the old pool remains.
+- `producer/agentic-parked.json`: reconciled to the broker — $940.85 → $1,217.04 lot cost (3.344387 sh, worth $1,164.82 at $348.29); 0.817769 sh had left the ledger on 08-18.
+- Docs: AGENTIC.md standing flow + waiting ground, app waiting-ground card/help text, gotchas, code comments.
+- `tests/journey-browser.mjs`: expects the v318 wide two-column snapshot (Agentic 2x2, main 3 across at 960/1280) — the failing `test` check on #414/#415.
+- Tests: agentic-deploy 286/0 (+10 new: existing pool, held cap; 6 flipped). Not verified: the sweep rate (not in Robinhood's tools); a physical iPhone Duo.
+
 ## v319 — Overview: Action Center grouped by who acts (Dec 11, 2026)
 Jack, Dec 11 4:38 PM ET ("Open the PR"): take the Portfolio LAB idea 9 (grouped Action Center) to the real app. Built on PR #414 (v318).
 - `ui/experience.js` `actionsHTML(grouped)`: on Overview, chips built from each row's existing tag (Waiting on you, Risk, Data = Risk rows whose source says "data check", Out of your hands, Options); a chip shows only with a count above 0, Waiting on you always. Only Waiting on you rows show by default; "Show … items (n)" opens the rest; no Waiting on you items = everything shows. Tapping a chip filters, tapping again shows all; the choice is kept per account for the session only (in memory).

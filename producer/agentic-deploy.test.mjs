@@ -1,5 +1,5 @@
 // Offline unit checks for agentic-deploy.mjs — no network, no I/O. Run: node producer/agentic-deploy.test.mjs
-import { planDeployment, applyWashWaiver, WASH_WAIVED, marketRegime, EARNINGS_BLACKOUT_DAYS, AUTO_TURNOVER_CAP, MIN_HOLD_DAYS, REENTRY_COOLDOWN_DAYS, MIN_BUY,
+import { planDeployment, PARK_DATED_REASONS, applyWashWaiver, WASH_WAIVED, marketRegime, EARNINGS_BLACKOUT_DAYS, AUTO_TURNOVER_CAP, MIN_HOLD_DAYS, REENTRY_COOLDOWN_DAYS, MIN_BUY,
   TLH_MIN_LOSS, TLH_MIN_LOSS_PCT, DEPOSIT_TRANCHE_DAYS, DEPOSIT_TRANCHE_PCT, DEPOSIT_TRANCHE_MIN } from './agentic-deploy.mjs';
 
 let pass = 0, fail = 0;
@@ -346,14 +346,15 @@ const parked = planDeployment(parkArgs);
 // real book showed those clearing in 1-6 days: too short for beta to cover the vehicle's spread.
 ok('an UNDATED deferral (above-entry) does NOT park', defReason(parked, 'V') === 'above-entry' && parked.parking.parked === null);
 ok('…and the ticket says the money is waiting in cash', parked.warnings.some((w) => /stays in CASH/.test(w)));
-// DATED — a wash block is a known multi-week wait, so the waiting ground earns its spread.
+// WASH-SALE WAITS IN CASH TOO (owner, 2026-12-11 "Move to cash"): PARK_DATED_REASONS is empty, so the
+// one deferral that still parked now stays in cash (the high-yield sweep). Nothing new buys the vehicle.
 const parkedDated = planDeployment({ ...parkArgs, washMap: { V: { until: '2026-09-10' } } });
-ok('a DATED deferral (wash-sale) parks in VTI', defReason(parkedDated, 'V') === 'wash-sale' && parkedDated.parking.parked !== null);
+ok('no deferral reason parks any more (PARK_DATED_REASONS is empty)', PARK_DATED_REASONS.size === 0);
+ok('a wash-sale deferral does NOT park in VTI', defReason(parkedDated, 'V') === 'wash-sale' && parkedDated.parking.parked === null);
 ok('the vehicle is VTI, not the SPY ballast', parkedDated.parking.vehicle === 'VTI');
-ok('the park leg is a real VTI buy flagged parked', (find(parkedDated.buys, 'VTI') || {}).parked === true);
-ok('parking is reported and named', parkedDated.parking.after > 0 && parkedDated.parking.forNames.includes('V'));
-ok('…and forNames carries only the dated name, never the undated one',
-  !parkedDated.parking.forNames.includes('SPY'));
+ok('…no VTI buy is written', !find(parkedDated.buys, 'VTI'));
+ok('…the pool stays empty and names nobody', parkedDated.parking.after === 0 && parkedDated.parking.forNames.length === 0);
+ok('…and the ticket says the wash-sale money is waiting in cash', parkedDated.warnings.some((w) => /stays in CASH/.test(w) && /\bV\b/.test(w)));
 ok('parking off → the money stays in cash', planDeployment({ ...parkArgs, washMap: { V: { until: '2026-09-10' } }, opts: { ...parkArgs.opts, park: false } }).parking.parked === null);
 ok('the SPY ballast is untouched by parking', !find(parkedDated.buys, 'VTI') || (find(parkedDated.buys, 'SPY') || {}).parked !== true);
 
@@ -383,6 +384,44 @@ ok('…and it funds the cleared name', !!find(rel.buys, 'V'));
 ok('release respects the PDT guard', planDeployment({ ...relArgs,
   accountActivity: { VTI: { lastBuyDate: '2026-08-11' } } }).parking.released === null);
 ok('the release never exceeds what was parked', rel.parking.released.dollars <= 1400 + 1e-6);
+// (g1) THE EXISTING POOL AFTER 2026-12-11 — nothing new parks, but what is already held keeps working.
+//      One name clears and is funded from the pool; the other is still wash-blocked, so the remainder
+//      stays in the vehicle (no forced sale, not exited as off-target) and is still named for it.
+const legacyArgs = {
+  target: { asOf: '2026-12-09', driftTriggerPp: 5, names: [
+    { ticker: 'V', weightPct: 25, entry: '364-372', stop: 328 }, { ticker: 'AAPL', weightPct: 25, entry: '300-312', stop: 284 },
+    { ticker: 'SPY', weightPct: 50, entry: '740-760', stop: 690 }] },
+  positions: [{ symbol: 'VTI', qty: 5, avgCost: 280 }, { symbol: 'SPY', qty: 2, avgCost: 700 }],
+  cash: 0, quotes: { V: 368, AAPL: 309, SPY: 750, VTI: 300 },
+  washMap: { AAPL: { until: '2027-01-08' } },
+  parked: { vehicle: 'VTI', dollars: 1400, forNames: ['V', 'AAPL'] }, opts: { asOf: '2026-12-21' },
+};
+const legacy = planDeployment(legacyArgs);
+ok('legacy pool: the cleared name is funded by a release', legacy.parking.released !== null && !!find(legacy.buys, 'V'));
+ok('legacy pool: nothing new is parked for the still-blocked name', legacy.parking.parked === null && !find(legacy.buys, 'VTI'));
+ok('legacy pool: the remainder is not force-sold', legacy.parking.after > 0 && legacy.exits.filter((x) => x.sym === 'VTI').length === 1);
+ok('legacy pool: it stays named for the name still waiting, not the one that cleared',
+  legacy.parking.forNames.includes('AAPL') && !legacy.parking.forNames.includes('V'));
+const legacyIdle = planDeployment({ ...legacyArgs, washMap: { AAPL: { until: '2027-01-08' }, V: { until: '2026-12-30' } } });
+ok('legacy pool: while every name is still blocked, VTI is neither sold nor added to',
+  legacyIdle.parking.released === null && legacyIdle.parking.parked === null && !find(legacyIdle.exits, 'VTI')
+  && legacyIdle.parking.after === legacyIdle.parking.before && legacyIdle.parking.forNames.join() === 'V,AAPL');
+// (g1b) HELD CAP — the ledger says more dollars than the vehicle position is worth (cost basis vs a
+//       fallen price). The pool is what the shares are worth: the release cannot ask for more than exist.
+const overLedger = planDeployment({ ...relArgs, positions: [{ symbol: 'VTI', qty: 2, avgCost: 360 }, { symbol: 'SPY', qty: 2, avgCost: 700 }],
+  parked: { vehicle: 'VTI', dollars: 1400, forNames: ['V'] } });
+ok('held cap: the pool is capped at the held value', overLedger.parking.before === 600);
+ok('held cap: the release sells no more than the shares held', overLedger.parking.released !== null
+  && overLedger.parking.released.dollars <= 600 + 1e-6 && overLedger.parking.released.shares <= 2 + 1e-6);
+ok('held cap: selling every share empties the pool', overLedger.parking.after === 0 && overLedger.parking.forNames.length === 0);
+// (g1c) NO STRANDED SLIVER — the last names clear and the shortfall is just under the pool: the release
+//       takes every share rather than leaving a sub-floor remainder that could never be released again.
+const lastClear = planDeployment({ ...relArgs, positions: [{ symbol: 'VTI', qty: 4.9, avgCost: 280 }, { symbol: 'SPY', qty: 2, avgCost: 700 }],
+  parked: { vehicle: 'VTI', dollars: 1470, forNames: ['V'] } });
+ok('no sliver: a release that would leave < PARK_MIN sells the whole pool', lastClear.parking.released !== null
+  && lastClear.parking.after === 0 && lastClear.parking.released.shares === 4.9);
+ok('no sliver: the release is still a normal losses-first ST sale', lastClear.parking.released.kind === 'park-release' && lastClear.parking.released.term === 'short');
+ok('held cap: buys never exceed what the release really frees', overLedger.spent <= overLedger.proceeds + overLedger.parking.released.dollars + 1e-6);
 
 // (g2) LOCKED POOL — the vehicle was bought TODAY, so releasing it is a day trade. The parked pool
 //      must not count as funding: buys cap at real cash, and nothing pretends the release happened.
@@ -480,18 +519,18 @@ const noQuote = planDeployment({
 });
 ok('unquoted target name defers as no-quote, not below-stop', defReason(noQuote, 'SHEL') === 'no-quote');
 ok('an undated no-quote deferral waits in cash, so no vehicle is needed', noQuote.parking.parked === null);
-// The unquoted-vehicle warning is only REACHABLE when something is actually parkable, so it needs a
-// dated deferral (2026-09-03). With nothing to park, an unquoted vehicle is simply irrelevant.
+// Since 2026-12-11 nothing is parkable at all, so an unquoted vehicle is irrelevant to a new deferral:
+// no "parking unavailable" warning, and a quoted vehicle changes nothing.
 const shelTarget = { asOf: '2026-08-11', names: [{ ticker: 'SHEL', weightPct: 50, entry: '86-92', stop: 82 }, { ticker: 'SPY', weightPct: 50, entry: '740-780', stop: 690 }] };
 const shelWash = { SHEL: { until: '2026-09-10' } };
-ok('…and parking-unavailable is a visible warning', planDeployment({
+ok('…a wash-sale deferral with no VTI quote raises no parking-unavailable warning', !planDeployment({
   target: shelTarget, positions: [], cash: 2000, quotes: { SPY: 750, SHEL: 88 },   // no VTI quote
   washMap: shelWash, opts: { asOf: '2026-08-11' },
 }).warnings.some((w) => /parking unavailable/.test(w)));
-ok('…while a quoted VTI parks the same deferral', planDeployment({
+ok('…and a quoted VTI still parks nothing', planDeployment({
   target: shelTarget, positions: [], cash: 2000, quotes: { SPY: 750, SHEL: 88, VTI: 300 },
   washMap: shelWash, opts: { asOf: '2026-08-11' },
-}).parking.parked !== null);
+}).parking.parked === null);
 
 // ═══ Churn governor (2026-08-12) — min-hold, re-entry cooldown, dust floor, phase-out ═══
 // The live failure this encodes: 08-10 exited GE/LLY/AMZN/MSFT and bought AAPL/UNH/V; 08-12 the next
@@ -637,8 +676,7 @@ ok('…whereas the per-name fallback would freeze the whole position and fund no
 
 // RE-ENTRY COOLDOWN: a name sold 2 days ago is not rebought (the GE-sold-08-10-rebought-08-12 case).
 // Its weight waits in CASH since 2026-09-03 — the owner turned on a high-yield sweep, so PARK_DATED_
-// REASONS narrowed to wash-sale alone (a 14-day cooldown is too short for a spread-paying round trip
-// to beat a yielding alternative). Parking is asserted on the wash-sale case below instead.
+// REASONS narrowed to wash-sale alone, and on 2026-12-11 ("Move to cash") to nothing at all.
 const reArgs = {
   target: { asOf: '2026-08-12', driftTriggerPp: 5, names: [
     { ticker: 'AAPL', weightPct: 50, entry: '300-312', stop: 284 }, { ticker: 'SPY', weightPct: 50, entry: '740-760', stop: 690 }] },
@@ -648,11 +686,10 @@ const re = planDeployment({ ...reArgs, accountActivity: { AAPL: { lastSellDate: 
 ok('a name sold 2d ago is not rebought (re-entry cooldown)', !find(re.buys, 'AAPL') && defReason(re, 'AAPL') === 'reentry');
 ok('…the deferral carries the unlock date', find(re.deferred, 'AAPL').until === '2026-08-24');
 ok('…and the deferred weight now waits in CASH, not VTI', !re.parking.parked && !(re.parking.forNames || []).includes('AAPL'));
-// The surviving park case: a 30-day wash-sale wait is a hard, known date long enough for the round
-// trip to be worth a spread — the 08-12 NVDA park (blocked to 08-28) is the one that earned its keep.
+// The last park case is gone too (owner, 2026-12-11): a 30-day wash-sale wait sits in cash.
 const wsPark = planDeployment({ ...reArgs, washMap: { AAPL: { until: '2026-09-11', account: 'agentic' } } });
-ok('a wash-sale deferral still parks in VTI', defReason(wsPark, 'AAPL') === 'wash-sale'
-  && wsPark.parking.parked !== null && wsPark.parking.forNames.includes('AAPL'));
+ok('a wash-sale deferral waits in CASH, not VTI', defReason(wsPark, 'AAPL') === 'wash-sale'
+  && wsPark.parking.parked === null && !find(wsPark.buys, 'VTI') && !wsPark.parking.forNames.includes('AAPL'));
 ok('a sell outside the cooldown does not defer',
   !!find(planDeployment({ ...reArgs, accountActivity: { AAPL: { lastSellDate: '2026-07-01' } } }).buys, 'AAPL'));
 ok('wash-sale still outranks the re-entry reason', defReason(planDeployment({ ...reArgs,

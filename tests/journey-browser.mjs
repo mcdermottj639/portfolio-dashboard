@@ -370,8 +370,10 @@ try{
   assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','Account YTD est.','Leverage','Portfolio Beta']);
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
-  const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},4],[677,466,{left:85},2],[1280,800,{},4]];
-  const SIX={390:3,466:3,960:6,677:3,1280:6};   // v318: phone under 420px shows the main snapshot 3 across (two short rows)
+  // v318: wide two-column Overview puts the snapshot in the left column under the value header, so it is
+  // 2x2 (Agentic) and 3 across (main) at 960 and 1280 too, not one long row (ui/experience.css data-stack-col="half").
+  const VP=[[390,844,{},2],[466,677,{right:84},2],[960,676,{right:100},2],[677,466,{left:85},2],[1280,800,{},2]];
+  const SIX={390:3,466:3,960:3,677:3,1280:3};   // v318: phone under 420px shows the main snapshot 3 across (two short rows)
   for(const [w,hh,ins,agCols] of VP){
    await page.setViewportSize({width:w,height:hh});await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:ins.right||0,left:ins.left||0}});await settle();
    for(const acct of ['agentic','main']){
