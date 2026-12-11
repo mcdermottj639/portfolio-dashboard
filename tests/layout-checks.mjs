@@ -49,7 +49,10 @@ export async function runLayoutChecks({browser,base,sample,stub}){
     const toggle='#page-portfolio>.pf-foldbar .pf-foldall';
     await p.locator(toggle).click();await p.waitForTimeout(300);
     await p.locator(toggle).click();await p.waitForTimeout(300);
-    assert.ok((await box('#agentic-app [data-sec="snapshot"]')).y>=actions.y+actions.height);
+    // v318 (Jack, Dec 11 2026: "Tiles left, Action right"): the six tiles sit right under the balance in the left column; Action Center stays beside the balance.
+    {const tiles=await box('#agentic-app [data-sec="snapshot"]'),act=await box('#ws-actions');
+      assert.ok(Math.abs(tiles.x-balance.x)<2 && tiles.y>=balance.y+balance.height && tiles.y<=balance.y+balance.height+16 && tiles.x+tiles.width<=act.x,'tiles under the balance, left of Action Center');
+      assert.ok(Math.abs(act.y-balance.y)<2,'Action Center beside the balance after fold all');}
     await p.setViewportSize({width:390,height:844});await p.waitForTimeout(250);
     assert.equal(await p.locator('[data-stack-grid]').count(),0);
     assert.ok((await box('#ws-actions')).y>(await box('#agentic-app>.header')).y);
