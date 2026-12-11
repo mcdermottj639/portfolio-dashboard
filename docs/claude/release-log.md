@@ -9,7 +9,8 @@ Jack, Dec 11 4:38 PM ET ("Open the PR"): take the Portfolio LAB idea 9 (grouped 
 ## v318 — Overview: account numbers up top (Dec 11, 2026)
 Jack, Dec 11: put the account numbers right under the value header on first view; detail below. Built from the Portfolio LAB "Phase 3 space pass".
 - `ui/experience.css`: on Overview the six-tile snapshot (Buying power, Day change, Unrealized, Account YTD, Leverage, Portfolio beta) is ordered right under the value header, above Action Center and More, for the main and Agentic accounts. The two-tile `#ws-strip` is hidden on Overview only. Compact tiles: 6px gap, 7px 9px padding, 10px label, 10.5px sub line; sub lines and long values wrap. Under 420px the main account is 3 across and Agentic 2 across (15px value, 9.5px label); under 360px the main account is 2 across.
-- `ui/duo.js` `atoms()`: Book on the accounts route pins the snapshot card instead of `#ws-strip` (left page = value, six numbers, Risk). Top·bottom pinning unchanged.
+- `ui/duo.js` `atoms()`: Book on the accounts route pins the snapshot card instead of `#ws-strip` (left page = value, six numbers, Risk) on the open Duo (≥900×600); a Book forced at folded or phone width keeps its left command panel. Top·bottom pinning unchanged.
+- `ui/layout.js`: on the wide two-column Overview the snapshot stays in the left column under the value header (3 across main, 2 across Agentic), so Action Center keeps its place beside the header.
 - `tests/apple-minimums.test.cjs`: exempts only the rules on the Overview snapshot tiles from the 11px floor (owner-specified sizes); every other rule still needs 11px.
 - Display only: no number or calculation changed. Release markers v318 / pf-v318; `?v=318` asset strings.
 - Not verified: a physical iPhone Duo; the 320px sideways scroll and the Book heatmap cut were already there before this change.

@@ -585,7 +585,7 @@ html.pf-private .pc-rail{display:none}
 /* v318 · Overview space pass (Jack, Dec 11 2026): the six-tile account snapshot sits right under the value header, above Action Center and More. The two-tile #ws-strip only repeated two of the six, so it is hidden on Overview. Display only: no number is calculated here. */
 html.ws-on[data-ws-tab="overview"] #app>[data-sec="snapshot"],
 html.ws-on[data-ws-tab="overview"] #agentic-app>[data-sec="snapshot"]{order:15!important;padding:8px!important;margin-bottom:8px!important}
-html.ws-on[data-ws-tab="overview"] #ws-strip{display:none!important}
+html.ws-on[data-ws-tab="overview"] :is(#app,#agentic-app):has(>[data-sec="snapshot"]:not([style*="none"]))>#ws-strip{display:none!important} /* the strip comes back if My View hides the tiles */
 html.ws-on[data-ws-tab="overview"] [data-sec="snapshot"] .snap-grid{gap:6px!important}
 html.ws-on[data-ws-tab="overview"] [data-sec="snapshot"] .snap{padding:7px 9px!important;min-width:0}
 html.ws-on[data-ws-tab="overview"] [data-sec="snapshot"] .snap-lbl{font-size:10px;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -615,3 +615,6 @@ html[data-theme="gold"] #ws-actions .ws-grp-chip[data-grp="risk"][aria-pressed="
 html[data-theme="gold"] #ws-actions .ws-grp-chip[data-grp="data"][aria-pressed="true"],html[data-theme="gold"] #ws-actions .ws-grp-chip[data-grp="flight"][aria-pressed="true"]{background:rgba(30,58,138,.3);border-color:#1e3a8a;color:#93c5fd}
 #ws-actions .ws-acts-held[hidden]{display:none!important}
 #ws-actions .ws-grp-more{font:inherit;font-size:12.5px;font-weight:700;display:block;width:100%;max-width:640px;min-height:44px;margin:-2px 0 10px;padding:6px 12px;text-align:left;border:1px dashed var(--ex-border);border-radius:10px;background:transparent;color:var(--ex-accent);cursor:pointer}
+/* Wide two-column Overview (ui/layout.js): the snapshot shares the left column with the value header, so it uses 3 across (main) / 2 across (Agentic) there instead of one long row. */
+html.ws-on[data-ws-tab="overview"] #app>[data-sec="snapshot"][data-stack-col="half"] .snap-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.ws-on[data-ws-tab="overview"] #agentic-app>[data-sec="snapshot"][data-stack-col="half"] .snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
