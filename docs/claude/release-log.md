@@ -1,3 +1,31 @@
+## v320 — Agentic: deferred money waits in cash, not VTI; v318 + v319 merged with it (Dec 11, 2026)
+Jack, Dec 11 5:33 PM ET ("Move to cash"; 5:37 PM "do it all", merge PRs 414/415 with it): money waiting out a wash-sale window sits in the high-yield sweep.
+- `producer/agentic-deploy.mjs`: `PARK_DATED_REASONS` emptied — no new VTI park for any reason. Releases and the off-target exemption untouched (`parkingOn` stays true), so held VTI keeps funding NEM (12-20) / MSFT (01-08) as they clear; no forced sale.
+- Held cap: releasable pool = min(ledger $, live VTI value), so a release can never sell more shares than exist. `parking.forNames` keeps naming the still-blocked names while the old pool remains.
+- `producer/agentic-parked.json`: reconciled to the broker — $940.85 → $1,217.04 lot cost (3.344387 sh, worth $1,164.82 at $348.29); 0.817769 sh had left the ledger on 08-18.
+- A release that would leave less than PARK_MIN takes the whole pool (sells exact shares), so nothing strands under the floor.
+- Docs: AGENTIC.md standing flow + waiting ground, app waiting-ground card/help text, code comments (gotchas is hash-locked history; unchanged).
+- Simulated with live ••3900 lots/quotes (Dec 11 close): Dec 14 no park, cash stays; Dec 21 NEM bought, VTI held for MSFT; Jan 11 all 3.344387 VTI released for MSFT/NEM.
+- `tests/journey-browser.mjs`: expects the v318 wide two-column snapshot (Agentic 2x2, main 3 across at 960/1280) — the failing `test` check on #414/#415.
+- Tests: agentic-deploy 286/0 (+12 new: existing pool, held cap, no sliver; 6 flipped). Not verified: the sweep rate (not in Robinhood's tools); a physical iPhone Duo.
+
+## v319 — Overview: Action Center grouped by who acts (Dec 11, 2026)
+Jack, Dec 11 4:38 PM ET ("Open the PR"): take the Portfolio LAB idea 9 (grouped Action Center) to the real app. Built on PR #414 (v318).
+- `ui/experience.js` `actionsHTML(grouped)`: on Overview, chips built from each row's existing tag (Waiting on you, Risk, Data = Risk rows whose source says "data check", Out of your hands, Options); a chip shows only with a count above 0, Waiting on you always. Only Waiting on you rows show by default; "Show … items (n)" opens the rest; no Waiting on you items = everything shows. Tapping a chip filters, tapping again shows all; the choice is kept per account for the session only (in memory).
+- `ui/layout.js`: the "busy" two-column check counts only visible rows (`.ws-acts:not([hidden])>.ws-act:nth-child(4)`).
+- `ui/experience.css`: chip and "Show" button rules (gold-theme colours), 44px touch height (LAB used 34px; raised for the 44px release rule).
+- Display only: same items, same order, same tags; the Actions review queue (`book.js`, `actionsHTML()`) is still ungrouped. No item logic, number or calculation changed. Markers v319 / pf-v319.
+- Not verified: a physical iPhone Duo.
+
+## v318 — Overview: account numbers up top (Dec 11, 2026)
+Jack, Dec 11: put the account numbers right under the value header on first view; detail below. Built from the Portfolio LAB "Phase 3 space pass".
+- `ui/experience.css`: on Overview the six-tile snapshot (Buying power, Day change, Unrealized, Account YTD, Leverage, Portfolio beta) is ordered right under the value header, above Action Center and More, for the main and Agentic accounts. The two-tile `#ws-strip` is hidden on Overview only. Compact tiles: 6px gap, 7px 9px padding, 10px label, 10.5px sub line; sub lines and long values wrap. Under 420px the main account is 3 across and Agentic 2 across (15px value, 9.5px label); under 360px the main account is 2 across.
+- `ui/duo.js` `atoms()`: Book on the accounts route pins the snapshot card instead of `#ws-strip` (left page = value, six numbers, Risk) on the open Duo (≥900×600); a Book forced at folded or phone width keeps its left command panel. Top·bottom pinning unchanged.
+- `ui/layout.js`: on the wide two-column Overview the snapshot stays in the left column under the value header (3 across main, 2 across Agentic), so Action Center keeps its place beside the header.
+- `tests/apple-minimums.test.cjs`: exempts only the rules on the Overview snapshot tiles from the 11px floor (owner-specified sizes); every other rule still needs 11px.
+- Display only: no number or calculation changed. Release markers v318 / pf-v318; `?v=318` asset strings.
+- Not verified: a physical iPhone Duo; the 320px sideways scroll and the Book heatmap cut were already there before this change.
+
 ## Agentic forward record: shadow holes that open later get fetched (Dec 10, 2026 — producer only, no version bump)
 Jack, 5:12 PM ET: the Nov 11 / Dec 1 / Dec 2 rows were still stuck after v309.
 - `hist-plan` `shadowPins`: v309 asked only "any close within 7 days of the FIRST owed day?", so a series with closes there and a hole later (or a mid-range gap) counted as covered and was never fetched. Now pins from the first completed session the series actually lacks; those pins are forced past `coversFrom` in `planHistoricals`. Holes in the last 5 days stay with the tail.

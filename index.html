@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=317"></script>
-<script src="ui/experience-model.js?v=317"></script>
+<script src="ui/theme.js?v=320"></script>
+<script src="ui/experience-model.js?v=320"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -801,14 +801,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=317">
-<link rel="stylesheet" href="ui/journey.css?v=317">
-<link rel="stylesheet" href="ui/apex-paper.css?v=317">
-<link rel="stylesheet" href="ui/ticker.css?v=317">
-<link rel="stylesheet" href="ui/today.css?v=317">
-<link rel="stylesheet" href="ui/book.css?v=317">
-<link rel="stylesheet" href="ui/duo.css?v=317">
-<link rel="stylesheet" href="ui/living.css?v=317">
+<link rel="stylesheet" href="ui/experience.css?v=320">
+<link rel="stylesheet" href="ui/journey.css?v=320">
+<link rel="stylesheet" href="ui/apex-paper.css?v=320">
+<link rel="stylesheet" href="ui/ticker.css?v=320">
+<link rel="stylesheet" href="ui/today.css?v=320">
+<link rel="stylesheet" href="ui/book.css?v=320">
+<link rel="stylesheet" href="ui/duo.css?v=320">
+<link rel="stylesheet" href="ui/living.css?v=320">
 </head>
 <body>
 <!-- v131: the tab bar moved to the BOTTOM (fixed), one row, icon over label. It used to sit at the
@@ -876,24 +876,24 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=317"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=317">
-<link rel="stylesheet" href="ui/apex-top.css?v=317">
-<script src="ui/price-alerts.js?v=317"></script>
-<script src="ui/apex-live.js?v=317"></script>
-<script src="ui/apex-held.js?v=317"></script>
-<script src="ui/apex.js?v=317"></script>
-<script src="ui/apex-entry.js?v=317"></script>
-<script src="ui/apex-alternatives.js?v=317"></script>
-<script src="ui/apex-review.js?v=317"></script>
-<script src="ui/apex-reference.js?v=317"></script>
-<script src="ui/apex-reference-view.js?v=317"></script>
-<script src="ui/apex-stock-results.js?v=317"></script>
-<script src="ui/apex-performance.js?v=317"></script>
-<script src="ui/apex-benchmark.js?v=317"></script>
-<script src="ui/business.js?v=317"></script>
-<script src="ui/apex-paper.js?v=317"></script>
-<script src="ui/paper-comparison.js?v=317"></script>
+<script src="ui/sd-rules.js?v=320"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=320">
+<link rel="stylesheet" href="ui/apex-top.css?v=320">
+<script src="ui/price-alerts.js?v=320"></script>
+<script src="ui/apex-live.js?v=320"></script>
+<script src="ui/apex-held.js?v=320"></script>
+<script src="ui/apex.js?v=320"></script>
+<script src="ui/apex-entry.js?v=320"></script>
+<script src="ui/apex-alternatives.js?v=320"></script>
+<script src="ui/apex-review.js?v=320"></script>
+<script src="ui/apex-reference.js?v=320"></script>
+<script src="ui/apex-reference-view.js?v=320"></script>
+<script src="ui/apex-stock-results.js?v=320"></script>
+<script src="ui/apex-performance.js?v=320"></script>
+<script src="ui/apex-benchmark.js?v=320"></script>
+<script src="ui/business.js?v=320"></script>
+<script src="ui/apex-paper.js?v=320"></script>
+<script src="ui/paper-comparison.js?v=320"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1014,7 +1014,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v317'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v320'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -4727,7 +4727,7 @@ function renderAgenticPlan(){
   const parkVal=(()=>{ const h=heldPos.find(p=>p.symbol===AG_PARK_VEHICLE); return h?Math.max(0,+h.value||0):0; })();
   const parkCard=`
     <div class="card" data-ws="actions"><div class="card-title collapsible" data-toggle="b-agp-park" onclick="toggleSection('b-agp-park')"><span>🅿️ The waiting ground <span class="card-hint">${parked?fmtD(parked.dollars)+' parked in '+(parked.vehicle||AG_PARK_VEHICLE):'nothing parked'}</span></span><span class="chevron">▼</span></div><div id="b-agp-park">
-      <details class="sd-more ag-intro"><summary>About this card</summary><div class="ag-intro-b">Only a <b>wash-sale</b> deferral waits here now (owner decision, 2026-09-03, after switching idle cash to a <b>high-yield sweep</b>): its dollars go into <b>${AG_PARK_VEHICLE}</b>, a broad-market placeholder, and are released to fund the name once the 30-day window clears. Every OTHER deferral — entry band, earnings, policy, re-entry, below-stop, regime, drawdown — now waits in <b>cash</b>. A round trip through the vehicle pays a full spread (~0.21%) to rent a few days of equity beta; measured on this book it earned <b>+$0.78 on ~$1,000 of turnover</b>, less than the spread, while ${AG_PARK_VEHICLE} itself fell 0.22%. A 30-day wash wait is the one case long enough to be worth it. <b>${AG_PARK_VEHICLE}, not SPY</b>: SPY is the target's own ballast, so parking there would bury the placeholder inside a real position — and the two track different indexes, so they're never "substantially identical" for wash-sale purposes. Not QQQ either, since half of it is the megacap-tech cluster the ${AG_CLUSTER_CAP}% cap exists to contain.</div></details>
+      <details class="sd-more ag-intro"><summary>About this card</summary><div class="ag-intro-b"><b>Nothing new parks here</b> (your decision, Dec 11 2026: "Move to cash"). Every deferred name, wash-sale included, now waits in <b>cash</b> — the high-yield sweep — and is bought when its hold clears. This card only tracks the <b>${AG_PARK_VEHICLE}</b> still held from earlier parks: it is released to fund the names it was held for as they clear, and is never force-sold. A release can never sell more ${AG_PARK_VEHICLE} than the account holds.</div></details>
       ${parked?`
         <div class="pk-metrics" style="grid-template-columns:repeat(2,1fr)">
           <div class="pk-m"><div class="pk-m-l">Parked (cost)</div><div class="pk-m-v">${fmtD(parked.dollars)}</div></div>
@@ -4774,7 +4774,7 @@ function renderAgenticPlan(){
       <div class="gr-list">
         ${step('1','Research — weekly, or early','A multi-sleeve deep research run (momentum · quality · growth · catalyst, with an adversarial verify pass) proposes names and weights. It also runs early when a deposit lands or a held name gaps ≥6% — the system reacts to events, not just the calendar.')}
         ${step('2','Finalize — caps re-enforced','<code>finalize-target.mjs</code> re-applies the cluster and vol-scaled caps to whatever the research returned, and a held name the research dropped is retained one cycle as a <b>phase-out</b> (zero trades) unless the verdict was explicitly business-broken. A target refresh expresses intent; it is not an execution order.')}
-        ${step('3','Plan — drift becomes a ticket','The deploy planner compares the target to the real book and writes a ticket: exits first, then harvests, then buys — losses sold first for tax, with every guardrail above applied. Wash-sale-deferred weight parks in '+AG_PARK_VEHICLE+'; every other deferral waits in cash.')}
+        ${step('3','Plan — drift becomes a ticket','The deploy planner compares the target to the real book and writes a ticket: exits first, then harvests, then buys — losses sold first for tax, with every guardrail above applied. Deferred weight waits in cash (the high-yield sweep); nothing new parks in '+AG_PARK_VEHICLE+'.')}
         ${step('4','Execute — hourly, within the tier','An hourly executor places tickets at or under the '+fmtD(AG_AUTO_CAP)+' auto tier unattended and pushes anything larger for your confirm — one command, or a reply in Claude. Sells fund the buys in the same session; nothing bought today is sold today.')}
         ${step('5','Grade — the account\'s own record','Every confirmed rebalance is logged and graded against what happened next and against SPY, so the strategy can be judged rather than just repeated.')}
       </div>
@@ -6034,7 +6034,7 @@ window.switchTab=switchTab;
     <div class="hsub">Why zones expire</div>
     <p>Entry zones older than 7 days go <b>advisory</b>. When most of a target reads out-of-band at once, the guard is measuring its own staleness, not the companies. Below-stop still binds.</p>`},
   'the waiting ground': { tag:'Plan · Agentic', t:'The waiting ground', h:`
-    <p>A deferred name's dollars don't idle in cash — they wait in <b>VTI</b>, a broad-market placeholder, and are released to fund the name once it clears.</p>
+    <p><b>Since Dec 11 2026 nothing new parks here:</b> a deferred name's dollars wait in cash (the high-yield sweep). The <b>VTI</b> already held from earlier parks is released to fund its names as they clear and is never force-sold. Below is why VTI was the placeholder.</p>
     <div class="hsub">Why VTI specifically</div>
     <ul>
       <li>Not <b>SPY</b> — that's the target's own ballast, so parking there would hide the placeholder inside a real position. VTI and SPY track different indexes, so they're never "substantially identical" for wash-sale purposes.</li>
@@ -9626,15 +9626,15 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=317"></script>
-<script src="ui/today.js?v=317"></script>
-<script src="ui/experience.js?v=317"></script>
-<script src="ui/ticker.js?v=317"></script>
-<script src="ui/duo.js?v=317"></script>
-<script src="ui/compact.js?v=317"></script>
-<script src="ui/journey.js?v=317"></script>
-<script src="ui/book.js?v=317"></script>
-<script src="ui/living.js?v=317"></script>
+<script src="ui/today-model.js?v=320"></script>
+<script src="ui/today.js?v=320"></script>
+<script src="ui/experience.js?v=320"></script>
+<script src="ui/ticker.js?v=320"></script>
+<script src="ui/duo.js?v=320"></script>
+<script src="ui/compact.js?v=320"></script>
+<script src="ui/journey.js?v=320"></script>
+<script src="ui/book.js?v=320"></script>
+<script src="ui/living.js?v=320"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9989,11 +9989,11 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=317">
-<script src="ui/cleanup.js?v=317"></script>
-<link rel="stylesheet" href="ui/layout.css?v=317">
-<script src="ui/layout.js?v=317"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=317">
-<script src="ui/analyze-answers.js?v=317"></script>
+<link rel="stylesheet" href="ui/cleanup.css?v=320">
+<script src="ui/cleanup.js?v=320"></script>
+<link rel="stylesheet" href="ui/layout.css?v=320">
+<script src="ui/layout.js?v=320"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=320">
+<script src="ui/analyze-answers.js?v=320"></script>
 </body>
 </html>

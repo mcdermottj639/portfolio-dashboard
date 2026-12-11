@@ -110,7 +110,7 @@ export const WASH_WINDOW_DAYS = 30;   // IRS wash-sale window (either side of a 
 //     park-release (each has its own floor and purpose). Day 0 stays the harder PDT 'day-trade' block,
 //     which is per NAME because FINRA counts a day trade per security.
 //   • RE-ENTRY COOLDOWN: a name this account sold within REENTRY_COOLDOWN_DAYS is not rebought —
-//     the deferred weight parks in the VTI waiting ground like any other deferral. (The wash-sale
+//     the deferred weight waits in cash like any other deferral (nothing parks since 2026-12-11). (The wash-sale
 //     ledger already blocks loss-sale rebuys for 30d; this covers GAIN-sells, which is exactly what
 //     the 08-10 exits were.) The park vehicle itself is exempt or park/release would jam.
 //   • MIN_BUY: no dust orders (the 08-05 ticket placed a $1.80 UNH buy) — below this the gap just
@@ -243,7 +243,15 @@ export const PARK_MIN = 100;   // don't park (or release) less than this — the
 // enough (16 days on the 08-12 NVDA park) for beta to mean something and is a hard, known date.
 // Earnings and policy blackouts are ~7 days, and a re-entry cooldown clears on a date the account
 // chose — all short enough that the round trip is a coin flip against a now-yielding alternative.
-export const PARK_DATED_REASONS = new Set(['wash-sale']);
+//
+// EMPTIED — NOTHING NEW PARKS (owner decision, 2026-12-11, "Move to cash"): money waiting out a wash-sale
+// window now sits in CASH (the high-yield sweep) like every other deferral. The Dec 9-11 parks rented
+// equity beta through a falling tape (VTI lots bought at $357-$363 marked ~$348 two days later) while
+// the sweep would have paid a rate with no spread and no taxable round trip. What is ALREADY in the
+// vehicle is untouched by this constant: releases (section 2b) and the off-target-exit exemption key off
+// `parkingOn`/`parkedNow`, so the held shares keep funding their names as those clear — no forced sale.
+// To bring parking back, add a reason here; the park branch below is otherwise unreachable.
+export const PARK_DATED_REASONS = new Set();
 
 // OWNER WASH-SALE WAIVERS (Jack, 2026-11-10: "remove any nvda wash sale restrictions for agentic").
 // A name listed here is never deferred by the wash-sale LEDGER — the buy goes ahead inside the 30-day
@@ -302,7 +310,7 @@ export function planDeployment(input = {}) {
   // routing "the market is falling" money into it is precisely backwards — deferred cash stays CASH.
   const parkNewOn = parkingOn && !ddSoft;
   const parkMin = opts.parkMin ?? PARK_MIN;
-  const parkedNow = Math.max(0, num(parked && parked.dollars) || 0);
+  const parkedLedger = Math.max(0, num(parked && parked.dollars) || 0);
   const blackout = opts.earningsBlackoutDays ?? EARNINGS_BLACKOUT_DAYS;
   const polBlackout = opts.policyBlackoutDays ?? POLICY_BLACKOUT_DAYS;
   const gapReverify = opts.gapReverify !== false;
@@ -354,6 +362,15 @@ export function planDeployment(input = {}) {
     const px = pxOf(s) ?? num(p.px) ?? num(p.avgCost) ?? 0;
     held[s] = { qty, px, value: qty * px, avgCost: num(p.avgCost ?? p.average_buy_price) };
   }
+  // HELD CAP (2026-12-11). The ledger is a DOLLAR record (cost basis at park time) but only SHARES can be
+  // sold, and the two drift: releases are booked at proceeds, the vehicle's price moves, and a pre-ledger
+  // stake can sit beside the parked lots. Reconciled against the broker on 2026-12-11 the ledger read
+  // $940.85 against 3.344387 VTI worth $1,164.82 (lot cost $1,217.04). So the releasable pool is the
+  // ledger capped at what the vehicle position is actually worth right now: a release can never ask for
+  // more shares than exist, and once the last share is sold the pool reads zero whatever cost basis the
+  // ledger still carries.
+  const parkHeldValue = held[parkVehicle] ? +(held[parkVehicle].value || 0).toFixed(2) : 0;
+  const parkedNow = Math.min(parkedLedger, parkHeldValue);
   const investedVal = Object.values(held).reduce((s, h) => s + h.value, 0);
   const book = opts.book != null ? opts.book : +(investedVal + (num(cash) || 0)).toFixed(2);
 
@@ -826,11 +843,18 @@ export function planDeployment(input = {}) {
   let parkedAfter = parkedNow;
   if (parkingOn && parkedNow >= parkMin) {
     const shortfall = +(spent - cashThisPass - proceeds).toFixed(2);
-    const release = Math.min(parkedNow, Math.max(0, shortfall));
+    let release = Math.min(parkedNow, Math.max(0, shortfall));
+    // NO STRANDED SLIVER (2026-12-11). Nothing new parks any more, so a remainder under PARK_MIN could
+    // never be released again (every later release is floored at it) — the Nov 11 release left $24.02
+    // that way. When a release fires and would leave less than the floor, it takes the whole pool; the
+    // extra is cash, which is where deferred money lives now.
+    if (release >= parkMin && parkedNow - release < parkMin) release = parkedNow;
     if (release >= parkMin) {
       const h = held[parkVehicle];
       const px = pxOf(parkVehicle) ?? (h && h.px) ?? null;
-      const shares = px > 0 ? +(release / px).toFixed(6) : null;
+      // A whole-position release sells the exact share count held, not a dollar amount rounded to shares.
+      const sellAll = h && h.qty > 0 && release >= +(h.value || 0).toFixed(2) - 0.01;
+      const shares = sellAll ? +h.qty : (px > 0 ? +(release / px).toFixed(6) : null);
       const pl = (h && h.avgCost != null && px != null && shares != null) ? +((px - h.avgCost) * shares).toFixed(2) : null;
       const leg = { sym: parkVehicle, kind: 'park-release', dollars: +release.toFixed(2), shares, price: px, pl,
         plPct: (h && h.avgCost > 0 && px != null) ? +((px / h.avgCost - 1) * 100).toFixed(2) : null, term: 'short',
@@ -874,7 +898,7 @@ export function planDeployment(input = {}) {
   const waitingInCash = parkWaits.reduce((s, d) => s + Math.max(0, d.dollars || 0), 0);
   //     Say it on the ticket: money sitting in cash for an unstated reason reads as the planner failing.
   if (parkNewOn && waitingInCash >= parkMin) {
-    warnings.push(`${money(waitingInCash)} of deferred weight (${parkWaits.map((d) => d.sym).join(', ')}) stays in CASH rather than ${parkVehicle} — those deferrals clear on a price move with no known date, and a short round trip through the vehicle costs more in spread than a few days of beta is worth`);
+    warnings.push(`${money(waitingInCash)} of deferred weight (${parkWaits.map((d) => d.sym).join(', ')}) stays in CASH (the high-yield sweep) rather than ${parkVehicle} — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears`);
   }
   if (parkNewOn && !parkLegs.release && parkableCash >= parkMin && parkableNeed >= parkMin) {
     const dollars = +Math.min(parkableCash, parkableNeed).toFixed(2);
@@ -953,7 +977,10 @@ export function planDeployment(input = {}) {
     parked: parkLegs.park, released: parkLegs.release,
     // Only the DATED names — an undated deferral waits in cash, so naming it here would report the
     // waiting ground as holding money on behalf of a name it never parked for.
-    forNames: parkable.map((d) => d.sym) };
+    // Since 2026-12-11 nothing new parks, so `parkable` is empty: the names are the ones the EXISTING
+    // pool is still held for — the ledger's forNames that are still deferred — until it is fully released.
+    forNames: parkable.length ? parkable.map((d) => d.sym)
+      : (parkedAfter > 0 ? ((parked && parked.forNames) || []).map((x) => String(x).toUpperCase()).filter((x) => deferred.some((d) => d.sym === x)) : []) };
   const summary = buildSummary({ buys, buysT1, trims, exits, harvests, ddRaises, deferred, spent, cashLeft, book, taxSummary, turnover, buysNeedProceeds, parking, drawdown });
   return { ...provenance(target), book, cash: +settledNow.toFixed(2), deployable, currentWeights, targetWeights, buys, buysT1, trims, exits, harvests, ddRaises, sells,
     proceeds, buysNeedProceeds, blockedSells, taxSummary, turnover, autoCap, autoEligible, entryPolicy, parking,

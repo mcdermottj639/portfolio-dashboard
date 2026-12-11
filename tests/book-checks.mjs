@@ -31,10 +31,11 @@ let g=await panel();geometryOk(g,'apex overview');
 assert.equal(g.book,'on');assert.equal(g.tab,'overview');assert.equal(g.acct,'main');
 for(const s of ['RISK','Leverage band','Tech outside','Largest position','PERFORMANCE','HOLDINGS'])assert.ok(g.text.toUpperCase().includes(s.toUpperCase()),'apex overview shows '+s);
 assert.doesNotMatch(g.text,/Deployed|Rebalance in flight/,'Apex panel never shows the agentic strategy');
-const dup=await p.evaluate(()=>{const tiles=[...document.querySelectorAll('#app>[data-sec="snapshot"] .snap')].map(t=>({l:t.querySelector('.snap-lbl')?.textContent.trim(),vis:t.getClientRects().length>0}));
-  const strip=[...document.querySelectorAll('#app>#ws-strip .snap-lbl')].map(n=>n.textContent.trim());return {tiles,strip,stripPinned:document.querySelector('#app>#ws-strip')?.hasAttribute('data-duo-pin')};});
-assert.ok(dup.stripPinned,'Day change / Leverage stay on the left page');
-for(const t of dup.tiles)assert.equal(t.vis,!dup.strip.includes(t.l),'right-page snapshot: '+t.l+(dup.strip.includes(t.l)?' hidden (already on the left)':' visible'));
+// v318 (Jack, Dec 11 2026): Book pins the whole six-tile snapshot on the left page instead of the two-tile #ws-strip; nothing is duplicated, so every tile shows once and none is hidden.
+const dup=await p.evaluate(()=>{const snap=document.querySelector('#app>[data-sec="snapshot"]');const tiles=[...document.querySelectorAll('#app>[data-sec="snapshot"] .snap')].map(t=>({l:t.querySelector('.snap-lbl')?.textContent.trim(),vis:t.getClientRects().length>0}));
+  return {tiles,snapPinned:!!snap&&snap.hasAttribute('data-duo-pin'),stripShown:!!document.querySelector('#app>#ws-strip')&&document.querySelector('#app>#ws-strip').getClientRects().length>0};});
+assert.ok(dup.snapPinned,'the account snapshot (all six numbers) stays on the left page');assert.equal(dup.stripShown,false,'the two-tile strip is not shown on Overview');
+assert.equal(dup.tiles.length,6);for(const t of dup.tiles)assert.equal(t.vis,true,'snapshot tile '+t.l+' is shown');
 // Every holding row reads the All Positions rows: same names, same order (largest first).
 const rows=await p.evaluate(()=>window.__pfPosRows('main').slice().sort((a,b)=>(b.val??-1)-(a.val??-1)).map(r=>r.symbol));
 const shownSyms=await p.$$eval('#pf-book .bk-hold .bk-sym',n=>n.map(x=>x.textContent));

@@ -17,7 +17,7 @@
   function lane(e,type) {
     if(type==='today')return index(e)<0?'wide':index(e)%2?'right':'left';
     if(type==='account'){
-      if(e.matches('.header,#ws-strip,#ws-selected,#ws-more'))return 'left';
+      if(e.matches('.header,#ws-strip,#ws-selected,#ws-more,[data-sec="snapshot"]'))return 'left';   // v318: the account numbers stay under the value header
       if(e.id==='ws-actions')return 'right';
       if(e.matches('[data-sec="performance"],[data-sec="income"],[data-sec="allocation"],[data-sec="heatmap"],[data-sec="risk"],[data-sec="technicals"],[data-sec="fundamentals"],[data-sec="flow"]'))return 'auto';
       return 'wide';
@@ -46,7 +46,7 @@
         g.toggleAttribute('data-stack-summary',type==='account' && !!summary);
         const cards=children.filter(e=>e.getClientRects().length && !['absolute','fixed'].includes(getComputedStyle(e).position));
         // Long action lists use both columns. Keep the account metrics together.
-        const busy=type==='account' && cards.some(e=>e.id==='ws-actions' && e.querySelector('.ws-act:nth-child(4)'));
+        const busy=type==='account' && cards.some(e=>e.id==='ws-actions' && e.querySelector('.ws-acts:not([hidden])>.ws-act:nth-child(4)'));
         g.toggleAttribute('data-stack-busy',busy);
         const order=e=>type==='today'?index(e):busy && e.id==='ws-more'?15:Number(getComputedStyle(e).order);
         cards.sort((a,b)=>order(a)-order(b));
@@ -59,7 +59,7 @@
           const more=cards.find(e=>e.id==='ws-more');
           lanes[cards.indexOf(actions)]='wide';
           if(more)lanes[cards.indexOf(more)]='right';
-          else cards.forEach((e,i)=>{if(e.matches('.header,#ws-strip,#ws-selected'))lanes[i]='wide';});
+          else cards.forEach((e,i)=>{if(e.matches('.header,#ws-strip,#ws-selected,[data-sec="snapshot"]'))lanes[i]='wide';});
         }
         // v312 (Jack, Dec 9: "how the loop runs could be vertical card on the right"): the loop explainer stays a column card, so it
         // fills the shorter column beside Guardrails instead of spanning the page under it.

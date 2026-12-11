@@ -131,16 +131,19 @@ each finalist) → synthesis into a sector-diversified, conviction-weighted, cap
 
 ## The standing flow (owner-ratified 2026-08-11)
 **Research builds the model → the legitimizer decides what's tradeable → the executor trades it → the
-excess parks in VTI.** Concretely: the `agentic-research` workflow (split verdict: `businessOk` gates
+excess waits in cash (the high-yield sweep).** Concretely: the `agentic-research` workflow (split verdict: `businessOk` gates
 inclusion, `entryQuality` sizes) proposes an allocation; `finalize-target.mjs` re-enforces the risk caps
 deterministically and writes the canonical `agentic-target.json`; the executor's planner applies the
-guards (earnings/policy/wash/PDT/entry-band) and places what clears; whatever the guards hold back is
-parked in the VTI waiting ground rather than left in cash **when — and only when — the deferral has a
-dated end** (wash-sale, re-entry cooldown, earnings or policy blackout), and released to fund each name
-as it clears. An UNDATED deferral (entry band, below-stop, no-quote, regime, drawdown) waits in CASH:
-those clear on a price move, historically within 1-6 days, and a round trip through the vehicle costs
-more in spread than a few days of beta can expect to earn — measured on this book, the 08-26 park
-returned +$0.78 gross on ~$1,000 of turnover while paying a wider spread than that (2026-09-03).
+guards (earnings/policy/wash/PDT/entry-band) and places what clears; **whatever the guards hold back
+waits in CASH** — the account's high-yield sweep — and is bought when its hold clears. **ACTIVE RULE
+(owner, 2026-12-11, "Move to cash"): nothing new is parked in VTI, for any deferral reason, wash-sale
+included** (`PARK_DATED_REASONS` is empty). The VTI already held on 2026-12-11 (3.344387 sh, parked for
+NEM until 2026-12-20 and MSFT until 2027-01-08) is not force-sold: it keeps releasing to fund those
+names as they clear, and any other sale of it needs the owner's OK first.
+HISTORICAL: until 2026-09-03 every dated deferral parked in VTI; from 2026-09-03 (sweep turned on) only
+wash-sale did, because the 08-26 park returned +$0.78 gross on ~$1,000 of turnover while paying a wider
+spread than that; the Dec 9-11 wash-sale parks then bought VTI at $357-$363 and marked ~$348 two days
+later, which ended the last case.
 
 ## Execution policy — **TIERED AUTO** (owner-approved 2026-08-07; supersedes confirm-everything)
 The owner signed off on a two-tier policy so the account is **self-sufficient** for routine upkeep:
@@ -715,7 +718,7 @@ priced the cost of changing its mind. Four rules now stand between a target refr
   Overrides: business-broken drop, a position down ≥10% (risk control outranks churn control), TLH
   harvests and park-releases (own floors/purpose). Day 0 remains the harder PDT day-trade block.
 - **Re-entry cooldown** (14d): a name this account sold inside the window is not rebought; the weight
-  parks in the VTI waiting ground until the window clears. (The wash-sale ledger already blocks
+  waits in cash until the window clears. (The wash-sale ledger already blocks
   loss-sale rebuys 30d — this covers gain-sells, which is what the 08-10 exits were.)
 - **Dust floor** ($25): no more $1.80 orders.
 
@@ -736,7 +739,15 @@ Three linked rules the planner enforces, all added 2026-08-11 after a live re-ve
 - **Zones expire.** Past `ENTRY_ZONE_STALE_DAYS` (7 days from `target.asOf`) the bands go advisory and are
   skipped. Zones are written against the prices of the day the research ran; when most of the target reads
   "out of band" at once, the guard is measuring its own staleness, not the companies.
-- **The waiting ground (`PARK_VEHICLE` = VTI).** Deferred dollars are parked in a broad-market placeholder
+- **The waiting ground (`PARK_VEHICLE` = VTI) — RELEASE-ONLY since 2026-12-11.** ACTIVE RULE: deferred
+  dollars wait in cash (the high-yield sweep); `PARK_DATED_REASONS` is empty, so the planner writes no
+  new park leg. What follows describes the VTI still held from earlier parks, which is only ever
+  released. The releasable pool is the ledger's dollars **capped at what the VTI position is worth**
+  (`parkedNow = min(ledger, held value)`), so a release can never ask for more shares than exist and the
+  pool reads zero once the last share is sold. Ledger reconciled against the broker 2026-12-11: it read
+  $940.85 for 3.344387 sh worth $1,164.82 (lot cost $1,217.04) — 0.817769 sh were a former target stake
+  that left the ledger on 2026-08-18, and releases had been booked at proceeds rather than lot cost.
+  HISTORICAL design: deferred dollars were parked in a broad-market placeholder
   rather than left in cash, and released to fund each name as it clears. VTI rather than SPY so the
   placeholder is visibly separate from the target's SPY ballast (and the two aren't substantially identical
   for wash-sale purposes); not QQQ, which would concentrate into the capped megacap-tech cluster. The

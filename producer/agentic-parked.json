@@ -1,7 +1,7 @@
 {
-  "_comment": "Index-parking ledger for the agentic account (••••3900) — the 'waiting ground'. When agentic-deploy.mjs defers a target name (below/above entry, earnings, policy, wash), its dollars are parked in a broad-market placeholder instead of idling in cash, and released to fund the name when it clears. raw/ is wiped every run and the executor may not write data.json, so this COMMITTED file is the only place the state can live (same pattern as agentic-target.json / agentic-decisions.json). build-data.mjs reads it into data.agentic.parked; the executor rewrites it after a park or release FILLS. dollars = cost basis currently parked on behalf of forNames (not market value).",
+  "_comment": "Index-parking ledger for the agentic account (••••3900) — the 'waiting ground'. RELEASE-ONLY since 2026-12-11 (owner: 'Move to cash'): deferred dollars now wait in cash (the high-yield sweep) and agentic-deploy.mjs writes no new park leg (PARK_DATED_REASONS is empty). This file tracks the VTI still held from earlier parks, which is released to fund forNames as they clear and is never force-sold. raw/ is wiped every run and the executor may not write data.json, so this COMMITTED file is the only place the state can live (same pattern as agentic-target.json / agentic-decisions.json). build-data.mjs reads it into data.agentic.parked; the executor rewrites it after a release FILLS. dollars = broker cost basis of the VTI lots held for forNames (not market value); the planner caps the releasable pool at the position's live value.",
   "vehicle": "VTI",
-  "dollars": 940.85,
+  "dollars": 1217.04,
   "forNames": [
     "NEM",
     "MSFT"
@@ -170,6 +170,16 @@
         "NEM"
       ],
       "note": "waiting ground — holds $280.40 of deferred weight (MSFT, NEM) in VTI instead of cash; released when they clear — ticket 2026-12-11-51re2u; filled 0.805932 VTI @ $347.92. Pool now $940.85 (NEM, MSFT)."
+    },
+    {
+      "date": "2026-12-11",
+      "action": "reconcile",
+      "dollars": 276.19,
+      "forNames": [
+        "NEM",
+        "MSFT"
+      ],
+      "note": "Ledger reconciled to the broker (read-only check 2026-12-11 5:34 PM ET): 3.344387 VTI in four open lots, cost $1,217.04 (0.764731 sh 10-08 $292.06; 0.053038 sh 11-05 $20.00; 1.720686 sh 12-09 $624.58; 0.805932 sh 12-11 $280.40), worth $1,164.82 at $348.29. The ledger read $940.85: 0.817769 sh ($312.06 cost) were the former target stake that left the ledger in the 2026-08-18 reclassify and stayed in the account after VTI left the target, and releases had been booked at sale proceeds instead of lot cost. Owner (Jack, 2026-12-11): all 3.34 sh release as NEM (2026-12-20) and MSFT (2027-01-08) clear; nothing new parks; no forced sale. No order placed by this entry."
     }
   ]
 }

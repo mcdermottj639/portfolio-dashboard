@@ -79,7 +79,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(String(b).slice(0, 10)) - D
 //      a deep one abstains forever.
 //  (b) The IDLE-CASH DEADLINE still backstops it. Past CASH_IDLE_DEPLOY_DAYS the planner waives bands
 //      entirely, so this can delay a buy but can never veto one — "wait for a pullback" keeps an expiry.
-//  (c) DEFENSIVE-FLOOR NAMES ARE EXEMPT. Deferred weight parks in VTI, which is 100% equity beta, so
+//  (c) DEFENSIVE-FLOOR NAMES ARE EXEMPT. Deferred weight used to park in VTI (cash since 2026-12-11), 100% equity beta, so
 //      deferring the book's ballast would swap stabilizers for beta at exactly the wrong moment — the
 //      same reasoning that makes the drawdown breaker hold deferred dollars in CASH rather than park
 //      them. Ballast is bought for drawdown reduction, not for entry timing.
