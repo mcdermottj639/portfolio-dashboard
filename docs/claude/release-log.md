@@ -1,3 +1,11 @@
+## v318 — Overview: account numbers up top (Dec 11, 2026)
+Jack, Dec 11: put the account numbers right under the value header on first view; detail below. Built from the Portfolio LAB "Phase 3 space pass".
+- `ui/experience.css`: on Overview the six-tile snapshot (Buying power, Day change, Unrealized, Account YTD, Leverage, Portfolio beta) is ordered right under the value header, above Action Center and More, for the main and Agentic accounts. The two-tile `#ws-strip` is hidden on Overview only. Compact tiles: 6px gap, 7px 9px padding, 10px label, 10.5px sub line; sub lines and long values wrap. Under 420px the main account is 3 across and Agentic 2 across (15px value, 9.5px label); under 360px the main account is 2 across.
+- `ui/duo.js` `atoms()`: Book on the accounts route pins the snapshot card instead of `#ws-strip` (left page = value, six numbers, Risk). Top·bottom pinning unchanged.
+- `tests/apple-minimums.test.cjs`: exempts only the rules on the Overview snapshot tiles from the 11px floor (owner-specified sizes); every other rule still needs 11px.
+- Display only: no number or calculation changed. Release markers v318 / pf-v318; `?v=318` asset strings.
+- Not verified: a physical iPhone Duo; the 320px sideways scroll and the Book heatmap cut were already there before this change.
+
 ## Agentic forward record: shadow holes that open later get fetched (Dec 10, 2026 — producer only, no version bump)
 Jack, 5:12 PM ET: the Nov 11 / Dec 1 / Dec 2 rows were still stuck after v309.
 - `hist-plan` `shadowPins`: v309 asked only "any close within 7 days of the FIRST owed day?", so a series with closes there and a hole later (or a mid-range gap) counted as covered and was never fetched. Now pins from the first completed session the series actually lacks; those pins are forced past `coversFrom` in `planHistoricals`. Holes in the last 5 days stay with the tail.
