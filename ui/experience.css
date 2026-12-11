@@ -602,4 +602,5 @@ html.ws-on[data-ws-tab="overview"] [data-sec="snapshot"] .gauge{margin-top:4px}
   html.ws-on[data-ws-tab="overview"] #app>[data-sec="snapshot"] .snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 /* Book: the snapshot is the left page's number block (ui/duo.js pins it in place of the strip); two across so each figure keeps its width. */
-html[data-duo-layout="book"] [data-sec="snapshot"][data-duo-pin] .snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-duo-layout="book"] [data-sec="snapshot"][data-duo-pin] .snap-grid,
+html.ws-on[data-duo-layout="book"][data-ws-tab="overview"] :is(#app,#agentic-app)>[data-sec="snapshot"][data-duo-pin] .snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
