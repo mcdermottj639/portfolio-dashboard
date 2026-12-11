@@ -3193,6 +3193,41 @@
           "weightAfter": 10
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-11-rebalance",
+      "date": "2026-12-11",
+      "kind": "rebalance",
+      "targetAsOf": "2026-12-09",
+      "book": 9219.83,
+      "equityAtDecision": 9219.83,
+      "spyAt": 704.48,
+      "rationale": "EXEC_AUTO (turnover $280.40 <= auto cap, executed unattended by the scheduled executor). Deployed $280.40 of settled cash into the VTI waiting ground (parking placeholder) for MSFT and NEM, both wash-sale blocked (until 2027-01-08 / 2026-12-20) -- $2,397.16 held. No target-name buys this pass. Sells UNP and COST remain held by the 14d min-hold (unlock 2026-12-14/2026-12-15).",
+      "trades": [
+        {
+          "sym": "VTI",
+          "side": "BUY",
+          "dollars": 280.4,
+          "shares": 0.805932,
+          "priceAt": 347.92,
+          "weightBefore": null,
+          "weightAfter": null
+        }
+      ]
     }
   ]
 }

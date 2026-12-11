@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-10-u5ge6q",
-  "created": "2026-12-10",
+  "id": "2026-12-11-51re2u",
+  "created": "2026-12-11",
   "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
@@ -16,92 +16,28 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 3829.8,
-  "book": 9360.05,
-  "planHash": "s[VTI:1775]b[AAPL:28,AMZN:796,LLY:236,MA:216,META:32,SPY:139,WM:608]t[]",
+  "turnover": 280.4,
+  "book": 9219.83,
+  "planHash": "s[]b[VTI:280]t[]",
   "legs": {
-    "sells": [
-      {
-        "sym": "VTI",
-        "kind": "park-release",
-        "dollars": 1774.53,
-        "shares": 4.97347,
-        "price": 356.7992,
-        "pl": -17.01,
-        "note": "release parked placeholder — funds META/MA/LLY/AMZN/AAPL/WM/SPY"
-      }
-    ],
+    "sells": [],
     "buysNow": [
       {
-        "sym": "META",
-        "kind": "buy",
-        "dollars": 32.11,
-        "shares": 0.0483,
-        "price": 664.2,
+        "sym": "VTI",
+        "kind": "park",
+        "dollars": 280.4,
+        "shares": 0.8064,
+        "price": 347.7135,
         "pl": null,
-        "note": "12.7% → 13% target"
-      },
-      {
-        "sym": "MA",
-        "kind": "buy",
-        "dollars": 215.82,
-        "shares": 0.3205,
-        "price": 673.345,
-        "pl": null,
-        "note": "7.7% → 10% target"
-      },
-      {
-        "sym": "LLY",
-        "kind": "buy",
-        "dollars": 236.24,
-        "shares": 0.1688,
-        "price": 1399.91,
-        "pl": null,
-        "note": "7.5% → 10% target"
-      },
-      {
-        "sym": "AMZN",
-        "kind": "buy",
-        "dollars": 795.6,
-        "shares": 3.0961,
-        "price": 256.97,
-        "pl": null,
-        "note": "0.0% → 8.5% target"
-      },
-      {
-        "sym": "AAPL",
-        "kind": "buy",
-        "dollars": 28.36,
-        "shares": 0.0808,
-        "price": 350.94,
-        "pl": null,
-        "note": "6.2% → 6.5% target"
-      },
-      {
-        "sym": "WM",
-        "kind": "buy",
-        "dollars": 608.4,
-        "shares": 2.4922,
-        "price": 244.12,
-        "pl": null,
-        "note": "0.0% → 6.5% target"
-      },
-      {
-        "sym": "SPY",
-        "kind": "buy",
-        "dollars": 138.74,
-        "shares": 0.1921,
-        "price": 722.2701,
-        "pl": null,
-        "note": "8.5% → 10% target"
+        "note": "waiting ground — holds $280.4 of deferred weight (MSFT, NEM) in VTI instead of cash; released when they clear"
       }
     ],
     "buysT1": []
   },
   "taxSummary": {
     "realizedGain": 0,
-    "realizedLoss": -17.01,
-    "net": -17.01,
+    "realizedLoss": 0,
+    "net": 0,
     "term": "short",
     "note": null
   },
@@ -122,60 +58,54 @@
       "sym": "UNP",
       "kind": "exit",
       "blocked": "min-hold",
-      "dollars": 511.55,
+      "dollars": 500.03,
       "shares": 1.755614,
       "partial": false,
-      "pl": -18.47,
-      "plPct": -3.48,
+      "pl": -29.99,
+      "plPct": -5.66,
       "until": "2026-12-15",
-      "heldDays": 9,
+      "heldDays": 10,
       "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) — no older lot is free to sell yet; unlocks 2026-12-15"
     },
     {
       "sym": "COST",
       "kind": "exit",
       "blocked": "min-hold",
-      "dollars": 501.42,
+      "dollars": 493.08,
       "shares": 0.463134,
       "partial": false,
-      "pl": -0.9,
-      "plPct": -0.18,
+      "pl": -9.24,
+      "plPct": -1.84,
       "until": "2026-12-14",
-      "heldDays": 10,
-      "note": "only 0.0007 sh ($0.8) sit outside the 14d min-hold — under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
+      "heldDays": 11,
+      "note": "only 0.0007 sh ($0.78) sit outside the 14d min-hold — under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
     }
   ],
   "warnings": [
-    "2 name(s) deferred (MSFT, NEM) — ~$2,433.61 of intended weight held pending earnings/re-verify/wash-sale",
+    "2 name(s) deferred (MSFT, NEM) — ~$2,397.16 of intended weight held pending earnings/re-verify/wash-sale",
     "2 sell(s) held by the 14d min-hold (UNP, COST) — churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (“part” = the rest of that name already sold this ticket)",
-    "fresh cash $561.48 arrived 1d ago — deploying a 50% tranche ($280.74) today and the rest one tranche per day over the next 2d, so a lump doesn't buy one arbitrary day's prices; the 5d idle deadline still forces the remainder in",
-    "released $1,774.53 from the VTI waiting ground to fund cleared names — realizes $-17.01 ST"
+    "$280.4 of deferred weight parked in VTI rather than left in cash (MSFT, NEM) — released when those names clear; unparking is a taxable ST sale"
   ],
   "history": [
     {
-      "at": "2026-12-10",
+      "at": "2026-12-11",
       "to": "proposed"
     },
     {
-      "at": "2026-12-10",
+      "at": "2026-12-11",
       "to": "confirmed"
     },
     {
-      "at": "2026-12-10",
-      "to": "sells-placed"
-    },
-    {
-      "at": "2026-12-10",
+      "at": "2026-12-11",
       "to": "buys-placed"
     },
     {
-      "at": "2026-12-10",
+      "at": "2026-12-11",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-12-10",
-  "sells-placedAt": "2026-12-10",
-  "buys-placedAt": "2026-12-10",
-  "doneAt": "2026-12-10",
-  "completedAt": "2026-12-10T15:25:06.306Z"
+  "confirmedAt": "2026-12-11",
+  "buys-placedAt": "2026-12-11",
+  "doneAt": "2026-12-11",
+  "completedAt": "2026-12-11T15:22:34.44Z"
 }
