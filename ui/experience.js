@@ -425,12 +425,46 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     return items.map((it,i)=>({...it,i})).sort((a,b)=>rank[a.cat]-rank[b.cat]||a.i-b.i);
   }
   const catLabel = {waiting:'Waiting on you',flight:'Out of your hands',risk:'Risk',options:'Options'};
-  function actionsHTML() {
+  // Idea 9 (Dec 11 2026, LAB): Action Center grouped by who acts. Display only: the same items, in the same order, with the same
+  // tags; chips count them by their existing tag (data-cat, plus the "data check" source label), and only the "Waiting on you"
+  // items show open by default. Everything else stays one tap away ("Show … items (n)"), and the Actions review queue (book.js)
+  // still lists every item ungrouped.
+  const actGroupOf = it => it.cat==='waiting'?'waiting':it.cat==='risk'?(/data check/i.test(it.src||'')?'data':'risk'):it.cat==='flight'?'flight':'options';
+  const actGroups = [['waiting','Waiting on you'],['risk','Risk'],['data','Data'],['flight','Out of your hands'],['options','Options']];
+  const actView = {};
+  const actRow = (it,n) => '<button type="button" role="listitem" class="ws-act" data-cat="'+it.cat+'" data-grp="'+actGroupOf(it)+'"'+(it.warn?' data-warn="1"':'')+' '+it.go+'><em aria-hidden="true">'+(n+1)+'</em><span class="ws-act-t">'+it.html+'<small>'+esc(it.src)+'</small></span><span aria-hidden="true" class="ws-chev">›</span></button>';
+  const andList = a => a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  function actionsHTML(grouped) {
     const items=actionItems();
-    return '<h2 class="ws-h">Action Center'+(items.length?' <span class="ws-count" aria-label="'+items.length+' items">'+items.length+'</span>':'')+'</h2>'+(items.length
-      ?'<div class="ws-acts" role="list">'+items.map((it,n)=>'<button type="button" role="listitem" class="ws-act" data-cat="'+it.cat+'"'+(it.warn?' data-warn="1"':'')+' '+it.go+'><em aria-hidden="true">'+(n+1)+'</em><span class="ws-act-t">'+it.html+'<small>'+esc(it.src)+'</small></span><span aria-hidden="true" class="ws-chev">›</span></button>').join('')+'</div>'
-      :'<p class="ws-empty"><strong>Nothing needs you</strong><span>No waiting, risk or options items in the published records.</span></p>');
+    const head='<h2 class="ws-h">Action Center'+(items.length?' <span class="ws-count" aria-label="'+items.length+' items">'+items.length+'</span>':'')+'</h2>';
+    if(!items.length)return head+'<p class="ws-empty"><strong>Nothing needs you</strong><span>No waiting, risk or options items in the published records.</span></p>';
+    if(!grouped)return head+'<div class="ws-acts" role="list">'+items.map(actRow).join('')+'</div>';
+    const counts={}; items.forEach(it=>{const g=actGroupOf(it);counts[g]=(counts[g]||0)+1;});
+    const acct=account(), waiting=counts.waiting||0;
+    let view=actView[acct]||(waiting?'waiting':'all');
+    if(view!=='all'&&!counts[view])view=waiting?'waiting':'all';
+    const shown=[],held=[];
+    items.forEach((it,n)=>(view==='all'||actGroupOf(it)===view?shown:held).push(actRow(it,n)));
+    const chips='<div class="ws-grp" role="group" aria-label="Show Action Center items by who acts">'+actGroups.filter(([k])=>k==='waiting'||counts[k]).map(([k,label])=>{
+      const on=view==='all'||view===k;
+      return '<button type="button" class="ws-grp-chip" data-ws-grp="'+k+'" data-grp="'+k+'" aria-pressed="'+on+'">'+esc(label)+' · '+(counts[k]||0)+'</button>';
+    }).join('')+'</div>';
+    const restNames=actGroups.filter(([k])=>k!=='waiting'&&counts[k]).map(([,l])=>l), rest=items.length-waiting;
+    let more='';
+    if(view==='waiting'&&rest)more='<button type="button" class="ws-grp-more" data-ws-grp="all">Show '+esc(andList(restNames))+' items ('+rest+') <span aria-hidden="true">›</span></button>';
+    else if(view!=='waiting'&&held.length)more='<button type="button" class="ws-grp-more" data-ws-grp="all">Show all '+items.length+' items <span aria-hidden="true">›</span></button>';
+    else if(view==='all'&&waiting&&rest)more='<button type="button" class="ws-grp-more" data-ws-grp="waiting">Show only Waiting on you ('+waiting+') <span aria-hidden="true">›</span></button>';
+    return head+chips+'<div class="ws-acts" role="list">'+shown.join('')+'</div>'+
+      (held.length?'<div class="ws-acts ws-acts-held" role="list" hidden>'+held.join('')+'</div>':'')+more;
   }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#ws-actions [data-ws-grp]'); if(!b)return;
+    const acct=account(), k=b.dataset.wsGrp, cur=actView[acct];
+    actView[acct]=b.classList.contains('ws-grp-chip')&&cur===k?'all':k;
+    wsBlocks();
+    const again=document.querySelector('#ws-actions [data-ws-grp="'+k+'"]')||document.querySelector('#ws-actions .ws-grp-chip');
+    again?.focus({preventScroll:true});
+  });
   function moreHTML() {
     // v255 (Jack, Nov 18 2026: never uses What if, "can be removed everywhere"): the What if? row is gone, so Agentic has no rows left.
     const acct=account(); if(acct!=='main')return null;
@@ -741,7 +775,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
         if(!strip||strip.dataset.sig!==sig){ const n=document.createElement('section'); n.id='ws-strip'; n.className='ws-block ws-strip'; n.dataset.sig=sig; n.setAttribute('aria-label','Account summary'); tiles.forEach(t=>{const k=t.cloneNode(true);k.removeAttribute('data-book-dup');n.appendChild(k);}); if(strip)strip.replaceWith(n); else hdr.after(n); strip=n; }
         if(!tiles.length)strip.remove();
         const lead=tiles.length?strip:hdr, picked=placeBlock(root,'ws-selected',selectedHTML(),lead), prev=picked||lead;
-        const act=placeBlock(root,'ws-actions',actionsHTML(),prev), more=placeBlock(root,'ws-more',moreHTML(),act);
+        const act=placeBlock(root,'ws-actions',actionsHTML(true),prev), more=placeBlock(root,'ws-more',moreHTML(),act);
         placeBlock(root,'ws-poscards',null,more);
       } else if(tab==='positions') {
         ['ws-strip','ws-selected','ws-actions','ws-more'].forEach(id=>placeBlock(root,id,null,hdr));

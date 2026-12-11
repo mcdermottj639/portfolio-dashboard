@@ -46,7 +46,7 @@
         g.toggleAttribute('data-stack-summary',type==='account' && !!summary);
         const cards=children.filter(e=>e.getClientRects().length && !['absolute','fixed'].includes(getComputedStyle(e).position));
         // Long action lists use both columns. Keep the account metrics together.
-        const busy=type==='account' && cards.some(e=>e.id==='ws-actions' && e.querySelector('.ws-act:nth-child(4)'));
+        const busy=type==='account' && cards.some(e=>e.id==='ws-actions' && e.querySelector('.ws-acts:not([hidden])>.ws-act:nth-child(4)'));
         g.toggleAttribute('data-stack-busy',busy);
         const order=e=>type==='today'?index(e):busy && e.id==='ws-more'?15:Number(getComputedStyle(e).order);
         cards.sort((a,b)=>order(a)-order(b));

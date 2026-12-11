@@ -1,3 +1,11 @@
+## v319 — Overview: Action Center grouped by who acts (Dec 11, 2026)
+Jack, Dec 11 4:38 PM ET ("Open the PR"): take the Portfolio LAB idea 9 (grouped Action Center) to the real app. Built on PR #414 (v318).
+- `ui/experience.js` `actionsHTML(grouped)`: on Overview, chips built from each row's existing tag (Waiting on you, Risk, Data = Risk rows whose source says "data check", Out of your hands, Options); a chip shows only with a count above 0, Waiting on you always. Only Waiting on you rows show by default; "Show … items (n)" opens the rest; no Waiting on you items = everything shows. Tapping a chip filters, tapping again shows all; the choice is kept per account for the session only (in memory).
+- `ui/layout.js`: the "busy" two-column check counts only visible rows (`.ws-acts:not([hidden])>.ws-act:nth-child(4)`).
+- `ui/experience.css`: chip and "Show" button rules (gold-theme colours), 44px touch height (LAB used 34px; raised for the 44px release rule).
+- Display only: same items, same order, same tags; the Actions review queue (`book.js`, `actionsHTML()`) is still ungrouped. No item logic, number or calculation changed. Markers v319 / pf-v319.
+- Not verified: a physical iPhone Duo.
+
 ## v318 — Overview: account numbers up top (Dec 11, 2026)
 Jack, Dec 11: put the account numbers right under the value header on first view; detail below. Built from the Portfolio LAB "Phase 3 space pass".
 - `ui/experience.css`: on Overview the six-tile snapshot (Buying power, Day change, Unrealized, Account YTD, Leverage, Portfolio beta) is ordered right under the value header, above Action Center and More, for the main and Agentic accounts. The two-tile `#ws-strip` is hidden on Overview only. Compact tiles: 6px gap, 7px 9px padding, 10px label, 10.5px sub line; sub lines and long values wrap. Under 420px the main account is 3 across and Agentic 2 across (15px value, 9.5px label); under 360px the main account is 2 across.
