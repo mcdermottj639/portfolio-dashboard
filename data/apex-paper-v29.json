@@ -2,11 +2,11 @@
  "schema": 1,
  "paper": true,
  "rulesVersion": "v2.9-paper-1",
- "asOf": "2026-12-11T07:56:44-05:00",
- "status": "ok",
- "statusNote": null,
+ "asOf": "2026-12-14T07:56:39-05:00",
+ "status": "failed",
+ "statusNote": "Robinhood scanner returned only 97 of the usual ~1,540 eligible names (9 of 12 universe slices came back empty, the other 3 far short; same result on retry), so no trustworthy scan could be built.",
  "lastSuccessAsOf": "2026-12-11T07:56:44-05:00",
- "nextRun": "2026-12-14T07:52:00-05:00",
+ "nextRun": "2026-12-15T07:52:00-05:00",
  "quoteBasis": "Robinhood scanner last trade, pre-market, 7:57 AM ET Dec 11 2026",
  "universe": {
   "eligible": 1538,
@@ -4325,7 +4325,13 @@
    "avgAlpha": 6.11
   }
  },
- "skipped": [],
+ "skipped": [
+  {
+   "date": "2026-12-14",
+   "asOf": "2026-12-14T07:56:39-05:00",
+   "reason": "run failed: Robinhood scanner returned only 97 of the usual ~1,540 eligible names (9 of 12 universe slices came back empty, the other 3 far short; same result on retry), so no trustworthy scan could be built."
+  }
+ ],
  "shadow": {
   "cohorts": [
    {
