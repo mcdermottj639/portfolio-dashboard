@@ -6,6 +6,8 @@
 
 ## Index
 
+- `ui/card-updated.js` — card-to-feed mappings, Eastern display times and refresh schedules for the fine-print labels.
+
 - `producer/price-alerts/`, `ui/price-alerts.js` and `ui/price-alerts.css` — independent IEX observation and private Web Push inbox. See [setup and handover](../../producer/price-alerts/README.md).
 
 - `index.html`
