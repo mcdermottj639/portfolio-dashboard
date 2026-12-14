@@ -18,7 +18,7 @@
     work=job.catch(()=>{});
     return job;
   }
-  window.showApexReference = (root,status) => {
+  window.showApexReference = (root,status,readStatus) => {
     const day=status.dueDate;
     const pause=root?.querySelector('#apex-ticket [data-apex-pause]');
     if(status.ready){
@@ -38,7 +38,7 @@
     const panel=node('section');
     panel.dataset.apexReference='';
     pause.after(panel);
-    const current=()=>panel.isConnected && retired!==day && window.Apex.researchStatus(null).dueDate===day;
+    const current=()=>panel.isConnected && retired!==day && readStatus().dueDate===day;
     function draw(doc,message='',open=false){
       if(!current())return;
       panel.replaceChildren();

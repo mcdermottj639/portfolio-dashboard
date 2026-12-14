@@ -3228,6 +3228,41 @@
           "weightAfter": null
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-14-rebalance",
+      "date": "2026-12-14",
+      "kind": "rebalance",
+      "targetAsOf": "2026-12-09",
+      "book": 9239.48,
+      "equityAtDecision": 9241.99,
+      "spyAt": 710.4,
+      "rationale": "EXEC_AUTO ticket 2026-12-14-jv09sy: COST exited in full (not in the current target; funds the underweight names). Buy leg fully deferred — MSFT and NEM both wash-sale blocked in this account (until 2027-01-08 and 2026-12-20) and UNP's sell is held by the 14d min-hold to 2026-12-15 — so proceeds ($481.32) stay in cash, no buys placed this pass.",
+      "trades": [
+        {
+          "sym": "COST",
+          "side": "SELL",
+          "dollars": 481.32,
+          "shares": 0.463134,
+          "priceAt": 1039.26,
+          "weightBefore": null,
+          "weightAfter": null
+        }
+      ]
     }
   ]
 }
