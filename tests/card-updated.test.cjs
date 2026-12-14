@@ -16,7 +16,7 @@ test('each feed uses its ET run and source precision',()=>{
 });
 test('no hourly run is due on a holiday or over a weekend after an early close',()=>{
   const close='2026-12-24T18:39:00Z';
-  assert.equal(result(close,'hourly','2026-12-28T14:34:59Z').stale,false);
+  assert.equal(result(close,'hourly','2026-12-27T23:59:00Z').stale,false);
   assert.equal(result(close,'hourly','2026-12-28T14:35:00Z').stale,true);
   assert.equal(result('2026-07-06T13:36:00Z','hourly','2026-07-06T14:30:00Z').text,'Updated 9:36 AM Mon');
 });

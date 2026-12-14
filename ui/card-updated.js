@@ -12,6 +12,7 @@
   }
   // Compare ET calendar slots. A Friday close stays current until a scheduled run.
   function due(now, cadence, sessionClose) {
+    if (cadence === 'event' || cadence === 'fortnight') return null;
     const today = local(now);
     const cursor = new Date(today.day+'T12:00:00Z');
     for (let i=0; i<8; i++, cursor.setUTCDate(cursor.getUTCDate()-1)) {
@@ -24,9 +25,12 @@
         if (weekday && weekday < 6 && available >= 472) return {day,minute:472};
       } else {
         const close = sessionClose(day);
-        if (close == null || available < 575) continue;
-        const minute = cadence === 'daily' ? 575 :
-          Math.min(close+35, Math.floor((available-35)/60)*60+35);
+        if (close == null) continue;
+        // The first :35 run of a trading day captures the daily inputs.
+        // The hourly inputs then refresh during trading and once after close.
+        if (available < 35) continue;
+        if (cadence === 'daily' || available < 575) return {day,minute:0};
+        const minute = Math.min(close+35, Math.floor((available-35)/60)*60+35);
         return {day,minute};
       }
     }
@@ -47,16 +51,19 @@
 
   // More specific sources precede the cards derived from the published account snapshot.
   const groups = [
+    ['explicit','[data-refresh-feed]'],
+    ['executor','[data-agx-off]'],
+    ['evidence','.azl-board'],
     ['business','[data-apex-business], .card:has(> #b-agp-biz)'],
     ['orders','[data-apex-done],[data-apex-other-open]'],
     ['selection','[data-apex-watchlist],[data-ll="research"],#pj-apex-evidence [data-evidence-symbol]'],
     ['held','[data-ll="tracks"]'],
     ['paper','[data-apx-sec],.apx-head,.apx-card,[data-apex-paper-link]'],
     ['score','.td-score'],
-    ['target','.card:has(> #b-agp-target),#page-ex-decisions .ex-card'],
-    ['flow','[data-sec="flow"],#smartmoney-app .card,.card:has(> .card-title [data-help="flow read"])'],
+    ['target','#plan-agentic-app .picks-hero,.card:has(> #b-agp-target),#page-ex-decisions .ex-card'],
+    ['flow','[data-sec="flow"],#smartmoney-app .card,.card:has(> .card-title[data-help="flow read"])'],
     ['social','.card:has(> #mkt-social)'],
-    ['scan','#screens-app .card:not([data-sd-screens-note]),[data-opt-pick-income],.card[id^="pickcard-"]'],
+    ['scan','#screens-app .picks-hero,#screens-app .card:not([data-sd-screens-note]),[data-opt-pick-income],.card[id^="pickcard-"]'],
     ['options','#options-app .card:not([data-sec="opt-knowledge"]),[data-td-details="options"] > summary'],
     ['macro','.card:has(> #mkt-macro)'],
     ['breadth','.card:has(> #mkt-breadth)'],
@@ -64,10 +71,11 @@
     ['riskQuotes','.card:has(> #mkt-risk)'],
     ['sectors','.card:has(> #mkt-sectors)'],
     ['backdrop','.td-market'],
+    ['technical','[data-sec="technicals"]'],
     ['fund','[data-sec="fundamentals"]'],
     ['quote','[data-ws-sym]'],
     ['account','[data-brief-account],#app > .header,#agentic-app > .header,[data-sec="holdings"],[data-sec="snapshot"],.bk-sec:has(.bk-holds,.bk-perf,.bk-rows):not(:has([data-bk-jump],[data-bk-chip]))'],
-    ['snapshot','.td-panel,[data-ll],.bk-queue,#ws-actions,#ws-strip,.at-todo,#apex-card,#az-result .card,#page-ex-activity .ex-card:not(:has(.ex-telemetry)),#markets-app .card,#app > .card[data-sec],#agentic-app > .card[data-sec],#plan-agentic-app .card[data-ws]:not([data-sec="agp-loop"]),#picks-app .card[data-ws="actions"],.pc-totals,.pc-review,.cr-card,[data-td-details="history"] > summary,[data-td-details="calendar"] > summary']
+    ['snapshot','#az-result .lab-az-head,.td-panel,[data-ll],.bk-queue,#ws-actions,#ws-strip,.at-todo,#apex-card,#az-result .card,#page-ex-activity .ex-card:not(:has(.ex-telemetry)),#markets-app .card,#app > .card[data-sec],#agentic-app > .card[data-sec],#plan-agentic-app .card[data-ws]:not([data-sec="agp-loop"]),#picks-app .card[data-ws="actions"],.pc-totals,.pc-review,.cr-card,[data-td-details="history"] > summary,[data-td-details="calendar"] > summary']
   ];
   const symbols = {index:['SPY','QQQ','DIA','IWM'],riskQuotes:['GLD','TLT','HYG','IBIT'],
     sectors:['XLK','XLC','XLY','XLF','XLV','XLI','XLP','XLE','XLU','XLB','XLRE'],backdrop:['SPY','QQQ','IWM']};
@@ -87,8 +95,15 @@
       return values.reduce((a,b)=>Date.parse(a)<Date.parse(b)?a:b);
     }
     function source(key, el) {
+      if (key==='explicit') key=el.dataset.refreshFeed;
       if (symbols[key]) return read(oldest(symbols[key].map(s=>d.quotes?.[s]?._fetchedAt)));
       switch(key) {
+        case 'executor': return read(root.__AGX?.updated,'event');
+        case 'evidence': return read(root.PFAnalyzeLab?._evidence()?.ev?.updated,'event');
+        case 'technical': {
+          // Bar dates describe prices. Only a recorded full capture dates a refresh.
+          return read(d.refreshInputs?.full ? d.refreshInputs.checkedAt : null,'daily');
+        }
         case 'paper': return read(p?.asOf,'paper');
         case 'business': return read(root.__BIZ?.updated,'business');
         case 'held': return read(t?.heldAsOf,'weekly');
@@ -102,7 +117,7 @@
         case 'flow': return read(d.flow?.asOf,'daily');
         case 'social': return read(d.social?.asOf,'daily');
         case 'scan': return read(d.picks?.ts,'daily');
-        case 'fund': return read(d.fetchDays?.extfund,'daily');
+        case 'fund': return read(oldest([d.fetchDays?.av,d.fetchDays?.extfund]),'daily');
         case 'macro': return read(d.fetchDays?.av,'daily');
         case 'breadth': return read(d.picks?.markets?.movers?.asOf,'daily');
         case 'options': return read(d.options?.asOf);
