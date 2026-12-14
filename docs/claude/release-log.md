@@ -1,3 +1,8 @@
+## v322 — Per-card refresh times (Dec 14, 2026)
+Jack requested fine print showing when each card’s source refreshed. The dashboard formats recorded times in Eastern time and marks overdue feeds in amber. A missing clock reads “Updated: unknown”. A recorded date alone can establish that a feed is overdue.
+- UI and cache changes are in index.html, ui/card-updated.js and sw.js. All inputs are already loaded.
+- Source-clock tests cover ET formatting, missing times, distinct schedules, an early close and a holiday weekend. The Chromium and WebKit Today suites include 390 × 844. Physical iPhone Duo verification remains open.
+
 ## v321 — Apex reported levels before the Monday open (Dec 14, 2026)
 Jack requested the Monday morning panel repair blocking #419 and #418. The panel rechecks the week through the ticket's existing research-status function, including after asynchronous device reads and file selection.
 - Chromium regression opens the stale v2.9 ticket at 08:00 and 10:00 Eastern on Dec 14 and checks the same dated panel both times. Reproduced the 08:00 timeout on v320.
