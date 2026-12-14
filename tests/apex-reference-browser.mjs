@@ -12,6 +12,8 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
     p.setDefaultTimeout(8000);
     p.on('pageerror',e=>errors.push(e.message));
     const stale={asOf:'2020-01-06T07:13:00-05:00',targets:{},top5:[],heldLevels:[{sym:'NVDA',stop:101.12,tp1:245.34,stopBasis:'held support'}]};
+    const monday='2026-12-14';
+    const afterOpen=monday+'T10:00:00-05:00';
     let scan=stale;
     const privateValue=/123\.47|269\.83/;
     await p.addInitScript(stub);
@@ -22,7 +24,7 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
       const path=new URL(url).pathname;
       if(path.endsWith('/data.json'))return r.fulfill({json:sample});
       if(path.endsWith('/data/apex-paper-v29.json'))return r.fulfill({json:archive});
-      if(path.endsWith('/data/apex-live-v29.json'))return scan?r.fulfill({json:liveFixture(scan===stale?{asOf:stale.asOf}:{})}):r.fulfill({status:404,body:''});
+      if(path.endsWith('/data/apex-live-v29.json'))return scan?r.fulfill({json:liveFixture({asOf:scan.asOf})}):r.fulfill({status:404,body:''});
       if(path.endsWith('/data/apex-targets.json'))return scan?r.fulfill({json:scan}):r.fulfill({status:404,body:''});
       if(path.includes('/apex-receipts/'))return r.fulfill({status:404,body:''});
       return r.continue();
@@ -71,9 +73,15 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
     };
     const saved=()=>p.evaluate(inspectRecord);
 
-    await p.goto(base+'#apex-ticket');
-    await add.waitFor();
-    await p.waitForFunction(()=>window.__PF_APEX_REVIEW?.cfg?.researchStatus?.state==='stale');
+    // The v2.9 ticket uses this Monday on both sides of the legacy 09:30 cutoff.
+    for(const instant of [monday+'T08:00:00-05:00',afterOpen]){
+      await p.goto('about:blank');
+      await p.clock.setFixedTime(new Date(instant));
+      await p.goto(base+'#apex-ticket');
+      await p.waitForFunction(()=>window.__PF_APEX_REVIEW?.cfg?.researchStatus?.state==='stale');
+      assert.equal(await p.evaluate(()=>window.__PF_APEX_REVIEW.cfg.researchStatus.dueDate),monday);
+      await add.waitFor();
+    }
     await paused();
     assert.equal(await add.evaluate(s=>s.closest('details').open),false);
     const original=await plan();
@@ -146,7 +154,7 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
     assert.equal(await row.count(),0,'removal survived reload');
     await upload('ZZZZ,17.00,29.00');
     await loaded();
-    scan={...stale,asOf:new Date().toISOString(),heldLevels:[{sym:'NVDA',stop:145.67,tp1:260.45,stopBasis:'new support'}]};
+    scan={...stale,asOf:afterOpen,heldLevels:[{sym:'NVDA',stop:145.67,tp1:260.45,stopBasis:'new support'}]};
     await p.evaluate(()=>loadApexTargets());
     await p.waitForFunction(()=>window.__PF_APEX_REVIEW?.cfg?.researchReady===true);
     await ref.waitFor({state:'detached'});

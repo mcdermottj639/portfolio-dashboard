@@ -1,3 +1,8 @@
+## v321 — Apex reported levels before the Monday open (Dec 14, 2026)
+Jack requested the Monday morning panel repair blocking #419 and #418. The panel rechecks the week through the ticket's existing research-status function, including after asynchronous device reads and file selection.
+- Chromium regression opens the stale v2.9 ticket at 08:00 and 10:00 Eastern on Dec 14 and checks the same dated panel both times. Reproduced the 08:00 timeout on v320.
+- App and offline cache markers advance together. Scope is display and tests only.
+
 ## v320 — Agentic: deferred money waits in cash, not VTI; v318 + v319 merged with it (Dec 11, 2026)
 Jack, Dec 11 5:33 PM ET ("Move to cash"; 5:37 PM "do it all", merge PRs 414/415 with it): money waiting out a wash-sale window sits in the high-yield sweep.
 - `producer/agentic-deploy.mjs`: `PARK_DATED_REASONS` emptied — no new VTI park for any reason. Releases and the off-target exemption untouched (`parkingOn` stays true), so held VTI keeps funding NEM (12-20) / MSFT (01-08) as they clear; no forced sale.
