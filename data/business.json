@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-02T20:44:40.267Z",
+  "updated": "2026-12-14T13:50:56Z",
   "about": "Business check — one frozen assessment per symbol: is the company doing what it promised? Read by ui/business.js for display ONLY, on both books (Apex card + Agentic plan). No stop, trim, weight, leverage, ticket or executor logic reads this file. Written weekly by the 'Business check writer' scheduled task (and by hand in Jack's chat). To change a verdict, add a NEW assessment and move the current one into history[] unchanged — never edit a past one, so forward paper tests can grade what was known at the time. Funds (SPY, VTI…) get no record.",
   "names": {
     "IREN": {
@@ -841,6 +841,281 @@
           "title": "Investing.com: United Rentals Q3 results and outlook",
           "url": "https://www.investing.com/news/earnings/united-rentals-beats-q3-estimates-raises-guidance-on-strong-demand-93CH-4964128",
           "date": "2026-10-21"
+        }
+      ],
+      "history": []
+    },
+    "ECO": {
+      "thesis": "Okeanis converts modern tanker capacity and strong charter demand into earnings and cash while maintaining manageable leverage.",
+      "status": "intact",
+      "summary": "Charter earnings and liquidity support the thesis.",
+      "asOf": "2026-11-12",
+      "frozenAt": "2026-12-14T13:50:56Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 87.67,
+        "date": "2026-11-12",
+        "source": "Stock Analysis, historical unadjusted close; https://stockanalysis.com/stocks/eco/history/"
+      },
+      "milestones": [
+        {
+          "name": "Charter earnings",
+          "state": "met",
+          "metric": "Q3 2026 fleetwide time-charter-equivalent rate $209,100/day versus $46,600/day in Q3 2025; TCE is not revenue.",
+          "asOf": "2026-11-12"
+        },
+        {
+          "name": "Profitable operations",
+          "state": "met",
+          "metric": "Q3 2026 adjusted EBITDA $320.4M versus $45.2M in Q3 2025.",
+          "asOf": "2026-11-12"
+        },
+        {
+          "name": "Balance-sheet capacity",
+          "state": "met",
+          "metric": "September 30, 2026 cash including restricted cash $233.1M and book leverage 35%, versus $122.5M and 46% at December 31, 2025.",
+          "asOf": "2026-11-12"
+        }
+      ],
+      "changed": "Initial assessment: charter earnings and liquidity expanded; all three milestones support the thesis. Short-term charter strength is cyclical, while interest-bearing debt rose to $754.2M from $605.1M at year-end 2025.",
+      "invalidators": [
+        "Quarterly adjusted EBITDA turns negative.",
+        "Book leverage exceeds 46% while total cash falls below the December 2025 level of $122.5M."
+      ],
+      "nextReview": {
+        "date": "2027-02-10",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "Okeanis Q3 2026 earnings presentation",
+          "url": "https://www.okeanisecotankers.com/media/6af59cf4c40e8.pdf",
+          "date": "2026-11-12"
+        },
+        {
+          "title": "Investing.com: Okeanis Q3 2026 earnings call",
+          "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-okeanis-eco-tankers-posts-record-q3-2026-beat-93CH-5022418",
+          "date": "2026-11-12"
+        }
+      ],
+      "history": []
+    },
+    "WM": {
+      "thesis": "WM converts pricing and essential waste-service demand into growing operating earnings and free cash flow.",
+      "status": "intact",
+      "summary": "Pricing and cash generation remain sound.",
+      "asOf": "2026-10-27",
+      "frozenAt": "2026-12-14T13:50:56Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 235.81,
+        "date": "2026-10-27",
+        "source": "Stock Analysis, historical unadjusted close; https://stockanalysis.com/stocks/wm/history/"
+      },
+      "milestones": [
+        {
+          "name": "Revenue and pricing",
+          "state": "met",
+          "metric": "Q3 2026 revenue $6.846B versus $6.443B in Q3 2025; core price growth 5.8%.",
+          "asOf": "2026-10-27"
+        },
+        {
+          "name": "Operating earnings",
+          "state": "met",
+          "metric": "Q3 2026 adjusted operating EBITDA $2.121B versus $2.005B in Q3 2025; adjusted margin 31.0% versus 31.1%.",
+          "asOf": "2026-10-27"
+        },
+        {
+          "name": "Cash generation",
+          "state": "met",
+          "metric": "Nine months ended September 30, 2026 free cash flow $3.01B versus $2.11B in the prior-year period.",
+          "asOf": "2026-10-27"
+        }
+      ],
+      "changed": "Initial assessment: pricing, operating earnings and cash support the thesis, with full-year guidance affirmed. Collection/disposal volume fell 0.4% and adjusted EBITDA margin eased despite earnings growth.",
+      "invalidators": [
+        "Quarterly revenue and adjusted operating EBITDA both decline year over year.",
+        "Trailing nine-month free cash flow turns negative."
+      ],
+      "nextReview": {
+        "date": "2027-01-25",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "WM third-quarter 2026 earnings",
+          "url": "https://investors.wm.com/news-releases/news-release-details/wm-announces-third-quarter-2026-earnings",
+          "date": "2026-10-27"
+        },
+        {
+          "title": "Investing.com: WM earnings and revenue context",
+          "url": "https://www.investing.com/news/earnings/wm-falls-as-earnings-miss-estimates-despite-revenue-beat-4977103",
+          "date": "2026-10-27"
+        }
+      ],
+      "history": []
+    },
+    "AAPL": {
+      "thesis": "Apple sustains device and services demand and converts sales into earnings and operating cash.",
+      "status": "intact",
+      "summary": "Sales, earnings and operating cash support growth.",
+      "asOf": "2026-11-02",
+      "frozenAt": "2026-12-14T13:50:56Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 338.32,
+        "date": "2026-11-02",
+        "source": "Stock Analysis, historical unadjusted close; https://stockanalysis.com/stocks/aapl/history/"
+      },
+      "milestones": [
+        {
+          "name": "Recognized revenue",
+          "state": "met",
+          "metric": "Q4 FY2026 revenue $114.5B, issuer-reported growth 12% year over year.",
+          "asOf": "2026-11-02"
+        },
+        {
+          "name": "Earnings conversion",
+          "state": "met",
+          "metric": "Q4 FY2026 diluted EPS $2.10, issuer-reported growth 14%; includes $0.05 favorable tariff refunds.",
+          "asOf": "2026-11-02"
+        },
+        {
+          "name": "Operating cash",
+          "state": "met",
+          "metric": "Q4 FY2026 operating cash flow $28B.",
+          "asOf": "2026-11-02"
+        }
+      ],
+      "changed": "Initial assessment: revenue growth and positive operating cash support the ecosystem thesis. Tariff refunds contributed $0.05 to quarterly EPS, so reported earnings growth includes a nonrecurring benefit.",
+      "invalidators": [
+        "Quarterly revenue and diluted EPS both contract year over year.",
+        "Quarterly operating cash flow turns negative."
+      ],
+      "nextReview": {
+        "date": "2027-01-31",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "Apple fourth-quarter FY2026 results",
+          "url": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+          "date": "2026-11-02"
+        },
+        {
+          "title": "AP: Apple Q4 revenue and new CEO context",
+          "url": "https://apnews.com/article/9698be9e0226091a537611382144eb44",
+          "date": "2026-11-02"
+        }
+      ],
+      "history": []
+    },
+    "UNP": {
+      "thesis": "Union Pacific grows freight volumes and pricing while converting network efficiency into profitable earnings.",
+      "status": "intact",
+      "summary": "Freight growth supports earnings despite fuel pressure.",
+      "asOf": "2026-10-22",
+      "frozenAt": "2026-12-14T13:50:56Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 298.09,
+        "date": "2026-10-22",
+        "source": "Stock Analysis, historical unadjusted close; https://stockanalysis.com/stocks/unp/history/"
+      },
+      "milestones": [
+        {
+          "name": "Freight demand",
+          "state": "met",
+          "metric": "Q3 2026 revenue carloads grew 6% year over year; freight revenue excluding fuel surcharge grew 6%.",
+          "asOf": "2026-10-22"
+        },
+        {
+          "name": "Service efficiency",
+          "state": "met",
+          "metric": "Q3 2026 freight car velocity 228 daily miles per car, up 1%; terminal dwell 19.9 hours, improved 2%.",
+          "asOf": "2026-10-22"
+        },
+        {
+          "name": "Profitable growth",
+          "state": "met",
+          "metric": "Q3 2026 adjusted diluted EPS $3.53, up 15% year over year.",
+          "asOf": "2026-10-22"
+        }
+      ],
+      "changed": "Initial assessment: freight growth, service efficiency and earnings support the thesis. Adjusted operating ratio worsened to 58.8% by 30 basis points, with higher fuel prices contributing a 140-basis-point headwind.",
+      "invalidators": [
+        "Quarterly carloads and freight revenue excluding fuel surcharge both decline year over year.",
+        "Quarterly adjusted EPS declines while adjusted operating ratio worsens year over year."
+      ],
+      "nextReview": {
+        "date": "2027-01-20",
+        "trigger": "90-day evidence review; next earnings date not confirmed. Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "Union Pacific Q3 2026 earnings, SEC exhibit 99.1",
+          "url": "https://www.sec.gov/Archives/edgar/data/100885/000010088526000319/a2026-10x228xkex991earning.htm",
+          "date": "2026-10-22"
+        },
+        {
+          "title": "Reuters: Union Pacific pricing strength and fuel costs",
+          "url": "https://www.reuters.com/business/us-railroad-operator-union-pacifics-quarterly-profit-rises-2026-10-22/",
+          "date": "2026-10-22"
+        }
+      ],
+      "history": []
+    },
+    "COST": {
+      "thesis": "Costco grows comparable sales and membership income while maintaining profitable warehouse operations.",
+      "status": "intact",
+      "summary": "Comparable sales, membership fees and profit grow.",
+      "asOf": "2026-12-10",
+      "frozenAt": "2026-12-14T13:50:56Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 1066.32,
+        "date": "2026-12-10",
+        "source": "Stock Analysis, historical unadjusted close; https://stockanalysis.com/stocks/cost/history/"
+      },
+      "milestones": [
+        {
+          "name": "Underlying demand",
+          "state": "met",
+          "metric": "Q1 FY2027 comparable sales excluding gasoline-price and foreign-exchange effects grew 7.7%; 12 weeks ended November 22, 2026.",
+          "asOf": "2026-12-10"
+        },
+        {
+          "name": "Membership economics",
+          "state": "met",
+          "metric": "Q1 FY2027 membership fees $1.412B versus $1.329B in Q1 FY2026.",
+          "asOf": "2026-12-10"
+        },
+        {
+          "name": "Operating profitability",
+          "state": "met",
+          "metric": "Q1 FY2027 operating income $2.920B versus $2.463B in Q1 FY2026.",
+          "asOf": "2026-12-10"
+        }
+      ],
+      "changed": "Initial assessment: underlying comparable sales, membership fees and operating income support the thesis. EPS of $5.66 includes stock-compensation tax, special-dividend deductibility and tariff-refund benefits; it is not a clean measure of recurring growth.",
+      "invalidators": [
+        "Comparable sales excluding gasoline and currency effects turn negative while membership fee revenue falls year over year.",
+        "Quarterly operating income turns negative."
+      ],
+      "nextReview": {
+        "date": "2027-03-05",
+        "trigger": "Day after issuer-listed March 4, 2027 Q2 FY2027 earnings call; https://investor.costco.com/events-and-presentations/events/event-details/2027/Q2-2027-Earnings-Call/default.aspx (checked December 14, 2026). Review sooner on material new evidence."
+      },
+      "sources": [
+        {
+          "title": "Costco first-quarter FY2027 operating results",
+          "url": "https://investor.costco.com/news/news-details/2026/Costco-Wholesale-Corporation-Reports-First-Quarter-Fiscal-Year-2027-Operating-Results/default.aspx",
+          "date": "2026-12-10"
+        },
+        {
+          "title": "Nasdaq: Costco Q1 FY2027 earnings call transcript",
+          "url": "https://www.nasdaq.com/articles/costco-cost-q1-2027-earnings-call-transcript",
+          "date": "2026-12-11"
         }
       ],
       "history": []
