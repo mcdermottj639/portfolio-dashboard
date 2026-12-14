@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-11-51re2u",
-  "created": "2026-12-11",
+  "id": "2026-12-14-jv09sy",
+  "created": "2026-12-14",
   "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
@@ -16,28 +16,28 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 280.4,
-  "book": 9219.83,
-  "planHash": "s[]b[VTI:280]t[]",
+  "turnover": 479.1,
+  "book": 9239.48,
+  "planHash": "s[COST:479]b[]t[]",
   "legs": {
-    "sells": [],
-    "buysNow": [
+    "sells": [
       {
-        "sym": "VTI",
-        "kind": "park",
-        "dollars": 280.4,
-        "shares": 0.8064,
-        "price": 347.7135,
-        "pl": null,
-        "note": "waiting ground — holds $280.4 of deferred weight (MSFT, NEM) in VTI instead of cash; released when they clear"
+        "sym": "COST",
+        "kind": "exit",
+        "dollars": 479.1,
+        "shares": 0.463134,
+        "price": 1034.47,
+        "pl": -23.22,
+        "note": "not in the current target — exit funds the underweight names"
       }
     ],
+    "buysNow": [],
     "buysT1": []
   },
   "taxSummary": {
     "realizedGain": 0,
-    "realizedLoss": 0,
-    "net": 0,
+    "realizedLoss": -23.22,
+    "net": -23.22,
     "term": "short",
     "note": null
   },
@@ -58,54 +58,47 @@
       "sym": "UNP",
       "kind": "exit",
       "blocked": "min-hold",
-      "dollars": 500.03,
+      "dollars": 501.75,
       "shares": 1.755614,
       "partial": false,
-      "pl": -29.99,
-      "plPct": -5.66,
+      "pl": -28.27,
+      "plPct": -5.33,
       "until": "2026-12-15",
-      "heldDays": 10,
+      "heldDays": 13,
       "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) — no older lot is free to sell yet; unlocks 2026-12-15"
-    },
-    {
-      "sym": "COST",
-      "kind": "exit",
-      "blocked": "min-hold",
-      "dollars": 493.08,
-      "shares": 0.463134,
-      "partial": false,
-      "pl": -9.24,
-      "plPct": -1.84,
-      "until": "2026-12-14",
-      "heldDays": 11,
-      "note": "only 0.0007 sh ($0.78) sit outside the 14d min-hold — under the $25 order floor, so the whole exit waits rather than placing a dust sale; the 0.4624 sh bought 2026-11-30 unlock 2026-12-14"
     }
   ],
   "warnings": [
-    "2 name(s) deferred (MSFT, NEM) — ~$2,397.16 of intended weight held pending earnings/re-verify/wash-sale",
-    "2 sell(s) held by the 14d min-hold (UNP, COST) — churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (“part” = the rest of that name already sold this ticket)",
-    "$280.4 of deferred weight parked in VTI rather than left in cash (MSFT, NEM) — released when those names clear; unparking is a taxable ST sale"
+    "$2,402.27 of deferred weight (MSFT, NEM) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "2 name(s) deferred (MSFT, NEM) — ~$2,402.27 of intended weight held pending earnings/re-verify/wash-sale",
+    "1 sell(s) held by the 14d min-hold (UNP) — churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (“part” = the rest of that name already sold this ticket)",
+    "$479.1 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)"
   ],
   "history": [
     {
-      "at": "2026-12-11",
+      "at": "2026-12-14",
       "to": "proposed"
     },
     {
-      "at": "2026-12-11",
+      "at": "2026-12-14",
       "to": "confirmed"
     },
     {
-      "at": "2026-12-11",
+      "at": "2026-12-14",
+      "to": "sells-placed"
+    },
+    {
+      "at": "2026-12-14",
       "to": "buys-placed"
     },
     {
-      "at": "2026-12-11",
+      "at": "2026-12-14",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-12-11",
-  "buys-placedAt": "2026-12-11",
-  "doneAt": "2026-12-11",
-  "completedAt": "2026-12-11T15:22:34.44Z"
+  "confirmedAt": "2026-12-14",
+  "sells-placedAt": "2026-12-14",
+  "buys-placedAt": "2026-12-14",
+  "doneAt": "2026-12-14",
+  "completedAt": "2026-12-14T15:21:48.566Z"
 }
