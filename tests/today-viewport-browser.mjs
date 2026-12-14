@@ -31,7 +31,7 @@ try {
  assert.match(await page.locator('#pf-fresh-left').innerText(),/Sample/,'stale warning stays visible');assert.ok(await page.locator('#pf-fresh-left').evaluate(e=>!!e.querySelector('svg.lu-ic')||/⚠/.test(e.textContent)),'stale warning keeps its warning mark (v269: a line icon replaces the emoji)');
  assert.equal(await page.locator('[data-td-freshness]').textContent(),'1 day old');
  const evidence=[];
- for(const [width,height] of [[373,678],[382,580],[385,571],[320,568],[594,368],[669,867],[951,585]]) {
+ for(const [width,height] of [[373,678],[382,580],[385,571],[390,844],[320,568],[594,368],[669,867],[951,585]]) {
   await page.setViewportSize({width,height});await page.evaluate(()=>scrollTo(0,0));
   for(const theme of ['light','dark']) {
    await page.evaluate(theme=>PFTheme.set(theme),theme);await page.waitForTimeout(120);
@@ -39,6 +39,15 @@ try {
    await page.screenshot({path:`${out}/${base.startsWith('https:')?'live-':''}today-content-${width}x${height}-${theme}-${engine}.png`});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${engine} ${width}: horizontal overflow`);
    assert.equal(await page.locator('#ex-combined-equity').innerText(),initial,'layout keeps both account values');
+   if(width===390) {
+    const stamp=page.locator('.td-hero[data-card-updated]');
+    await stamp.waitFor({state:'visible'});
+    const value=await stamp.getAttribute('data-card-updated');
+    const instant=new Date(sample.generatedAt), tz={timeZone:'America/New_York'};
+    const expected='Updated '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' '+instant.toLocaleDateString('en-US',{...tz,weekday:'short'});
+    assert.ok(value===expected || value===expected+' · stale','the card uses the source time in ET');
+    assert.equal(await stamp.evaluate(e=>getComputedStyle(e,'::before').content),JSON.stringify(value));
+   }
    const clipped=await page.locator('#ex-combined-equity,#ex-combined-move,.td-account-value,.td-account-head .td-link').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id));
    assert.deepEqual(clipped,[],`${engine} ${width}: numbers and account links fit`);
    const top=await page.locator('#ex-top').boundingBox(),hero=await page.locator('.td-hero').boundingBox(),waiting=await page.locator('.td-waiting').boundingBox();

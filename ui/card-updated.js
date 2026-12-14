@@ -1,0 +1,138 @@
+// Display-only source clocks. All inputs already belong to the loaded dashboard.
+(function (root) {
+  'use strict';
+  const zone = 'America/New_York';
+  const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
+  const dayName = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'short'});
+  const calendar = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit',
+    day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+  function local(ms) {
+    const p = Object.fromEntries(calendar.formatToParts(ms).map(x => [x.type, x.value]));
+    return {day:p.year+'-'+p.month+'-'+p.day, minute:Number(p.hour)*60+Number(p.minute)};
+  }
+  // Compare ET calendar slots. A Friday close stays current until a scheduled run.
+  function due(now, cadence, sessionClose) {
+    const today = local(now);
+    const cursor = new Date(today.day+'T12:00:00Z');
+    for (let i=0; i<8; i++, cursor.setUTCDate(cursor.getUTCDate()-1)) {
+      const day = cursor.toISOString().slice(0,10), weekday = cursor.getUTCDay();
+      const available = i ? 1440 : today.minute;
+      if (cadence === 'business' || cadence === 'weekly') {
+        const minute = cadence === 'business' ? 525 : 472;
+        if (weekday === 1 && available >= minute) return {day,minute};
+      } else if (cadence === 'paper') {
+        if (weekday && weekday < 6 && available >= 472) return {day,minute:472};
+      } else {
+        const close = sessionClose(day);
+        if (close == null || available < 575) continue;
+        const minute = cadence === 'daily' ? 575 :
+          Math.min(close+35, Math.floor((available-35)/60)*60+35);
+        return {day,minute};
+      }
+    }
+    return null;
+  }
+  function label(value, cadence, now, deadline) {
+    const dateOnly = typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value);
+    const zoned = typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value);
+    const ms = dateOnly || zoned ? Date.parse(value) : NaN;
+    if (!Number.isFinite(ms) || (zoned && ms>now) || new Date(value.slice(0,10)+'T12:00Z').toISOString().slice(0,10)!==value.slice(0,10))
+      return {text:'Updated: unknown', stale:false};
+    const seen = dateOnly ? {day:value, minute:null} : local(ms);
+    const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
+      !!deadline && (seen.day<deadline.day || (seen.day===deadline.day && seen.minute!==null && seen.minute<deadline.minute));
+    return {text:(dateOnly ? 'Updated: unknown' : 'Updated '+clock.format(ms)+' '+dayName.format(ms))+(stale?' · stale':''), stale};
+  }
+  if (typeof module === 'object' && module.exports) { module.exports={due,label}; return; }
+
+  // More specific sources precede the cards derived from the published account snapshot.
+  const groups = [
+    ['business','[data-apex-business], .card:has(> #b-agp-biz)'],
+    ['orders','[data-apex-done],[data-apex-other-open]'],
+    ['selection','[data-apex-watchlist],[data-ll="research"],#pj-apex-evidence [data-evidence-symbol]'],
+    ['held','[data-ll="tracks"]'],
+    ['paper','[data-apx-sec],.apx-head,.apx-card,[data-apex-paper-link]'],
+    ['score','.td-score'],
+    ['target','.card:has(> #b-agp-target),#page-ex-decisions .ex-card'],
+    ['flow','[data-sec="flow"],#smartmoney-app .card,.card:has(> .card-title [data-help="flow read"])'],
+    ['social','.card:has(> #mkt-social)'],
+    ['scan','#screens-app .card:not([data-sd-screens-note]),[data-opt-pick-income],.card[id^="pickcard-"]'],
+    ['options','#options-app .card:not([data-sec="opt-knowledge"]),[data-td-details="options"] > summary'],
+    ['macro','.card:has(> #mkt-macro)'],
+    ['breadth','.card:has(> #mkt-breadth)'],
+    ['index','.card:has(> #mkt-index)'],
+    ['riskQuotes','.card:has(> #mkt-risk)'],
+    ['sectors','.card:has(> #mkt-sectors)'],
+    ['backdrop','.td-market'],
+    ['fund','[data-sec="fundamentals"]'],
+    ['quote','[data-ws-sym]'],
+    ['account','[data-brief-account],#app > .header,#agentic-app > .header,[data-sec="holdings"],[data-sec="snapshot"],.bk-sec:has(.bk-holds,.bk-perf,.bk-rows):not(:has([data-bk-jump],[data-bk-chip]))'],
+    ['snapshot','.td-panel,[data-ll],.bk-queue,#ws-actions,#ws-strip,.at-todo,#apex-card,#az-result .card,#page-ex-activity .ex-card:not(:has(.ex-telemetry)),#markets-app .card,#app > .card[data-sec],#agentic-app > .card[data-sec],#plan-agentic-app .card[data-ws]:not([data-sec="agp-loop"]),#picks-app .card[data-ws="actions"],.pc-totals,.pc-review,.cr-card,[data-td-details="history"] > summary,[data-td-details="calendar"] > summary']
+  ];
+  const symbols = {index:['SPY','QQQ','DIA','IWM'],riskQuotes:['GLD','TLT','HYG','IBIT'],
+    sectors:['XLK','XLC','XLY','XLF','XLV','XLI','XLP','XLE','XLU','XLB','XLRE'],backdrop:['SPY','QQQ','IWM']};
+  function refresh() {
+    if (document.hidden) return;
+    const d=root.__DATA||{}, t=root.__APEX_TGT, p=root.__APEX_PAPER, now=Date.now();
+    const seen=new Set(), deadlines=new Map(), labels=new Map();
+    function read(value, cadence='hourly') {
+      if (!root.ApexEntry) return {text:'Updated: unknown',stale:false};
+      if (!deadlines.has(cadence)) deadlines.set(cadence,due(now,cadence,root.ApexEntry.sessionClose));
+      const key=cadence+'|'+value;
+      if (!labels.has(key)) labels.set(key,label(value,cadence,now,deadlines.get(cadence)));
+      return labels.get(key);
+    }
+    function oldest(values) {
+      if (!values.length || values.some(v=>!v || !Number.isFinite(Date.parse(v)))) return null;
+      return values.reduce((a,b)=>Date.parse(a)<Date.parse(b)?a:b);
+    }
+    function source(key, el) {
+      if (symbols[key]) return read(oldest(symbols[key].map(s=>d.quotes?.[s]?._fetchedAt)));
+      switch(key) {
+        case 'paper': return read(p?.asOf,'paper');
+        case 'business': return read(root.__BIZ?.updated,'business');
+        case 'held': return read(t?.heldAsOf,'weekly');
+        case 'selection': {
+          const sym = el.dataset.evidenceSymbol;
+          const heldOnly = sym && !t?.top5?.some(r=>r.sym===sym);
+          return read(heldOnly ? t?.heldAsOf : t?.asOf,'weekly');
+        }
+        case 'orders': return read(d.main?.openOrders?.asOf);
+        case 'target': return read(d.agentic?.target?.asOf,'fortnight');
+        case 'flow': return read(d.flow?.asOf,'daily');
+        case 'social': return read(d.social?.asOf,'daily');
+        case 'scan': return read(d.picks?.ts,'daily');
+        case 'fund': return read(d.fetchDays?.extfund,'daily');
+        case 'macro': return read(d.fetchDays?.av,'daily');
+        case 'breadth': return read(d.picks?.markets?.movers?.asOf,'daily');
+        case 'options': return read(d.options?.asOf);
+        case 'quote': return read(d.quotes?.[el.dataset.wsSym]?._fetchedAt);
+        case 'account': {
+          const account=el.dataset.briefAccount || (el.closest('#agentic-app')?'agentic':
+            el.closest('#app')?'main':root.PFExperience?.account);
+          return read(d[account]?.positionsCarried ? null : d[account]?.asOf);
+        }
+        case 'score': {
+          const feeds=[read(p?.asOf,'paper'),read(d.generatedAt)];
+          return feeds.find(v=>v.stale) || feeds.find(v=>v.text==='Updated: unknown') ||
+            (Date.parse(p.asOf)<Date.parse(d.generatedAt)?feeds[0]:feeds[1]);
+        }
+        default: return read(d.generatedAt);
+      }
+    }
+    for (const [key,selector] of groups) for (const el of document.querySelectorAll(selector)) {
+      if (seen.has(el)) continue;
+      seen.add(el);
+      const v=source(key,el);
+      if (el.dataset.cardUpdated!==v.text) el.dataset.cardUpdated=v.text;
+      if (el.hasAttribute('data-card-stale')!==v.stale) el.toggleAttribute('data-card-stale',v.stale);
+    }
+  }
+  let frame=0;
+  function schedule(){if (!frame) frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',schedule);
+  root.addEventListener('pageshow',schedule);
+  setInterval(schedule,60000);
+  schedule();
+})(globalThis);
