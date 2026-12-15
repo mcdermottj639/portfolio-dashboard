@@ -1,3 +1,6 @@
+## v323 — Rejected stocks vs SPY (Dec 14, 2026)
+Apex Research compares three paper-ledger groups at five trading days. Bars show the published average and graded count. The tag counts graded weeks and control picks. Rejection rows show their cohort date, with pending rows behind a disclosure.
+
 ## v322 — Per-card refresh times (Dec 14, 2026)
 Jack requested fine print showing when each card’s source refreshed. The dashboard formats recorded times in Eastern time and marks overdue feeds in amber. A missing clock reads “Updated: unknown”. A recorded date alone can establish that a feed is overdue.
 - UI and cache changes are in index.html, ui/card-updated.js and sw.js. All inputs are already loaded.

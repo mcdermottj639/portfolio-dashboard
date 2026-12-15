@@ -180,3 +180,15 @@ html[data-theme="gold"] #ll-research .ll-chip[data-tone="warn"]{color:#fcd34d}
 html[data-theme="gold"] #ll-research .ll-chip[data-tone="bad"]{color:#fca5a5}
 #ll-research .ll-note{margin-top:4px}
 #ll-research .ll-link{display:inline-flex;align-items:center;margin:6px 0 4px;min-height:40px;font-size:13px}
+
+.ll-study > summary { flex-wrap: wrap; gap: 4px 8px; color: var(--ll-ink); }
+.ll-study .ll-sample { padding: 2px 6px; border-radius: 4px; background: var(--ll-paper); color: var(--ll-muted); font-weight: 500; }
+.ll-study .ll-pill { margin-left: auto; }
+.ll-arm { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 3px 8px; margin: 7px 0; color: var(--ll-ink); }
+.ll-arm small, .ll-nm small { color: var(--ll-muted); }
+.ll-axis { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: var(--ll-track); }
+.ll-axis::after { content: ''; position: absolute; left: 50%; top: -1px; bottom: -1px; border-left: 1px solid var(--ll-muted); }
+.ll-axis i { position: absolute; height: 100%; border-radius: 3px; }
+.ll-axis .negative { right: 50%; background: var(--ll-down); }
+.ll-axis .positive { left: 50%; background: var(--ll-up); }
+.ll-study .ll-waiting > summary { display: list-item; align-content: center; color: var(--ll-muted); font-size: 12px; }

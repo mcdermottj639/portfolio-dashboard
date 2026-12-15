@@ -216,46 +216,72 @@
       { s: w > 0 ? 'p' : 'u', t: w > 0 ? 'Research weight ' + w + '%' : 'No weight in the file' }
     ];
   }
-  function ledgerHtml(c) {
+  function counted(n, noun) {
+    return (n == null ? '—' : n) + ' ' + noun + (n === 1 ? '' : 's');
+  }
+  function fiveDayMark(row) {
+    return row.marks.find(function (m) { return m.horizon === 5 && m.alpha !== null; });
+  }
+  function ledgerHtml() {
     var P = window.__APEX_PAPER, AP = window.ApexPaper;
-    var head = '<div class="ll-sep"><h2>Turned away</h2><span class="ll-pill">Paper</span></div>';
-    if (P === undefined) { try { window.__apexPaperLoad && window.__apexPaperLoad(); } catch (_) {} return head + '<p class="ll-empty">Loading the paper ledger…</p>'; }
-    if (!P || !AP || typeof AP.research !== 'function') return head + '<p class="ll-empty">No paper ledger file loaded, so there is nothing to compare.</p>';
+    function study(body, sample) {
+      var tag = sample ? '<small class="ll-sample">' + esc(sample) + '</small>' : '';
+      return '<details class="ll-note ll-study"><summary>Rejected stocks vs SPY' + tag +
+        '<span class="ll-pill">Paper</span></summary>' + body + '</details>';
+    }
+    if (P === undefined) { try { window.__apexPaperLoad && window.__apexPaperLoad(); } catch (_) {} return study('<p class="ll-empty">Loading the paper ledger…</p>'); }
+    if (!P || !AP || typeof AP.research !== 'function') return study('<p class="ll-empty">No paper ledger file loaded, so there is nothing to compare.</p>');
     var r; try { r = AP.research(P, Date.now()); } catch (_) { r = null; }
-    if (!r || !r.ledgerPresent) return head + '<p class="ll-empty">The paper file has no rejected-names ledger yet.</p>';
+    if (!r || !r.ledgerPresent) return study('<p class="ll-empty">The paper file has no rejected-names ledger yet.</p>');
     var rej = r.ledger.filter(function (x) { return x.gate.group !== 'live-pick'; });
+    var weeks = new Set(r.ledger.filter(fiveDayMark).map(function (x) { return x.cohortDay; }).filter(Boolean)).size;
+    var bars = [['live', 'Live picks'], ['rejectedLive', 'Live-rule rejects'], ['rejectedPaper', 'Paper-test rejects']].map(function (pair) {
+      var arm = r.arms.find(function (a) { return a.key === pair[0]; });
+      var hz = arm.horizons.find(function (x) { return x.h === 5; });
+      // The writer omits an ungraded horizon. A missing arm has unknown coverage.
+      var n = hz.n == null && arm.entered != null ? 0 : hz.n;
+      return { label: pair[1], n: n, value: n > 0 ? hz.avgAlpha : null };
+    });
+    var scale = Math.max.apply(null, bars.map(function (b) { return Math.abs(b.value || 0); }));
     var firstDay = null;
     try { (Array.isArray(P.cohorts) ? P.cohorts : []).concat(P.shadow && Array.isArray(P.shadow.cohorts) ? P.shadow.cohorts : []).forEach(function (co) { (co && Array.isArray(co.picks) ? co.picks : []).forEach(function (pk) { if (pk && pk.status === 'entered' && /^\d{4}-\d{2}-\d{2}$/.test(String(pk.entryDate)) && (!firstDay || pk.entryDate < firstDay)) firstDay = pk.entryDate; }); }); } catch (_) {}
     var h5 = null; try { h5 = firstDay && window.PFTodayModel ? window.PFTodayModel.addTradingDays(firstDay, 5) : null; } catch (_) {} if (!h5 && r.firstMarks) h5 = r.firstMarks.h5;
     var msg;
-    if (r.graded) msg = 'Alpha vs SPY at ' + r.shownH + ' trading days, from the paper file.';
+    if (weeks || bars.some(function (b) { return b.n > 0; })) msg = 'Average points vs SPY at 5 trading days';
     else if (h5) msg = Date.parse(h5 + 'T23:00:00-05:00') < Date.now() ? 'No marks recorded yet. First results were due about ' + fmtDay(h5) + '.' : 'Too early: first results after 5 trading days (about ' + fmtDay(h5) + ').';
     else msg = 'Too early: no Monday cohort is recorded yet.';
-    var armTile = function (key, label) {
-      var a = r.arms.filter(function (x) { return x.key === key; })[0], hz = a && a.horizons.filter(function (x) { return x.h === r.shownH; })[0];
-      var ok = r.graded && hz && hz.n;
-      return '<div class="ll-tile"><small>' + esc(label) + '</small><b class="ll-num ' + (ok ? tone(hz.avgAlpha) : '') + '">' + (ok ? esc(pts(hz.avgAlpha)) : 'Too early') + '</b><small>' + (ok ? hz.n + ' names' : (a && a.entered ? a.entered + ' names entered' : 'no names marked')) + '</small></div>';
-    };
-    var h = head + '<p class="ll-sub">' + esc(msg) + '</p><div class="ll-tiles ll-t3">' + armTile('live', 'Live picks') + armTile('rejectedLive', 'Live-rule rejects') + armTile('rejectedPaper', 'Paper-test rejects') + '</div>';
+    var h = '<p class="ll-sub">' + esc(msg) + '</p>' + bars.map(function (b) {
+      var width = scale ? Math.abs(b.value) / scale * 50 : 0;
+      var value = b.value !== null ? pts(b.value) : b.n === 0 ? 'Awaiting marks' : '—';
+      return '<div class="ll-arm"><span>' + b.label + '</span><small>' + counted(b.n, 'name') + '</small><b class="ll-num ' +
+        tone(b.value) + '">' + value + '</b><div class="ll-axis" aria-hidden="true"><i class="' +
+        (b.value < 0 ? 'negative' : 'positive') + '" style="width:' + width + '%"></i></div></div>';
+    }).join('');
     var groups = {}, order = [];
     rej.forEach(function (x) { if (!groups[x.gate.key]) { groups[x.gate.key] = { g: x.gate, rows: [] }; order.push(x.gate.key); } groups[x.gate.key].rows.push(x); });
-    if (!order.length) return h + '<p class="ll-empty">No rejected names are logged yet.</p>';
+    if (!order.length) h += '<p class="ll-empty">No rejected names are logged yet.</p>';
     h += order.map(function (k, i) {
-      var g = groups[k], bg = (r.byGate || []).filter(function (x) { return x.gate.key === k; })[0];
-      var right = r.graded && bg && bg.n ? pts(bg.avgAlphaNet) : 'too early';
-      var rows = g.rows.slice().sort(function (a, b) { return (num(b.composite) || 0) - (num(a.composite) || 0); }).map(function (x) {
-        var m = x.latest;
-        var val = m ? pct(m.ret, 1, true) + ' · ' + pts(m.alpha) + ' vs SPY · ' + m.horizon + 'd' : 'too early';
-        return '<div class="ll-nm"><span><b>' + esc(x.sym) + '</b></span><span class="ll-num ' + (m ? tone(m.alpha) : '') + '">' + esc(val) + '</span></div>';
-      }).join('');
-      return '<details class="ll-grp"' + (i === 0 ? ' open' : '') + '><summary><span>' + esc(g.g.short) + '</span><span class="ll-muted" style="font-weight:500">' + g.rows.length + ' names</span><span class="r">' + esc(right) + '</span></summary><p class="ll-sub" style="margin:0 0 4px">' + esc(g.g.label) + '</p>' + rows + '</details>';
+      var g = groups[k], stats = P.shadow.metrics && P.shadow.metrics[k] && P.shadow.metrics[k][5];
+      var right = stats && stats.n > 0 ? pts(stats.avgAlphaNet) + ' net' : '—';
+      var graded = [], waiting = [];
+      g.rows.slice().sort(function (a, b) { return (num(b.composite) || 0) - (num(a.composite) || 0); }).forEach(function (x) {
+        var m = fiveDayMark(x);
+        var name = '<span><b>' + esc(x.sym) + '</b> <small>' + esc(fmtDay(x.cohortDay) || 'Date unknown') + '</small></span>';
+        if (m) {
+          graded.push('<div class="ll-nm">' + name + '<span class="ll-num">' + esc(pct(m.ret, 1, true) + ' · ' + pts(m.alpha) + ' vs SPY · 5d') + '</span></div>');
+        } else {
+          waiting.push('<div class="ll-nm">' + name + '</div>');
+        }
+      });
+      var pending = waiting.length ? '<details class="ll-waiting"><summary>' + waiting.length + ' still waiting</summary>' + waiting.join('') + '</details>' : '';
+      return '<details class="ll-grp"' + (i === 0 ? ' open' : '') + '><summary><span>' + esc(g.g.short) + '</span><span class="ll-muted">' + counted(g.rows.length, 'name') + '</span><span class="r">' + esc(right) + '</span></summary><p class="ll-sub">' + esc(g.g.label) + '</p>' + graded.join('') + pending + '</details>';
     }).join('');
     h += '<details class="ll-note"><summary>How this is measured</summary><p>PAPER ONLY. Names a rule turned away on a Monday, graded against SPY by the paper job from the next session\'s open (data/apex-paper-v29.json, shadow ledger). This card shows the file\'s marks and averages as written; it works out no return itself and changes no rule.</p></details>';
-    return h;
+    return study(h, counted(weeks, 'week') + ' · ' + counted(bars[0].n, 'pick'));
   }
   function researchHtml(c, entries) {
     var T = c.T, h = '<div class="ll-head"><h2>Apex v2.9 selections</h2></div>';
-    function study() { return '<details class="ll-note"><summary>Simulation · Rejected picks</summary>' + ledgerHtml(c) + '</details><button class="ll-link" type="button" data-ll-go="apexpaper">Compare returns in Apex Simulation →</button>'; }
+    function study() { return ledgerHtml() + '<button class="ll-link" type="button" data-ll-go="apexpaper">Compare returns in Apex Simulation →</button>'; }
     if (!T) return h + '<p class="ll-empty">No research file loaded, so the current picks are unknown.</p>' + study();
     var picks = (Array.isArray(T.top5) ? T.top5 : []).filter(function (r) { return r && r.picked === true; });
     h += '<p class="ll-sub">Research ' + esc(fmtStamp(T.asOf) || 'date not in the file') + ' · ' + (num(T.gatedCount) !== null && num(T.universeCount) !== null ? T.gatedCount + ' of ' + T.universeCount + ' passed the gates' : 'gate counts not in the file') + '</p>';
