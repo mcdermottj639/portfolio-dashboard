@@ -108,8 +108,11 @@ try {
    {sym:'IBM',stop:90,tp1:130,asOf:'2026-12-14'}];
  let heldRows=rows;
  await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:{...legacyFixture(heldRows),asOf:prior}}));
- await page.reload();await ready();
- await page.evaluate(()=>PFExperience.navigate('holdings',{account:'main'}));
+ const openHoldings=async()=>{
+   await page.reload();await page.waitForFunction(()=>window.__SNAP&&window.PFExperience);
+   await page.evaluate(()=>PFExperience.navigate('holdings',{account:'main'}));
+ };
+ await openHoldings();
  const tracks=page.locator('[data-ll="tracks"][data-card-updated="Updated Dec 15"]');
  for(const [mode,width,height] of [['standard',390,844],['book',951,669]]) {
    await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
@@ -125,7 +128,7 @@ try {
  for(const [data,expected,stale] of [[rows.slice(1),'Updated Dec 14 · stale',true],
    [[{sym:'AAPL',stop:170,tp1:230,levelsSetAt:prior}],'Updated: unknown',false]]) {
    heldRows=data;
-   await page.reload();await ready();await page.evaluate(()=>PFExperience.navigate('holdings',{account:'main'}));
+   await openHoldings();
    const card=page.locator('[data-ll="tracks"][data-card-updated="'+expected+'"]');
    await card.waitFor({state:'visible'});assert.equal(await card.evaluate(el=>el.hasAttribute('data-card-stale')),stale);
  }
