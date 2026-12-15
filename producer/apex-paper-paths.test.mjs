@@ -10,6 +10,7 @@ import { strictSession } from './market.mjs';
 import { mergePaths, simName, simulate as simulateRaw, mergeMarks, EVAL, SIM, SIM_VALIDATION, evaluate, build } from './apex-paper.mjs';
 const simulate = (co, sc, paths, days, options = { asOf: '2026-12-07T21:00:00Z' }) => simulateRaw(co, sc, paths, days, options);
 
+const plan = JSON.parse(readFileSync(new URL('./apex-paper-scan.json', import.meta.url)));
 const row = (day, price = 100) => [day, price, price - 1, price];
 const paths = rows => ({ cohort: { AAA: rows } });
 const pick = { sym: 'AAA', status: 'entered', entryDate: '2026-12-01', entryPx: 100, w: 40, stop: 90 };
@@ -175,7 +176,7 @@ test('new validation carries independent calendar provenance and build propagate
   const old = freeze({ cohorts: [{ asOf: stamp, picks: [pick] }], marks: [], paths: { [stamp]: { AAA: [row('2026-12-01')], SPY: [row('2026-12-01')] } },
     evaluation: { version: 'eval-1', simulated: { version: 'sim-1', legacyMarker: true } } });
   const before = JSON.stringify(old), asOf = '2026-12-02T21:00:00Z';
-  const d = build({ batches: [{ label: 'synthetic', payload: { result: { total_items: 1, results: [{ ticker: 'TEST', columns: { Last: '100' } }] } } }],
+  const d = build({ batches: plan.batches.map(({label}) => ({ label, payload: { result: { total_items: 1, results: [{ ticker: 'TEST', columns: { Last: '100' } }] } } })),
     bench: { last: 100, c63: 99, c126: 98 }, today: '2026-12-02', asOf, prior: old });
   const s = d.evaluation.simulated;
   assert.equal(s.version, 'sim-1'); assert.equal(s.validationVersion, SIM_VALIDATION); assert.equal(s.asOf, asOf);
@@ -248,7 +249,7 @@ test('CLI refuses invalid fresh or legacy paths without changing the existing pu
   const dir = mkdtempSync(join(tempRoot, 'apex-paths-'));
   try {
     const input = join(dir, 'scan'); mkdirSync(input);
-    writeFileSync(join(input, 'a.json'), JSON.stringify({ result: { total_items: 1, results: [{ ticker: 'TEST', columns: { Last: '100' } }] } }));
+    for (const {label} of plan.batches) writeFileSync(join(input, label+'.json'), JSON.stringify({ result: { total_items: 1, results: [{ ticker: 'TEST', columns: { Last: '100' } }] } }));
     const out = join(dir, 'paper.json'), incoming = join(dir, 'paths.json');
     const cases = [
       [paths([row('2026-12-01')]), '{SENSITIVE_INVALID_JSON'],

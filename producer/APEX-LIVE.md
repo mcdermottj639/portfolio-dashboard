@@ -92,3 +92,14 @@ operational. If the optional Railway fetcher is active, rebuild its image to
 include weekly quote coverage. Quotes alone cannot grant readiness. Leave
 entry dispatch in its existing commissioning state and preserve urgent alerts.
 No step here places, modifies or cancels orders.
+
+### Source coverage before a weekly freeze
+
+The scanner and weekly projector both check the configured plan. A split may
+contain an empty child, but a whole configured parent returning zero rows
+requires independent verification. With at least three earlier frozen cohorts,
+a unique count below half the median of the latest three also marks the scan
+partial. A full universe with zero qualifying selections remains valid.
+These checks do not prove that the provider applied the requested filters.
+Investigate the source, retain missing evidence, and follow the existing
+Monday cutoff and recovery rules. Keep held reviews independent.

@@ -17,7 +17,7 @@ function scan(asOf = '2026-12-07T07:55:00-05:00', sym = 'AAA', qualify = true) {
     c63:90,c126:75,h20:108,l20:97,h63:125,l63:86,h126:125, RSI:45,'Average true range':4,
     revG:qualify ? 0.3 : -1,'P/E':20,'Earnings date':20270210,sector:'Energy','Market cap':9e9,'Average volume':2e6,Volume:1e6 };
   const batches = plan.batches.map(({label},i) => ({ label, payload:{data:{result:{
-    total_items:i ? 0 : 1, results:i ? [] : [{ticker:sym,columns}]
+    total_items:1, results:[i ? {ticker:'TEST'+i,columns:{...columns,revG:-1}} : {ticker:sym,columns}]
   }}} }));
   return build({ batches, bench:{last:700,c63:700,c126:700}, today:asOf.slice(0,10), asOf,
     themeMap:{[sym]:'energy'}, cohort:true, vols:{[sym]:20} });
@@ -50,7 +50,7 @@ test('reject wrong week, later rerank, incomplete coverage, unmatched sizing and
   ]) { const p=scan(); mutate(p); assert.throws(()=>project(p,nowMs)); }
   const p=scan(), b=p.universe.batches.at(-1), label=b.label;
   b.label=label+'-a'; assert.throws(()=>project(p,nowMs));
-  p.universe.batches.push({...b,label:label+'-b'}); assert.ok(project(p,nowMs));
+  p.universe.batches.push({...b,label:label+'-b',rows:0,total:0}); assert.ok(project(p,nowMs));
   assert.throws(()=>project(scan(), Date.parse('2026-12-14T05:00:00Z')));
   assert.throws(()=>project(scan(), Date.parse('2026-12-07T05:00:00Z')));
 });
@@ -96,4 +96,33 @@ test('quotes include pending names, history retains independent held levels, wat
   for (const change of [{main:null},{served:null},{served:bytes({})},{now:nowMs+7*86400000}]) assert.ok(check(change).length);
   assert.equal(liveQuoteSymbols(nowMs+7*86400000,out),null);
   rmSync(out); assert.deepEqual(apexSymbols(join(root,'producer')),['HELD']);
+});
+
+test('self-consistent 97-row outage cannot freeze either arm or pass projection',()=>{
+  const batches = plan.batches.map(({label},i)=>{
+    const n=[32,32,33][i] ?? 0;
+    return {label,payload:{result:{total_items:n,results:Array.from({length:n},(_,j)=>({ticker:'T'+i+'X'+j,columns:{Last:100}}))}}};
+  });
+  const asOf='2026-12-07T07:55:00-05:00';
+  const p=build({batches,bench:{last:700,c63:700,c126:700},today:'2026-12-07',asOf,cohort:true});
+  assert.equal(p.universe.scanned,97);
+  assert.equal(p.status,'partial');
+  assert.match(p.statusNote,/9 of 12/);
+  assert.equal(p.cohorts.length,0);
+  assert.equal(p.shadow.cohorts.length,0);
+  assert.equal(p.lastSuccessAsOf,null);
+  assert.match(p.skipped[0].reason,/Empty scanner groups/);
+  const source=scan();
+  source.universe.batches=p.universe.batches;
+  source.universe.scanned=97;
+  assert.throws(()=>project(source,nowMs),/Empty scanner groups/);
+});
+
+test('breadth guard uses earlier cohorts only, strict half-median boundary',()=>{
+  const p=scan(), n=p.universe.scanned;
+  const prior=[1,2*n,5000].map((universeCount,i)=>({asOf:'2026-11-'+[16,23,30][i]+'T08:00:00-05:00',universeCount}));
+  p.cohorts.unshift(...prior);
+  assert.ok(project(p,nowMs));
+  prior[1].universeCount++;
+  assert.throws(()=>project(p,nowMs),/below half/);
 });

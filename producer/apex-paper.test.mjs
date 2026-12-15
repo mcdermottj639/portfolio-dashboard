@@ -119,8 +119,9 @@ t('batch: 4 slots, 2 per sector, tech at most 40% of the batch, never others sca
   assert.equal(allTech.picks.length, 0, 'an all-tech batch cannot satisfy the 40% rule and is not forced');
   assert.equal(buildBatch([]).picks.length, 0);
 });
+const plan = JSON.parse(fs.readFileSync(new URL('./apex-paper-scan.json', import.meta.url)));
 const mk = (extra = {}) => build({
-  batches: [{ label: 'a', payload: payload([row('AAA'), row('BBB', { sector: 'Healthcare' }), row('ZZZ', { RSI: 20 }), row('NEAR', { revG: 0.06 })]) }],
+  batches: plan.batches.map(({label}) => ({ label, payload: payload([row('AAA'), row('BBB', { sector: 'Healthcare' }), row('ZZZ', { RSI: 20 }), row('NEAR', { revG: 0.06 })]) })),
   bench, today: '2026-11-17', asOf: '2026-11-17T09:22:00-05:00', nextRun: '2026-11-18T07:52:00-05:00',
   v28: { asOf: 'x', rulesVersion: 'v2.8', universeCount: 80, gatedCount: 17, targets: { DXCM: 20 }, themeCap: { current: 76.3 } }, ...extra,
 });

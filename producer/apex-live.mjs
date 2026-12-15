@@ -10,7 +10,7 @@ import { etDate } from './market.mjs';
 
 const output = fileURLToPath(new URL('../data/apex-live-v29.json', import.meta.url));
 const validator = fileURLToPath(new URL('../scripts/validate-data.py', import.meta.url));
-const slices = JSON.parse(readFileSync(new URL('./apex-paper-scan.json', import.meta.url))).batches;
+import { coverageProblem } from './apex-scan-proof.mjs';
 
 function readStrict(path) {
   // Reuse the publication gate's duplicate-key, finite-number and UTF-8 checks even
@@ -23,16 +23,8 @@ function readStrict(path) {
 }
 
 export function project(source, nowMs) {
-  // A truncated set of otherwise complete slices can still look complete to the
-  // scanner. Require the configured plan. A split replaces its parent by -a/-b.
-  const labels = new Set(source?.universe?.batches?.map(b => b.label));
-  function consume(label) {
-    if (labels.delete(label)) return true;
-    if (![...labels].some(x => x.startsWith(label + '-'))) return false;
-    return consume(label + '-a') && consume(label + '-b');
-  }
-  if (labels.size !== source?.universe?.batches?.length || !slices.every(b => consume(b.label)) || labels.size)
-    throw new Error('Incomplete or ambiguous scan plan.');
+  const problem = coverageProblem(source?.universe?.batches, source?.universe?.scanned, source?.cohorts, source?.asOf);
+  if (problem) throw new Error(problem);
   const next = ApexLive.freeze(source);
   if (next.top5.length && (source.batch.sizedBy !== '60-day realized volatility' ||
       source.cohorts.find(c => c.asOf === source.asOf)?.sizedBy !== source.batch.sizedBy))
