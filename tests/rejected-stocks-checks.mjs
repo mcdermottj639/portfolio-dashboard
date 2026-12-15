@@ -43,7 +43,9 @@ export async function checkRejectedStocks(page, out, engine) {
     await page.evaluate(m=>PFDuo.setMode(m),mode);
     for (const theme of ['light','dark']) {
       await page.evaluate(t=>PFTheme.set(t),theme);
-      await card.scrollIntoViewIfNeeded();
+      await page.waitForFunction(m=>document.documentElement.dataset.duoLayout===m || m==='standard',mode);
+      await card.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await heading.click({trial:true});
       assert.ok(await bars.evaluateAll(rows=>rows.every(row=>{
         const rect=row.getBoundingClientRect();
         return rect.width>0 && rect.left>=0 && rect.right<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1;
