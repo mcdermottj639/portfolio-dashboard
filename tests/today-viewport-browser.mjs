@@ -3,6 +3,7 @@
 // WebKit here is Playwright's desktop engine, not a physical iPhone simulator.
 import {mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
+import {checkRejectedStocks} from './rejected-stocks-checks.mjs';
 import fs from 'node:fs';
 const runtime=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const engine=process.env.PF_BROWSER||'chromium';
@@ -99,6 +100,7 @@ try {
  await page.locator('#ex-classic').click();await page.waitForSelector('.ex-classic-return');
  assert.equal(await page.evaluate(()=>localStorage.getItem('pf_classic')),'1');
  await page.locator('.ex-classic-return').click();await ready();
+ await checkRejectedStocks(page,out,engine);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);
