@@ -1,3 +1,6 @@
+## v325 — Apex holdings research date (Dec 14, 2026)
+The holdings card shows the newest published held-row review date and flags missed weekday 7:52 AM Eastern updates. Undated holdings show “Updated: unknown”.
+
 ## v324 — Apex v2.9 in Research and the pick scoreboard (Dec 14, 2026)
 Research shows the published five-day v2.9 pick average and count alongside the two reject groups. Today shows one Apex row using v2.9 cohort returns on the established scoreboard dates.
 

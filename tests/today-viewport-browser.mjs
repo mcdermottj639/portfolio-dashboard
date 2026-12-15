@@ -1,7 +1,7 @@
 // The Duo controls column is outside Safari's content viewport. These sizes
 // exercise the content area, without pretending an emulated CSS inset is it.
 // WebKit here is Playwright's desktop engine, not a physical iPhone simulator.
-import {mockApexFeeds} from './apex-live-fixture.mjs';
+import {legacyFixture,mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import {checkRejectedStocks} from './rejected-stocks-checks.mjs';
 import fs from 'node:fs';
@@ -101,6 +101,37 @@ try {
  assert.equal(await page.evaluate(()=>localStorage.getItem('pf_classic')),'1');
  await page.locator('.ex-classic-return').click();await ready();
  await checkRejectedStocks(page,out,engine);
+ // A Monday scan file can carry a newer, date-only Tuesday holdings review.
+ await page.clock.setFixedTime(new Date('2026-12-15T13:00:00Z'));
+ const prior='2026-12-07T07:13:00-05:00';
+ const rows=[{sym:'AAPL',stop:170,tp1:230,asOf:'2026-12-15',levelsSetAt:prior},
+   {sym:'IBM',stop:90,tp1:130,asOf:'2026-12-14'}];
+ let heldRows=rows;
+ await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:{...legacyFixture(heldRows),asOf:prior}}));
+ const openHoldings=async()=>{
+   await page.reload();await page.waitForFunction(()=>window.__SNAP&&window.PFExperience);
+   await page.evaluate(()=>PFExperience.navigate('holdings',{account:'main'}));
+ };
+ await openHoldings();
+ const tracks=page.locator('[data-ll="tracks"][data-card-updated="Updated Dec 15"]');
+ for(const [mode,width,height] of [['standard',390,844],['book',951,669]]) {
+   await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+   if(mode==='book') await page.waitForSelector('html[data-duo-layout="book"][data-duo-split="on"]');
+   for(const theme of ['light','dark']){
+     await page.evaluate(t=>PFTheme.set(t),theme);await tracks.waitFor({state:'visible'});
+     assert.ok(await tracks.evaluate(el=>!el.hasAttribute('data-card-stale') &&
+       getComputedStyle(el,'::before').content==='"Updated Dec 15"' && el.scrollWidth<=el.clientWidth+1));
+     assert.doesNotMatch(await tracks.innerText(),/Weekly research/);
+     await tracks.screenshot({path:out+'/held-review-'+mode+'-'+theme+'-'+engine+'.png'});
+   }
+ }
+ for(const [data,expected,stale] of [[rows.slice(1),'Updated Dec 14 · stale',true],
+   [[{sym:'AAPL',stop:170,tp1:230,levelsSetAt:prior}],'Updated: unknown',false]]) {
+   heldRows=data;
+   await openHoldings();
+   const card=page.locator('[data-ll="tracks"][data-card-updated="'+expected+'"]');
+   await card.waitFor({state:'visible'});assert.equal(await card.evaluate(el=>el.hasAttribute('data-card-stale')),stale);
+ }
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);

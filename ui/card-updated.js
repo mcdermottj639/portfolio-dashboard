@@ -4,6 +4,7 @@
   const zone = 'America/New_York';
   const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
   const dayName = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'short'});
+  const heldDate = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
   const calendar = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit',
     day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
   function local(ms) {
@@ -21,7 +22,7 @@
       if (cadence === 'business' || cadence === 'weekly') {
         const minute = cadence === 'business' ? 525 : 472;
         if (weekday === 1 && available >= minute) return {day,minute};
-      } else if (cadence === 'paper') {
+      } else if (cadence === 'paper' || cadence === 'held') {
         if (weekday && weekday < 6 && available >= 472) return {day,minute:472};
       } else {
         const close = sessionClose(day);
@@ -36,18 +37,42 @@
     }
     return null;
   }
-  function label(value, cadence, now, deadline) {
+  function sourceStamp(value, now) {
     const dateOnly = typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value);
     const zoned = typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value);
     const ms = dateOnly || zoned ? Date.parse(value) : NaN;
     if (!Number.isFinite(ms) || (zoned && ms>now) || new Date(value.slice(0,10)+'T12:00Z').toISOString().slice(0,10)!==value.slice(0,10))
-      return {text:'Updated: unknown', stale:false};
-    const seen = dateOnly ? {day:value, minute:null} : local(ms);
+      return null;
+    return {ms, dateOnly, seen:dateOnly ? {day:value, minute:null} : local(ms)};
+  }
+  function label(value, cadence, now, deadline) {
+    const stamp = sourceStamp(value,now);
+    if (!stamp) return {text:'Updated: unknown', stale:false};
+    const {ms,dateOnly,seen} = stamp;
     const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
       !!deadline && (seen.day<deadline.day || (seen.day===deadline.day && seen.minute!==null && seen.minute<deadline.minute));
-    return {text:(dateOnly ? 'Updated: unknown' : 'Updated '+clock.format(ms)+' '+dayName.format(ms))+(stale?' · stale':''), stale};
+    let text = dateOnly ? 'Updated: unknown' : 'Updated '+clock.format(ms)+' '+dayName.format(ms);
+    if (cadence === 'held') {
+      const date = heldDate.format(Date.parse(seen.day+'T12:00Z'));
+      text = 'Updated '+date+(dateOnly ? '' : ' · '+clock.format(ms)+' ET');
+    }
+    return {text:text+(stale?' · stale':''), stale};
   }
-  if (typeof module === 'object' && module.exports) { module.exports={due,label}; return; }
+  function newestHeldReview(rows, now) {
+    let best = null, value = null;
+    const today = local(now).day;
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const stamp = sourceStamp(row?.asOf,now);
+      if (!stamp || stamp.seen.day > today) continue;
+      if (!best || stamp.seen.day > best.seen.day || (stamp.seen.day === best.seen.day &&
+          !stamp.dateOnly && (best.dateOnly || stamp.ms > best.ms))) {
+        best = stamp;
+        value = row.asOf;
+      }
+    }
+    return value;
+  }
+  if (typeof module === 'object' && module.exports) { module.exports={due,label,newestHeldReview}; return; }
 
   // More specific sources precede the cards derived from the published account snapshot.
   const groups = [
@@ -106,7 +131,7 @@
         }
         case 'paper': return read(p?.asOf,'paper');
         case 'business': return read(root.__BIZ?.updated,'business');
-        case 'held': return read(t?.heldAsOf,'weekly');
+        case 'held': return read(newestHeldReview(root.publishedApexHeldLevels?.(),now),'held');
         case 'selection': {
           const sym = el.dataset.evidenceSymbol;
           const heldOnly = sym && !t?.top5?.some(r=>r.sym===sym);
