@@ -16,10 +16,10 @@ test('trading-day math skips weekends and the Thanksgiving closure: first 5-day 
   assert.equal(T.addTradingDays('2026-11-24',1),'2026-11-25');
   assert.equal(T.addTradingDays('2026-11-25',1),'2026-11-27');
 });
-test('four rows in fixed order, both simulated rows distinct from the real account, percent only',()=>{
+test('three rows in fixed order, v2.9 simulated picks distinct from the real account, percent only',()=>{
   const sb=T.scoreboard({paper:paper(),today:'2026-11-25'});
-  assert.deepEqual(sb.byHorizon[5].map(r=>r.key),['spy','live','paper','agentic']);
-  const p=rowOf(sb,5,'paper');assert.match(p.sub,/simulated/i);assert.equal(rowOf(sb,5,'live').name,'Apex Legacy');assert.equal(p.paper,true);
+  assert.deepEqual(sb.byHorizon[5].map(r=>r.key),['spy','paper','agentic']);
+  const p=rowOf(sb,5,'paper');assert.match(p.sub,/simulated/i);assert.equal(p.name,'Apex v2.9');assert.equal(p.paper,true);
   assert.equal(sb.startLabel,'Nov 24');assert.equal(sb.firstScore,'Dec 2');assert.deepEqual(sb.chips,[5,30,60,90,'start']);
 });
 test('published file as it stands opens in the honest too-early state with a computed first-score date',()=>{
@@ -31,7 +31,6 @@ test('published file as it stands opens in the honest too-early state with a com
   // the Nov 30 cohort, entering at the Dec 1 open.
   assert.equal(sb.start,'2026-12-01');assert.equal(sb.firstScore,'Dec 8');
   assert.equal(rowOf(sb,5,'paper').state,'early');assert.equal(rowOf(sb,5,'paper').reason,'too early');
-  assert.equal(rowOf(sb,5,'live').state,'early');assert.equal(rowOf(sb,5,'live').reason,'pending');
   assert.equal(rowOf(sb,5,'spy').state,'early');assert.equal(sb.pills[5].text,'Too early');
   for(const r of sb.byHorizon[5])assert.equal(r.value,null,'no invented number');
 });
@@ -88,15 +87,15 @@ test('Apex paper: equal-weight raw marks, every entered name required, never fil
   sb=T.scoreboard({paper:paper({marks:[{...marks[0],asOf:'other'},marks[1]]}),today:'2026-12-03'});
   assert.equal(rowOf(sb,5,'paper').state,'missing','a mark from another cohort does not count');
 });
-test('Apex Legacy: v2.8 picks missing, pending, absent and scored',()=>{
-  const shadow=(status,picks,marks)=>({cohorts:[{asOf:A1,liveStatus:status,picks}],marks:marks||[]});
-  const lp=[{sym:'LLL',gate:'live-pick',status:'entered'}];
-  assert.equal(rowOf(T.scoreboard({paper:paper({shadow:shadow('missing',[])}),today:'2026-12-03'}),5,'live').reason,'missing');
-  assert.equal(rowOf(T.scoreboard({paper:paper({shadow:shadow('pending',[])}),today:'2026-12-03'}),5,'live').reason,'pending');
-  assert.equal(rowOf(T.scoreboard({paper:paper({shadow:null}),today:'2026-12-03'}),5,'live').reason,'no history yet');
-  assert.equal(rowOf(T.scoreboard({paper:paper({shadow:shadow('included',lp)}),today:'2026-11-25'}),5,'live').reason,'too early');
-  const sb=T.scoreboard({paper:paper({shadow:shadow('added-late',lp,[{asOf:A1,sym:'LLL',horizon:5,ret:-6}])}),today:'2026-12-03'});
-  near(rowOf(sb,5,'live').value,-6);
+test('legacy grades cannot populate the current Apex row',()=>{
+  const doc=paper();
+  doc.shadow.marks=[{asOf:A1,sym:'LLL',horizon:5,ret:80}];
+  const run=()=>T.scoreboard({paper:doc,today:'2026-12-03'});
+  assert.equal(rowOf(run(),5,'paper').value,null);
+  doc.marks=[{asOf:A1,sym:'AAA',horizon:5,ret:4},{asOf:A1,sym:'BBB',horizon:5,ret:2}];
+  near(rowOf(run(),5,'paper').value,3);
+  delete doc.shadow;
+  near(rowOf(run(),5,'paper').value,3);
 });
 test('empty states: no file, malformed file, no cohort, cohort not yet entered',()=>{
   for(const p of [null,[],'x',42]){const sb=T.scoreboard({paper:p,today:'2026-11-25'});assert.equal(sb.start,null);assert.equal(sb.pill.text,'Data missing');
@@ -106,11 +105,11 @@ test('empty states: no file, malformed file, no cohort, cohort not yet entered',
   sb=T.scoreboard({paper:paper(),today:'bad'});assert.equal(sb.pill.text,'Data missing');
   assert.doesNotThrow(()=>T.scoreboard());assert.doesNotThrow(()=>T.scoreboard({paper:{cohorts:[null,{picks:null}],marks:'x'},today:'2026-11-25'}));
 });
-test('the earliest cohort with an entered pick sets the start, and inputs are not mutated',()=>{
+test('the Nov 30 baseline survives a missing legacy scan, and inputs are not mutated',()=>{
   const doc=paper({cohorts:[{asOf:'2026-11-30T10:00:00-05:00',picks:[pick('ZZZ',{entryDate:'2026-12-01'})]},{asOf:A1,picks:[pick('AAA')]}]});
   const before=JSON.stringify(doc);
   const sb=T.scoreboard({paper:doc,today:'2026-11-25'});
-  assert.equal(sb.start,'2026-11-24');assert.equal(JSON.stringify(doc),before);
+  assert.equal(sb.start,'2026-12-01');assert.equal(JSON.stringify(doc),before);
 });
 test('card source is display-only: no order, ticket, Apex rules or private data helpers',()=>{
   const src=fs.readFileSync(path.join(__dirname,'../ui/today-model.js'),'utf8');

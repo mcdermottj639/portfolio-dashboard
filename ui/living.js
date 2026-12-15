@@ -232,10 +232,20 @@
     if (P === undefined) { try { window.__apexPaperLoad && window.__apexPaperLoad(); } catch (_) {} return study('<p class="ll-empty">Loading the paper ledger…</p>'); }
     if (!P || !AP || typeof AP.research !== 'function') return study('<p class="ll-empty">No paper ledger file loaded, so there is nothing to compare.</p>');
     var r; try { r = AP.research(P, Date.now()); } catch (_) { r = null; }
-    if (!r || !r.ledgerPresent) return study('<p class="ll-empty">The paper file has no rejected-names ledger yet.</p>');
+    if (!r || (!r.ledgerPresent && !r.present)) return study('<p class="ll-empty">The paper file has no rejected-names ledger yet.</p>');
     var rej = r.ledger.filter(function (x) { return x.gate.group !== 'live-pick'; });
-    var weeks = new Set(r.ledger.filter(fiveDayMark).map(function (x) { return x.cohortDay; }).filter(Boolean)).size;
-    var bars = [['live', 'Live picks'], ['rejectedLive', 'Live-rule rejects'], ['rejectedPaper', 'Paper-test rejects']].map(function (pair) {
+    var gradedDays = new Set(rej.filter(fiveDayMark).map(function (x) { return x.cohortDay; }).filter(Boolean));
+    // Only count a v2.9 mark for an entered member of its own Monday cohort.
+    var marks = Array.isArray(P.marks) ? P.marks : [];
+    (Array.isArray(P.cohorts) ? P.cohorts : []).forEach(function (co) {
+      if (!co || !fmtDay(co.asOf) || !Array.isArray(co.picks)) return;
+      var entered = new Set(co.picks.filter(function (p) { return p && p.status === 'entered'; }).map(function (p) { return p.sym; }));
+      if (marks.some(function (m) { return m && m.asOf === co.asOf && entered.has(m.sym) && m.horizon === 5 && num(m.alpha) !== null; })) {
+        gradedDays.add(co.asOf.slice(0, 10));
+      }
+    });
+    var weeks = gradedDays.size;
+    var bars = [['paper', 'v2.9 picks'], ['rejectedLive', 'Legacy-rule rejects'], ['rejectedPaper', 'Paper-test rejects']].map(function (pair) {
       var arm = r.arms.find(function (a) { return a.key === pair[0]; });
       var hz = arm.horizons.find(function (x) { return x.h === 5; });
       // The writer omits an ungraded horizon. A missing arm has unknown coverage.
@@ -276,7 +286,7 @@
       var pending = waiting.length ? '<details class="ll-waiting"><summary>' + waiting.length + ' still waiting</summary>' + waiting.join('') + '</details>' : '';
       return '<details class="ll-grp"' + (i === 0 ? ' open' : '') + '><summary><span>' + esc(g.g.short) + '</span><span class="ll-muted">' + counted(g.rows.length, 'name') + '</span><span class="r">' + esc(right) + '</span></summary><p class="ll-sub">' + esc(g.g.label) + '</p>' + graded.join('') + pending + '</details>';
     }).join('');
-    h += '<details class="ll-note"><summary>How this is measured</summary><p>PAPER ONLY. Names a rule turned away on a Monday, graded against SPY by the paper job from the next session\'s open (data/apex-paper-v29.json, shadow ledger). This card shows the file\'s marks and averages as written; it works out no return itself and changes no rule.</p></details>';
+    h += '<details class="ll-note"><summary>How this is measured</summary><p>These are simulated results from the next session’s open. Each bar shows its group’s published average points above or below SPY after five trading days, before costs. The tag counts Mondays with a grade in any displayed group and graded v2.9 picks. Legacy-rule rejects are historical. Rule summaries marked net include the file’s slippage adjustment.</p></details>';
     return study(h, counted(weeks, 'week') + ' · ' + counted(bars[0].n, 'pick'));
   }
   function researchHtml(c, entries) {
