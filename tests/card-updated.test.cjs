@@ -20,3 +20,18 @@ test('no hourly run is due on a holiday or over a weekend after an early close',
   assert.equal(result(close,'hourly','2026-12-28T14:35:00Z').stale,true);
   assert.equal(result('2026-07-06T13:36:00Z','hourly','2026-07-06T14:30:00Z').text,'Updated 9:36 AM Mon');
 });
+test('holdings use published row review dates and the weekday 7:52 Eastern deadline',()=>{
+  const {newestHeldReview}=require('../ui/card-updated.js');
+  const rows=[{asOf:'2026-12-11'},{levelsSetAt:'2026-12-15'},{asOf:'2026-12-14'},
+    {asOf:'2026-12-13'},{asOf:'2026-12-99'},{asOf:'2026-12-30'}];
+  const held=(rows,now)=>result(newestHeldReview(rows,Date.parse(now)),'held',now);
+  assert.deepEqual(held(rows,'2026-12-15T12:51Z'),{text:'Updated Dec 14',stale:false});
+  assert.deepEqual(held(rows,'2026-12-15T12:52Z'),{text:'Updated Dec 14 · stale',stale:true});
+  assert.deepEqual(held([...rows,{asOf:'2026-12-15'}],'2026-12-15T12:52Z'),{text:'Updated Dec 15',stale:false});
+  assert.deepEqual(held(rows.slice(0,1),'2026-12-14T12:51Z'),{text:'Updated Dec 11',stale:false});
+  for (const empty of [null,[],[{levelsSetAt:'2026-12-15'},{asOf:'2026-02-30'}]])
+    assert.deepEqual(held(empty,'2026-12-15T12:52Z'),{text:'Updated: unknown',stale:false});
+  const mixed=[{asOf:'2026-07-06T02:00:00Z'},{asOf:'2026-07-06'}];
+  assert.equal(held(mixed,'2026-07-06T11:52Z').text,'Updated Jul 6');
+  assert.equal(held([...mixed,{asOf:'2026-07-06T11:52:00Z'}],'2026-07-06T12:00Z').text,'Updated Jul 6 · 7:52 AM ET');
+});

@@ -87,10 +87,10 @@
     var T = c.T, hs = holdings(c), book = levelBook(T), fresh = priceFresh(c), rows = [], none = [];
     hs.forEach(function (h) { var L = levelsOf(c, book, h.sym); if (!L) none.push(h.sym); else rows.push({ sym: h.sym, px: h.px, L: L, t: track(h.px, L) }); });
     rows.sort(function (a, b) { return a.t.near - b.t.near; });
-    var asOf = T && T.heldAsOf ? fmtStamp(T.heldAsOf) : null, gen = fmtStamp(c.D.generatedAt);
-    var stale = T && T.heldAsOf && (Date.now() - Date.parse(T.heldAsOf)) > 8 * 86400000;
-    var h = '<div class="ll-head"><h2>Apex · research levels</h2>' + (stale ? '<span class="ll-pill">Research ' + ago(Date.now() - Date.parse(T.heldAsOf)) + ' old</span>' : '') + '</div>' +
-      '<p class="ll-sub">' + (asOf ? 'Weekly research ' + esc(asOf) : 'Held file date unavailable') + (gen ? ' · snapshot ' + esc(gen) : '') + (fresh ? '' : ' · ≈ = older prices') + '</p>';
+    var gen = fmtStamp(c.D.generatedAt);
+    var subtitle = [gen && 'Snapshot ' + gen, !fresh && '≈ = older prices'].filter(Boolean).join(' · ');
+    var h = '<div class="ll-head"><h2>Apex · research levels</h2></div>' +
+      (subtitle ? '<p class="ll-sub">' + esc(subtitle) + '</p>' : '');
     if (!hs.length) return h + '<p class="ll-empty">No Apex holdings in this snapshot.</p>';
     if (!rows.length) h += '<p class="ll-empty">' + (T ? 'No holding has research stop and target levels.' : 'No research levels loaded, so there is nothing to draw.') + '</p>';
     else {
