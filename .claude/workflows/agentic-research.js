@@ -186,6 +186,12 @@ for (const k of Object.keys(_FC)) {
   const q = qs[0]
   if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(String(q.periodEnd)) || q.periodEnd > _FC_ASOF || _dayDiff(q.periodEnd,_FC_ASOF) > 120) continue
   if (!Number.isFinite(q.revenue) || !Number.isFinite(q.netIncome) || !q.source) continue
+  // Translate only the collector's exact Company Facts identifier. Keep
+  // the accession in the claim and the original stored quarter untouched.
+  const match = /^sec:companyfacts\/CIK(\d{10})\/(\d{10}-\d{2}-\d{6})$/.exec(q.source);
+  const source = match ? 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + match[1] + '.json' : q.source;
+  if (typeof source !== 'string' || !/^(https:\/\/|mcp:)/.test(source)) continue;
+  if (q.filingDate && q.filingDate > _FC_ASOF) continue;
   const bits = ['quarter ended '+q.periodEnd+': revenue '+_fmtN(q.revenue)]
   if (Number.isFinite(q.grossProfit)) bits.push('gross profit '+_fmtN(q.grossProfit))
   bits.push('net income '+_fmtN(q.netIncome))
@@ -193,7 +199,11 @@ for (const k of Object.keys(_FC)) {
   if (Number.isFinite(q.capex)) bits.push('capex '+_fmtN(q.capex))
   if (Number.isFinite(q.totalDebt)) bits.push('total debt '+_fmtN(q.totalDebt))
   if (Number.isFinite(q.totalEquity)) bits.push('equity '+_fmtN(q.totalEquity))
-  CACHED[String(k).toUpperCase()] = {source:q.source, asOf:q.periodEnd, claim:bits.join(', ')}
+  if (match) bits.push('SEC accession ' + match[2]);
+  if (q.fieldSources?.operatingCashFlow && Number.isFinite(q.operatingCashFlow))
+    bits.push('Operating cash flow source ' + q.fieldSources.operatingCashFlow);
+  if (q.filingCaution) bits.push(q.filingCaution);
+  CACHED[String(k).toUpperCase()] = {source, asOf:q.periodEnd, claim:bits.join(', ')}
 }
 const _cachedList = Object.keys(CACHED).filter(t=>U.some(u=>String(u.t).toUpperCase()===t))
 const CACHED_BLOCK = _cachedList.length

@@ -65,6 +65,12 @@ export function evidenceFromCache(ticker, cache, asOf) {
   if (!q || !isIso(q.periodEnd) || q.periodEnd > asOf) return null;
   const age = daysBetween(q.periodEnd, asOf);
   if (age > EVIDENCE_WINDOW_DAYS) return null;
+  // Translate only the collector's exact Company Facts identifier. Keep
+  // the accession in the claim and the original stored quarter untouched.
+  const match = /^sec:companyfacts\/CIK(\d{10})\/(\d{10}-\d{2}-\d{6})$/.exec(q.source);
+  const source = match ? 'https://data.sec.gov/api/xbrl/companyfacts/CIK' + match[1] + '.json' : q.source;
+  if (typeof source !== 'string' || !/^(https:\/\/|mcp:)/.test(source)) return null;
+  if (q.filingDate && q.filingDate > asOf) return null;
   const bits = [`quarter ended ${q.periodEnd}: revenue ${fmt(q.revenue)}`];
   if (Number.isFinite(q.grossProfit)) bits.push(`gross profit ${fmt(q.grossProfit)}`);
   bits.push(`net income ${fmt(q.netIncome)}`);
@@ -72,8 +78,11 @@ export function evidenceFromCache(ticker, cache, asOf) {
   if (Number.isFinite(q.capex)) bits.push(`capex ${fmt(q.capex)}`);
   if (Number.isFinite(q.totalDebt)) bits.push(`total debt ${fmt(q.totalDebt)}`);
   if (Number.isFinite(q.totalEquity)) bits.push(`equity ${fmt(q.totalEquity)}`);
+  if (match) bits.push('SEC accession ' + match[2]);
+  if (q.fieldSources?.operatingCashFlow && Number.isFinite(q.operatingCashFlow))
+    bits.push('Operating cash flow source ' + q.fieldSources.operatingCashFlow);
   if (q.filingCaution) bits.push(q.filingCaution);
-  return { source: q.source, asOf: q.periodEnd, claim: bits.join(', ') };
+  return { source, asOf: q.periodEnd, claim: bits.join(', ') };
 }
 
 const NUM = ['revenue', 'grossProfit', 'netIncome', 'operatingCashFlow', 'capex', 'totalDebt', 'totalEquity'];
