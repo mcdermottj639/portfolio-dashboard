@@ -92,7 +92,7 @@
     return worst;
   }
 
-  // ---- Scoreboard (v264): four rows measured from ONE start date. Pure display math over published records.
+  // ---- Scoreboard (v264): rows measured from ONE start date. Pure display math over published records.
   // Nothing is estimated or backfilled: a number that does not exist yet is a named empty state, never 0.
   const SB_HORIZONS = [5, 30, 60, 90];
   // NYSE full-day closures 2026-2027 (Dec 24 2027 stands in for Christmas on a Saturday). After 2027 only weekends are skipped.
@@ -117,21 +117,15 @@
   const pctOf = (end, base) => finite(end) && finite(base) && base > 0 ? (end / base - 1) * 100 : null;
   const horizonNum = h => { const n = Number(String(h ?? '').replace(/d$/i, '')); return Number.isFinite(n) ? n : null; };
 
-  /* v272 (Jack, Nov 30: "Start at Nov 30"): the start is the first Monday cohort whose legacy v2.8 names were not
-     marked missing, so all four rows can be scored. The Nov 23 cohort's live copy arrived after the Nov 24 open
-     (eval-1: never added late), which left "Apex current" missing for the Scoreboard's whole life. A chosen
-     cohort whose paper picks have not entered yet starts at the next session open (rows read "too early").
-     If every cohort's live names are missing, the old rule stands: the first cohort with an entered pick. */
+  // Preserve the owner's Nov 30 scoreboard baseline, independently of the retired scan.
+  // An earlier archive without that cohort starts at its first recorded entry.
   function sbStart(paper) {
     const cohorts = list(paper?.cohorts).filter(c => c && typeof c === 'object').slice().sort((a, b) => String(a.asOf).localeCompare(String(b.asOf)));
-    const shadows = list(paper?.shadow?.cohorts);
-    const liveOk = c => { const sh = shadows.find(x => x && x.asOf === c.asOf); return !!sh && String(sh.liveStatus || '') !== 'missing'; };
     const enteredOf = c => list(c.picks).filter(p => p && p.status === 'entered' && isDay(p.entryDate));
-    for (const c of cohorts) {
-      if (!liveOk(c)) continue;
-      const entered = enteredOf(c), day = dayOf(String(c.asOf || ''));
-      if (entered.length) return {cohort: c, entered, entry: entered.map(p => p.entryDate).sort()[0]};
-      if (day) return {cohort: c, entered: [], entry: stepDay(day, 1)};
+    const baseline = cohorts.find(c => dayOf(c.asOf) >= '2026-11-30');
+    if (baseline) {
+      const entered = enteredOf(baseline);
+      return {cohort:baseline, entered, entry:entered.length ? entered.map(p => p.entryDate).sort()[0] : stepDay(dayOf(baseline.asOf), 1)};
     }
     for (const c of cohorts) {
       const entered = enteredOf(c);
@@ -155,7 +149,7 @@
   function scoreboard(input) {
     const o = input || {}, paper = o.paper && typeof o.paper === 'object' && !Array.isArray(o.paper) ? o.paper : null;
     const today = isDay(o.today) ? o.today : null;
-    const ROW = [['spy','SPY','Yardstick',true],['live','Apex Legacy','v2.8 simulated picks',false],
+    const ROW = [['spy','SPY','Yardstick',true],
       ['paper','Apex v2.9','Simulated picks',false],['agentic','Agentic','Acct ••3900 · est.',false]];
     const stateRow = (r, state, reason, extra) => ({key:r[0], name:r[1], sub:r[2], gray:r[3], paper:r[0] === 'paper', state, value:null, reason, ...extra});
     const blank = (reason, state) => ({start:null, startLabel:null, pill:{tone:'warn', text:reason === 'missing' ? 'Data missing' : 'Not started'},
@@ -167,10 +161,7 @@
     const {cohort, entered, entry} = st, basis = stepDay(entry, -1), asOf = cohort.asOf;
     const spy = closeMap(o.spyBars), history = list(o.agentic).filter(r => r && isDay(r.t));
     const accountReturn = typeof o.accountReturn === 'function' ? o.accountReturn : null;
-    const paperSyms = entered.map(p => p.sym);
-    const shadow = list(paper.shadow?.cohorts).find(c => c && c.asOf === asOf);
-    const liveSyms = list(shadow?.picks).filter(p => p && p.gate === 'live-pick' && p.status === 'entered').map(p => p.sym);
-    const liveStatus = shadow ? String(shadow.liveStatus || '') : '';
+    const syms = entered.map(p => p.sym);
     const lastOnOrAfter = (days) => days.filter(d => d >= entry && d <= today).sort().pop() || null;
 
     const rowFor = (r, h) => {
@@ -197,15 +188,11 @@
         const noBasis = r[0] === 'spy' ? !(spy[basis] > 0) : !history.some(x => x.t === basis);
         return h === 'start' || noBasis ? stateRow(r, 'none', 'no history yet') : stateRow(r, 'missing', 'missing');
       }
-      const syms = r[0] === 'paper' ? paperSyms : liveSyms, marks = r[0] === 'paper' ? paper.marks : paper.shadow?.marks;
-      if (r[0] === 'live' && (liveStatus === 'missing' || (shadow && !liveSyms.length && liveStatus !== 'pending'))) return stateRow(r, 'missing', 'missing');
-      if (r[0] === 'live' && !shadow) return stateRow(r, 'none', 'no history yet');
-      if (r[0] === 'live' && !liveSyms.length) return stateRow(r, 'early', 'pending');
       if (h === 'start') {
-        for (const hz of SB_HORIZONS.slice().reverse()) { const v = armReturn(syms, marks, asOf, hz); if (v !== null) return ok(v, hz + 'd'); }
+        for (const hz of SB_HORIZONS.slice().reverse()) { const v = armReturn(syms, paper.marks, asOf, hz); if (v !== null) return ok(v, hz + 'd'); }
         return addTradingDays(entry, SB_HORIZONS[0]) >= today ? early() : stateRow(r, 'missing', 'missing');
       }
-      const v = armReturn(syms, marks, asOf, h);
+      const v = armReturn(syms, paper.marks, asOf, h);
       if (v !== null) return ok(v);
       return date >= today ? early() : stateRow(r, 'missing', 'missing');
     };

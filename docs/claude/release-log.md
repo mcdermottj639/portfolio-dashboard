@@ -1,3 +1,6 @@
+## v324 — Apex v2.9 in Research and the pick scoreboard (Dec 14, 2026)
+Research shows the published five-day v2.9 pick average and count alongside the two reject groups. Today shows one Apex row using v2.9 cohort returns on the established scoreboard dates.
+
 ## v323 — Rejected stocks vs SPY (Dec 14, 2026)
 Apex Research compares three paper-ledger groups at five trading days. Bars show the published average and graded count. The tag counts graded weeks and control picks. Rejection rows show their cohort date, with pending rows behind a disclosure.
 

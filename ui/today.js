@@ -76,7 +76,7 @@
       '<p class="td-muted" role="status" data-td-confirm-status>' + esc(state.notice) + '</p></div>';
   }
 
-  // v264 Scoreboard: SPY, Apex v2.8 legacy picks, Apex v2.9 PAPER and Agentic from one start date. Display only: it reads
+  // v264 Scoreboard: SPY, Apex v2.9 simulated picks and Agentic from one start date. Display only: it reads
   // published records, never places or sizes anything, and a number that does not exist yet stays a named dash.
   function scoreboardHtml() {
     const paper = window.__APEX_PAPER;
@@ -102,7 +102,7 @@
     const chips = '<div class="td-sb-chips" role="group" aria-label="Score horizon">' + sb.chips.map(c => '<button type="button" class="td-sb-chip" data-td-sb="' + c + '" aria-pressed="' + (String(c) === h) + '">' + names[c] + '</button>').join('') + '</div>';
     return head + '<span class="td-sb-pill td-sb-' + pill.tone + '" data-sb-pill>' + esc(pill.text) + '</span></div><p class="td-muted td-sb-line" data-sb-line>' + esc(line) + '</p>' +
       '<div class="td-sb-rows">' + body + '</div>' + chips +
-      jump('apexpaper','Compare account returns on matching dates','main')+'<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Both Apex rows model equal amounts in each pick at the open, before costs. Legacy tracks v2.8. SPY and Agentic start at the previous close. Agentic adjusts for estimated cash flows. A reconstructed close uses broker records to estimate a missing day and affects only this comparison. Since start can use different end dates. A dash means no result yet.</p></details></section>';
+      jump('apexpaper','Compare account returns on matching dates','main')+'<details class="td-sb-note" data-td-details="scoreboard-note"><summary>How this is measured</summary><p class="td-muted">Apex v2.9 shows the average simulated return of the starting cohort’s picks, measured from entry at the open, before costs. SPY and Agentic start at the previous close. Agentic adjusts for estimated cash flows. A reconstructed close uses broker records to estimate a missing day and affects only this comparison. Since start can use different end dates. A dash means no result yet.</p></details></section>';
   }
 
   function attentionRow(item) {
