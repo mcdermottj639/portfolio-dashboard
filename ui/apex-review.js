@@ -40,7 +40,7 @@
     if(live){
       const selected=scan.top5?.filter?.(r=>r?.sym===row.sym);
       if(selected?.length!==1 || !Apex.sameEntry(selected[0],row) ||
-         [selected[0],row].some(r=>Apex.selectionBlock(r,scan.asOf)||!(stamp(r.tradableAt)<=now) ||
+         [selected[0],row].some(r=>Apex.selectionBlock(r,scan.asOf)||!(stamp(r.tradableAt)<=stamp(a?.checkedAt)) ||
            Entry.withinSessions(r.earningsDate,now,Apex.C.EARN_DAYS)))return null;
     }
     if(!a || row.sym==='IREN' || row.picked!==true || row.tradable!==true ||
@@ -51,6 +51,7 @@
        m.asOf!==data.generatedAt || m.placedBuys?.asOf!==data.generatedAt ||
        m.openOrders?.asOf!==data.generatedAt || !m.placedBuys.bySym || !m.openOrders.bySym)return null;
     const times=[data.generatedAt,a.checkedAt,a.accountAt,a.ordersAt,a.askAt,v?.quoteAsOf];
+    if (live) times.push(row.tradableAt, scan.top5.find(r=>r.sym===row.sym).tradableAt);
     if(!times.every(t=>stamp(t)<=now && now-stamp(t)<maxAge && Entry.sameOpenSession(t,now)) ||
        ![a.accountAt,a.ordersAt,a.askAt].every(t=>stamp(t)<=stamp(a.checkedAt)) ||
        stamp(a.checkedAt)<stamp(scan.asOf) || !v.sessionOpen || v.reviewDue!==false ||

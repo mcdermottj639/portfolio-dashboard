@@ -9,6 +9,7 @@
 import {readFileSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import A from '../ui/apex.js';
+import {coveredTradeHistory} from './realizedpnl.mjs';
 import Entry from '../ui/apex-entry.js';
 
 // A file is saved after its tool result arrives. Read time is taken as the
@@ -71,10 +72,14 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   // history, so that echo must name the Apex account, and no position row may
   // name another. The build's own account mix-up guard has already passed.
   const named=(x,tail)=>typeof x?.account_number==='string' && /^\d+$/.test(x.account_number) && x.account_number.endsWith(tail);
-  const trades=key=>unwrap(f[key]?.json,y=>Array.isArray(y.trades));
+  const at=new Date(now).toISOString();
+  const mainHistory=coveredTradeHistory(f.mainTrades?.json,'0741',at);
+  const agenticHistory=coveredTradeHistory(f.agenticTrades?.json,'3900',at);
+  if (f.mainTrades && !mainHistory) missing.push(FILES.mainTrades);
+  if (f.agenticTrades && !agenticHistory) missing.push(FILES.agenticTrades);
   const pos=unwrap(f.positions?.json,x=>Array.isArray(x.positions))?.positions;
   ev.account=Array.isArray(pos) && pos.length>0 && pos.every(p=>p && (p.account_number==null||named(p,'0741'))) &&
-    named(trades('mainTrades'),'0741');
+    !!mainHistory;
 
   // The broker's own spendable figure. Never derived from balances.
   const pf=unwrap(f.portfolio?.json,x=>x.buying_power!==undefined);
@@ -102,7 +107,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
 
   // Realized trades for both taxable accounts feed the existing wash ledger.
   // Without both complete files this run, that ledger cannot clear a name.
-  ev.trades=named(trades('mainTrades'),'0741') && named(trades('agenticTrades'),'3900');
+  ev.trades=!!mainHistory && !!agenticHistory;
   return ev;
 }
 
@@ -113,7 +118,7 @@ export function instruments(ev,manifest){
   for(const r of Array.isArray(manifest?.top5)?manifest.top5:[])
     if(validSymbol(r?.sym) && typeof ev.tradable[r.sym]==='boolean')
       out[r.sym]={source:'Robinhood',scan:manifest.asOf,tradable:ev.tradable[r.sym],
-        tradableAt:new Date(Math.max(ev.tradableAt,Date.parse(manifest.asOf))).toISOString()};
+        tradableAt:new Date(ev.tradableAt).toISOString()};
   return out;
 }
 

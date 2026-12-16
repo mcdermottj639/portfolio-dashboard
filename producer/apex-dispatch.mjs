@@ -90,7 +90,7 @@ function livePayload(input, batch, attempt, now) {
   const proof = fresh.data.main.apexChecks[current.symbol];
   // prepare requires a regular trade inside its original five-minute lifetime.
   // A trade may predate the reservation, while the executable ask must be new.
-  requireTrue([proof.accountAt,proof.ordersAt,proof.askAt,proof.checkedAt].every(t => Date.parse(t) >= time(attempt.at)));
+  requireTrue([proof.accountAt,proof.ordersAt,proof.askAt,proof.checkedAt,fresh.data.main.apexLiveChecks[current.symbol].tradableAt].every(t => Date.parse(t) >= time(attempt.at)));
   const close = strictSession(etDate(new Date(now)))?.closeAt;
   const expires = Math.min(close,Date.parse(original.until),Date.parse(current.until));
   requireTrue(expires > now);

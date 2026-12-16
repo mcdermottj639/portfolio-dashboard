@@ -261,7 +261,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    > closed yet), `missing`, `stale` — and the snapshot commit subject carries a counts-only coverage marker
    > (`grades 31/34 2 pending was 28/34`) written by build-data to `raw/picks-grades-marker.json`.
    | `Robinhood · get_index_quotes` | `{ instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"] }` (VIX) | `producer/raw/index-quotes.json` | EVERY-RUN |
-   | `Robinhood · get_pnl_trade_history` | `{ account_number: <agentic acct …3900>, span: "ytd" }` | `producer/raw/agentic-trades.json` | EVERY-RUN |
+   | `Robinhood · get_pnl_trade_history` | `{ account_number: <agentic acct …3900>, span: "3month" }` — every page, including December history in January | `producer/raw/agentic-trades.json` | EVERY-RUN |
    | `Robinhood · get_pnl_trade_history` | `{ account_number: <account>, span: "3month" }` — if `next_cursor` is non-empty, fetch the next page(s) and merge every page's `trades` into this ONE file | `producer/raw/main-trades.json` | EVERY-RUN (also the option-expiry evidence, step 3c) |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state: "filled", created_at_gte: "<main-order-plan.mjs date>" }` | `producer/raw/main-orders-incremental.json` (request wrapper above) | EVERY-RUN |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state_group: "open" }` (READ-ONLY; v260 — the Apex morning ticket marks a row Jack already placed. OCO / TP-SL legs come back as ordinary open orders, so no advanced-orders call. Never place, review or cancel anything.) | `producer/raw/main-open-orders.json` | EVERY-RUN |

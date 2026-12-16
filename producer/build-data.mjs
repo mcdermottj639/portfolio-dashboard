@@ -37,7 +37,7 @@ import { applyRepairs } from './cumflow-repair.mjs';
 import { accountsLookSwapped } from './snapshotsanity.mjs';
 import { mergeEvents, detectClusters } from './polflow.mjs';
 import { updatePerf, tradeResult, scoreboard } from './smartmoney-perf.mjs';
-import { accountRealized, buildRealized, lossesFromTrades, mergeEventTrades } from './realizedpnl.mjs';
+import { accountRealized, buildRealized, coveredTradeHistory, lossesFromTrades, mergeEventTrades } from './realizedpnl.mjs';
 import { etDate } from './market.mjs';
 import { mergeOrderPages } from './order-pages.mjs';
 import { summarizeOpenOrders, summarizeBuyOrders } from './open-orders.mjs';
@@ -699,9 +699,9 @@ const data = {
 
     // Agentic portion — trades file wins; else carry forward; else (Railway, never-trades ledgers) infer.
     let agLosses, agReal;
-    const tradesFile = filesMatching(/^agentic-trades\.json$/)[0];
-    if (tradesFile) {
-      agLosses = lossesFromTrades(readJSON(tradesFile), { asOf: data.generatedAt, days: 31, account: 'agentic' });
+    const agTrades = coveredTradeHistory(tradesSidecar(/^agentic-trades\.json$/),'3900',data.generatedAt);
+    if (agTrades) {
+      agLosses = lossesFromTrades(agTrades, { asOf: data.generatedAt, days: 31, account: 'agentic' });
       agReal = true;
       const dropped = priorOf('agentic').filter((e) => !agLosses.some((r) => r.sym === e.sym && r.date === e.date));
       if (dropped.length) console.log(`agentic wash-sale ledger: dropped ${dropped.length} INFERRED entr(ies) with no matching closing trade — ${dropped.map((e) => e.sym + '@' + e.date).join(' ')}`);
@@ -727,13 +727,13 @@ const data = {
 
     // Margin-book portion — trades file wins, else carry forward. No inference fallback, ever.
     let mainLosses;
-    const mainTradesFile = filesMatching(/^main-trades\.json$/)[0];
-    if (mainTradesFile) {
+    const mainTrades = coveredTradeHistory(tradesSidecar(/^main-trades\.json$/),'0741',data.generatedAt);
+    if (mainTrades) {
       // options-build runs before this builder; data.options is assigned later.
       // Never apply main-account settlement evidence to the agentic account.
       const freshOptions = filesMatching(/^options\.json$/)[0];
       const mainOptionHistory = (freshOptions ? readJSON(freshOptions) : prior?.options)?.incomeHistory;
-      mainLosses = lossesFromTrades(readJSON(mainTradesFile), { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
+      mainLosses = lossesFromTrades(mainTrades, { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
       console.log(`cross-account wash ledger: ${mainLosses.length} margin-book realized loss(es) in the last 31d${mainLosses.length ? ' — ' + mainLosses.map((e) => e.sym).join(' ') : ''}`);
     } else {
       mainLosses = priorOf('main');
@@ -741,9 +741,10 @@ const data = {
       else console.warn('cross-account wash ledger: no main-trades.json and nothing carried — margin-book losses are NOT guarding agentic buys this run');
     }
 
-    // Most-recent-first; cap keeps the NEWEST entries (an old entry is days from expiring anyway).
+    // Keep the entire active window. A size cap could omit a still-guarded name.
     data.agentic.recentLosses = [...agLosses, ...mainLosses]
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 60);
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    data.agentic.lossCoverage = {main: !!mainTrades, agentic: !!agTrades};
     data.agentic.lossSource = agReal ? 'trades' : 'inferred';   // describes the AGENTIC portion (main is always trades or carried-trades)
   }
   if (agenticTarget) {

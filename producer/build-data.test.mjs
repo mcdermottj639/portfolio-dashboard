@@ -143,7 +143,7 @@ const FIXTURES = {
   // matching trade and must be dropped rather than keep blocking a buy for 30 days.
   // EEE is a DE-MINIMIS loss (−$1.01, the real 2026-09-02 VTI figure): under WASH_MIN_LOSS, so it must
   // never reach the ledger and never block a buy. That penny was gating a $29.25 target buy for 30 days.
-  'agentic-trades.json': { data: { trades: [
+  'agentic-trades.json': { data: { account_number:'3900', span:'3month', trades: [
     { timestamp: new Date(Date.now() - 3 * 24 * 3600e3).toISOString(), symbol: 'CCC', side: 'sell', quantity: '2', price: '41.10', realized_gain: '-118.40' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'AAA', side: 'sell', quantity: '1', price: '108.00', realized_gain: '12.00' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'EEE', side: 'sell', quantity: '1', price: '377.04', realized_gain: '-1.01' },
@@ -167,7 +167,7 @@ const FIXTURES = {
     { symbol: 'AAA', side: 'buy', state: 'filled', placed_agent: 'user', cumulative_quantity: '2', average_price: '96.00',
       last_transaction_at: `${D2}T02:00:00Z` },
   ] } },
-  'main-trades.json': { data: { trades: [
+  'main-trades.json': { data: { account_number:'0741', span:'3month', trades: [
     { timestamp: new Date(Date.now() - 4 * 24 * 3600e3).toISOString(), symbol: 'MMM', side: 'sell', quantity: '35', price: '195.53', realized_gain: '-431.76' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'DDD', side: 'sell', quantity: '5', price: '210.00', realized_gain: '250.00' },
     // A PREDICTION-MARKET settlement: blank symbol, blank side (the real Robinhood shape). It pays

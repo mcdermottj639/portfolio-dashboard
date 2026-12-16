@@ -13,6 +13,7 @@
 //
 // Everything here is pure (no I/O, no clock) so it can be unit-tested offline — realizedpnl.test.mjs.
 
+import { isDeepStrictEqual } from 'node:util';
 import { pnlExpiryCandidates } from './option-history.mjs';
 
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
@@ -133,8 +134,55 @@ export function buildRealized({ accounts = {}, year, asOf } = {}) {
 // size, so it keeps blocking. That is the right way round: unknown magnitude must fail safe.
 export const WASH_MIN_LOSS = 25;
 
+// Both the evidence gate and the loss ledger consume exactly the same trade rows.
+// A missing, incomplete or ambiguous object cannot certify a clean history.
+export function readTradeHistory(raw, depth = 0) {
+  if (depth >= 8 || raw == null || typeof raw !== 'object') return null;
+  const x = Array.isArray(raw) ? {content:raw} : raw;
+  const partial = p => p && (p.next || p.next_cursor || p.next_page_token || p.has_more || p.truncated);
+  if (x.isError || x.error || [x,x.pagination,x.page_info].some(partial)) return null;
+  const parts = [];
+  for (const key of ['payload','structuredContent','data','result']) {
+    if (x[key] == null) continue;
+    const body = typeof x[key] === 'string' ? safeParse(x[key]) : x[key];
+    parts.push(readTradeHistory(body, depth + 1));
+  }
+  if (x.content != null) {
+    if (!Array.isArray(x.content) || x.content.length !== 1 || x.content[0]?.type !== 'text' ||
+        typeof x.content[0]?.text !== 'string') return null;
+    parts.push(readTradeHistory(safeParse(x.content[0].text), depth + 1));
+  }
+  if (Object.hasOwn(x,'trades')) return !parts.length && Array.isArray(x.trades) ? x : null;
+  const first = parts[0];
+  if (!first || !parts.every(v => isDeepStrictEqual(v, first))) return null;
+  if (['account_number','span'].some(k => x[k] != null && x[k] !== first[k])) return null;
+  return first;
+}
+
+// Only a complete rolling window can replace verified history or clear the entry check.
+// A January YTD reply cannot disprove a December loss. Dates use the ledger's UTC cutoff.
+export function coveredTradeHistory(raw, suffix, asOf) {
+  const r = readTradeHistory(raw);
+  if (!r || typeof r.account_number !== 'string' || !/^\d+$/.test(r.account_number) ||
+      !r.account_number.endsWith(suffix) || !Number.isFinite(Date.parse(asOf))) return null;
+  const day = new Date(asOf).toISOString().slice(0,10);
+  if (r.span !== '3month' && !(r.span === 'ytd' && shiftDays(day,-31).slice(0,4) === day.slice(0,4))) return null;
+  for (const t of r.trades) {
+    if (!t || (t.account_number != null && t.account_number !== r.account_number) ||
+        typeof t.symbol !== 'string' || (t.symbol === '' ? t.side !== '' : !/^[A-Za-z0-9.-]+$/.test(t.symbol)) ||
+        typeof t.timestamp !== 'string' || !/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(t.timestamp) ||
+        !(Date.parse(t.timestamp) <= Date.parse(asOf)) ||
+        shiftDays(t.timestamp.slice(0,10),0) !== t.timestamp.slice(0,10) ||
+        !['string','number'].includes(typeof t.realized_gain) ||
+        !/^-?\d+(?:\.\d+)?$/.test(String(t.realized_gain)) || !Number.isFinite(Number(t.realized_gain))) return null;
+  }
+  return r;
+}
+
 export function lossesFromTrades(raw, { asOf, days = 31, account, minLoss = WASH_MIN_LOSS, optionHistory } = {}) {
-  const r = unwrapPnl(raw);
+  // Keep the legacy partial-history calculation for display. The Apex gate
+  // independently requires complete, readable coverage from readTradeHistory.
+  const r = readTradeHistory(raw) ?? unwrapPnl(raw);
   const trades = Array.isArray(r.trades) ? r.trades : [];
   const cutoff = asOf ? shiftDays(asOf.slice(0, 10), -days) : null;
   const floor = Math.max(0, num(minLoss) ?? 0);

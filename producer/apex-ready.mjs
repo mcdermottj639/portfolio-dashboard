@@ -127,7 +127,7 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
     diag.symbols[s]="quote";
     if(!q||Date.parse(observed.quoteAsOf)!==Date.parse(q.last_trade_at)||observed.quote!==Number(q.last_trade_price)||
        !Entry.sameOpenSession(q.last_trade_at,now)||A.levelsFor(cfg,s)?.ownerStop)continue;
-    const times=[data.generatedAt,a.accountAt,a.ordersAt,a.askAt,a.checkedAt,q.last_trade_at].map(Date.parse);
+    const times=[data.generatedAt,a.accountAt,a.ordersAt,a.askAt,a.checkedAt,q.last_trade_at,proof.instruments[s].tradableAt].map(Date.parse);
     const failed=R.checks.find(k=>a[k]!==true);
     // Code-run: a check that failed for want of evidence is reported apart
     // from a check the evidence actually failed.
