@@ -108,5 +108,23 @@ try {
   write('main-trades.json',page([expiry],'more'));
   write('options-orders.json',{data:{orders:[]}});
   assert.deepEqual(build().events,settled.events,'incomplete evidence preserves confirmed history');
+  {
+    await snapshot({});
+    // The first page alone cannot establish a settlement. A loss on page two
+    // must be reconciled against the contract before it reaches the stock guard.
+    const expired = order('expired','TEST','buy','open','1');
+    expired.legs[0].expiration_date = '2026-09-18';
+    const expiry = {symbol:'TEST',side:'',price:'0',quantity:'1',realized_gain:'-400',timestamp:'2026-09-18T20:00:00Z'};
+    const account_number = '900000741', span = '3month';
+    write('options-orders.json',{data:{orders:[expired]}});
+    write('main-trades.json',{data:{account_number,span,trades:[],next_cursor:'second'}});
+    write('main-trades-page-002.json',{request:{account_number,span,cursor:'second'},
+      payload:{data:{account_number,span,trades:[expiry],next_cursor:''}}});
+    result=run(); assert.equal(result.status,0,result.stderr);
+    assert.equal(read().incomeHistory.events.some(e => e.option_id === 'expired' && e.type === 'expiration'),true);
+    write('main-trades.json',{data:{account_number,span,trades:[expiry],next_cursor:'missing'}});
+    result=run(); assert.equal(result.status,0,result.stderr);
+    assert.equal(read().incomeHistory.events.some(e => e.option_id === 'expired'),false);
+  }
   console.log('Open option history integration passed: encrypted incremental runs, quantities, side, live P&L, collateral, closure, missing metadata');
 } finally { rmSync(root,{recursive:true,force:true}); }

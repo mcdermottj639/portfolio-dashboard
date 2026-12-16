@@ -45,6 +45,10 @@ async function decide(mode, code, msg) {
     also('core', 'PREFLIGHT ALSO: Robinhood and SEC only. Complete both accounts and every required order page. ' +
       'Attempt option order history and live single-leg quotes. Report partial coverage or the exact failed call privately. ' +
       'Finish slow inputs before the short-lived broker reads. A failed portfolio or positions call for either account stops the build.');
+    also('trade-history', 'PREFLIGHT ALSO: get_pnl_trade_history span 3month for BOTH taxable accounts (PRODUCER.md step 2). ' +
+      'Keep page one verbatim in main-trades.json and agentic-trades.json respectively. Follow every next_cursor. ' +
+      'Save each continuation with request and payload in the matching -page-002.json, then 003, etc. ' +
+      'Code joins the pages. Preserve cursors and flag incomplete fetches.');
     names = liveQuoteSymbols(now.getTime());
     const action = names === null ? 'No verified current Monday file. Withhold entries and report the gap.'
       : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' + apexEvidenceDirective(names, regularSession)

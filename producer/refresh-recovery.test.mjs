@@ -141,3 +141,26 @@ test('picks fallback: compact screen rows load like full replies; full replies w
   assert.equal(i.funds.BBB, undefined);
   assert.equal(i.quotes.CCC.last_trade_price, '100'); // full reply wins
 });
+
+test('a malformed optional file is partial in both modes, while a broken positions file remains fatal',async t=>{
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {loadInputs}=await import('./refresh-inputs.mjs');
+  const dir=mkdtempSync(join(tmpdir(),'broken-input-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  writeFileSync(join(dir,'holdings-fund-1.json'),'{BATCH_CANARY');
+  writeFileSync(join(dir,'hist-day-1.json'),'{"isError":true}');
+  writeFileSync(join(dir,'quotes.json'),JSON.stringify([{type:'text',text:JSON.stringify({data:{results:[{symbol:'TST',last_trade_price:'20'}]}})}]));
+  const inputs=loadInputs(dir);
+  assert.equal(inputs.quotes.TST.last_trade_price,'20');
+  assert.deepEqual(inputs.unreadable,['hist-day-1.json','holdings-fund-1.json']);
+  for (const full of [true,false]) {
+    const result=refreshCheck(inputs,{full});
+    assert.equal(result.status,'partial');
+    assert.ok(result.missing.includes('holdings-fundamentals: unreadable broker input'));
+    assert.doesNotMatch(JSON.stringify(result),/BATCH_CANARY/);
+  }
+  writeFileSync(join(dir,'positions.json'),'{ACCOUNT_CANARY');
+  assert.throws(()=>loadInputs(dir));
+});

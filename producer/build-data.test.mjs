@@ -632,6 +632,9 @@ try {
   execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'paged orders regression'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
   const paged = JSON.parse(readFileSync(DATA, 'utf8'));
+  eq('complete replies remove the temporary holds without dropping independently verified losses',
+    paged.agentic.recentLosses,out.agentic.recentLosses);
+  eq('both histories recover after the incomplete run',paged.agentic.lossCoverage,{main:true,agentic:true});
   eq('paged broker order reaches the ledger', paged.main.decisions.decisions.some(d => d.date === recentDay && d.trades.some(t => t.sym === 'AAA' && t.shares === 2)), true);
   eq('page count reaches encrypted-snapshot metadata', paged.main.orderHistoryRefresh.pages, 1);
   page.requestCursor = 'missing-first-page';

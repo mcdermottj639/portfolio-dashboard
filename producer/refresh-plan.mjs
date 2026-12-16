@@ -12,6 +12,7 @@ const PLAN = 'refresh-plan-private.json';
 const accounts = ['portfolio.json', 'positions.json', 'agentic-portfolio.json', 'agentic-positions.json'];
 const orders = ['main-open-orders.json', 'main-orders-incremental.json', 'main-trades.json', 'agentic-trades.json'];
 const files = {
+  'trade-history': ['main-trades.json', 'agentic-trades.json'],
   core: [...accounts, ...orders, 'quotes.json', 'index-quotes.json', 'options-orders.json',
     'options-positions.json', 'option-pos-quotes.json', 'option-quotes.json', 'options.json'],
   'daily-picks': ['scan.json', 'picks-fund*.json', 'picks.json', 'quotes-picks.json'],

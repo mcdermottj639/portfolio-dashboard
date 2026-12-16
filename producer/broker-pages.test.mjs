@@ -198,3 +198,41 @@ test('malformed, missing, misnumbered, future and symlinked pages fail safely', 
   write(2, continuation([b], 'second', 'second'));
   assert.equal(get().json, null);
 });
+
+for (const [file, number, account] of [[TRADES, MAIN, 'main'], [AG_TRADES, AGENTIC, 'agentic']]) {
+  test(file + ' retains valid loss rows after a bad row or a truncated linked page', t => {
+    const { write, get } = fixture(t, file);
+    const request = {account_number:number, span:'3month', cursor:'c'};
+    const prior = [{sym:'PRIOR', date:'2026-12-01', account, realized:-80}];
+    const before = {...loss, symbol:'BEFORE'}, after = {...loss, symbol:'AFTER'};
+    const read = () => {
+      const partial = get().json;
+      assert.equal(coveredTradeHistory(partial,number.slice(-4),at),null);
+      const opts = {account,asOf:at};
+      const saved = retainObservedLosses(prior,partial,opts);
+      assert.deepEqual(retainObservedLosses(saved,partial,opts),saved);
+      return saved.map(e=>e.sym).sort();
+    };
+    write(1,trades(number,[before,null,after],'c'));
+    write(2,{request,payload:trades(number,[])});
+    assert.deepEqual(read(),['AFTER','BEFORE','PRIOR']);
+    write(1,trades(number,[before],'c'));
+    for (const payload of [
+      trades(number,[null,after]),
+      trades(number,[{...loss,account_number:'0000'},after]),
+      {...trades(number,[after]),truncated:true},
+      trades(number,[{...after,timestamp:'2026-12-08T00:15:00+09:00'},null])
+    ]) {
+      write(2,{request,payload});
+      assert.deepEqual(read(),['AFTER','BEFORE','PRIOR']);
+    }
+    write(2,{request:{...request,cursor:'wrong'},payload:trades(number,[after])});
+    assert.deepEqual(read(),['BEFORE','PRIOR']);
+    write(2,{request,payload:trades('1234'+number.slice(-4),[after])});
+    assert.deepEqual(read(),['BEFORE','PRIOR']);
+    write(2,{request,payload:trades('0000',[after])});
+    assert.deepEqual(read(),['BEFORE','PRIOR']);
+    write(2,{request,payload:trades(number,[{...after,accountNumber:'0000'}])});
+    assert.deepEqual(read(),['BEFORE','PRIOR']);
+  });
+}
