@@ -249,7 +249,7 @@ export function buildBatch(qualified, vols) {
   const norm = () => { const s = w.reduce((a, b) => a + b, 0); w = s ? w.map(x => x / s * C.PICK_BUDGET) : w; };
   norm(); w = w.map(x => clamp(x, C.W_MIN, C.W_MAX));
   w = w.map((x, i) => picks[i].setup === 'C' ? x * 0.5 : x);
-  const out = picks.map((q, i) => ({ sym: q.sym, theme: q.theme, weightPct: w[i] }));
+  const out = picks.map((q, i) => ({ sym: q.sym, theme: q.theme, weightPct: w[i], minTenths: C.W_MIN * (q.setup === 'C' ? 5 : 10) }));
   // Tech batch rule: tech picks hold at most 40% of the batch's picked weight; scale tech down only.
   const tot = () => out.reduce((s, o) => s + o.weightPct, 0);
   const tech = () => out.filter(o => o.theme === 'tech').reduce((s, o) => s + o.weightPct, 0);
@@ -260,10 +260,27 @@ export function buildBatch(qualified, vols) {
       blocked.unshift({ sym: out[i].sym, reason: 'tech batch rule: tech may hold at most 40% of the batch' }); out.splice(i, 1);
     }
   }
-  const total = tot();
+  // The published tenths are the actual allocation. Independent rounding can push
+  // a capped batch over 40%. Return the fewest tech tenths to cash, largest first
+  // (lower rank breaks ties), without changing any other pick or its weight.
+  let total = 0, techTotal = 0;
+  for (const o of out) {
+    o.tenths = Math.round(o.weightPct * 10);
+    if (!Number.isSafeInteger(o.tenths) || o.tenths < o.minTenths) throw new Error('Invalid rounded batch weight for ' + o.sym);
+    total += o.tenths;
+    if (o.theme === 'tech') techTotal += o.tenths;
+  }
+  while (techTotal > total * C.TECH_BATCH_MAX) {
+    let trim = null;
+    for (const o of out) {
+      if (o.theme === 'tech' && o.tenths > o.minTenths && (!trim || o.tenths >= trim.tenths)) trim = o;
+    }
+    if (!trim) throw new Error('Rounded batch cannot satisfy the tech cap at minimum weights');
+    trim.tenths--; techTotal--; total--;
+  }
   return {
-    picks: out.map(o => ({ sym: o.sym, weightPct: r1(o.weightPct) })), blocked,
-    techBatchPct: total ? r1(tech() / total * 100) : null, cashPct: r1(Math.max(0, 100 - total)), sizedBy: haveVol ? '60-day realized volatility' : 'ATR stand-in',
+    picks: out.map(o => ({ sym: o.sym, weightPct: o.tenths / 10 })), blocked,
+    techBatchPct: total ? Math.round(techTotal * 1000 / total) / 10 : null, cashPct: (1000 - total) / 10, sizedBy: haveVol ? '60-day realized volatility' : 'ATR stand-in',
   };
 }
 
@@ -679,10 +696,10 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   const strip = ({ failKeys, noData, trend, ...r }) => r;
   qualified.forEach((q, i) => {
     q.rank = i + 1;
-    if (pickSet.has(q.sym)) { q.status = 'buy'; q.statusReason = 'paper buy candidate for the next Monday batch (paper only; not an order)'; }
+    if (pickSet.has(q.sym)) { q.status = 'buy'; q.statusReason = 'paper buy candidate in this simulation only. See Apex Actions for weekly eligibility.'; }
     else if (blk[q.sym]) { q.status = 'blocked'; q.statusReason = `valid candidate, blocked by a batch limit: ${blk[q.sym]}`; }
     else { q.status = 'watch'; q.statusReason = `valid candidate; ranks below the ${C.PICKS_MAX}-slot paper batch`; }
-    q.unlock = q.status === 'buy' ? 'joins the Monday paper batch if it still ranks' : q.status === 'blocked' ? 'a slot inside the limit in a later Monday batch' : `a top-${C.PICKS_MAX} score on a Monday`;
+    q.unlock = q.status === 'buy' ? 'a complete Monday scan selects it and the weekly list is published. Account checks still apply.' : q.status === 'blocked' ? 'a slot inside the limit in a later Monday batch' : `a top-${C.PICKS_MAX} score on a Monday`;
   });
   near.forEach((q, i) => { q.rank = i + 1; q.status = 'watch'; q.statusReason = `one test short: ${q.fails[0]}`; });
   emerging.forEach((q, i) => { q.rank = i + 1; q.status = 'watch'; q.statusReason = `two tests short: ${q.fails.join('; ')}`; });
