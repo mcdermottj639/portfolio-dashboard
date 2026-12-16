@@ -1,3 +1,9 @@
+## v329 candidate — Apex weekly picks and daily research (Dec 16, 2026, morning ET)
+Jack asked to explain missed weekly entries and test existing evidence before changing scan times.
+Apex Overview, Actions, Research and Simulation use ui/apex-week.js to distinguish the weekly list from hypothetical ranks. Failed runs date retained research. The simulation separates incomplete histories, raw returns and stop evidence, with an estimated limit sensitivity.
+producer/apex-replay.mjs compares original Monday limits with recorded opens and modeled touches using private observations. The separate allocation correction balances published tenths and applies the existing tech cap after rounding.
+Synthetic checks cover missing weeks, publication precedence, withdrawals, rollover, position evidence and rounding. No historical edits, live trades, schedule or scoring changes. External job wording, production delivery, physical phones and brokerage outcomes remain unverified.
+
 ## Producer — single-publisher refresh reliability (Dec 16, 2026, morning ET, proposed #433)
 Jack requested a full refresh optimization after #432, keeping Opus and the existing schedule.
 Preflight checks the checkout and prior snapshot. The producer requires both complete books, follows linked position and order pages, checks deployed research and verifies the encrypted result. Readback covers zero candidates. The existing freshness workflow reports past gaps.

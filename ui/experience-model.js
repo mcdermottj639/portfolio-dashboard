@@ -326,8 +326,8 @@
     // v255: Agentic research runs on a 14-day cycle (producer/agentic-due.mjs, fortnightly since Sep 24), so it is stale past 14 days, not 7.
     if (agentic) add('research', 'Research', data?.agentic?.target?.asOf, v => { const d = days(v); return d !== null && d > RESEARCH_CYCLE_DAYS; });
     else {
-      add('research', 'Research', ctx.apexTarget?.asOf, v => { if (ctx.apexStatus) return !ctx.apexStatus.ready; const m = minutes(v); return m === null || m > 8 * 1440 || m < -5; });
-      add('scan', 'Last scan', data?.picks?.ts, v => { const t = Date.parse(v + 'T00:00:00'); return Number.isFinite(t) && Math.round((now - t) / 86400000) >= 2; });
+      add('research', 'Weekly list', ctx.apexTarget?.asOf, v => { if (ctx.apexStatus) return !ctx.apexStatus.ready; const m = minutes(v); return m === null || m > 8 * 1440 || m < -5; });
+      add('scan', 'Stock screen', data?.picks?.ts, v => { const t = Date.parse(v + 'T00:00:00'); return Number.isFinite(t) && Math.round((now - t) / 86400000) >= 2; });
     }
     return out;
   }
