@@ -15,7 +15,7 @@ import { observeTargets, riskDiagnostics } from './agentic-observatory.mjs';
 //   av/<makeKey>.json       (optional) raw Alpha Vantage responses, filename = exact recorded key
 //
 // Usage: node producer/build-data.mjs "Jun 18 2026, 3:45 PM ET" [account_number]
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { makeKey, RH } from './key.mjs';
@@ -44,6 +44,7 @@ import { summarizeOpenOrders, summarizeBuyOrders } from './open-orders.mjs';
 import { compactHist, histBytes, mergeHist, mergeBars } from './histbars.mjs';
 import { heldHistoryGaps } from './hist-plan.mjs';
 import { gradeAll, gradingUniverse, gradingFirstTs, quoteCloseBars, addQuoteCloses, gradeStats, gradingMarker } from './pickgrade.mjs';
+import { buildPerfPublic } from './perf-public.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAWDIR = join(__dirname, 'raw');
@@ -1445,6 +1446,13 @@ if (scorePoint) data.agenticScoreClose = scorePoint;
 else delete data.agenticScoreClose;
 console.log('Agentic reconstructed scoreboard close', scorePoint ? 'available' : 'unused');
 await emit(data);
+// Public widget file (percent returns only). Written to the gitignored raw dir; run.mjs publishes it
+// beside the encrypted data.json. A failure here never blocks the snapshot itself.
+rmSync(join(RAWDIR, 'perf-public.json'), { force: true });   // never republish an earlier run's file
+try {
+  writeFileSync(join(RAWDIR, 'perf-public.json'), JSON.stringify(buildPerfPublic(data), null, 1) + '\n');
+  console.log('perf-public: widget returns written (percent only)');
+} catch (e) { console.warn('perf-public: skipped —', e.message); }
 console.log('built:',
   positions.length, 'positions ·', Object.keys(quotes).length, 'quotes ·',
   Object.entries(hist).map(([k, v]) => Object.keys(v).length + ' ' + k).join(' · ') || 'no hist',

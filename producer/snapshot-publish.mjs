@@ -4,6 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { decryptEnvelope } from './emit.mjs';
+import { validatePerfPublic } from './perf-public.mjs';
+
+// The only other file a snapshot commit may carry: the percent-only widget file.
+export const PERF_PUBLIC = 'data/perf-public.json';
 
 // Daily Picks grading coverage marker (pickgrade.gradingMarker): "grades 31/34 2 pending was 28/34".
 export const GRADES_MARKER_RE = /^grades \d{1,3}\/\d{1,3}( \d{1,3} pending)?( was \d{1,3}\/\d{1,3})?$/;
@@ -27,8 +31,10 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '' }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '', perfBytes = null }) {
   await assertEncryptedSnapshot(bytes, passphrase);
+  // Optional widget file: validated before anything is written. Invalid → refuse the whole publish.
+  if (perfBytes != null) validatePerfPublic(JSON.parse(Buffer.from(perfBytes).toString('utf8')));
   if (!/^[a-f0-9]{40,64}$/.test(sourceBlob || '')) throw new Error('Missing source snapshot identity.');
   const git = (args, options = {}) => execFileSync('git', args, {
     cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...options,
@@ -51,14 +57,22 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     writeFileSync(join(worktree, 'data.json'), bytes);
     const workGit = args => git(args, { cwd: worktree });
     workGit(['add', 'data.json']);
+    if (perfBytes != null) {
+      mkdirSync(join(worktree, 'data'), { recursive: true });
+      writeFileSync(join(worktree, PERF_PUBLIC), perfBytes);
+      workGit(['add', PERF_PUBLIC]);
+    }
     // Normal commit preserves configured Git hooks. Inspect the finished commit too:
     // a hook must not silently stage unrelated files or change the encrypted payload.
     workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '') +
       (GRADES_MARKER_RE.test(grades) ? ` · ${grades}` : '') +
       (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : '')]);
     const commit = workGit(['rev-parse', 'HEAD']);
-    const paths = workGit(['diff', '--name-only', parent, commit]);
-    if (paths !== 'data.json') throw new Error('Publish tree contains unexpected changes.');
+    const paths = workGit(['diff', '--name-only', parent, commit]).split('\n').filter(Boolean);
+    if (!paths.includes('data.json') || paths.some(p => p !== 'data.json' && !(perfBytes != null && p === PERF_PUBLIC)))
+      throw new Error('Publish tree contains unexpected changes.');
+    if (perfBytes != null && workGit(['rev-parse', `${commit}:${PERF_PUBLIC}`]) !== git(['hash-object', '--stdin'], { input: perfBytes }))
+      throw new Error('Committed widget file differs from the validated bytes.');
     if (workGit(['rev-parse', `${commit}:data.json`]) !== blob)
       throw new Error('Committed snapshot differs from the authenticated encrypted payload.');
     // A rejection is terminal. No alternate transport, force push, or blind retry.

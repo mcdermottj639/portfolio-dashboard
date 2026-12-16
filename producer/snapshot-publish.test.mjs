@@ -78,3 +78,15 @@ test('configured commit hooks remain enforced', async () => fixture(async ({ roo
   await assert.rejects(publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'hook rejected' }));
   assert.equal(git(remote, ['rev-parse', 'main']), before);
 }));
+test('percent-only widget file publishes beside data.json; an invalid one refuses the publish', async () => fixture(async ({ root, remote, sourceBlob, fresh }) => {
+  const { buildPerfPublic } = await import('./perf-public.mjs');
+  const doc = buildPerfPublic({ generatedAt: '2026-12-16T12:00:00Z', main: { equityHistory: [] }, agentic: {}, hist: { day: {} } });
+  const before = git(remote, ['rev-parse', 'main']);
+  const bad = Buffer.from(JSON.stringify({ ...doc, balance: 1 }));
+  await assert.rejects(publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'bad perf', perfBytes: bad }), /money-like/);
+  assert.equal(git(remote, ['rev-parse', 'main']), before);
+  const perfBytes = Buffer.from(JSON.stringify(doc) + '\n');
+  await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'with perf', perfBytes });
+  assert.equal(git(remote, ['diff', '--name-only', 'main^', 'main']), 'data.json\ndata/perf-public.json');
+  assert.equal(git(remote, ['show', 'main:data/perf-public.json']), perfBytes.toString().trim());
+}));

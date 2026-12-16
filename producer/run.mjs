@@ -25,6 +25,7 @@ import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, gradesMarker } 
 import { resolveLabel } from './snapshot-label.mjs';
 import { picksStatusNote } from './preflight-directives.mjs';
 import { decryptEnvelope } from './emit.mjs';
+import { validatePerfPublic } from './perf-public.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -140,8 +141,13 @@ if (review.includes('skipped')) console.error(`[run] APEX REVIEW SKIPPED — ${r
 // 6. Publish from a detached worktree. Keep the caller's branch and edits intact.
 if (flags.has('--no-push')) { log('built and validated · --no-push set (not published).'); process.exit(0); }
 try {
+  // Percent-only widget file from build-data (gitignored raw dir). Missing → data.json publishes alone.
+  const perfFile = join(RAW, 'perf-public.json');
+  let perfBytes = existsSync(perfFile) ? readFileSync(perfFile) : null;
+  if (perfBytes) try { validatePerfPublic(JSON.parse(perfBytes.toString('utf8'))); }
+  catch (e) { log(`perf-public withheld — ${e.message}`); perfBytes = null; }
   const result = await publishSnapshot({ root: ROOT, bytes: readFileSync(join(ROOT, 'data.json')),
-    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades });
+    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades, perfBytes });
   log("Remote publication checked",new Date().toISOString());
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`
     : `UNCHANGED ${result.commit} — data.json already matches origin/main`);

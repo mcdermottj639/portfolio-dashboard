@@ -79,7 +79,68 @@ def validate_file(path: Path) -> dict | list:
         raise DataError('root must be an object or array')
     if path.name == 'apex-targets.json' and isinstance(value, dict):
         check_account_independence(value)
+    if path.name == 'perf-public.json':
+        check_perf_public(value)
     return value
+
+
+# Public widget file (owner 2026-12-15: "Yes, % only."). Mirrors validatePerfPublic in
+# producer/perf-public.mjs: an exact key whitelist, percent figures or null, and no key anywhere
+# that looks like money or a holding. Balances and positions live only in the encrypted data.json.
+PERF_PERIODS = ['1W', '1M', 'YTD', '12M']
+PERF_LABELS = {'apex': 'Apex ••0741', 'agentic': 'Agentic ••3900'}
+MONEY_KEY = re.compile(r'\$|balance|equity|value|qty|quant|share|cash|buying|power|position|holding|amount|cost|pnl|price|margin|loan|deposit|flow|ira', re.I)
+_DAY = re.compile(r'\d{4}-\d{2}-\d{2}')
+
+
+def _money_keys(value: Any, path: str) -> None:
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if MONEY_KEY.search(key):
+                raise DataError(f'perf-public: money-like key at {path}.{key}')
+            _money_keys(inner, f'{path}.{key}')
+    elif isinstance(value, list):
+        for inner in value:
+            _money_keys(inner, path)
+
+
+def _exact(value: Any, keys: list[str], where: str) -> None:
+    if not isinstance(value, dict) or sorted(value) != sorted(keys):
+        raise DataError(f'perf-public: {where} must have exactly {", ".join(sorted(keys))}')
+
+
+def _series(value: dict, where: str) -> None:
+    for part in ('ret', 'from'):
+        _exact(value.get(part), PERF_PERIODS, f'{where}.{part}')
+    for period in PERF_PERIODS:
+        ret, start = value['ret'][period], value['from'][period]
+        if (ret is None) != (start is None):
+            raise DataError(f'perf-public: {where} {period} return and start must both be set or both null')
+        if ret is not None and (isinstance(ret, bool) or not isinstance(ret, (int, float)) or abs(ret) >= 1000):
+            raise DataError(f'perf-public: {where}.ret.{period} must be a percent or null')
+        if start is not None and (not isinstance(start, str) or not _DAY.fullmatch(start)):
+            raise DataError(f'perf-public: {where}.from.{period} must be a date or null')
+
+
+def check_perf_public(doc: Any) -> None:
+    _money_keys(doc, '$')
+    _exact(doc, ['schema', 'asOf', 'periods', 'accounts', 'bench'], '$')
+    if doc['schema'] != 1 or doc['periods'] != PERF_PERIODS or not isinstance(doc['asOf'], str):
+        raise DataError('perf-public: schema, periods or asOf invalid')
+    _exact(doc['accounts'], list(PERF_LABELS), '$.accounts')
+    for key, label in PERF_LABELS.items():
+        account = doc['accounts'][key]
+        _exact(account, ['label', 'ret', 'from'], f'$.accounts.{key}')
+        if account['label'] != label:
+            raise DataError(f'perf-public: $.accounts.{key}.label must be {label}')
+        _series(account, f'$.accounts.{key}')
+    _exact(doc['bench'], ['SPY', 'QQQ'], '$.bench')
+    for symbol in ('SPY', 'QQQ'):
+        _exact(doc['bench'][symbol], ['ret', 'from'], f'$.bench.{symbol}')
+        _series(doc['bench'][symbol], f'$.bench.{symbol}')
+    text = _DAY.sub('', json.dumps(doc, ensure_ascii=False).replace(doc['asOf'], ''))
+    if re.search(r'\d{5,}', text):
+        raise DataError('perf-public: long digit run (possible account number)')
 
 
 # Owner rule 2026-11-30 (Apex rules v2.8.3): Apex ••0741 and Agentic ••3900 are independent strategies.
