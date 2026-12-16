@@ -377,7 +377,7 @@
  ],
  "heldLevels": [
   {
-   "asOf": "2026-12-07",
+   "asOf": "2026-12-16",
    "atr": 24.41,
    "carriedForward": true,
    "composite": 7.92,
@@ -398,28 +398,7 @@
    "levelsNote": "Carried research levels kept (set 2026-12-03); Dec 7 research recomputed stop $578.77 / target $779.82, Monday raise not applied"
   },
   {
-   "asOf": "2026-12-07",
-   "atr": 13.99,
-   "carriedForward": true,
-   "composite": 7.46,
-   "entry": 421.5,
-   "gate": "SMA200",
-   "levelsSetAt": "2026-11-30T07:13:00-05:00",
-   "limit": 422.89,
-   "name": "Intuitive Surgical",
-   "newsStatus": "no-new-news",
-   "review": "off the buy list (below SMA200 $424.61) — hold, no add",
-   "rr": 2.25,
-   "status": "held-not-target",
-   "stop": 402.57,
-   "stopBasis": "2xATR",
-   "sym": "ISRG",
-   "theme": "health",
-   "tp1": 485.85,
-   "levelsNote": "Carried research levels kept (set 2026-11-30); Dec 7 research recomputed stop $394.9 / target $485.85, Monday raise not applied"
-  },
-  {
-   "asOf": "2026-12-07",
+   "asOf": "2026-12-16",
    "atr": 6.08,
    "carriedForward": true,
    "composite": 7.36,
@@ -440,7 +419,7 @@
    "levelsNote": "Carried research levels kept (set 2026-11-27); Dec 7 research recomputed stop $172.45 / target $197.87, Monday raise not applied"
   },
   {
-   "asOf": "2026-12-07",
+   "asOf": "2026-12-16",
    "atr": 49.08,
    "carriedForward": true,
    "composite": 6.65,
