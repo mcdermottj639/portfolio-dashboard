@@ -125,7 +125,7 @@ test('ownership, publication, session and whole-book evidence must still pass af
   t.mock.method(Date,'now',()=>now);
   for (const mutate of [
     x=>x.ownerText=marker('GPT'),x=>x.readAt=iso(now-1),x=>x.publication.servedScanHash='3'.repeat(64),
-    x=>x.fresh.proof.rows[0].askAt=iso(now-1),x=>x.fresh.data.quotes.Y.last_trade_at=iso(now-300000),
+    x=>x.fresh.proof.instruments.Y.tradableAt=iso(now-1),x=>x.fresh.proof.rows[0].askAt=iso(now-1),x=>x.fresh.data.quotes.Y.last_trade_at=iso(now-300000),
     x=>delete x.fresh.legacy,x=>x.fresh.legacy.heldLevels=[],x=>x.fresh.scan.targets.Y=19,x=>x.fresh.proof.rows[0].earnings=false,x=>x.fresh.proof.rows[0].qty=1,
     x=>x.fresh.open.data.orders.push({symbol:'Y',side:'buy'}),x=>x.fresh.proof.rows[0].accountAt=iso(now-1),
     x=>x.fresh.proof.withdrawn=['Y'],x=>x.fresh.data.quotes.Y.last_trade_price=102,

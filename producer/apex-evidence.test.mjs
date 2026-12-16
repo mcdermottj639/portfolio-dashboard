@@ -31,7 +31,7 @@ const world=()=>{
       'apex-tradability.json':{data:{results:[{symbol:'Y',state:'active',tradeable:true,account_type_tradabilities:individual}]}},
       'apex-earnings.json':{request:{symbols:['Y'],days:14},payload:{data:{results:[]}}},
       'main-trades.json':{data:{account_number:'900000741',span:'3month',trades:[],next_cursor:''}},
-      'agentic-trades.json':{data:{account_number:'900003900',span:'ytd',trades:[],next_cursor:''}}},
+      'agentic-trades.json':{data:{account_number:'900003900',span:'3month',trades:[],next_cursor:''}}},
     times:{}};
 };
 const order=(symbol,side,extra={})=>({symbol,side,type:'limit',state:'confirmed',quantity:'10.000000',

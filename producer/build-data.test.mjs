@@ -143,7 +143,7 @@ const FIXTURES = {
   // matching trade and must be dropped rather than keep blocking a buy for 30 days.
   // EEE is a DE-MINIMIS loss (−$1.01, the real 2026-09-02 VTI figure): under WASH_MIN_LOSS, so it must
   // never reach the ledger and never block a buy. That penny was gating a $29.25 target buy for 30 days.
-  'agentic-trades.json': { data: { trades: [
+  'agentic-trades.json': { data: { account_number:'3900', span:'3month', trades: [
     { timestamp: new Date(Date.now() - 3 * 24 * 3600e3).toISOString(), symbol: 'CCC', side: 'sell', quantity: '2', price: '41.10', realized_gain: '-118.40' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'AAA', side: 'sell', quantity: '1', price: '108.00', realized_gain: '12.00' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'EEE', side: 'sell', quantity: '1', price: '377.04', realized_gain: '-1.01' },
@@ -167,7 +167,7 @@ const FIXTURES = {
     { symbol: 'AAA', side: 'buy', state: 'filled', placed_agent: 'user', cumulative_quantity: '2', average_price: '96.00',
       last_transaction_at: `${D2}T02:00:00Z` },
   ] } },
-  'main-trades.json': { data: { trades: [
+  'main-trades.json': { data: { account_number:'0741', span:'3month', trades: [
     { timestamp: new Date(Date.now() - 4 * 24 * 3600e3).toISOString(), symbol: 'MMM', side: 'sell', quantity: '35', price: '195.53', realized_gain: '-431.76' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'DDD', side: 'sell', quantity: '5', price: '210.00', realized_gain: '250.00' },
     // A PREDICTION-MARKET settlement: blank symbol, blank side (the real Robinhood shape). It pays
@@ -600,12 +600,21 @@ try {
   // Replay a refresh with an empty narrow order response over the built snapshot.
   // Derivation, snapshot carry-forward and grading must all retain the saved history.
   const savedDecisions = out.main.decisions.decisions;
+  for (const [name,symbol,account_number] of [['main','MNEW','0741'],['agentic','ANEW','3900']]) {
+    const partial = { data:{account_number,span:'3month',next_cursor:'more',
+      trades:[{timestamp:new Date().toISOString(),symbol,side:'sell',realized_gain:'-75.00'}]} };
+    writeFileSync(join(RAW,name+'-trades.json'), JSON.stringify({content:[{type:'text',text:JSON.stringify(partial)}]}));
+  }
   unlinkSync(join(RAW, 'prediction-account.json'));
   unlinkSync(join(RAW, 'predict-mail-search.json')); unlinkSync(join(RAW, 'predict-mail-synthmail01.json'));
   writeFileSync(join(RAW, 'main-orders.json'), JSON.stringify({ data: { orders: [], next: null } }));
   execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'empty orders regression'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
   const refreshed = JSON.parse(readFileSync(DATA, 'utf8'));
+  eq('partial histories add observed losses and retain earlier guards',
+    refreshed.agentic.recentLosses.map(e=>e.account+'-'+e.sym).sort(), ['agentic-ANEW','agentic-CCC','main-MMM','main-MNEW']);
+  eq('observed losses never certify coverage',refreshed.agentic.lossCoverage,{main:false,agentic:false});
+  for (const name of ['main-trades.json','agentic-trades.json']) writeFileSync(join(RAW,name), JSON.stringify(FIXTURES[name]));
   eq('missing fresh Predict input carries forward the original account capture unchanged', refreshed.predictions, out.predictions);
   eq('no mailbox read: the Settled ledger and its last read time carry forward unchanged',
     [refreshed.predictionSettlements.records, refreshed.predictionSettlements.mailbox], [out.predictionSettlements.records, out.predictionSettlements.mailbox]);
@@ -623,6 +632,9 @@ try {
   execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'paged orders regression'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
   const paged = JSON.parse(readFileSync(DATA, 'utf8'));
+  eq('complete replies remove the temporary holds without dropping independently verified losses',
+    paged.agentic.recentLosses,out.agentic.recentLosses);
+  eq('both histories recover after the incomplete run',paged.agentic.lossCoverage,{main:true,agentic:true});
   eq('paged broker order reaches the ledger', paged.main.decisions.decisions.some(d => d.date === recentDay && d.trades.some(t => t.sym === 'AAA' && t.shares === 2)), true);
   eq('page count reaches encrypted-snapshot metadata', paged.main.orderHistoryRefresh.pages, 1);
   page.requestCursor = 'missing-first-page';

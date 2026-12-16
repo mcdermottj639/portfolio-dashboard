@@ -1,3 +1,4 @@
+import { readBrokerPages } from './broker-pages.mjs';
 import { buildPrivate } from './apex-ready.mjs';
 import { carryEntryPlans } from './apex-entry-plans.mjs';
 import { normalizePredictionAccount } from './prediction-account.mjs';
@@ -17,7 +18,7 @@ import { observeTargets, riskDiagnostics } from './agentic-observatory.mjs';
 // Usage: node producer/build-data.mjs "Jun 18 2026, 3:45 PM ET" [account_number]
 import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { makeKey, RH } from './key.mjs';
 import { emit, decryptEnvelope } from './emit.mjs';
 import { MARKET_SYMBOLS } from './markets.mjs';
@@ -37,7 +38,7 @@ import { applyRepairs } from './cumflow-repair.mjs';
 import { accountsLookSwapped } from './snapshotsanity.mjs';
 import { mergeEvents, detectClusters } from './polflow.mjs';
 import { updatePerf, tradeResult, scoreboard } from './smartmoney-perf.mjs';
-import { accountRealized, buildRealized, lossesFromTrades, mergeEventTrades } from './realizedpnl.mjs';
+import { accountRealized, buildRealized, coveredTradeHistory, retainObservedLosses, lossesFromTrades, mergeEventTrades } from './realizedpnl.mjs';
 import { etDate } from './market.mjs';
 import { mergeOrderPages } from './order-pages.mjs';
 import { summarizeOpenOrders, summarizeBuyOrders } from './open-orders.mjs';
@@ -100,7 +101,7 @@ function warnIfLogShrank(label, priorLen, freshLen) {
 function tradesSidecar(re) {
   const f = filesMatching(re)[0];
   if (!f) return null;
-  try { return readJSON(f); } catch { return null; }
+  try { return readBrokerPages(RAWDIR,basename(f)); } catch { return null; }
 }
 
 function filesMatching(re) {
@@ -679,7 +680,7 @@ const data = {
   // accounts feed the ledger.
   //
   // PREFERRED SOURCE (v98): REAL closing trades per account — get_pnl_trade_history responses, each
-  // account's portion rebuilt wholesale when its file is present, carried forward (and expired) when not.
+  // complete history replaces its account’s holds. A partial one can add losses but never clear holds.
   //
   // FALLBACK (agentic portion only): the original inference — diff prior→fresh positions and call a
   // holding "reduced while underwater" a realized loss, dated today. Kept for the Railway producer
@@ -699,20 +700,21 @@ const data = {
 
     // Agentic portion — trades file wins; else carry forward; else (Railway, never-trades ledgers) infer.
     let agLosses, agReal;
-    const tradesFile = filesMatching(/^agentic-trades\.json$/)[0];
-    if (tradesFile) {
-      agLosses = lossesFromTrades(readJSON(tradesFile), { asOf: data.generatedAt, days: 31, account: 'agentic' });
+    const agRawHistory = tradesSidecar(/^agentic-trades\.json$/);
+    const agTrades = coveredTradeHistory(agRawHistory,'3900',data.generatedAt);
+    if (agTrades) {
+      agLosses = lossesFromTrades(agTrades, { asOf: data.generatedAt, days: 31, account: 'agentic' });
       agReal = true;
       const dropped = priorOf('agentic').filter((e) => !agLosses.some((r) => r.sym === e.sym && r.date === e.date));
       if (dropped.length) console.log(`agentic wash-sale ledger: dropped ${dropped.length} INFERRED entr(ies) with no matching closing trade — ${dropped.map((e) => e.sym + '@' + e.date).join(' ')}`);
       console.log(`agentic wash-sale ledger: ${agLosses.length} real realized loss(es) in the last 31d${agLosses.length ? ' — ' + agLosses.map((e) => e.sym).join(' ') : ''} (broker trade history)`);
     } else {
-      agLosses = priorOf('agentic');
+      agLosses = retainObservedLosses(priorOf('agentic'), agRawHistory, { asOf: data.generatedAt, days: 31, account: 'agentic' });
       // Never mix sources: once a run has built the ledger from real closing trades, a later run that
       // merely lacks the trade file carries it forward and expires it — it does NOT layer inferences
       // back on top (that mixing is precisely what produced the phantom 2026-08-03 entries).
-      agReal = !!(prior && prior.agentic && prior.agentic.lossSource === 'trades');
-      if (!agReal && apFile && prior && prior.agentic && Array.isArray(prior.agentic.positions)) {
+      agReal = prior?.agentic?.lossSource === 'trades' || agLosses.some(e => Number.isFinite(e.realized));
+      if (!agReal && !filesMatching(/^agentic-trades\.json$/).length && apFile && Array.isArray(prior?.agentic?.positions)) {
         const nowQty = Object.fromEntries((data.agentic.positions || []).map((p) => [p.symbol, p.qty || 0]));
         for (const pp of prior.agentic.positions) {
           if (!pp || !pp.symbol || !(pp.qty > 0)) continue;
@@ -722,28 +724,29 @@ const data = {
             agLosses.push({ sym: pp.symbol, date: day, avgCost: pp.avgCost, exitPx: pp.px, account: 'agentic' });
         }
       }
-      if (agLosses.length) console.log(`agentic wash-sale ledger: ${agLosses.length} ${agReal ? 'carried real' : 'INFERRED'} agentic loss(es) — ${agLosses.map((e) => e.sym).join(' ')} (no agentic-trades.json this run)`);
+      console.warn(`agentic wash-sale ledger: incomplete history, guarding ${agLosses.length} loss(es)`);
     }
 
     // Margin-book portion — trades file wins, else carry forward. No inference fallback, ever.
     let mainLosses;
-    const mainTradesFile = filesMatching(/^main-trades\.json$/)[0];
-    if (mainTradesFile) {
-      // options-build runs before this builder; data.options is assigned later.
-      // Never apply main-account settlement evidence to the agentic account.
-      const freshOptions = filesMatching(/^options\.json$/)[0];
-      const mainOptionHistory = (freshOptions ? readJSON(freshOptions) : prior?.options)?.incomeHistory;
-      mainLosses = lossesFromTrades(readJSON(mainTradesFile), { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
+    const mainRawHistory = tradesSidecar(/^main-trades\.json$/);
+    const mainTrades = coveredTradeHistory(mainRawHistory,'0741',data.generatedAt);
+    // Match contract-reconciled expiries on both full and incomplete reads.
+    const freshOptions = filesMatching(/^options\.json$/)[0];
+    let mainOptionHistory = prior?.options?.incomeHistory;
+    if (freshOptions) try { mainOptionHistory = readJSON(freshOptions)?.incomeHistory; } catch { /* retain prior */ }
+    if (mainTrades) {
+      mainLosses = lossesFromTrades(mainTrades, { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
       console.log(`cross-account wash ledger: ${mainLosses.length} margin-book realized loss(es) in the last 31d${mainLosses.length ? ' — ' + mainLosses.map((e) => e.sym).join(' ') : ''}`);
     } else {
-      mainLosses = priorOf('main');
-      if (mainLosses.length) console.log(`cross-account wash ledger: carried ${mainLosses.length} margin-book loss(es) forward — ${mainLosses.map((e) => e.sym).join(' ')} (no main-trades.json this run)`);
-      else console.warn('cross-account wash ledger: no main-trades.json and nothing carried — margin-book losses are NOT guarding agentic buys this run');
+      mainLosses = retainObservedLosses(priorOf('main'), mainRawHistory, { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
+      console.warn(`cross-account wash ledger: incomplete margin-book history, guarding ${mainLosses.length} loss(es)`);
     }
 
-    // Most-recent-first; cap keeps the NEWEST entries (an old entry is days from expiring anyway).
+    // Keep the entire active window. A size cap could omit a still-guarded name.
     data.agentic.recentLosses = [...agLosses, ...mainLosses]
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 60);
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    data.agentic.lossCoverage = {main: !!mainTrades, agentic: !!agTrades};
     data.agentic.lossSource = agReal ? 'trades' : 'inferred';   // describes the AGENTIC portion (main is always trades or carried-trades)
   }
   if (agenticTarget) {
@@ -1104,7 +1107,10 @@ if (data.picks) {
 }
 // Options page (your positions/pending + directional ideas). Embedded as data.options.
 const optionsFile = filesMatching(/^options\.json$/)[0];
-if (optionsFile) data.options = readJSON(optionsFile);
+if (optionsFile) {
+  try { data.options = readJSON(optionsFile); }
+  catch { data.options = prior?.options; console.warn('options.json unreadable — retaining prior coverage.'); }
+}
 else if (prior && prior.options) data.options = prior.options;
 
 // IV RANK: maintain a rolling per-symbol implied-vol history (the only options state that must

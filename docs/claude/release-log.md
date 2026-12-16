@@ -1,3 +1,7 @@
+## v327 — Apex instrument expiry and trade history (Dec 16, 2026)
+Jack requested both refresh safeguards first. Instrument time now bounds producer, UI and authenticated readback expiry, including the dispatch recheck. The ledger and evidence gate validate the same complete trade history in both accounts. Incomplete history retains prior and newly observed losses, including after malformed rows. Preflight requests three months for both books. The producer verifies cursor links and uses the combined history for option settlement evidence. No changes to scoring, sizing, stops, ownership or schedules.
+Synthetic tests cover stale evidence, both account envelopes, conflicts, pagination, year rollover and encrypted publication. Server prompts, live broker behavior and phone delivery remain unverified.
+
 ## Producer — public widget returns file (Dec 16, 2026; no app version)
 Jack approved Dec 15 ("Yes, % only."): each real refresh also publishes `data/perf-public.json` for the Home Screen widget.
 - Percent returns only for Apex ••0741, Agentic ••3900, SPY and QQQ over 1W / 1M / YTD / 12M, each with its start date. No balances, positions, shares, buying power, holdings or IRAs.

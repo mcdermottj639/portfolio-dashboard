@@ -13,6 +13,7 @@
 //
 // Everything here is pure (no I/O, no clock) so it can be unit-tested offline — realizedpnl.test.mjs.
 
+import { isDeepStrictEqual } from 'node:util';
 import { pnlExpiryCandidates } from './option-history.mjs';
 
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
@@ -133,8 +134,54 @@ export function buildRealized({ accounts = {}, year, asOf } = {}) {
 // size, so it keeps blocking. That is the right way round: unknown magnitude must fail safe.
 export const WASH_MIN_LOSS = 25;
 
+// Both the evidence gate and the loss ledger consume exactly the same trade rows.
+// A missing, incomplete or ambiguous object cannot certify a clean history.
+export function readTradeHistory(raw, depth = 0) {
+  if (depth >= 8 || raw == null || typeof raw !== 'object') return null;
+  const x = Array.isArray(raw) ? {content:raw} : raw;
+  const partial = p => p && (p.next || p.next_cursor || p.next_page_token || p.has_more || p.truncated);
+  if (x.isError || x.error || [x,x.pagination,x.page_info].some(partial)) return null;
+  const parts = [];
+  for (const key of ['payload','structuredContent','data','result']) {
+    if (x[key] == null) continue;
+    const body = typeof x[key] === 'string' ? safeParse(x[key]) : x[key];
+    parts.push(readTradeHistory(body, depth + 1));
+  }
+  if (x.content != null) {
+    if (!Array.isArray(x.content) || x.content.length !== 1 || x.content[0]?.type !== 'text' ||
+        typeof x.content[0]?.text !== 'string') return null;
+    parts.push(readTradeHistory(safeParse(x.content[0].text), depth + 1));
+  }
+  if (Object.hasOwn(x,'trades')) return !parts.length && Array.isArray(x.trades) ? x : null;
+  const first = parts[0];
+  if (!first || !parts.every(v => isDeepStrictEqual(v, first))) return null;
+  if (['account_number','span'].some(k => x[k] != null && x[k] !== first[k])) return null;
+  return first;
+}
+
+// Only a complete rolling window can replace verified history or clear the entry check.
+// A January YTD reply cannot disprove a December loss. Dates use the ledger's UTC cutoff.
+export function coveredTradeHistory(raw, suffix, asOf) {
+  const r = readTradeHistory(raw);
+  if (!r || typeof r.account_number !== 'string' || !/^\d+$/.test(r.account_number) ||
+      !r.account_number.endsWith(suffix) || !Number.isFinite(Date.parse(asOf))) return null;
+  if (r.span !== '3month') return null;
+  for (const t of r.trades) {
+    if (!t || (t.account_number != null && t.account_number !== r.account_number) ||
+        typeof t.symbol !== 'string' || (t.symbol === '' ? t.side !== '' : !/^[A-Za-z0-9.-]+$/.test(t.symbol)) ||
+        typeof t.timestamp !== 'string' || !/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(t.timestamp) ||
+        !(Date.parse(t.timestamp) <= Date.parse(asOf)) ||
+        shiftDays(t.timestamp.slice(0,10),0) !== t.timestamp.slice(0,10) ||
+        !['string','number'].includes(typeof t.realized_gain) ||
+        !/^-?\d+(?:\.\d+)?$/.test(String(t.realized_gain)) || !Number.isFinite(Number(t.realized_gain))) return null;
+  }
+  return r;
+}
+
 export function lossesFromTrades(raw, { asOf, days = 31, account, minLoss = WASH_MIN_LOSS, optionHistory } = {}) {
-  const r = unwrapPnl(raw);
+  // Keep the legacy partial-history calculation for display. The Apex gate
+  // independently requires complete, readable coverage from readTradeHistory.
+  const r = readTradeHistory(raw) ?? unwrapPnl(raw);
   const trades = Array.isArray(r.trades) ? r.trades : [];
   const cutoff = asOf ? shiftDays(asOf.slice(0, 10), -days) : null;
   const floor = Math.max(0, num(minLoss) ?? 0);
@@ -251,4 +298,57 @@ export function mergeEventTrades(prior, raw, { asOf } = {}) {
     count: inYear.length,
     trades,
   };
+}
+
+// Incomplete evidence can add a known loss, never clear one or certify coverage.
+// Combine pages before applying the daily floor. Mirror envelopes cannot inflate
+// the total, even if the same page appears in several representations. Never import rows explicitly attributed to another book.
+export function retainObservedLosses(prior, raw, options) {
+  const suffix = options.account === 'main' ? '0741' : '3900';
+  const ledger = new Map(prior.map(e => [e.sym+'|'+e.date, e]));
+  const observed = new Map();
+  const nextDay = Date.parse(shiftDays(options.asOf.slice(0,10),1) + 'T00:00:00Z');
+  const belongs = id => id == null || (/^\d+$/.test(String(id)) && String(id).endsWith(suffix));
+  function matches(row, parent) {
+    const id = parent ?? row.account_number ?? row.accountNumber;
+    return belongs(id) && [row.account_number, row.accountNumber].every(v => v == null || String(v) === String(id));
+  }
+  function visit(x, depth = 0, id) {
+    if (depth >= 8 || !x || typeof x !== 'object' || !matches(x,id)) return;
+    id ??= x.account_number ?? x.accountNumber;
+    if (Array.isArray(x.trades)) {
+      const trades = x.trades.filter(t => t && typeof t.symbol === 'string' &&
+        /^[A-Za-z0-9.-]+$/.test(t.symbol) && matches(t,id) &&
+        typeof t.timestamp === 'string' && Date.parse(t.timestamp) < nextDay &&
+        shiftDays(t.timestamp.slice(0,10),0) === t.timestamp.slice(0,10) &&
+        ['number','string'].includes(typeof t.realized_gain) && Number.isFinite(Number(t.realized_gain)));
+      // Preserve repeated id-less fills within one page, taking the largest
+      // observed multiplicity across mirrors. Never sum the same id twice.
+      const counts = new Map();
+      for (const t of trades) {
+        const id = t.trade_id ?? t.id;
+        const key = id != null ? 'id:'+id : JSON.stringify(Object.keys(t).sort().map(k=>[k,t[k]]));
+        const count = id != null ? 1 : (counts.get(key) ?? 0) + 1;
+        counts.set(key,count);
+        const prev = observed.get(key);
+        if (!prev || count > prev.count || +t.realized_gain < +prev.row.realized_gain)
+          observed.set(key,{count,row:t});
+      }
+    }
+    if (Array.isArray(x.pages)) for (const page of x.pages) visit(page, depth+1, id);
+    if (Array.isArray(x)) for (const page of x) if (page?.type !== 'text') visit(page,depth+1,id);
+    for (const part of [x.data,x.result,x.payload,x.structuredContent]) {
+      if (part) visit(typeof part === 'string' ? safeParse(part) : part, depth+1, id);
+    }
+    const content = Array.isArray(x) ? x : x.content;
+    if (Array.isArray(content)) for (const c of content)
+      if (typeof c?.text === 'string') visit(safeParse(c.text), depth+1, id);
+  }
+  visit(raw);
+  const trades = [...observed.values()].flatMap(({row,count})=>Array(count).fill(row));
+  for (const e of lossesFromTrades({trades}, options)) {
+    const key = e.sym+'|'+e.date, old = ledger.get(key);
+    if (old?.realized == null || e.realized < old.realized) ledger.set(key, e);
+  }
+  return [...ledger.values()];
 }

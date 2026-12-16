@@ -218,14 +218,17 @@ sitting in names the research had dropped, with no ticket):
   instant settlement means spendable once a sell **fills**, not before, so the executor places the sells,
   confirms the fills, then places the buys.
 - **The wash-sale ledger is REAL trades (v98), not an inference — and spans BOTH taxable accounts (v105).**
-  `data.agentic.recentLosses` is rebuilt each run from `producer/raw/agentic-trades.json`
-  (`get_pnl_trade_history`, span `ytd`) PLUS `producer/raw/main-trades.json` (the self-directed ••••0741
+  On every light and full refresh, follow the cursor and page file instructions in `PRODUCER.md`
+  step 2 for both accounts. Only complete history can replace that account’s unexpired holds.
+  The builder updates `data.agentic.recentLosses` from `producer/raw/agentic-trades.json`
+  (`get_pnl_trade_history`, span `3month`) PLUS `producer/raw/main-trades.json` (the self-directed ••••0741
   book, span `3month`) — actual closing trades, losses only, rolling 31 days, each entry tagged
   `account: 'agentic' | 'main'`. The agentic portion used to be *inferred* from position diffs, which
   booked five phantom losses on 2026-08-03 and blocked a real NVDA buy for 30 days off one of them. The
   main portion exists because the single-account ledger missed a REAL cross-account wash: NVDA sold at a
   loss in ••••0741 on 2026-07-29, rebought by the executor on 2026-08-11. If you ever see a wash-sale
-  hold you can't tie to a closing trade, check `data.agentic.lossSource`: `trades` is authoritative,
+  hold you can't tie to a closing trade, check `data.agentic.lossCoverage` first. If coverage is incomplete,
+  `data.agentic.lossSource` can say `trades` for carried and newly observed losses. The value
   `inferred` means the agentic portion fell back (Railway) and the entry deserves a second look (the
   main portion is only ever broker trades or a carry-forward of them — never inferred).
 
