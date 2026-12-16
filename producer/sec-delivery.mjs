@@ -1,4 +1,5 @@
 // Verify the actual public cache independently of the SEC collection job.
+import {validEvidence} from './agentic-evidence.mjs';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -17,7 +18,13 @@ export function audit(bytes,asOf,served){
     if(q && (validateQuarter(q,asOf)||[q.filingDate,q.fetchedAt].some(d=>d!=null&&(!isIso(d)||d>asOf))))
       throw Error(ticker+' invalid or future evidence');
     if(!e){missing.push(ticker);continue}
-    if(e.source!==q.source||e.asOf!==q.periodEnd||(q.filingCaution&&!e.claim.includes(q.filingCaution)))
+    // Check the translated citation against both parts of the stored key.
+    const parts=q.source.split('/');
+    const matchesSource=parts[0]==='sec:companyfacts'
+      ? parts.length===3 && e.source==='https://data.sec.gov/api/xbrl/companyfacts/'+parts[1]+'.json'
+        && e.claim.split(', ').includes('SEC accession '+parts[2])
+      : e.source===q.source;
+    if(!matchesSource||!validEvidence([e],asOf)||e.asOf!==q.periodEnd||(q.filingCaution&&!e.claim.includes(q.filingCaution)))
       throw Error(ticker+' evidence or caution mismatch');
   }
   return {asOf,sha256:createHash('sha256').update(bytes).digest('hex'),servedMatched:!!served,
