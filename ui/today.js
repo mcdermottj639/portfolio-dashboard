@@ -22,8 +22,8 @@
   const jump = (route, label, account, cls='td-link') => '<button type="button" class="' + cls + '" data-ex-route="' + route + '"' + (account ? ' data-ex-account="' + account + '"' : '') + '>' + esc(label) + ' <span aria-hidden="true">↗</span></button>';
   const fact = (label, value) => '<div class="td-status-row"><span class="td-muted">' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
   const when = days => days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
-  const state = {host:null, options:null, rows:[], selected:null, view:'map', book:null, notice:'', sbH:'5'};
-  try { if (localStorage.getItem('pf_today_view') === 'list') state.view = 'list'; } catch (_) {}
+  const state = {host:null, options:null, rows:[], selected:null, view:window.PFAtlas?'atlas':'map', book:null, notice:'', sbH:'5'};
+  try { const saved=localStorage.getItem('pf_today_view_v326') || localStorage.getItem('pf_today_view'); if (saved==='list') state.view='list'; else if (saved==='map'&&localStorage.getItem('pf_today_view_v326')) state.view='map'; } catch (_) {}
 
   function apex(snapshot, data) {
     try {
@@ -148,8 +148,8 @@
     const rows = state.rows.map(p => '<button type="button" class="td-holding-row" data-td-holding="' + esc(p.symbol) + '"><span><strong>' + esc(p.symbol) + '</strong><span class="td-muted"> · ' + esc(p.shared ? 'Both accounts' : p.sources[0]?.label || 'Account unavailable') + '</span></span><span class="td-' + tone(p.changePct) + '">' + esc(pct(p.changePct)) + '</span><span>' + esc(money(p.value)) + '</span></button>').join('');
     const drag = T.biggestDrag(state.rows);
     const insight = drag ? '<strong>' + esc(drag.symbol) + (brief.partialDay ? ' is the biggest drag among fully quoted holdings.' : ' is today’s biggest drag.') + '</strong> ' + esc(move(drag.day)) + ' on current stock holdings.' : 'No negative stock move is recorded among holdings with complete quotes.';
-    return '<section class="td-holdings td-panel"><div class="td-section-head"><div><h2>Your holdings today</h2><span class="td-muted">Both accounts · ' + state.rows.length + ' names</span></div><div class="td-view-switch" aria-label="Holdings view"><button type="button" data-td-view="map" aria-pressed="' + (state.view === 'map') + '">Map</button><button type="button" data-td-view="list" aria-pressed="' + (state.view === 'list') + '">List</button></div></div>' +
-      '<div class="td-map"' + (state.view === 'map' ? '' : ' hidden') + '>' + (tiles || '<p class="td-empty">No priced long holdings in this snapshot.</p>') + '</div><div class="td-holdings-list"' + (state.view === 'list' ? '' : ' hidden') + '>' + (rows || '<p class="td-empty">Holdings are unavailable.</p>') + '</div>' +
+    return '<section class="td-holdings td-panel" data-view="'+state.view+'"><div class="td-section-head"><div><h2>Holdings</h2><span class="td-muted">' + state.rows.length + ' names</span></div><div class="td-view-switch" aria-label="Holdings view">' + (window.PFAtlas?'<button type="button" data-td-view="atlas" aria-pressed="'+(state.view==='atlas')+'">Explore</button>':'')+'<button type="button" data-td-view="map" aria-pressed="' + (state.view === 'map') + '">Map</button><button type="button" data-td-view="list" aria-pressed="' + (state.view === 'list') + '">List</button></div></div>' +
+      '<div class="td-atlas"'+(state.view==='atlas'?'':' hidden')+'></div><div class="td-map"' + (state.view === 'map' ? '' : ' hidden') + '>' + (tiles || '<p class="td-empty">No priced long holdings in this snapshot.</p>') + '</div><div class="td-holdings-list"' + (state.view === 'list' ? '' : ' hidden') + '>' + (rows || '<p class="td-empty">Holdings are unavailable.</p>') + '</div>' +
       '<div class="td-legend"><span>Area = value held</span><span>Color = quoted move</span><span>Grey = flat / no quote</span></div><p class="td-insight">' + insight + '</p><p class="td-muted">' + brief.dayCoverage + ' / ' + brief.positionCount + ' account positions have day quotes. ' + (brief.partialDay ? 'Incomplete day coverage. ' : '') + (map.length !== state.rows.length ? 'Unvalued holdings appear in List. ' : '') + 'Excludes cash and options.</p></section>';
   }
 
@@ -214,8 +214,12 @@
         return;
       }
       if (button.dataset.tdView) {
-        state.view = button.dataset.tdView === 'list' ? 'list' : 'map';
-        try { localStorage.setItem('pf_today_view',state.view); } catch (_) {}
+        state.view = button.dataset.tdView;
+        try { localStorage.setItem('pf_today_view_v326',state.view); } catch (_) {}
+        host.querySelector('.td-holdings').dataset.view=state.view;
+        const atlas=host.querySelector('.td-atlas');
+        atlas.hidden=state.view!=='atlas';
+        if(!atlas.hidden&&!atlas.firstElementChild)window.PFAtlas?.render(atlas,{account:'both'});
         host.querySelector('.td-map').hidden = state.view !== 'map';
         host.querySelector('.td-holdings-list').hidden = state.view !== 'list';
         host.querySelectorAll('[data-td-view]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.tdView === state.view)));
@@ -251,13 +255,15 @@
     state.rows = T.holdings(brief);
     state.book = apex(snapshot,data);
     const ticket = T.ticket(brief.pending), leverage = M.number(state.book?.context.st.lev);
-    html += '<div class="td-layout"><section class="td-hero td-panel ex-brief-hero"><span class="td-eyebrow">Combined ' + (brief.brokerageBasis ? 'brokerage' : 'account') + ' equity · net of debt</span><div class="td-hero-line"><strong id="ex-combined-equity">' + esc(money(brief.equity)) + '</strong><div class="td-hero-change"><strong class="td-' + tone(brief.day) + '" id="ex-combined-move">' + esc(move(brief.day)) + '</strong><span>Stock move today' + (brief.partialDay ? ' · partial quotes' : '') + '</span></div></div><div class="td-account-grid">' + brief.accounts.map(a => '<section class="td-account" data-brief-account="' + a.account + '"><div class="td-account-head">' + jump('accounts',a.label,a.account) + '</div><strong class="td-account-value">' + esc(money(a.equity)) + '</strong><div class="td-account-meta"><span class="td-' + tone(a.day) + '">' + esc(move(a.day)) + '</span><span>stock move</span></div>' + (a.account === 'main' && leverage !== null ? '<div class="td-account-meta lab-lev">Lev <span data-priv="val">' + leverage.toFixed(2) + '×</span></div>' : '') + '</section>').join('') + '</div></section>';
+    html += '<div class="td-layout"><section class="td-hero td-panel ex-brief-hero"><span class="td-eyebrow">Combined ' + (brief.brokerageBasis ? 'brokerage' : 'account') + ' equity · net of debt</span><div class="td-hero-line"><strong id="ex-combined-equity">' + esc(money(brief.equity)) + '</strong><div class="td-hero-change"><strong class="td-' + tone(brief.day) + '" id="ex-combined-move">' + esc(move(brief.day)) + '</strong><span>Stock move today' + (brief.partialDay ? ' · partial quotes' : '') + '</span></div></div><div class="td-account-grid">' + brief.accounts.map(a => '<section class="td-account" data-brief-account="' + a.account + '"><div class="td-account-head">' + jump('accounts',a.account==='main'?'Apex':a.label,a.account) + '</div><strong class="td-account-value">' + esc(money(a.equity)) + '</strong><div class="td-account-meta"><span class="td-' + tone(a.day) + '">' + esc(move(a.day)) + '</span><span>stock move</span></div>' + (a.account === 'main' && leverage !== null ? '<div class="td-account-meta lab-lev">Lev <span data-priv="val">' + leverage.toFixed(2) + '×</span></div>' : '') + '</section>').join('') + '</div></section>';
     if (window.__APEX_PAPER === undefined) window.__apexPaperLoad?.();
-    html += waiting(brief,ticket) + scoreboardHtml() + monitor(brief,ticket) + holdings(brief) + disclosures(brief,historyHTML);
+    html += holdings(brief) + waiting(brief,ticket) + scoreboardHtml() + monitor(brief,ticket) + disclosures(brief,historyHTML);
     const names = {SPY:'S&P 500',QQQ:'Nasdaq 100',IWM:'Small caps'};
     html += '<section class="td-market td-panel" data-priv="off"><div class="td-section-head"><h2>Market backdrop</h2>' + jump('markets','Explore') + '</div><div class="ex-market-grid">' + brief.markets.map(m => '<div><span>' + esc(names[m.symbol]) + ' <small>' + m.symbol + '</small></span><strong class="td-' + tone(m.change) + '">' + esc(pct(m.change)) + '</strong></div>').join('') + '</div><p class="td-muted" style="margin-top:12px">VIX ' + esc(brief.vix.value === null ? 'Unavailable' : brief.vix.value.toFixed(1)) + ' · captured quotes vs. previous close. Published ' + esc(date(brief.generatedAt)) + '.</p></section></div><dialog id="td-holding-sheet" class="td-sheet" aria-labelledby="td-sheet-title" data-priv="on"></dialog></div>';
     host.innerHTML = html;
     bind(host);
+    window.PFPulse?.today(host,brief);
+    if(state.view==='atlas')window.PFAtlas?.render(host.querySelector('.td-atlas'),{account:'both'});
     host.querySelectorAll('[data-lab-sub]').forEach(el => el.addEventListener('click', () => el.classList.toggle('lab-open')));
     host.querySelectorAll('details[data-td-details]').forEach(d => { d.open = opened.includes(d.dataset.tdDetails); });
     window.__privScan?.();

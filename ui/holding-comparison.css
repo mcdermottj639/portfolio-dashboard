@@ -1,0 +1,160 @@
+/* Account Actions · held research and target-weight comparison. */
+#hc-comparison {
+  container: comparison / inline-size;
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 15px 18px;
+  color: var(--ex-text);
+  background: var(--ex-panel);
+  border: 1px solid var(--ex-border);
+  border-radius: 18px;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#hc-comparison .hc-header, #hc-comparison .hc-key, #hc-comparison .hc-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#hc-comparison h2 {font-size: 18px; line-height: 1.2; letter-spacing: -.035em; margin: 0 0 4px}
+#hc-comparison button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--ex-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+#hc-comparison .hc-note, #hc-comparison .hc-key, #hc-comparison small, #hc-comparison .hc-detail {
+  font-size: 13px;
+  color: var(--ex-muted);
+}
+#hc-comparison .hc-note {margin: 6px 0 0}
+#hc-comparison .hc-warn {color: var(--sl-warning)}
+#hc-comparison .hc-key {margin: 14px 0 5px; justify-content: center; flex-wrap: wrap; gap: 4px 16px}
+#hc-comparison .hc-key span {display: inline-flex; align-items: center; gap: 5px}
+#hc-comparison .hc-key span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5643dc;
+}
+#hc-comparison .hc-key span:first-child::before {background: #ff8796}
+#hc-comparison .hc-key span:last-child::before {background: #43caae}
+#hc-comparison[data-hc-account="agentic"] .hc-key span:first-child::before {background: #00aaad}
+#hc-comparison[data-hc-account="agentic"] .hc-key span:last-child::before {background: #6955ed}
+#hc-comparison .hc-row {border: 0; border-bottom: 1px solid var(--ex-border); padding: 0; margin: 0}
+#hc-comparison summary {
+  min-height: 58px;
+  padding: 9px 0;
+  display: grid;
+  grid-template-columns: 4.5em minmax(0,1fr) 6.2em 12px;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+#hc-comparison summary::-webkit-details-marker {display: none}
+#hc-comparison :is(summary,button):focus-visible {outline: 2px solid var(--ex-accent); outline-offset: 1px}
+#hc-comparison .hc-arrow {
+  height: 7px;
+  width: 7px;
+  border-bottom: 1.5px solid var(--ex-muted);
+  border-right: 1.5px solid var(--ex-muted);
+  transform: rotate(45deg);
+}
+#hc-comparison details[open] .hc-arrow {transform: rotate(225deg)}
+#hc-comparison .hc-detail {flex-wrap: wrap; gap: 3px 10px; padding-bottom: 4px}
+#hc-comparison .hc-detail button {margin-left: auto}
+#hc-comparison .hc-number {text-align: right}
+#hc-comparison small {display: block}
+#hc-comparison .hc-range {container: price / inline-size}
+#hc-comparison .hc-track {
+  position: relative;
+  display: block;
+  height: 7px;
+  margin: 4px 0 9px;
+}
+#hc-comparison .hc-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 7.5px;
+  background: linear-gradient(90deg,#ff8796,#d8ddf9,#43caae);
+  border-radius: 6px;
+}
+#hc-comparison .hc-track i {
+  position: absolute;
+  left: calc(7.5px + (100% - 15px) * var(--hc-progress));
+  height: 15px;
+  width: 15px;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  background: #5643dc;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #17233f40;
+}
+#hc-comparison .hc-prices {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px 5px;
+  flex-wrap: wrap;
+  color: var(--ex-muted);
+  font-size: 12px;
+}
+#hc-comparison .hc-prices b {color: var(--ex-text)}
+#hc-comparison .hc-drift {
+  display: block;
+  background: var(--sl-panel-muted);
+  height: 16px;
+  border-radius: 5px;
+  position: relative;
+}
+#hc-comparison .hc-drift::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 145%;
+  top: -22.5%;
+  border-left: 1px solid var(--ex-muted);
+}
+#hc-comparison .hc-drift i {position: absolute; height: 100%}
+#hc-comparison .hc-below {right: 50%; background: #00aaad; border-radius: 4px 0 0 4px}
+#hc-comparison .hc-above {left: 50%; background: #6955ed; border-radius: 0 4px 4px 0}
+@container comparison (min-width: 740px) {
+  #hc-comparison .hc-list {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 32px; align-items: start}
+}
+@container comparison (max-width: 360px) {
+  #hc-comparison summary {grid-template-columns: 4.4em minmax(0,1fr) 5.3em 9px; gap: 6px; font-size: 13px}
+  #hc-comparison[data-hc-account="main"] summary {grid-template-columns: 4.4em minmax(0,1fr) 4em 9px}
+  #hc-comparison .hc-key, #hc-comparison small {font-size: 12px}
+  #hc-comparison h2 {font-size: 17px}
+}
+@container comparison (max-width: 310px) {
+  #hc-comparison .hc-key {column-gap: 10px}
+  #hc-comparison .hc-header {gap: 6px}
+}
+@container price (max-width: 176px) {
+  #hc-comparison .hc-prices {justify-content: center}
+  #hc-comparison .hc-prices span {display: none}
+}
+@container comparison (max-width: 245px) {
+  #hc-comparison summary, #hc-comparison[data-hc-account="main"] summary {grid-template-columns: minmax(0,1fr) auto 10px}
+  #hc-comparison :is(.hc-range,.hc-drift) {grid-column: 1/-1; grid-row: 2}
+  #hc-comparison .hc-header {flex-wrap: wrap}
+}
+html.pf-private #hc-comparison :is(.hc-track,.hc-drift) {visibility: hidden}
+@media (hover:hover) {
+  #hc-comparison summary:hover, #hc-comparison button:hover {background: var(--sl-panel-muted)}
+}

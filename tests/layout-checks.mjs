@@ -25,7 +25,10 @@ export async function runLayoutChecks({browser,base,sample,stub}){
     };
     await nav('today');
     await follows('.td-waiting','.td-market');
-    await follows('.td-score','.td-holdings');
+    await follows('.td-hero','.td-waiting');
+    await follows('.td-holdings','.td-score');
+    await follows('.td-score','.td-movers');
+    assert.ok(Math.abs((await box('.td-hero')).y-(await box('.td-holdings')).y)<2,'portfolio and holdings map align at the top');
     await p.locator('.td-waiting').evaluate(e=>e.style.paddingBottom='180px');
     await p.waitForTimeout(150);
     await follows('.td-waiting','.td-market');

@@ -1,0 +1,284 @@
+/* Portfolio light. Keep the shell, Today, Book and classic views on one
+   palette. Layout modes continue to own insets, pane widths and scrolling. */
+html[data-theme="light"] {
+  --sl-ground: #fff;
+  --sl-panel: #fff;
+  --sl-panel-muted: #f4f6fb;
+  --sl-ink: #162139;
+  --sl-muted: #586580;
+  --sl-rule: #e1e6f1;
+  --sl-accent: #5645df;
+  --sl-accent-soft: #efedff;
+  --sl-good: #00795e;
+  --sl-bad: #bd384b;
+  --sl-warning: #935809;
+  --accent: var(--sl-accent);
+  --text: var(--sl-ink);
+  --muted: var(--sl-muted);
+  --nx-muted: var(--sl-muted);
+  --surface-2: var(--sl-panel-muted);
+  --border: var(--sl-rule);
+  --td-ground: var(--sl-ground);
+  --td-panel: var(--sl-panel);
+  --td-raised: var(--sl-panel-muted);
+  --td-ink: var(--sl-ink);
+  --td-muted: var(--sl-muted);
+  --td-rule: var(--sl-rule);
+  --td-gold: var(--sl-accent);
+  --td-gold-rule: #dcd9fb;
+  --td-gold-soft: var(--sl-accent-soft);
+  --td-action: var(--sl-accent);
+  --td-action-ink: #fff;
+  --td-up: var(--sl-good);
+  --td-up-soft: #e3f7f1;
+  --td-down: var(--sl-bad);
+  --td-down-soft: #fff0f2;
+  --td-info: #096e86;
+  --td-info-soft: #e5f7fb;
+  --pulse-hero: linear-gradient(155deg, #f5f4ff, #fff 65%);
+  --pulse-shadow: 0 2px 5px #15265004, 0 8px 28px #22356508;
+}
+html[data-theme="light"] .ll {
+  --ll-paper: var(--sl-panel-muted);
+  --ll-card: var(--sl-panel);
+  --ll-ink: var(--sl-ink);
+  --ll-muted: var(--sl-muted);
+  --ll-rule: var(--sl-rule);
+  --ll-pine: var(--sl-accent);
+  --ll-amber: var(--sl-warning);
+  --ll-up: var(--sl-good);
+  --ll-down: var(--sl-bad);
+  --down: var(--sl-bad);
+  --ll-wash: var(--sl-accent-soft);
+  --ll-zone-r: #f9c9d1;
+  --ll-zone-g: #b8eddf;
+  --ll-track: var(--sl-rule);
+  --ll-pill: #fff3df;
+}
+
+/* Use solid tape and status surfaces to keep iOS status-bar tint stable. */
+html[data-theme="light"] :is(.pf-tape, .pf-tape .tk-stat) {
+  background-color: #fff;
+  border-color: var(--sl-rule);
+  color: var(--sl-muted);
+}
+html[data-theme="light"] .pf-tape :is(.tk-stat b, .tk-it) { color: var(--sl-ink); }
+html[data-theme="light"] .pf-tape :is(.tk-px, .tk-chg.flat, .tk-muted) { color: var(--sl-muted); }
+html[data-theme="light"] .pf-tape .tk-it + .tk-it::before { background: #c7cfe1; }
+html[data-theme="light"] .pf-tape :is(.tk-sec, .tk-pill) { color: var(--sl-accent); background: var(--sl-accent-soft); border-radius: 6px; }
+html[data-theme="light"] .pf-tape :is(.tk-pill.g, .tk-sec.s-hold) { background: var(--td-up-soft); }
+html[data-theme="light"] .pf-tape :is(.tk-pill.r, .tk-sec.s-alert) { background: var(--td-down-soft); }
+html[data-theme="light"] .pf-tape :is(.tk-pill.a, .tk-sec.s-earn) { background: #fff3df; }
+html[data-theme="light"] .pf-tape :is(.tk-pill.b, .tk-sec.s-agent) { background: var(--td-info-soft); color: var(--td-info); }
+html[data-theme="light"] .pf-tape :is(.tk-stat.is-live, .tk-chg.up, .tk-pill.g, .tk-sec.s-hold) { color: var(--sl-good); }
+html[data-theme="light"] .pf-tape :is(.tk-chg.dn, .tk-pill.r, .tk-sec.s-alert) { color: var(--sl-bad); }
+html[data-theme="light"] .pf-tape :is(.tk-stat.is-stale, .tk-pill.a, .tk-sec.s-earn) { color: var(--sl-warning); }
+html[data-theme="light"] #pf-fresh { border-radius: 12px; }
+html[data-theme="light"] :is(#ex-top button, #ex-top select, .pf-find, .wp-btn, .ex-btn) {
+  border-radius: 11px;
+  font-weight: 600;
+}
+
+/* Five fixed hit areas and a single baseline for all page names. */
+html.experience-on .ex-main button {
+  line-height: 1.2;
+  font-weight: 600;
+  border-radius: 12px;
+}
+html.experience-on .ex-main button[aria-current="page"] {
+  background: var(--ex-soft);
+  color: var(--ex-accent);
+  box-shadow: none;
+  font-weight: 700;
+}
+html.experience-on .ex-main button[aria-current="page"] svg { stroke-width: 2; }
+html.experience-on #ex-top :is(.ex-brand, .ex-today-title) {
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+html.experience-on #ex-top #ex-context { white-space: normal; text-wrap: pretty; }
+html.experience-on #ex-subnav {
+  align-items: stretch;
+  gap: 0;
+}
+html.experience-on #ex-subnav button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1.25;
+  font-weight: 600;
+  padding-inline: 4px !important;
+}
+html.experience-on #ex-subnav button[aria-current="page"] {
+  box-shadow: inset 0 -3px var(--ex-accent);
+  font-weight: 700;
+}
+html.experience-on #ex-subnav button:focus-visible { outline: 2px solid var(--ex-accent); outline-offset: -3px; }
+html.experience-on #ex-subnav [data-ex-route="decisions"] { flex-grow: 1.45; }
+html.experience-on #ex-top :is(button, select) { min-height: 44px; }
+@media (max-width: 520px) {
+  html.experience-on.ws-chrome #ex-top { min-height: 44px; }
+  html.experience-on #ex-top :is(.ex-brand, .ex-today-title) { font-size: 20px !important; }
+  html.experience-on #ex-top #ex-context { margin-top: 0; }
+  html.experience-on.pf-today-premium #ex-top > div:first-of-type { order: -1; }
+  html.experience-on #ex-top:has(#ex-account-label:not([hidden])) > div:first-of-type {
+    flex-direction: column;
+    gap: 1px;
+  }
+  html.experience-on #ex-subnav button { padding-inline: 1px !important; font-size: clamp(11px, 3.4vw, 13px); }
+}
+@media (max-width: 360px) {
+  html.experience-on .ex-main button { letter-spacing: -.025em; }
+  html.experience-on #ex-top #ex-context { font-size: 11px; }
+  #page-ex-today .td-shell .td-waiting .td-section-head { gap: 4px; }
+  #page-ex-today .td-shell .td-waiting .td-section-head h2 { font-size: 16px; }
+  #page-ex-today .td-shell .td-link[data-td-apex-ticket] { gap: 3px; }
+}
+
+/* In a split, the title is pinned while the tabs scroll in a different
+   pane. Return Back to the pinned row so the pane boundary can't hide it. */
+html[data-duo-split="on"] #ex-top[data-duo-pin] > #pj-back:not([hidden]) { position: static; flex: none; }
+html[data-duo-split="on"] #ex-top[data-duo-pin]:has(> #pj-back) ~ #ex-subnav { padding-left: 0 !important; }
+@media (max-width: 739px) {
+  html[data-duo-layout="book"] #ex-top[data-duo-pin] {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+  }
+  html[data-duo-layout="book"] #ex-top[data-duo-pin] > div:first-of-type {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  html[data-duo-layout="book"] #ex-top[data-duo-pin] .ws-stamp { white-space: normal; }
+  html[data-duo-layout="book"] #ex-top[data-duo-pin] .ex-tools { flex: 0 1 auto !important; }
+  html[data-duo-layout="book"] #ex-top[data-duo-pin] select { max-width: 100%; margin-left: 0; }
+  html[data-duo-layout="book"] #ex-subnav { flex-wrap: wrap; }
+  html[data-duo-layout="book"] #ex-subnav button { font-size: 12px; }
+  html[data-duo-layout="book"] #page-portfolio :is(#app, #agentic-app) [data-sec="snapshot"] .snap-grid,
+  html[data-duo-layout="book"][data-duo-split="on"] #markets-app .mkt-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)) !important;
+  }
+}
+@media (max-width: 620px) {
+  html[data-duo-layout="book"] #ex-subnav button { flex-basis: 50% !important; }
+  html[data-duo-layout="book"] #ex-subnav [data-ex-route="decisions"] { flex-basis: 100% !important; }
+}
+
+/* The account summary and the combined equity card share one visual
+   hierarchy. Keep the trading, quote status and privacy states intact. */
+html[data-theme="light"] :is(.card, .col-card, .ll, .ex-card, .apx-card, .bk-sec, .ws-pos),
+html[data-theme="light"] #page-ex-today .td-shell .td-panel {
+  border-radius: 16px !important;
+  box-shadow: var(--pulse-shadow) !important;
+}
+html[data-theme="light"] :is(#app, #agentic-app) > .header,
+html[data-theme="light"] .picks-hero,
+html[data-theme="light"] #page-ex-today .td-shell .td-hero.ex-brief-hero {
+  background: var(--pulse-hero) !important;
+  color: var(--sl-ink);
+  border: 1px solid var(--td-gold-rule) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--pulse-shadow) !important;
+}
+html[data-theme="light"] :is(#app, #agentic-app) > .header .h-label,
+html[data-theme="light"] .picks-hero .ph-label {
+  opacity: 1;
+  font-weight: 650;
+  color: var(--sl-muted);
+}
+html[data-theme="light"] .picks-hero .ph-stale {
+  opacity: 1;
+  line-height: 1.4;
+  white-space: normal;
+  color: var(--sl-muted);
+}
+/* Legacy hero markup has inline white or pale red labels on dark green. */
+html[data-theme="light"] .ph-stale [style*="rgba(255"] { color: var(--sl-ink) !important; }
+html[data-theme="light"] .ph-stale [style*="#fca5a5"] { color: var(--sl-bad) !important; }
+html[data-theme="light"] .card :is(.pm-l, .mkt-name, .chevron, .help-btn) { color: var(--sl-muted); opacity: 1; }
+html[data-theme="light"] :is(#app, #agentic-app) > .header .h-value { color: var(--sl-ink) !important; }
+html[data-theme="light"] :is(#app, #agentic-app) > .header .h-tag {
+  background: var(--sl-accent-soft) !important;
+  border-color: transparent !important;
+  color: var(--sl-accent) !important;
+  font-weight: 600;
+}
+html[data-theme="light"] #page-ex-today .td-shell :is(.td-link, .td-count) { color: var(--sl-accent); }
+html[data-theme="light"] #page-ex-today .td-shell .td-primary:hover { background: #4635c9; }
+html[data-theme="light"] #page-ex-today .td-shell .td-panel .td-trade-card { border-radius: 10px !important; }
+/* Use the same thin line as the nav icons instead of a platform emoji. */
+#page-ex-today .td-shell button:is(.td-link, .td-primary) > span[aria-hidden="true"] {
+  font-size: 0;
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  background: linear-gradient(135deg, transparent 42%, currentColor 44% 56%, transparent 58%);
+  flex-shrink: 0;
+}
+html[data-theme="light"] :is(.ws-h, .ll h2) {
+  color: var(--sl-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+html[data-theme="light"] .card-title { align-items: center !important; letter-spacing: -.015em; }
+/* A plain-text title creates an anonymous flex item. Keep its trailing
+   controls on the same line and let only the title wrap. */
+.card-title.collapsible:not(:has(> :not(.pin-btn, .chevron, .help-btn))) {
+  flex-wrap: nowrap !important;
+}
+.card-title.collapsible > .pin-btn:first-child { margin-left: auto !important; }
+.card-title.collapsible:not(:has(> :not(span:first-child, .pin-btn, .chevron, .help-btn))) > span:first-child {
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+}
+html[data-theme="light"] :is(.ws-act, .ws-row, .ws-empty) { border-radius: 12px; }
+html[data-theme="light"] .ws-act-t small { font-size: 12px; }
+html[data-theme="light"] .ws-chev { color: var(--sl-accent); }
+html[data-theme="light"] .ax-big { color: var(--sl-ink); letter-spacing: -.035em; }
+html[data-theme="light"] .ax-g { background: var(--td-up-soft); }
+html[data-theme="light"] .ax-r { background: var(--td-down-soft); }
+html[data-theme="light"] .ax-n { background: var(--sl-panel-muted); }
+html[data-theme="light"] .ax-g :is(.ax-lab, .ax-sub) { color: var(--sl-good); }
+html[data-theme="light"] .ax-r :is(.ax-lab, .ax-sub) { color: var(--sl-bad); }
+@media (hover: hover) {
+  html[data-theme="light"] :is(.ws-act, .ws-row, .ws-pos.ws-compact, .bk-row, .ex-main button:not([aria-current="page"])):hover {
+    background-color: var(--sl-panel-muted);
+    border-color: #cdc7fc;
+  }
+}
+
+/* The desktop shell has a single Daily brief tab. Align its title with the
+   workspace titles, leaving the remainder of the row for the view controls. */
+@media (min-width: 740px) {
+  html.pf-today-premium #ex-top { padding-block: 6px !important; gap: 8px !important; }
+  html.pf-today-premium #ex-top > div:first-of-type { flex: 1 1 auto; min-width: 0; }
+  html.pf-today-premium #ex-top .ex-brand { font-size: 20px !important; }
+  html.pf-today-premium #ex-top #ex-classic { font-size: 13px; }
+  html.pf-today-premium #ex-top #pj-back { width: 44px; min-width: 44px; padding: 0; font-size: 0; }
+  html.pf-today-premium #ex-top #pj-back::before { content: "←"; font-size: 20px; }
+  html.experience-on #ex-subnav button:only-child { flex: none; padding-inline: 14px !important; }
+  .card-title.collapsible:has(.hm-tg) > span:first-child { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 620px) {
+  html[data-duo-layout="book"] #page-ex-today .td-shell .td-section-head { flex-wrap: wrap; gap: 4px; }
+}
+@container (min-width: 560px) {
+  #page-ex-today .td-shell .td-layout .td-hero:has(.pv-chart) > :is(.td-eyebrow, .td-hero-line) {
+    float: none;
+    width: auto;
+    justify-content: space-between;
+  }
+  #page-ex-today .td-shell .td-layout .td-hero:has(.pv-chart) .td-hero-change { text-align: right; }
+  #page-ex-today .td-shell .td-layout .td-hero:has(.pv-chart) .td-account-grid {
+    margin-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--td-rule);
+    padding: 4px 0 0 !important;
+  }
+}

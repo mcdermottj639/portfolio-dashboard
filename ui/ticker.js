@@ -142,8 +142,8 @@
     document.documentElement.classList.add('pf-has-tape');
     // v170: the status bar must take the tape's colour, not the page's ivory — otherwise iOS paints a
     // light haze (and its scroll-edge blur) over the top of the tape. themeColor() in index.html returns
-    // TAPE_BG while the tape is mounted, so a theme toggle keeps it.
-    try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', TAPE_BG); } catch (e) {}
+    // the matching white or dark tape color on each theme toggle.
+    try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', document.documentElement.getAttribute('data-theme')==='light' ? '#ffffff' : TAPE_BG); } catch (e) {}
     track = el.querySelector('.tk-track'); view = el.querySelector('.tk-view'); stat = el.querySelector('.tk-stat');
     var hold = function () { el.classList.add('tk-hold'); }, go = function () { if (!el.classList.contains('tk-paused')) el.classList.remove('tk-hold'); };
     view.addEventListener('pointerdown', hold); view.addEventListener('pointerup', go); view.addEventListener('pointercancel', go); view.addEventListener('pointerleave', go);

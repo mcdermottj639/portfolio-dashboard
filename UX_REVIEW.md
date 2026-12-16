@@ -94,7 +94,7 @@ Relevant product patterns rechecked in this pass:
   confirmation functions, account execution controls and model code are unchanged.
 - Navigation writes whitelisted route-only hashes. Account alias, selected ticker, reading
   position and expanded details stay in local history/session state, not the URL. Browser Back,
-  Forward and refresh restore context; each area remembers its last subview.
+  Forward and refresh restore context; Research and More remember their last subviews. See the v326 account navigation update below.
 - Selected names and the evidence filter are account-local. Source tables, chart renderers,
   formulas and underlying financial data remain authoritative.
 - Self-directed position search filters the existing table, with clear/reset and an honest
@@ -157,7 +157,7 @@ the Today brief are unchanged. The nav stays five items; it is not extended.
 - **Apex** (`pf_acct='main'`, self-directed) and **Agentic** (`pf_acct='agentic'`, automated) each hold Plan, Account and What if?
   (chips) plus the hidden section routes. The area of an account-scoped route is a function of the route AND the account
   (`areaOf` in `ui/experience.js`), so Apex always means the self-directed account and Agentic the agentic one; neither shows the
-  other's plan, positions or actions. Tapping Apex / Agentic selects the account and reopens that area's last-used route (default Plan).
+  other's plan, positions or actions. As of v326, tapping Apex or Agentic always opens that account’s Overview at the top. A fresh launch from an account also starts on Overview. Explicit Actions links, reloads, history and a running app retain their destinations.
   Flipping the Accounts toggle, the Plan toggle or the header select moves the highlight (Apex <-> Agentic); the flip is its own history
   step exactly as before, so Back undoes it.
 - **Research**: Markets · Screens · Analyze · Smart $ · Predict (default Markets). The old Signals memory (`pf_signals_last`) maps in.

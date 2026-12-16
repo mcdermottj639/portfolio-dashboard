@@ -99,9 +99,9 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
     assert.equal(await p.locator('.ws-row[data-ex-route="apexpaper"]').count(),0,'no paper row under Agentic');
     assert.equal(await p.locator('#page-apexpaper').isVisible(),false);
     assert.equal(await p.locator('#plan-agentic-app [data-apex-paper-link], #agentic-app [data-apex-paper-link]').count(),0,'no paper pointer on any agentic page');
-    // Apex reopens Plan, not the paper page, even though the paper page was the last Apex page opened
+    // Apex opens Overview even when the paper page was the last Apex page opened
     await p.locator(area('apex')).click();await settle(p);
-    assert.deepEqual(await st(p),{route:'accounts',account:'main'},'Apex reopens a live page (its last live tab, Overview), never the paper page');
+    assert.deepEqual(await st(p),{route:'accounts',account:'main'},'Apex opens Overview, never the paper page');
     await p.locator(chip('accounts')).click();await settle(p);await p.locator('.ws-row[data-ex-route="apexpaper"]').click();await settle(p);await p.goBack();await settle(p);
     assert.deepEqual(await st(p),{route:'accounts',account:'main'},'Back from the paper page returns to Overview');
     await ctx.close();
@@ -224,7 +224,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
 
   // ── 5. Layout: no sideways overflow at the five viewports, Light and Dark, folded and with everything opened ──
   for(const [w,h,inset] of VP)for(const theme of ['light','dark']){
-    const {ctx,p}=await open({viewport:{width:w,height:h},seed:{pf_experience_route:'apexpaper'}});
+    const {ctx,p}=await open({viewport:{width:w,height:h},hash:'#view=apexpaper'});
     if(Object.keys(inset).length){const c=await ctx.newCDPSession(p);await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:0,right:inset.right||0,left:inset.left||0}});}
     await p.evaluate(t=>PFTheme.set(t),theme);await settle(p);
     const label=`${w}x${h} ${theme}`;
@@ -248,7 +248,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
       cohorts:[{asOf,picks:[{sym:'QAAA',w:15,status:'entered',entryPx:100,entryDate:a,stop:90}]}],
       paths:{[asOf]:{QAAA:[[a,100,99,100],[b,100,99,105]],SPY:[[a,100,99,100],[b,100,99,101]]}}
     });
-    const {ctx,p}=await open({paper,seed:{pf_experience_route:'apexpaper'}});
+    const {ctx,p}=await open({paper,hash:'#view=apexpaper'});
     await p.evaluate(([a,b])=>{
       const rows=equity=>[{t:a,equity:100,cumFlow:0},{t:b,equity,cumFlow:0}];
       const baseline={t:'2026-12-07',equity:100,cumFlow:0}, end={t:'2026-12-08',equity:104,cumFlow:0};

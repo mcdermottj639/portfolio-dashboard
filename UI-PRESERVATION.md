@@ -223,7 +223,7 @@ the Today brief are unchanged. The nav stays five items; it is not extended.
 - **Apex** (`pf_acct='main'`, self-directed) and **Agentic** (`pf_acct='agentic'`, automated) each hold Plan, Account and What if?
   (chips) plus the hidden section routes. The area of an account-scoped route is a function of the route AND the account
   (`areaOf` in `ui/experience.js`), so Apex always means the self-directed account and Agentic the agentic one; neither shows the
-  other's plan, positions or actions. Tapping Apex / Agentic selects the account and reopens that area's last-used route (default Plan).
+  other's plan, positions or actions. As of v326, tapping Apex or Agentic always opens that account’s Overview at the top. A fresh launch from an account also starts on Overview. Explicit Actions links, reloads, history and a running app retain their destinations.
   Flipping the Accounts toggle, the Plan toggle or the header select moves the highlight (Apex <-> Agentic); the flip is its own history
   step exactly as before, so Back undoes it.
 - **Research**: Markets · Screens · Analyze · Smart $ · Predict (default Markets). The old Signals memory (`pf_signals_last`) maps in.

@@ -50,6 +50,28 @@ export async function runTodayChecks(page) {
     assert.match(await page.locator('.td-waiting').innerText(), /Waiting on you/i);
     assert.match(await page.locator('.td-monitor').innerText(), /Out of your hands/i);
 
+    // Exercise the combined chart, map, and the scope carried from a mover to its detail.
+    const atlas = page.locator('.td-atlas');
+    await page.locator('.pv-chart [data-eqv-period="1W"]').click();
+    assert.equal(await page.locator('.pv-chart [data-eqv-period="1W"]').getAttribute('aria-pressed'),'true');
+    await page.locator('.pv-chart [data-eqv-period="1M"]').click();
+    await atlas.locator('[data-atlas-view="list"]').click();
+    await atlas.locator('[data-atlas-account]').selectOption('main');
+    assert.ok(await atlas.locator('[data-atlas-symbol]').count());
+    await page.locator('.pv-scope').selectOption('agentic');
+    await page.locator('[data-pv-sign="net"]').click();
+    const mover = page.locator('[data-pv-stock]').first();
+    const sym = await mover.getAttribute('data-pv-stock');
+    await mover.click();
+    assert.equal(await atlas.locator('[data-atlas-account]').inputValue(), 'agentic');
+    assert.ok((await atlas.locator('.pa-selected').innerText()).includes(sym));
+    assert.deepEqual(await atlas.locator('[data-atlas-action="position"]').evaluateAll(nodes=>nodes.map(b=>b.dataset.owner)), ['agentic']);
+    await atlas.locator('[data-atlas-close]').click();
+    await atlas.locator('[data-atlas-account]').selectOption('both');
+    await atlas.locator('[data-atlas-view="bubble"]').click();
+    await page.locator('.pv-scope').selectOption('both');
+    await page.evaluate(()=>scrollTo(0,0));
+
     // v259 (Jack, Nov 19 2026): Today's Waiting-on-you header links straight to the morning order ticket.
     await page.locator('[data-td-apex-ticket]').click();
     await page.waitForFunction(() => window.PFExperience.route === 'plan' && window.PFExperience.account === 'main' && document.getElementById('apex-ticket'));

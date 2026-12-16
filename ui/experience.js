@@ -43,8 +43,7 @@
     flow: {area:'apex', scoped:true, hidden:true, label:'Flow & positioning', tab:'portfolio', section:'flow'},
     log: {area:'apex', scoped:true, hidden:true, label:'Rebalance log', tab:'portfolio', section:'rebalance-log'},
     // v244: Apex v2.9 PAPER research (display only). Apex-only: `account:'main'` pins the self-directed account, so it
-    // never shows under Agentic; `transient` keeps it out of the area's "last route" memory, so tapping Apex always
-    // reopens a LIVE page (Plan by default), never the paper one.
+    // never shows under Agentic. Enter via Overview, Research, or the explicit simulation link.
     apexpaper: {area:'apex', account:'main', transient:true, label:'Apex Simulation', tab:'apexpaper'},
     // v204 (Jack, Nov 9): Markets · Screens · Analyze first, then (Nav B) Smart $ and Predict.
     markets: {area:'research', label:'Markets', tab:'markets'},
@@ -63,7 +62,7 @@
     decisions: {area:'more', lab:true, label:'Decision evidence', custom:'decisions'},
     activity: {area:'more', label:'Activity', custom:'activity'}
   };
-  const defaults = {today:'today',apex:'plan',agentic:'plan',research:'markets',more:'decisions'};
+  const defaults = {today:'today',apex:'accounts',agentic:'accounts',research:'markets',more:'decisions'};
   const accountArea = {main:'apex',agentic:'agentic'};
   // The area a route lives in, for a given account. Only `scoped` routes depend on the account.
   const known = key => typeof key==='string'&&Object.prototype.hasOwnProperty.call(routes,key);
@@ -72,10 +71,12 @@
 let origin = null;
 const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 'today'; if(key==='analyze'&&origin)return accountArea[origin]; return r.scoped?accountArea[acct==='agentic'?'agentic':'main']:r.area; };
   const inArea = (key, a) => { const r=known(key)&&routes[key]; return !!r&&(r.scoped?(a==='apex'||a==='agentic'):r.area===a); };
-  // Tapping an area reopens the route last used there. Stored values from the five-area navigation
+  // The Apex and Agentic buttons always enter Overview, even on a repeat tap. Research and More
+  // retain the last section used there. Stored values from the five-area navigation
   // (pf_area_portfolio / _signals / _activity / old _research ids, pf_signals_last) are tolerated:
   // a value that does not belong to the area is ignored; the old Signals memory now maps into Research.
   const areaDefault = a => {
+    if(a==='apex'||a==='agentic')return defaults[a];
     const saved=[read('pf_area_'+a,'')];
     if(a==='research')saved.push(read('pf_signals_last',''));
     for(const key of saved)if(key&&inArea(key,a)&&!routes[key].transient)return key;
@@ -85,7 +86,10 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   const nativeSwitch = window.switchTab;
   const nativeAccount = window.setAccount;
   const nativePlanAccount = window.setPlanAccount;
-  let routeKey = known(read('pf_experience_route','today')) ? read('pf_experience_route','today') : 'today';
+  // A fresh launch remembers the account, never its previous subpage. This also normalizes
+  // pre-upgrade preferences. Journey restores explicit hashes and live history on Back or reload.
+  const launchRoute = key => !known(key) ? 'today' : routes[key].scoped||routes[key].transient ? 'accounts' : key;
+  let routeKey = launchRoute(read('pf_experience_route','today'));
   let navigating = false, refreshTimer, jumpToken = 0;
   const account = () => read('pf_acct','main') === 'agentic' ? 'agentic' : 'main';
   const model = () => M.snapshot(window.__DATA, window.__SNAP, account());
@@ -280,7 +284,10 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(options.account==='main'||options.account==='agentic')save('pf_acct',options.account);
     origin=key==='analyze'&&(options.origin==='main'||options.origin==='agentic')?options.origin:null;
     routeKey=key; if(routes[key].account)save('pf_acct',routes[key].account);
-    if(!routes[key].transient&&!(key==='analyze'&&origin))save('pf_area_'+areaOf(key,account()),key); save('pf_experience_route',key); if(key==='smartmoney'||key==='predictions')save('pf_signals_last',key); const r=routes[key],token=++jumpToken;
+    const area=areaOf(key,account());
+    if(area==='research'||area==='more')save('pf_area_'+area,key);
+    save('pf_experience_route',origin?'accounts':launchRoute(key));
+    const r=routes[key],token=++jumpToken;
     ['today','activity','decisions'].forEach(n=>$('page-ex-'+n).hidden=r.custom!==n);
     navigating=true;
     try {
@@ -607,6 +614,25 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     }
     const empty=root.querySelector('.pc-empty');if(empty)empty.hidden=!!count;
   }
+  function pinHolding(sym){
+    Object.assign(positionState(account()),{table:false,expanded:sym,pinned:sym,query:'',sort:'review'});
+  }
+  // Map and comparison links may arrive before the selected account's lazy first render.
+  // Never substitute another stock or take focus after the user changes pages.
+  async function focusHolding(sym) {
+    if(routeKey!=='holdings'||!sym)return false;
+    const acct=account(),token=jumpToken;
+    await window.__dataReady;
+    if(token!==jumpToken||acct!==account()||!window.__pfPosRows?.(acct)?.some(r=>r?.symbol===sym))return false;
+    pinHolding(sym);
+    window.PFJourney?.select(sym);
+    wsBlocks();
+    const card=[...document.querySelectorAll('#ws-poscards [data-ws-pos]')].find(b=>b.dataset.wsPos===sym);
+    if(!card)return false;
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'center'});
+    return true;
+  }
   function posCards() {
     const acct=account(), rows=(window.__pfPosRows?.(acct)||[]).filter(r=>r&&r.symbol);
     if(!rows.length)return '<p class="ws-empty"><strong>No open positions</strong><span>'+(acct==='agentic'&&!Array.isArray(window.__DATA?.agentic?.positions)?'Agentic holdings unavailable in this snapshot.':'Nothing to show for this account.')+'</span></p>';
@@ -654,7 +680,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   });
   document.addEventListener('change',e=>{
     if(e.target.id==='pj-symbol'){
-      Object.assign(positionState(account()),{table:false,expanded:e.target.value,pinned:e.target.value,query:'',sort:'review'});   // v310: picking one holding opens its card
+      pinHolding(e.target.value);   // v310: picking one holding opens its card
     }
     if(!e.target.matches('#ws-poscards .pc-controls select'))return;
     positionState(account()).sort=e.target.value;wsBlocks();$('ws-poscards')?.querySelector('select')?.focus({preventScroll:true});
@@ -662,8 +688,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   document.addEventListener('click',e=>{
     const pick=e.target.closest('[data-bk-sym]');
     if(pick&&routeKey==='holdings'){
-      const s=positionState(account());
-      Object.assign(s,{table:false,query:'',sort:'review',expanded:pick.dataset.bkSym,pinned:pick.dataset.bkSym});
+      pinHolding(pick.dataset.bkSym);
       wsRefresh();
     }
     const root=$('ws-poscards');if(!root?.contains(e.target))return;
@@ -764,6 +789,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       document.querySelectorAll('#app>.ws-block,#agentic-app>.ws-block').forEach(n=>{ if(!ws||n.parentElement.id!==(acct==='agentic'?'agentic-app':'app'))n.remove(); });
       researchEntry(ws,acct);
       ticketAccount(ws&&acct==='main'&&routeKey==='plan');
+      window.PFHoldingComparison?.refresh();
       if(!ws)return;
       const root=$(acct==='agentic'?'agentic-app':'app'), hdr=root?.querySelector(':scope>.header'); if(!root||!hdr)return;
       const tab=wsTab(routeKey);
@@ -809,6 +835,6 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&routeKey==='today')queueRefresh();});
   setInterval(()=>{if(!document.hidden&&routeKey==='today')queueRefresh();},60000);
   window.__experienceRefresh=queueRefresh;
-  window.PFExperience=Object.freeze({navigate,focusPlan,apexEntries,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
+  window.PFExperience=Object.freeze({navigate,focusHolding,focusPlan,apexEntries,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
   navigate(routeKey,{keepScroll:true});
 })();
