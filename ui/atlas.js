@@ -258,6 +258,13 @@
     const empty=!rows.length?(data.gaps.length?'Positions unavailable':'No open stock positions'):
       metric==='impact'?'No nonzero day moves to plot':'No priced holdings to plot';
     const legend=metric==='value'?'Size by value · Day change':metric==='impact'?'Size by daily gain or loss':'Size by value · Return on cost';
+    // Keep the picker independent of plot geometry and order. Even an unpriced
+    // or flat holding can be opened without changing the account or measure.
+    const symbols=rows.map(r=>r.symbol).sort();
+    const picker=symbols.length?`<select data-atlas-pick aria-label="Find a holding by ticker">
+      <option value="" disabled selected>Find holding</option>
+      ${symbols.map(sym=>`<option value="${sym}">${sym}</option>`).join('')}
+    </select>`:'';
     const root=document.createElement('section');
     root.className='pf-atlas';
     root.setAttribute('data-priv','on');
@@ -275,8 +282,8 @@
         <div class="pa-field ${view==='list'?'pa-list':''}">
         ${view==='list'&&rows.length?list(rows,metric):plotted.length?'<div class="pa-grid"></div>':`<p>${empty}.</p>`}
         </div>
-        <div class="pa-legend"><span>${view==='list'?(metric==='total'?'Return on cost · Open gain':metric==='impact'?'Day change · Day impact':'Day change · Value'):legend}</span>
-          <span>${view==='list'?rows.length+' stocks':plotted.length+' / '+rows.length+' shown'}</span>
+        <div class="pa-legend"><div><span>${view==='list'?(metric==='total'?'Return on cost · Open gain':metric==='impact'?'Day change · Day impact':'Day change · Value'):legend}</span>
+          <span>${view==='list'?rows.length+' stocks':plotted.length+' / '+rows.length+' shown'}</span></div>${picker}
         </div>
         ${view!=='list'&&rows.length&&plotted.length<rows.length?'<button type="button" class="pa-all" data-atlas-all>See all positions in List</button>':''}
         ${rows.length&&rows.some(r=>r.ret===null)?`<small class="pa-note">— indicates missing ${metric==='total'?'cost or value':'day quotes'}.</small>`:''}
@@ -328,7 +335,31 @@
       explore(host,{account});
       host.querySelector(key==='scope'?'[data-atlas-account]':`[data-atlas-${key}="${value}"]`)?.focus({preventScroll:true});
     }
+    const finder=root.querySelector('[data-atlas-pick]');
+    let fromPicker=false;
+    function reveal(el) {
+      el.focus({preventScroll:true});
+      // __pfTopOffset includes the pinned half of Folded and the active Book pane.
+      // Wait for Duo to re-pin after replacing the detail card.
+      w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>{
+        if (!el.isConnected||document.activeElement!==el) return;
+        const top=(w.__pfTopOffset?.()||90)+10;
+        const rect=el.getBoundingClientRect();
+        if (rect.top<top || rect.bottom>w.innerHeight-85)
+          w.scrollBy({top:rect.top-top,behavior:'instant'});
+      }));
+    }
     root.addEventListener('change',e=>{
+      if (e.target===finder) {
+        const symbol=finder.value;
+        finder.value='';
+        if (!symbols.includes(symbol)) return;
+        state.expanded=true;
+        fromPicker=true;
+        show(symbol);
+        reveal(selected.querySelector('[data-atlas-close]'));
+        return;
+      }
       if (e.target.matches('[data-atlas-account]') && Object.hasOwn(accounts,e.target.value)) update('scope',e.target.value);
     });
     root.addEventListener('click',e=>{
@@ -354,7 +385,9 @@
       if (button.hasAttribute('data-atlas-close')) {
         state.expanded=false;
         show(state.selected);
-        root.querySelector('[data-atlas-expand]')?.focus({preventScroll:true});
+        if (fromPicker) reveal(finder);
+        else root.querySelector('[data-atlas-expand]')?.focus({preventScroll:true});
+        fromPicker=false;
         return;
       }
       if (d.atlasStep) {
@@ -365,6 +398,7 @@
       }
       if (d.atlasSymbol||button.hasAttribute('data-atlas-expand')) {
         state.expanded=true;
+        fromPicker=false;
         show(d.atlasSymbol||state.selected);
         const close=selected.querySelector('[data-atlas-close]');
         close?.focus({preventScroll:true});
