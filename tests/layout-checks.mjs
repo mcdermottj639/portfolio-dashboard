@@ -35,6 +35,20 @@ export async function runLayoutChecks({browser,base,sample,stub}){
     await nav('risk','main');
     const risk=await box('#app [data-sec="risk"]');
     assert.ok(risk.y>=0 && risk.y<300,'section navigation lands on the heading after reflow');
+    // A short Apex queue leaves room for both Overview shortcuts on the right.
+    await nav('accounts','main');
+    await p.locator('#ws-actions .ws-acts:not([hidden])>.ws-act').evaluateAll(rows=>rows.slice(1).forEach(e=>e.remove()));
+    for(const width of [740,951,1141,1440]){
+      await p.setViewportSize({width,height:800});
+      await p.waitForTimeout(350);
+      await follows('#ws-actions','#ws-more');
+      const shortcut=await box('#ws-more'),summary=await box('#app [data-sec="snapshot"]');
+      assert.ok(shortcut.x>=summary.x+summary.width,'Apex shortcuts stay right of account metrics at '+width);
+      const week=await box('#ws-actions [data-apex-week]'),fold=await box('#page-portfolio>.pf-foldbar .pf-foldall');
+      assert.ok(week.y>=fold.y+fold.height-1,'weekly status clears Collapse all at '+width);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await p.setViewportSize({width:951,height:669});
     await nav('accounts','agentic');
     const balance=await box('#agentic-app>.header'),actions=await box('#ws-actions');
     assert.ok(actions.x>balance.x+balance.width && Math.abs(actions.y-balance.y)<2);

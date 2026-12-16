@@ -261,7 +261,7 @@
     // Keep the picker independent of plot geometry and order. Even an unpriced
     // or flat holding can be opened without changing the account or measure.
     const symbols=rows.map(r=>r.symbol).sort();
-    const picker=symbols.length?`<select data-atlas-pick aria-label="Find a holding by ticker">
+    const picker=symbols.length?`<select data-atlas-pick aria-label="Find a holding by ticker" aria-description="Use the arrow keys to browse, Enter to open, or Escape to cancel.">
       <option value="" disabled selected>Find holding</option>
       ${symbols.map(sym=>`<option value="${sym}">${sym}</option>`).join('')}
     </select>`:'';
@@ -349,17 +349,38 @@
           w.scrollBy({top:rect.top-top,behavior:'instant'});
       }));
     }
-    root.addEventListener('change',e=>{
-      if (e.target===finder) {
-        const symbol=finder.value;
-        finder.value='';
-        if (!symbols.includes(symbol)) return;
-        state.expanded=true;
-        fromPicker=true;
-        show(symbol);
-        reveal(selected.querySelector('[data-atlas-close]'));
+    // Closed native selects fire change on every arrow or type-ahead match.
+    // Leave focus on the select until Enter. A tap still opens immediately.
+    let browsing=false;
+    function openPicked() {
+      const symbol=finder.value;
+      browsing=false;
+      finder.value='';
+      if (!symbols.includes(symbol)) return;
+      state.expanded=true;
+      fromPicker=true;
+      show(symbol);
+      reveal(selected.querySelector('[data-atlas-close]'));
+    }
+    function cancelBrowse() {
+      if (browsing) finder.value='';
+      browsing=false;
+    }
+    finder?.addEventListener('keydown',e=>{
+      if (e.key==='Escape' || e.key==='Tab') return cancelBrowse();
+      if (e.key==='Enter' && finder.value && !e.isComposing) {
+        e.preventDefault();
+        openPicked();
         return;
       }
+      browsing=!e.altKey && !e.metaKey && !e.ctrlKey &&
+        (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key) ||
+         (e.key.length===1 && e.key!==' '));
+    });
+    finder?.addEventListener('blur',cancelBrowse);
+    finder?.addEventListener('pointerdown',cancelBrowse);
+    root.addEventListener('change',e=>{
+      if (e.target===finder && !browsing) openPicked();
       if (e.target.matches('[data-atlas-account]') && Object.hasOwn(accounts,e.target.value)) update('scope',e.target.value);
     });
     root.addEventListener('click',e=>{

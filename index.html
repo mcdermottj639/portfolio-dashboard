@@ -2403,8 +2403,18 @@ function loadApexTargets(){
   return apexLoad;
 }
 function recheckApexWeek(){
+  if(document.hidden)return false;
+  // Simulation can be open without a live review. Age the displayed research
+  // from the loaded file even when the published Monday list hasn't changed.
+  try{
+    const AP=window.ApexPaper, doc=window.__APEX_PAPER, now=Date.now();
+    window.ApexWeek?.paint(window);
+    if(AP?.refreshAge?.(document.getElementById('apexpaper-app'),doc,now)){
+      document.querySelectorAll('[data-apx-pointer]').forEach(n=>{ n.textContent=AP.pointer(doc,now); });
+    }
+  }catch(_){ /* A display failure must not interrupt the account checks below. */ }
   const cfg=window.__PF_APEX_REVIEW?.cfg;
-  if(!cfg||document.hidden)return false;
+  if(!cfg)return false;
   const refreshed=rebuildApexTargets();
   const next=apexEntryStatus(), old=cfg.researchStatus;
   const book=window.__PF_APEX_REVIEW;

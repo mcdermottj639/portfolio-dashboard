@@ -872,7 +872,22 @@
     if (lf && lform) { lform.querySelectorAll('input[name="grp"]').forEach((x) => { x.checked = x.value === lf.grp; }); if (lform.elements.gate) lform.elements.gate.value = lf.gate || ''; applyLedgerFilter(el); }
   }
 
-  return { STALE_HOURS, TECH_CAP_PCT, OPEN_ROWS, OPEN_BARS, RUN_H, RUN_M, etParts, etRunMs, missedWeekdayRun, fmtET, status, model, pointer, html, render,
+  // Keep the filter, keyboard focus, scroll anchor and expanded rows in place.
+  // Partial scans can become stale without changing their status kind.
+  function refreshAge(el, doc, nowMs) {
+    const m = el?.__apx?.m;
+    if (!m || !doc) return false;
+    const next = status(doc, nowMs);
+    if (next.kind === m.status.kind && next.stale === m.status.stale) return false;
+    const root = el.querySelector('.apx'), header = root?.querySelector('[data-apx-status]');
+    if (!header) return false;
+    m.status = next;
+    root.dataset.apxState = next.kind;
+    header.outerHTML = headerHtml(m);
+    return true;
+  }
+
+  return { STALE_HOURS, TECH_CAP_PCT, OPEN_ROWS, OPEN_BARS, RUN_H, RUN_M, etParts, etRunMs, missedWeekdayRun, fmtET, status, model, pointer, html, render, refreshAge,
     decision, rowFlags, filterRows, filterActive, normFilter, segCounts, defaultSelection, sectorView, detailHtml, listedRows, fmtW,
     research, addWeekdays, addSessions, GATE, PRIMARY_H, MIN_COHORTS };
 });
