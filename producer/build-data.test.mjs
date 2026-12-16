@@ -600,12 +600,21 @@ try {
   // Replay a refresh with an empty narrow order response over the built snapshot.
   // Derivation, snapshot carry-forward and grading must all retain the saved history.
   const savedDecisions = out.main.decisions.decisions;
+  for (const [name,symbol,account_number] of [['main','MNEW','0741'],['agentic','ANEW','3900']]) {
+    const partial = { data:{account_number,span:'3month',next_cursor:'more',
+      trades:[{timestamp:new Date().toISOString(),symbol,side:'sell',realized_gain:'-75.00'}]} };
+    writeFileSync(join(RAW,name+'-trades.json'), JSON.stringify({content:[{type:'text',text:JSON.stringify(partial)}]}));
+  }
   unlinkSync(join(RAW, 'prediction-account.json'));
   unlinkSync(join(RAW, 'predict-mail-search.json')); unlinkSync(join(RAW, 'predict-mail-synthmail01.json'));
   writeFileSync(join(RAW, 'main-orders.json'), JSON.stringify({ data: { orders: [], next: null } }));
   execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'empty orders regression'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
   const refreshed = JSON.parse(readFileSync(DATA, 'utf8'));
+  eq('partial histories add observed losses and retain earlier guards',
+    refreshed.agentic.recentLosses.map(e=>e.account+'-'+e.sym).sort(), ['agentic-ANEW','agentic-CCC','main-MMM','main-MNEW']);
+  eq('observed losses never certify coverage',refreshed.agentic.lossCoverage,{main:false,agentic:false});
+  for (const name of ['main-trades.json','agentic-trades.json']) writeFileSync(join(RAW,name), JSON.stringify(FIXTURES[name]));
   eq('missing fresh Predict input carries forward the original account capture unchanged', refreshed.predictions, out.predictions);
   eq('no mailbox read: the Settled ledger and its last read time carry forward unchanged',
     [refreshed.predictionSettlements.records, refreshed.predictionSettlements.mailbox], [out.predictionSettlements.records, out.predictionSettlements.mailbox]);

@@ -300,3 +300,37 @@ export function mergeEventTrades(prior, raw, { asOf } = {}) {
     trades,
   };
 }
+
+// Incomplete evidence can add a known loss, never clear one or certify coverage.
+// Calculate each representation independently so duplicate MCP envelopes do not
+// inflate the daily total. Never import rows explicitly attributed to another book.
+export function retainObservedLosses(prior, raw, options) {
+  const suffix = options.account === 'main' ? '0741' : '3900';
+  const ledger = new Map(prior.map(e => [e.sym+'|'+e.date, e]));
+  const belongs = id => id == null || (/^\d+$/.test(String(id)) && String(id).endsWith(suffix));
+  function visit(x, depth = 0, id) {
+    if (depth >= 8 || !x || typeof x !== 'object' || !belongs(x.account_number)) return;
+    if (id != null && x.account_number != null && String(x.account_number) !== String(id)) return;
+    id ??= x.account_number;
+    if (Array.isArray(x.trades)) {
+      const trades = x.trades.filter(t => t && typeof t.symbol === 'string' &&
+        /^[A-Za-z0-9.-]+$/.test(t.symbol) && belongs(t.account_number) &&
+        (t.account_number == null || id == null || String(t.account_number) === String(id)) &&
+        typeof t.timestamp === 'string' && Number.isFinite(Date.parse(t.timestamp)) &&
+        t.timestamp.slice(0,10) <= options.asOf.slice(0,10) &&
+        ['number','string'].includes(typeof t.realized_gain) && Number.isFinite(Number(t.realized_gain)));
+      for (const e of lossesFromTrades({trades}, options)) {
+        const key = e.sym+'|'+e.date, old = ledger.get(key);
+        if (old?.realized == null || e.realized < old.realized) ledger.set(key, e);
+      }
+    }
+    for (const part of [x.data,x.result,x.payload,x.structuredContent]) {
+      if (part) visit(typeof part === 'string' ? safeParse(part) : part, depth+1, id);
+    }
+    const content = Array.isArray(x) ? x : x.content;
+    if (Array.isArray(content)) for (const c of content)
+      if (typeof c?.text === 'string') visit(safeParse(c.text), depth+1, id);
+  }
+  visit(raw);
+  return [...ledger.values()];
+}

@@ -154,3 +154,18 @@ test('Instrument time bounds the approval even when all other reads are newer',a
   await checkPublication(input);
   await assert.rejects(checkPublication({...input,now:now+1000}));
 });
+
+test('January partial coverage adds only attributable losses and preserves the December guard',async()=>{
+  const {retainObservedLosses}=await import('./realizedpnl.mjs');
+  const prior=[{sym:'DEC',date:'2026-12-29',account:'agentic',realized:-70}];
+  const options={asOf:'2027-01-04T16:00:00Z',account:'agentic'};
+  const reply={account_number:'3900',span:'ytd',trades:[
+    {...loss,timestamp:'2027-01-04T15:00:00Z'},null,
+    {...loss,symbol:'FOREIGN',account_number:'0741',timestamp:'2027-01-04T15:00:00Z'},
+    {...loss,symbol:'SMALL',realized_gain:-20,timestamp:'2027-01-04T15:00:00Z'}]};
+  const raw={structuredContent:reply,content:[{type:'text',text:JSON.stringify(reply)}]};
+  const next=retainObservedLosses(prior,raw,options);
+  assert.deepEqual(next.map(e=>e.sym),['DEC','Y']);
+  assert.deepEqual(retainObservedLosses(next,raw,options),next);
+  assert.deepEqual(retainObservedLosses(prior,{account_number:'0741',payload:reply},options),prior);
+});

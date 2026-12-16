@@ -262,9 +262,15 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    > (`grades 31/34 2 pending was 28/34`) written by build-data to `raw/picks-grades-marker.json`.
    | `Robinhood · get_index_quotes` | `{ instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"] }` (VIX) | `producer/raw/index-quotes.json` | EVERY-RUN |
    | `Robinhood · get_pnl_trade_history` | `{ account_number: <agentic acct …3900>, span: "3month" }` — every page, including December history in January | `producer/raw/agentic-trades.json` | EVERY-RUN |
-   | `Robinhood · get_pnl_trade_history` | `{ account_number: <account>, span: "3month" }` — if `next_cursor` is non-empty, fetch the next page(s) and merge every page's `trades` into this ONE file | `producer/raw/main-trades.json` | EVERY-RUN (also the option-expiry evidence, step 3c) |
+   | `Robinhood · get_pnl_trade_history` | `{ account_number: <account>, span: "3month" }` — every page, including December history in January | `producer/raw/main-trades.json` | EVERY-RUN (also the option-expiry evidence, step 3c) |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state: "filled", created_at_gte: "<main-order-plan.mjs date>" }` | `producer/raw/main-orders-incremental.json` (request wrapper above) | EVERY-RUN |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state_group: "open" }` (READ-ONLY; v260 — the Apex morning ticket marks a row Jack already placed. OCO / TP-SL legs come back as ordinary open orders, so no advanced-orders call. Never place, review or cancel anything.) | `producer/raw/main-open-orders.json` | EVERY-RUN |
+   > For both trade histories, preserve the complete response verbatim. Follow every cursor.
+   > Only a complete broker result with no outstanding cursor can certify coverage.
+   > If separate pages cannot be verified as one complete response, retain them privately,
+   > report incomplete coverage and withhold entries. Never remove a cursor or edit a reply.
+   > An incomplete reply can add a loss but cannot remove an unexpired one.
+
    > **v267 — buys are marked placed from these same two files; there is NO extra fetch.** `build-data.mjs` reads the ••••0741 `main-open-orders.json` (open buys) and `main-orders-incremental.json` (filled buys, 14-day-overlap window) through `summarizeBuyOrders` (`producer/open-orders.mjs`) and publishes `main.placedBuys` = symbol → `{ at, state }` only (no prices, sizes or ids). Cancelled / rejected / expired orders, sells and any order tagged with another account never count. The ticket compares `at` with the research timestamp. A run without either file publishes `null` (every buy stays a to-do).
    | `Robinhood · get_realized_pnl` | `{ account_number: <account>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["equity"] }` | `producer/raw/realized-main.json` | **FETCH_ALL only** |
    | `Robinhood · get_realized_pnl` | `{ account_number: <account>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["option"] }` | `producer/raw/realized-main-opt.json` | **FETCH_ALL only** |

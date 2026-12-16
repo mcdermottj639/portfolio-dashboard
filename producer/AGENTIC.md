@@ -219,7 +219,7 @@ sitting in names the research had dropped, with no ticket):
   confirms the fills, then places the buys.
 - **The wash-sale ledger is REAL trades (v98), not an inference — and spans BOTH taxable accounts (v105).**
   `data.agentic.recentLosses` is rebuilt each run from `producer/raw/agentic-trades.json`
-  (`get_pnl_trade_history`, span `ytd`) PLUS `producer/raw/main-trades.json` (the self-directed ••••0741
+  (`get_pnl_trade_history`, span `3month`) PLUS `producer/raw/main-trades.json` (the self-directed ••••0741
   book, span `3month`) — actual closing trades, losses only, rolling 31 days, each entry tagged
   `account: 'agentic' | 'main'`. The agentic portion used to be *inferred* from position diffs, which
   booked five phantom losses on 2026-08-03 and blocked a real NVDA buy for 30 days off one of them. The
