@@ -23,7 +23,7 @@ const old = order('pltr-open','PLTR');
 const recent = order('iren-open','IREN');
 const pos = (id,symbol,qty='2',type='short')=>({option_id:id,chain_symbol:symbol,quantity:qty,type,average_price:'-200'});
 const run = ()=>spawnSync(process.execPath,[join(producer,'options-build.mjs')],
-  {cwd:root,encoding:'utf8',env:{...process.env,PF_PASSPHRASE:pass}});
+  {cwd:root,encoding:'utf8',env:{PF_PASSPHRASE:pass,PF_ACCOUNT:'900000741'}});
 const read = ()=>JSON.parse(readFileSync(join(raw,'options.json'),'utf8'));
 const snapshot = async options=>writeFileSync(join(root,'data.json'),JSON.stringify(await encryptEnvelope(JSON.stringify({options}),pass)));
 try {
@@ -71,7 +71,7 @@ try {
   const expired = order('expired','TEST','buy','open','1');
   expired.legs[0].expiration_date = '2026-09-18';
   const expiry = {symbol:'TEST',side:'',price:'0',quantity:'1',realized_gain:'-400',timestamp:'2026-09-18T20:00:00Z'};
-  const account_number = '0741', span = '3month';
+  const account_number = '900000741', span = '3month';
   write('options-orders.json',{data:{orders:[expired]}});
   write('main-trades.json',{data:{account_number,span,trades:[],next_cursor:'second'}});
   write('main-trades-page-002.json',{request:{account_number,span,cursor:'second'},
