@@ -74,7 +74,7 @@ function stage(script, optional = false, extra = []) {
     log('Optional step incomplete:', message);
   } else if (script === 'build-data.mjs') {
     for (const warning of ['decision log SHRANK', 'order history was not refreshed', 'order-history coverage is incomplete',
-      'DRAWDOWN', 'no main-trades.json', '[alerts] skipped', '[agentic-trigger] skipped', 'APEX REVIEW INCOMPLETE']) {
+      'DRAWDOWN', '[alerts] skipped', '[agentic-trigger] skipped', 'APEX REVIEW INCOMPLETE']) {
       if (result.stderr.includes(warning)) log('WARNING:', warning);
     }
   }
@@ -159,6 +159,12 @@ try {
   if (generated.picks && ['ts', 'candidates', 'picks'].every(k => isDeepStrictEqual(generated.picks[k], built.picks?.[k])))
     picksOutcome = `picks rebuilt ${generated.picks.candidates.length}/${generated.picks.picks.length}`;
   log(`Daily Picks outcome: ${picksOutcome}`);
+  // Report fixed file names only. Never replay a child warning containing
+  // symbols or loss counts. Missing coverage is distinct from an empty ledger.
+  for (const book of ['main', 'agentic']) {
+    if (built.agentic?.lossCoverage?.[book] !== true)
+      log('WARNING: incomplete trade history:', book + '-trades.json');
+  }
   if (publish) {
     try { saveObservations(RAW, since, built, generated, Date.now() - started); }
     catch { log('Private checklist unavailable. Check each preflight directive separately.'); }

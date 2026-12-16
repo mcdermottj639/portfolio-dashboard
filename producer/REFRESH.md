@@ -34,6 +34,7 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
    Only code can review. Breakouts remain watch-only. Keep the existing caps,
    sizing, wash exclusions, manual decisions and five-minute expiry.
 5. Immediately run `node producer/run.mjs "<label>" --no-av --no-extfund`.
+   Outside flow feeds are disabled in code, even without `--no-flow`.
    Add `--apex-fast` only for an entry deadline. A nonzero exit or denied
    publication ends the run. No alternate write, retry or branch recovery.
    Preserve the denial privately. Keep the existing protective channel separate.

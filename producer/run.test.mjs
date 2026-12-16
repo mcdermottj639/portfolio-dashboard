@@ -52,7 +52,8 @@ async function scenario({ pass = passphrase, valid = true, missing, staleHead, b
       const built = { ...${JSON.stringify(valid ? replay : { recorded: {} })}, generatedAt,
         refreshInputs:{status:'partial', missing:['options: SECRET_CHILD']},
         main:{cash:10, equity:10, positions:[], positionsCarried:false, asOf:generatedAt},
-        agentic:{cash:${badOutput ? 99 : 20}, equity:20, buyingPower:20, positions:[], asOf:generatedAt} };
+        agentic:{cash:${badOutput ? 99 : 20}, equity:20, buyingPower:20, positions:[], asOf:generatedAt,
+          lossCoverage:{main:${!!fast},agentic:${!fast}}} };
       if (existsSync('producer/raw/picks.json')) {
         if (${picksMode !== 'empty'}) process.exit(1);
         built.picks = JSON.parse(readFileSync('producer/raw/picks.json'));
@@ -106,6 +107,8 @@ test('valid encrypted replay with empty holdings/historicals publishes and verif
   assert.match(result.stdout, /PUBLISHED [a-f0-9]+/);
   assert.match(result.stdout, /Daily Picks outcome: picks FAILED/);
   assert.match(result.stdout, /REFRESH_PARTIAL: options/);
+  assert.match(result.stdout, /WARNING: incomplete trade history: main-trades\.json/);
+  assert.doesNotMatch(result.stdout, /incomplete trade history: agentic-/);
 });
 
 test('fast run enforces the same guards and skips optional fetches', async () => {
@@ -113,6 +116,8 @@ test('fast run enforces the same guards and skips optional fetches', async () =>
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Daily Picks status: picks date unreadable/);
   assert.doesNotMatch(result.stdout, /picks-build.mjs/);
+  assert.match(result.stdout, /WARNING: incomplete trade history: agentic-trades\.json/);
+  assert.doesNotMatch(result.stdout, /incomplete trade history: main-/);
 });
 
 test('missing, stale or denied input stops before building on both paths', async () => {

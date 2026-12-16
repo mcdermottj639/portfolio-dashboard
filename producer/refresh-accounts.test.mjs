@@ -19,6 +19,12 @@ const fixtures = {
 };
 
 function example(t) {
+  const original = process.env.PF_ACCOUNT;
+  process.env.PF_ACCOUNT = '100000741';
+  t.after(() => {
+    if (original === undefined) delete process.env.PF_ACCOUNT;
+    else process.env.PF_ACCOUNT = original;
+  });
   const raw = mkdtempSync(join(tmpdir(), 'accounts-test-'));
   t.after(() => rmSync(raw, { recursive: true, force: true }));
   function write(name, body, time = now) {

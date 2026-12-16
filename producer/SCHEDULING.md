@@ -11,102 +11,27 @@ Use the full main identifier already configured in the private environment.
 Each trade history requires three months, with every original page retained
 separately and joined by code. Never combine or edit replies manually.
 
-## Refresh reliability repair — 2026-10-07
+## Launch and confirmation
 
-The command remains `node producer/run.mjs "<label>"`. Publication now uses an detached Git
-worktree, requires validation and authenticated encryption, preserves the working branch, and
-rejects stale builds if remote snapshot data changed. No host permission rules are changed.
-Smaller order pages are supported when the connector exposes pagination controls; see PRODUCER.md.
-Do not shorten the 120-day window or reroute a denied protected-file read.
-Repository updates do not edit the server-side Routine prompt. Its saved prompt must use the
-current partial-result handling below; permission failures must include the exact denial reason.
-End-to-end unattended approval must be checked inside the actual Claude Routine.
+Use each fresh, clean main checkout once. Keep the current private task instructions,
+including the full source, routing and approval rules. Use the current preflight and
+the page format in PRODUCER.md. SKIP ends work. STOP exits before broker calls.
+The normal command is `node producer/run.mjs "<label>" --no-av --no-extfund`.
+External flow, social and news collection is disabled. Preserve the existing private
+environment. Never disclose credentials or add a connector to work around a failure.
 
-> **v149 follow-up:** Account estimates now consume existing recorded equity history automatically
-> (producer and browser share the same calculation), with matching-date coverage checks and explicit
-> inferred-flow / valuation-time limitations. The panel shows the existing account record even before
-> a v148+ producer refresh, then adds an estimate on each shadow vintage's dates. No estimate is called
-> verified and no execution gap is derived from it. The optional verified comparison still requires
-> feeds not available in this session; it is labeled "Not connected" rather than implying waiting fixes
-> it. Tracking status distinguishes pre-upgrade snapshots, pending closes, invalid targets and stale
-> bars. Historical evidence is labeled as historical, not a current mandate/configuration failure.
-> App/cache: v149 / pf-v149. Production Claude Routine access remains unavailable here; its next
-> successful publish is required for new forward observations. Browser reload only reloads published data.
+The source of truth for the model, schedule and trigger is the existing saved routine.
+The repository alone cannot update its prompt or serialize independent sessions.
+After an authorized release, confirm the next ordinary run uses both trade histories,
+all required position and order pages and the private preflight and readback reports.
+Verify the encrypted commit and served snapshot independently. A successful push does
+not establish app rendering or receipt. Check failed and missed periods in the existing
+freshness workflow summary, including after a later successful publication.
 
+## Historical setup and other routines
 
-> **v148 correctness contract (2026-09-16):** Read [CORRECTNESS.md](CORRECTNESS.md).
-> Finalization now rejects infeasible caps and missing research evidence before replacing the target.
-> Pass the full evidence-v1 workflow output. Keep the prior target on rejection; report the missing
-> inputs instead of hand-editing weights or bypassing validation. The workflow can collect missing
-> source provenance for older Routine argument shapes. New tickets carry target/model provenance.
-> Grading v2 separates buys/sells/rotations; unknown benchmarks stay unknown. Forward shadows and
-> realized risk diagnostics are built automatically. Verified total-return/account-close feeds remain
-> outstanding, so the strict execution comparison reports unavailable until coverage is supplied.
-> This repository update does not itself verify or edit the server-side Claude Routine configuration.
-
-
-The dashboard only refreshes when the **producer** runs and pushes a new `data.json`. The
-producer needs the **Robinhood + Alpha Vantage connectors**, which only exist inside Claude —
-so it can't run as a plain GitHub Action or OS cron. The durable home is a **scheduled run on
-Claude Code on the web**, which already has the connectors.
-
-Docs: https://code.claude.com/docs/en/claude-code-on-the-web (environments, triggers, schedules).
-
-## One-time setup
-
-### 1. Set environment variables (secrets)
-In the web environment for this repo, add two environment variables (these live in the
-environment config — never in git, never in a prompt):
-
-| Variable | Value |
-|---|---|
-| `PF_ACCOUNT` | your real Robinhood account number |
-| `PF_PASSPHRASE` | your dashboard passphrase (same one you type on the phone) |
-| `ALPHAVANTAGE_KEY` | *(optional)* your free Alpha Vantage key — enables the automatic HTTP AV fetch (no MCP). Also add `www.alphavantage.co` to the **Allowed domains** list. |
-| `PF_AV_NEWS` | *(optional)* comma-separated tickers for AV news sentiment, e.g. `NVDA,IREN`. |
-
-The producer reads these automatically (see `PRODUCER.md` → Secrets). `data.json` is encrypted
-with `PF_PASSPHRASE`; the account number is only used for the live Robinhood calls and never
-ships in `data.json`. **Social buzz** (ApeWisdom) is keyless — just add `apewisdom.io` to the
-Allowed domains list and it's fetched automatically.
-
-### 2. Attach the connectors
-Make sure the environment has the **Robinhood** and **Alpha Vantage** MCP connectors enabled
-(the same ones used to build this). Without Robinhood the run aborts; without Alpha Vantage the
-macro/fundamentals sections degrade to "—" (everything else still works).
-
-### 3. Create a scheduled trigger
-**What's actually live (as of 2026-08-11): the "Portfolio dashboard refresh" Routine, cron
-`35 * * * *` UTC — HOURLY, every day.** The Routine scheduler's minimum interval is one hour, so the
-30-minute cadence this section originally specified isn't expressible in a single trigger there;
-hourly is the deliberate compromise. It works because runs are cheap by design: `preflight.mjs`
-makes the **day's first run** a full fetch (the heavy price history) and **every run after** a *light*
-run that carries the history forward — and it `SKIP`s nights/weekends/holidays outright, so the
-24/7 `35 * * * *` shape costs ~nothing outside market hours. The freshness watchdog alarms at
-**>90 min** while the market is open, so hourly leaves one-miss tolerance: a single failed run opens
-an issue (that's the watchdog doing its job), two consecutive ones mean go look.
-
-If you ever want the original 30-min intraday cadence back, add a **second** hourly trigger offset
-by 30 minutes (e.g. `5 13-20 * * 1-5` UTC alongside the `:35`) — same prompt; preflight makes the
-extra fires light/skips. A scheduling surface with a true 30-min interval can use the original spec:
-
-- **`*/30 9-16 * * 1-5`** in **America/New_York** — every 30 min, ~09:00–16:30 ET, weekdays. If the
-  UI allows, nudge off the `:00`/`:30` marks (e.g. `2,32 9-16 * * 1-5`) so fleet-wide fires don't
-  cluster. UTC fallback (EDT = ET+4, add an hour in EST): `*/30 13-20 * * 1-5`.
-
-**Stray/extra fires are safe and nearly free:** `preflight.mjs` returns `SKIP` on weekends, on NYSE
-full-closure holidays (hardcoded calendar in `market.mjs` — extend it annually), and once the day's
-closing snapshot is already captured (13:00 on half-days), so the agent stops immediately without
-fetching — a wide window or a few extra fires costs almost nothing.
-
-> **Lighter alternative (3×/day):** if you'd rather minimize runs, open/midday/close also works —
-> `30 9 * * 1-5`, `30 12 * * 1-5`, `0 16 * * 1-5` ET (three triggers) — at the cost of less-frequent
-> intraday price/value updates.
-
-### 4. The trigger prompt
-
-Use the current contract above. Keep private commissioning and incident routing
-in the authorized routine only. Do not copy secret values into runbooks or logs.
+The material below records older environments and separate jobs. Do not use an
+archived trigger, capability list or task prompt to configure the current publisher.
 
 ### 4b. The repo's git history is 1.7GB — every agent must fetch SHALLOW (2026-09-08)
 `data.json` is ~7MB, encrypted (so it neither deltas nor compresses), and committed ~13x a day.
@@ -142,12 +67,11 @@ The compaction halved its bytes anyway. If revisited, test the shallow **push** 
 > governor's own 14-day clock (`MIN_HOLD_DAYS`/`REENTRY_COOLDOWN_DAYS`), plus the measured ~177k
 > per-agent context floor that makes the number of RUNS the largest cost lever in the system.
 
-## 5. Routine configuration that lives server-side (not in git)
+## 5. Archived routine configuration (September 2026)
 **Three Routines drive this repo, and roughly half of what makes each one work is not in this
 repository at all.** A Routine's prompt, its connectors, its `allowed_tools`, its model, whether it
 resumes a session or starts fresh, and whether it can push a notification are all stored server-side.
-Shipping code here does **not** change any of them. This section is the record of what each one should
-be set to; re-check it whenever a Routine misbehaves, because the failure mode is silent.
+The following table is historical only.
 
 | | **Portfolio dashboard refresh** | **Agentic weekly research** | **Agentic executor** |
 |---|---|---|---|
@@ -254,28 +178,6 @@ cost nothing and separate them:
 - **Duration.** `finished_at - fired_at`. A 60-name research pipeline cannot run in 109 seconds.
 - **The artifact.** Did the commit the run exists to produce actually land? No commit to
   `agentic-target.json` on a research day means no research happened, whatever the status says.
-
-**`ALPHAVANTAGE_KEY` unset costs ~19 manual MCP calls per FETCH_ALL.** With the key, the AV fetch is a
-direct HTTP call from `av-fetch.mjs` and the agent does nothing; without it, the agent has to make each
-`TOOL_CALL` by hand through the connector (`PRODUCER.md` step 3), which is slower, burns turns, and is
-the most likely thing to stall an unattended run.
-
-## Verify it's working
-- **Commits:** `data.json` on `main` should get a new commit **hourly during market hours** (~:35
-  UTC fire + a few minutes of work; every ~30 min only if the optional second offset trigger is added),
-  starting with the day's first run (GitHub → repo → commits, or `list_commits` filtered to `data.json`).
-- **Phone:** open the app and pull-to-refresh — the freshness bar ("📡 Snapshot: …") should show
-  a recent time. `data.json` is network-first, so a refresh always pulls the latest.
-- **First run:** trigger the schedule once manually (don't wait for market hours) to confirm the
-  env vars + connectors are wired; it will run end-to-end and push.
-
-## Notes
-- **Cost/limits:** Robinhood runs every fire; Alpha Vantage is gated to once/day (~18 calls,
-  under the free 25/day cap — see `av-plan.mjs`). VIX comes free from Robinhood.
-- **Off-hours:** the prompt's market-hours guard means extra cron fires are no-ops, so a slightly
-  wide window is fine.
-- **Stale is safe:** if a run fails it pushes nothing and the phone keeps the last good snapshot;
-  the freshness bar will simply show it's old.
 
 <details><summary><strong>Paste-ready prompt — "Agentic weekly research refresh — fresh session" (updated 2026-09-09)</strong></summary>
 

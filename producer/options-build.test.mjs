@@ -23,7 +23,7 @@ const old = order('pltr-open','PLTR');
 const recent = order('iren-open','IREN');
 const pos = (id,symbol,qty='2',type='short')=>({option_id:id,chain_symbol:symbol,quantity:qty,type,average_price:'-200'});
 const run = ()=>spawnSync(process.execPath,[join(producer,'options-build.mjs')],
-  {cwd:root,encoding:'utf8',env:{...process.env,PF_PASSPHRASE:pass,PF_ACCOUNT:'900000741'}});
+  {cwd:root,encoding:'utf8',env:{PF_PASSPHRASE:pass,PF_ACCOUNT:'900000741'}});
 const read = ()=>JSON.parse(readFileSync(join(raw,'options.json'),'utf8'));
 const snapshot = async options=>writeFileSync(join(root,'data.json'),JSON.stringify(await encryptEnvelope(JSON.stringify({options}),pass)));
 try {

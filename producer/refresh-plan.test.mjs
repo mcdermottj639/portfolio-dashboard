@@ -12,6 +12,10 @@ function fixture(t, mode = 'FETCH_LIGHT') {
   const write = (file, data) => writeFileSync(join(raw, file), JSON.stringify(data));
   const read = file => JSON.parse(readFileSync(join(raw, file)));
   write('refresh-start-private.json', { mode });
+  // Make the synthetic run start before the millisecond-resolution build
+  // clock even on filesystems that store sub-millisecond mtimes.
+  const markerTime = (Date.now() - 1000) / 1000;
+  utimesSync(join(raw, 'refresh-start-private.json'), markerTime, markerTime);
   const since = statSync(join(raw, 'refresh-start-private.json')).mtimeMs;
   return { raw, write, read, since };
 }
