@@ -888,7 +888,6 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 <script src="ui/apex-live.js?v=330"></script>
 <script src="ui/apex-held.js?v=330"></script>
 <script src="ui/apex.js?v=330"></script>
-<script src="ui/apex-week.js?v=330"></script>
 <script src="ui/apex-entry.js?v=330"></script>
 <script src="ui/apex-alternatives.js?v=330"></script>
 <script src="ui/apex-review.js?v=330"></script>
@@ -899,6 +898,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 <script src="ui/apex-benchmark.js?v=330"></script>
 <script src="ui/business.js?v=330"></script>
 <script src="ui/apex-paper.js?v=330"></script>
+<script src="ui/apex-week.js?v=330"></script>
 <script src="ui/paper-comparison.js?v=330"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
@@ -5505,7 +5505,11 @@ function switchTab(tab){
   if(tab==='analyze'){ if(!_analyzeInit){_analyzeInit=true;initAnalyze();} else azSyncAccount(); }
   if(tab==='screens'&&!_screensInit){_screensInit=true;initScreens();}
   if(tab==='screens'){ try{ if(_picksChart)_picksChart.resize(); }catch(e){} }
-  if(tab==='apexpaper')apexPaperLoad();
+  if(tab==='apexpaper'){
+    // Direct links can open Simulation before any Apex account page requests the weekly list.
+    if(window.__APEX_TGT===undefined)loadApexTargets();
+    apexPaperLoad();
+  }
 }
 window.switchTab=switchTab;
 

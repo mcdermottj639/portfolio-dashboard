@@ -117,6 +117,9 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
   {
     const {ctx,p}=await open({seed:{pf_acct:'agentic'},hash:'#view=apexpaper'});
     assert.deepEqual(await st(p),{route:'apexpaper',account:'main'});
+    const weekly=p.locator('#apexpaper-app [data-apex-week][data-week-state="current"]');
+    await weekly.waitFor({timeout:5000});
+    assert.match(await weekly.innerText(),/Weekly picks · MSFT/,'direct launch resolves the list without visiting Overview or Actions');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [data-ex-area]')].filter(b=>b.getAttribute('aria-current')==='page').map(b=>b.dataset.exArea)),['apex']);
     await p.locator(chip('plan')).click();await settle(p);
     assert.equal(await p.locator('#picks-app').isVisible(),true,'its Plan chip opens the Apex plan');assert.equal(await p.locator('#plan-agentic-app').isVisible(),false);

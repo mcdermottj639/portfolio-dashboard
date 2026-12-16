@@ -1,9 +1,9 @@
 // Display only. The validated weekly model supplies the selection. The separate
 // public ledger can explain a missed week, but cannot create or withdraw a pick.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./apex.js'));
-  else root.ApexWeek = factory(root.Apex);
-})(typeof window === 'undefined' ? null : window, function (Apex) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./apex.js'), require('./apex-paper.js'));
+  else root.ApexWeek = factory(root.Apex, root.ApexPaper);
+})(typeof window === 'undefined' ? null : window, function (Apex, Paper) {
   'use strict';
   const ny = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' });
   const label = date => new Date(date + 'T12:00Z').toLocaleDateString('en-US', { timeZone:'UTC', month:'short', day:'numeric' });
@@ -46,8 +46,10 @@
       detail = (expired ? 'The ' + label(expired) + ' list expired. ' : '') + 'The ' + date + ' weekly list is unavailable.';
     }
     let research = 'Daily rankings are research only. They can’t add midweek entries.';
-    if (ledger?.status === 'failed' || ledger?.status === 'partial') research = 'Daily research was incomplete. Prior ranks can’t add entries.';
-    else if (ledger?.status === 'ok' && ledger.batch?.asOf === ledger.asOf && ledger.lastSuccessAsOf === ledger.asOf &&
+    const freshness = ledger && Paper?.status(ledger, now).kind;
+    if (freshness === 'failed' || freshness === 'partial') research = 'Daily research was incomplete. Prior ranks can’t add entries.';
+    else if (freshness === 'stale') research = label(day(ledger.asOf, now)) + ' daily research is stale. Prior ranks can’t add entries.';
+    else if (freshness === 'fresh' && ledger.batch?.asOf === ledger.asOf && ledger.lastSuccessAsOf === ledger.asOf &&
              ledger.universe?.complete === true && ledger.batch.indicative === true) {
       const names = records(ledger.batch.picks).map(p => p?.sym);
       if (names.length && names.length <= 4 && names.every(n => typeof n === 'string' && /^[A-Z][A-Z0-9.-]{0,11}$/.test(n)))

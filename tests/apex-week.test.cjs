@@ -58,3 +58,16 @@ test('turnover is Monday midnight New York time even when cached or before 9:30'
   assert.equal(rolled.date,'Dec 21');
   assert.doesNotMatch(rolled.detail,/incomplete/);
 });
+test('a fresh weekly list cannot make older daily research current', async () => {
+  const {liveFixture} = await fixtures;
+  const next = Date.parse('2026-12-21T09:20:00-05:00');
+  const live = liveFixture({sym:'WEEK',asOf:'2026-12-21T07:52:00-05:00'});
+  const view = describe(Live.build({},live,next),paper,next);
+  assert.equal(view.title,'Weekly picks · WEEK');
+  assert.match(view.research,/Dec 16.*stale/i);
+  assert.doesNotMatch(view.research,/RANK/);
+  // The simulation still considers Friday's run fresh on Sunday.
+  const fri = '2026-12-18T07:52:00-05:00';
+  const friday = {...paper,asOf:fri,lastSuccessAsOf:fri,batch:{...paper.batch,asOf:fri}};
+  assert.match(describe(missing,friday,Date.parse('2026-12-20T12:00:00-05:00')).research,/Dec 18.*RANK/);
+});
