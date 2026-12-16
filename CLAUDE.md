@@ -68,7 +68,7 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
   copy numbers into new code. Per-name cap 20% of equity; R/R ≥ 1.5 measured at the executable limit;
   earnings guard 3 trading days; −25% stop; +25% / +50% trims; tech theme cap 40% of stock outside the
   core (v224, themes-v1.1, unknown names fail closed as tech); separate 45% AI-compute cap.
-- Picks come **from research** (Monday scan → `data/apex-targets.json`), never a hand-typed list.
+- New entries come only from the reviewed v2.9 Monday list in `data/apex-live-v29.json`. The weekday simulation can’t add entries. Keep held plans separate in `data/apex-targets.json`.
 - **IREN is owner-managed** (v201): no screen, rule, prompt or ticket ever tells Jack to sell or trim it.
 - Jack's own stop / take-profit order prices are **never inputs** to recommendations, scoring or R/R
   (v211). Research levels only; the app alerts when price reaches the research stop or target.

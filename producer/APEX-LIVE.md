@@ -48,6 +48,28 @@ Publication grants no trading authority. Jack reviews each proposed order.
    Never promote indicative reranks, inferred fills, price paths, performance,
    shadow controls or alternative names. A complete empty week is valid.
 
+## How to report a scan
+
+Use the Eastern week and report the weekly outcome first. A successful weekday
+simulation cannot establish publication. Use the matching line below and include
+the scan date. Keep the ordinary holdings review separate.
+
+- **Weekly picks published** — list the surviving symbols only after the
+  original complete Monday selection passes verification on main and Pages.
+  Direct the reader to Actions for price and account checks. If none remain,
+  say “Weekly list published with no active picks.”
+- **Weekly picks pending** — a Monday cohort is recorded but a verified
+  weekly publication is missing. Identify the delivery step and owner.
+- **No new entries** — if the original scan failed, say which data was
+  missing and when the next Monday scan is due. Keep held protections active.
+  On an invalid or unavailable weekly file, report that uncertainty directly.
+- **Daily research only** — identify simulated ranks and the scan timestamp.
+  State that ranks can change and the refresh cannot add a midweek name.
+  A later complete scan does not establish the missing Monday decision.
+
+These labels describe the existing jobs. Updating these instructions does
+not by itself change any external task or send an alert.
+
 ## Recovery
 
 - If daily research has rolled, recover the original complete Monday paper file

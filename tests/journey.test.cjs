@@ -34,10 +34,10 @@ test('selection choices deduplicate but retain a researched, unheld name',()=>{
 test('missing source coverage creates no invented holding',()=>assert.deepEqual(M.choices(null,null,''),[]));
 test('new assets, version and offline shell move together',()=>{
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
- for(const name of ['pulse.css','pulse-live.js','pulse-live.css','equity-view.js','equity-view.css','atlas.js','atlas.css','holding-comparison.js','holding-comparison.css','price-alerts.js','price-alerts.css','apex-live.js','apex-held.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=327'));assert.ok(sw.includes('ui/'+name+'?v=327'));}
- assert.ok(html.includes('ui/duo.css?v=327')&&sw.includes('ui/duo.css?v=327'),'Duo layouts are linked and precached');
- assert.ok(html.includes('ui/duo.js?v=327')&&sw.includes('ui/duo.js?v=327'),'side-status measure script is linked and precached');
- assert.ok(html.includes("APP_VERSION='v327'"));assert.ok(sw.includes("'pf-v327'"));
+ for(const name of ['pulse.css','pulse-live.js','pulse-live.css','equity-view.js','equity-view.css','atlas.js','atlas.css','holding-comparison.js','holding-comparison.css','price-alerts.js','price-alerts.css','apex-live.js','apex-week.js','apex-held.js','apex-entry.js','apex-alternatives.js','apex-review.js','apex-reference.js','apex-reference-view.js','apex-stock-results.js','apex-performance.js','apex-benchmark.js','layout.js','layout.css','journey.js','journey.css','theme.js','today-model.js','today.js','today.css','apex-paper.js','apex-paper.css']){assert.ok(html.includes('ui/'+name+'?v=329'));assert.ok(sw.includes('ui/'+name+'?v=329'));}
+ assert.ok(html.includes('ui/duo.css?v=329')&&sw.includes('ui/duo.css?v=329'),'Duo layouts are linked and precached');
+ assert.ok(html.includes('ui/duo.js?v=329')&&sw.includes('ui/duo.js?v=329'),'side-status measure script is linked and precached');
+ assert.ok(html.includes("APP_VERSION='v329'"));assert.ok(sw.includes("'pf-v329'"));
 });
 test('freshness header shows the full date and time with AM/PM and ET (Jack, Nov 17 2026)',()=>{
  const html=fs.readFileSync('index.html','utf8');

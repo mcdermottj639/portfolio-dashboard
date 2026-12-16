@@ -113,11 +113,49 @@ t('batch: 4 slots, 2 per sector, tech at most 40% of the batch, never others sca
   assert.deepEqual(b.picks.map(p => p.sym), ['E1', 'E2', 'H1', 'I1']);
   assert.deepEqual(b.blocked.map(x => x.sym), ['E3']);
   const tech = buildBatch([Q('T1', { sector: 'Technology', theme: 'tech' }), Q('T2', { sector: 'Technology', theme: 'tech' }), Q('E1'), Q('H1', { sector: 'Healthcare', theme: 'Healthcare' })]);
-  assert.ok(tech.techBatchPct <= 40.05, 'tech share ' + tech.techBatchPct);
+  assert.equal(tech.techBatchPct, 40);
+  assert.deepEqual(tech.picks.map(p => p.weightPct), [10, 10, 15, 15], 'an exact cap needs no trim');
   for (const p of tech.picks) assert.ok(p.weightPct <= C.W_MAX + 0.05);
   const allTech = buildBatch([Q('T1', { sector: 'Technology', theme: 'tech' }), Q('T2', { sector: 'Communication Services', theme: 'tech' })]);
   assert.equal(allTech.picks.length, 0, 'an all-tech batch cannot satisfy the 40% rule and is not forced');
+  assert.equal(allTech.cashPct, 100); assert.equal(allTech.techBatchPct, null);
   assert.equal(buildBatch([]).picks.length, 0);
+});
+t('batch: stored weights obey the cap after rounding, trimming only the necessary tech tenths', () => {
+  // Equal scores make the raw allocations proportional to inverse volatility.
+  for (const [relative, expected, cash] of [
+    [[12.93, 20.78, 11.76, 14.53], [12, 20, 11, 14.5], 42.5], // independent rounding gave 23.1 / 57.6
+    [[16.95, 19.05, 10.05, 16.39], [14.1, 18.3, 8.5, 15.7], 43.4], // one tenth is insufficient
+    [[18.48, 19.05, 10.98, 15.1], [13.4, 18, 8, 14.2], 46.4], // one tech pick at minimum
+  ]) {
+    const rows = relative.map((v, i) => Q('S' + i, { atr: 60 / v, ...(i % 2 ? {} : { theme: 'tech', sector: 'Technology' }) }));
+    for (const vols of [undefined, Object.fromEntries(rows.map(q => [q.sym, q.atr]))]) {
+      const b = buildBatch(rows, vols);
+      assert.equal(b.sizedBy, vols ? '60-day realized volatility' : 'ATR stand-in');
+      assert.deepEqual(b.blocked, []);
+      assert.deepEqual(b.picks, rows.map((q, i) => ({ sym: q.sym, weightPct: expected[i] })));
+      const units = b.picks.map(p => Math.round(p.weightPct * 10));
+      const tech = units[0] + units[2], total = units.reduce((s, u) => s + u, 0);
+      assert.ok(tech <= total * C.TECH_BATCH_MAX);
+      assert.ok(tech + 1 > (total + 1) * C.TECH_BATCH_MAX, 'one more tech tenth would violate the cap');
+      assert.equal(b.techBatchPct, Math.round(tech * 1000 / total) / 10);
+      assert.equal(b.cashPct, cash); assert.equal(total + 10 * b.cashPct, 1000);
+    }
+  }
+});
+t('batch: cash absorbs independent rounding without resizing non-tech or half-size reversals', () => {
+  const b = buildBatch([12.74, 12.74, 17.74, 16.78].map((v, i) => Q('S' + i, { atr: 60 / v, sector: 'sector' + i })));
+  assert.deepEqual(b.picks.map(p => p.weightPct), [12.7, 12.7, 17.7, 16.8]);
+  assert.equal(b.cashPct, 40.1); assert.equal(b.techBatchPct, 0);
+  const half = buildBatch([Q('R', { setup: 'C', atr: 20 }), Q('B')]);
+  assert.deepEqual(half.picks.map(p => p.weightPct), [4, 20]); assert.equal(half.cashPct, 76);
+});
+t('batch: tech share rounds a half tenth correctly and invalid weights fail closed', () => {
+  const b = buildBatch([Q('T', { setup: 'C', sector: 'Technology', theme: 'tech' }), Q('R', { setup: 'C' }), Q('B')],
+    { T: 60 / 18.4, R: 60 / 28.8, B: 60 / 12.8 });
+  assert.deepEqual(b.picks.map(p => p.weightPct), [9.2, 10, 12.8]);
+  assert.equal(b.techBatchPct, 28.8); // 9.2 / 32 = 28.75%
+  assert.throws(() => buildBatch([Q('BAD', { atr: undefined })]), /Invalid rounded batch weight/);
 });
 const plan = JSON.parse(fs.readFileSync(new URL('./apex-paper-scan.json', import.meta.url)));
 const mk = (extra = {}) => build({
@@ -146,7 +184,9 @@ t('cohort: frozen once on a complete Monday run; never on a partial run; old pic
   const mon = { today: '2026-11-23', asOf: '2026-11-23T07:55:00-05:00', cohort: true };
   const d1 = mk(mon); assert.equal(d1.cohorts.length, 1); assert.equal(d1.batch.indicative, false);
   assert.ok(d1.cohorts[0].picks.every(p => p.status === 'pending' && p.entryPx === null));
-  const d2 = mk({ ...mon, asOf: '2026-11-23T12:00:00-05:00', prior: d1 }); assert.equal(d2.cohorts.length, 1, 'no second cohort the same day');
+  const d2 = mk({ ...mon, asOf: '2026-11-23T12:00:00-05:00', prior: d1, vols: { AAA: 1, BBB: 5 } });
+  assert.notDeepEqual(d2.batch.picks, d1.batch.picks);
+  assert.deepEqual(d2.cohorts, d1.cohorts, 'the same-day rerank cannot resize a frozen cohort');
   const d3 = mk({ today: '2026-11-24', asOf: '2026-11-24T07:55:00-05:00', prior: d1, fills: { [d1.cohorts[0].asOf]: { AAA: { entryPx: 101, entryDate: '2026-11-24', status: 'entered' } } } });
   assert.equal(d3.cohorts[0].picks.find(p => p.sym === 'AAA').entryPx, 101);
   assert.equal(d3.cohorts[0].picks.find(p => p.sym === 'BBB').status, 'pending');
