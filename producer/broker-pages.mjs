@@ -12,7 +12,8 @@ function check(ok) {
   if (!ok) throw Error('Unverified broker pages');
 }
 function valid(x) {
-  check(object(x) && !x.isError && !x.error && (!x.errors || (Array.isArray(x.errors) && !x.errors.length)) && x.success !== false && !x.stale);
+  check(object(x) && !x.isError && !x.error && x.success !== false && !x.stale);
+  check(!x.errors || (Array.isArray(x.errors) && !x.errors.length));
 }
 
 // Match every account echo, including row-level identifiers. No approximations
@@ -21,18 +22,20 @@ function context(name, first) {
   const trade = TRADE.includes(name);
   const main = name !== 'agentic-trades.json';
   let account = main ? process.env.PF_ACCOUNT : undefined;
+  let echo;
   const filters = trade ? { span: '3month' } : name === OPEN ? { state_group: 'open' }
     : name === FILLED ? { state: 'filled', created_at_gte: first.createdAtGte } : {};
-  function identity(x) {
+  function identity(x, response = true) {
     for (const id of [x.account_number, x.accountNumber]) if (id != null) {
       check(typeof id === 'string' && /^\d+$/.test(id) && id.endsWith(main ? '0741' : '3900'));
       account ??= id;
       check(account === id);
+      if (response) echo = id;
     }
   }
   function request(x, cursor) {
     check(object(x) && typeof x.account_number === 'string');
-    identity(x);
+    identity(x, false);
     check(same(x, { account_number: account, ...filters, ...(cursor == null ? {} : { cursor }) }));
   }
   if (name === ALL) request(first.request, null);
@@ -41,7 +44,7 @@ function context(name, first) {
     check(first.mode === 'incremental' && typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)
       && new Date(d).toISOString().slice(0, 10) === d);
   }
-  return { identity, request, filters, trade, bound: () => !!account };
+  return { identity, request, filters, trade, totals: new Set(), bound: () => !!account, echo: () => echo };
 }
 
 function pageOf(raw, ctx) {
@@ -51,13 +54,18 @@ function pageOf(raw, ctx) {
     if (Array.isArray(x)) x = { content: x };
     valid(x);
     ctx.identity(x);
-    check(x.payload == null && x.request == null && x.filters == null);
+    check((ctx.trade || x.payload == null) && x.request == null && x.filters == null);
     for (const key of ['state', 'state_group', 'span', 'created_at_gte', 'created_at_lte', 'symbol', 'symbols']) {
       if (x[key] != null) check(x[key] === ctx.filters[key]);
     }
     for (const p of [x, x.pagination, x.page_info]) if (p != null) {
       valid(p);
-      check(!p.truncated && !p.hasNextPage && !p.has_next_page && !p.nextCursor && !p.nextPageToken);
+      check(!p.truncated && !p.hasNextPage && !p.has_next_page && !p.nextCursor && !p.nextPageToken &&
+        !p.next_page && !p.nextPage && !p.continuation_token && !p.has_next && !p.hasMore);
+      if (p.total_count != null) {
+        check(Number.isSafeInteger(p.total_count) && p.total_count >= 0);
+        ctx.totals.add(p.total_count);
+      }
       ctx.identity(p);
       if (p.has_more != null) { check(typeof p.has_more === 'boolean'); more.add(p.has_more); }
       for (const k of ['next', 'next_cursor', 'next_page_token']) if (Object.hasOwn(p, k)) {
@@ -67,7 +75,7 @@ function pageOf(raw, ctx) {
       }
     }
     const parts = [];
-    for (const k of ['data', 'structuredContent', 'result']) if (x[k] != null)
+    for (const k of ['data', 'structuredContent', 'result', 'payload']) if (x[k] != null)
       parts.push(unwrap(typeof x[k] === 'string' ? JSON.parse(x[k]) : x[k], depth + 1));
     if (x.content != null) {
       check(Array.isArray(x.content) && x.content.length === 1 && x.content[0]?.type === 'text');
@@ -112,7 +120,9 @@ function append(page, ctx, rows, ids, anonymous) {
   for (const key of batch) anonymous.add(key);
 }
 
-export function readBrokerEvidence(raw, name, now = Date.now()) {
+// Order review and option settlements validate even a single response.
+// Legacy readers keep the original object, including any outstanding cursor.
+export function readBrokerEvidence(raw, name, now = Date.now(), validateSingle = false) {
   check([OPEN, FILLED, ALL, ...TRADE].includes(name));
   let at = Infinity, first;
   const rows = [];
@@ -127,7 +137,7 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
     first = read(name);
     const prefix = name.slice(0, -5) + '-page-';
     const files = readdirSync(raw).filter(s => s.startsWith(prefix));
-    if (!files.length) return { json: first, at };
+    if (!files.length && !validateSingle) return { json: first, at };
     const ctx = context(name, first);
     const cursors = new Set(), ids = new Map(), anonymous = new Set();
     const wrapped = name === FILLED || name === ALL;
@@ -139,7 +149,7 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
     append(initial, ctx, rows, ids, anonymous);
     // The initial open/filled response may omit the account. In that case the
     // verified main account from the scheduled environment must bind the chain.
-    check(ctx.bound());
+    check(!files.length || ctx.bound());
     let cursor = initial.cursor;
     for (let n = 2; n <= files.length + 1; n++) {
       check(cursor && !cursors.has(cursor));
@@ -148,13 +158,13 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
       check(object(input) && same(Object.keys(input).sort(), ['payload', 'request']));
       ctx.request(input.request, cursor);
       const page = pageOf(input.payload, ctx);
-      check(page.key === initial.key && page.account_number === initial.account_number);
+      check(page.key === initial.key);
       append(page, ctx, rows, ids, anonymous);
       cursor = page.cursor;
     }
-    check(cursor === null);
+    check(cursor === null && [...ctx.totals].every(n => n === rows.length));
     const body = { [ctx.trade ? 'trades' : 'orders']: rows };
-    if (initial.account_number != null) body.account_number = initial.account_number;
+    if (ctx.echo()) body.account_number = ctx.echo();
     if (ctx.trade) body.span = initial.span;
     const payload = { data: body };
     return { json: wrapped ? { ...first, payload } : payload, at };

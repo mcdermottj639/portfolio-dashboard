@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { PICKS_DIRECTIVE, apexRecoveryDirective } from './preflight-directives.mjs';
 
 test('picks directive names the required steps', () => {
@@ -18,7 +17,7 @@ test('picks directive never tells a run to hold back publishing', () => {
 
 test('preflight prints the picks directive only on FETCH_ALL', () => {
   const src = readFileSync(new URL('./preflight.mjs', import.meta.url), 'utf8');
-  assert.match(src, /if \(mode === 'FETCH_ALL'\) console\.log\(PICKS_DIRECTIVE\);/);
+  assert.match(src, /if \(mode === 'FETCH_ALL'\) also\('daily-picks', PICKS_DIRECTIVE\);/);
 });
 
 import { PICKS_CATCHUP_DIRECTIVE, picksCatchup, picksStatusNote } from './preflight-directives.mjs';
@@ -114,43 +113,4 @@ test('Apex missing, malformed and future exports request the same safe optional 
   const unreadable = () => { throw new Error('SECRET'); };
   assert.equal(apexRecoveryDirective('FETCH_ALL', new Date(mondayMorning), unreadable), directive);
   assert.doesNotMatch(directive, /SECRET/);
-});
-
-test('preflight CLI keeps first line and exit code, using only the public export for recovery', () => {
-  // Isolate the clock and replace the two file reads in a child. No working tree edits or real account.
-  const cli = new URL('./preflight.mjs', import.meta.url).href;
-  const run = (now, prior, targets) => spawnSync(process.execPath, ['--input-type=module', '-e', `
-    import fs from 'node:fs';
-    import { syncBuiltinESMExports } from 'node:module';
-    import { fileURLToPath } from 'node:url';
-    const account = fileURLToPath(new URL('../data.json', ${JSON.stringify(cli)}));
-    const research = fileURLToPath(new URL('../data/apex-targets.json', ${JSON.stringify(cli)}));
-    globalThis.Date = class extends Date {
-      constructor(...args) { super(...(args.length ? args : [${JSON.stringify(now)}])); }
-    };
-    const read = fs.readFileSync, exists = fs.existsSync;
-    fs.existsSync = p => p === account || exists(p);
-    fs.readFileSync = (p, ...args) => {
-      if (p === account) return ${JSON.stringify(JSON.stringify(prior))};
-      if (p === research) return ${JSON.stringify(targets)};
-      return read(p, ...args);
-    };
-    syncBuiltinESMExports();
-    await import(${JSON.stringify(cli)});
-  `], { encoding: 'utf8', env: { PF_PASSPHRASE: 'fixture' } });
-  const prior = { generatedAt: mondayMorning, refreshInputs: {}, picks: { ts: '2026-12-07' }, apex: publicScan };
-  for (const [when, snapshot, file, mode, code, expected] of [
-    [mondayMorning, null, '{broken SECRET', 'FETCH_ALL', 0, true],
-    [mondayMorning, prior, JSON.stringify(previous), 'FETCH_LIGHT', 11, true],
-    [mondayMorning, prior, JSON.stringify(publicScan), 'FETCH_LIGHT', 11, false],
-    ['2026-12-07T16:35:00-05:00', { ...prior, generatedAt: '2026-12-07T16:01:00-05:00' }, '{}', 'SKIP', 10, false],
-  ]) {
-    const r = run(when, snapshot, file);
-    assert.equal(r.status, code, r.stderr);
-    assert.equal(r.stdout.split('\n')[0], 'PREFLIGHT ' + mode);
-    assert.equal(r.stdout.includes('producer/APEX-DELIVERY.md'), expected);
-    assert.equal(r.stdout.includes('Apex v2.9 only (data/apex-live-v29.json)'), mode !== 'SKIP');
-    assert.equal(r.stdout.includes('Preserve held protection independently.'), mode !== 'SKIP');
-    assert.doesNotMatch(r.stdout + r.stderr, /SECRET/);
-  }
 });

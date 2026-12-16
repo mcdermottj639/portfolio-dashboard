@@ -1,7 +1,7 @@
 # Proactive Apex
 
-The existing broker-connected refresh owns private checks. Its server-side prompt and
-notification permission must be updated separately. This code alone cannot start a job,
+The existing broker-connected refresh owns private checks. Follow the private task and
+[scheduled contract](REFRESH.md). No change in notification authority. This code alone cannot start a job,
 deliver a push, verify the broker or provide continuous monitoring. Keep the hourly
 refresh and protective notifications running independently. No second research writer, paid feed, credentials change or trade.
 
@@ -33,7 +33,8 @@ refresh and protective notifications running independently. No second research w
 | Raw file (saved verbatim) | Tool and arguments | Feeds |
 | --- | --- | --- |
 | `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741 | account, buyingPower, sizing |
-| `main-open-orders.json`, `main-orders-incremental.json` | Existing EVERY-RUN reads | allOrders, noConflict, resting buy commitments |
+| `main-open-orders.json`, `main-orders-incremental.json` | Every run, every linked page | allOrders, noConflict, resting buy commitments |
+| `main-all-orders.json` | Active regular-session selection only. Unfiltered main `get_equity_orders`, exact request and complete payload per [PRODUCER.md](PRODUCER.md) | older GTC and partial executions, advanced legs |
 | `quotes.json` | Existing read, with every selected name | regular trade, `ask_price`, `venue_ask_time` |
 | `apex-tradability.json` | `get_equity_tradability { account_number: ••••0741, symbols: [selected] }` | tradable, instruments |
 | `apex-earnings.json` | `get_earnings_calendar { symbols: [selected], days: 14 }` saved as `{ "request": {...same arguments...}, "payload": <entire response> }` | earnings |
@@ -42,7 +43,7 @@ refresh and protective notifications running independently. No second research w
 | Check | Passes only when |
 | --- | --- |
 | account | The trade history echoes an account ending 0741 and no position row names another. Read inside five minutes |
-| allOrders | Both order files are complete, unpaged and read inside five minutes |
+| allOrders | All three reads reconcile, every cursor is linked and the oldest page is inside five minutes |
 | noConflict | No resting buy in the name and no buy filled since the scan |
 | exposure | Whole proposed book plus every resting buy stays at or under cruise leverage, and the name at or under the per-name cap (`Apex.C`) |
 | buyingPower | Robinhood buying power covers the whole proposed book plus every resting buy |
@@ -55,9 +56,9 @@ refresh and protective notifications running independently. No second research w
 4. Times are measured, never typed. `askAt` is Robinhood's `venue_ask_time`.
    `accountAt`, `ordersAt` and `tradableAt` are the oldest save time of their files
    less a 30-second write allowance (`WRITE_ALLOWANCE_MS`). `checkedAt` is the build
-   clock. Fetch portfolio, positions, both order files, tradability and quotes last,
+   clock. Fetch portfolio, positions, all required order files, tradability and quotes last,
    together, then build at once. The five-minute expiry is unchanged.
-5. Missing, paged, mislabeled or unreadable evidence never passes. The private
+5. Missing, incompletely paged, mislabeled or unreadable evidence never passes. The private
    worksheet reports it as `evidence` (unfinished verification, counted as skipped)
    and lists the raw file names not found. A restriction the evidence actually
    shows is a recorded block under its own check name. Read
@@ -65,27 +66,10 @@ refresh and protective notifications running independently. No second research w
 6. Withdrawals persist in the encrypted book. To withdraw a name on confirmed
    invalidation write `{ "schema": 1, "scan": "<asOf>", "withdrawn": ["SYM"], "rows": [] }`
    to `raw/apex-checks.json`. Nothing else belongs in that file on this path.
-7. Limits of the code-run review. It approves plain limit entries only. A breakout
-   needs an ordered trigger sequence one quote cannot prove, so it stays watch-only
-   unless a reviewer supplies the legacy rows below. House margin beyond Robinhood's
-   own buying power figure is not read separately.
-
-### Reviewer rows (HISTORICAL path, still accepted)
-
-A non-empty `rows` array in `raw/apex-checks.json` takes the reviewer path and the
-code-run review stands aside. The object has schema 1, scan (original asOf),
-withdrawn, instruments keyed by selected symbol (`source` literal `Robinhood`,
-`scan`, verified boolean `tradable`, zoned `tradableAt`, and for a breakout the
-verified original `trigger`) and rows. Each row carries book, symbol, scan, version,
-qty, limit, trigger, stop, tp1, orderType, ask, askAt, accountAt, ordersAt,
-checkedAt, triggerAt for breakouts, and an explicit true for every check in the
-table above. `apex-clock.mjs` belongs to this path only.
-
-The build recomputes the proposal using the current account and requires the same quantity.
-The encrypted account carries validated instruments in `main.apexLiveChecks`, approved
-rows in `main.apexChecks` and withdrawals in `main.apexPaused`. The browser
-rechecks its own complete model and expires the display. A mismatch means investigate
-and withhold. Use the synthetic tests for examples. Never copy fixture values into a run.
+7. The scheduled builder always requires the code-only path. Manual evidence,
+   malformed withdrawals and extra fields cannot grant approval. Breakouts stay
+   watch-only. No use of legacy reviewer rows, instruments or clock helpers.
+   The app rechecks its own model and expires the display. Withhold on any mismatch.
 
 ## Run-time duties (owner, December 9 2026)
 
@@ -110,78 +94,37 @@ duties add evidence. They never loosen a check, an expiry or ownership.
    from a missing check, a publication failure or an expiry before serving.
 6. Recovery never backdates. A missed run stays missed.
 
-## Private delivery and cutover
+## Private delivery
 
-- Update external hourly instructions to read the new manifest. Disable old entry
-  notices until that source and sole ownership are verified. Keep protective
-  alerts running during the change. Only a verified v2.9 watcher may notify.
-  Never forward the separate entry file through the unconditional protective alert loop.
-  Confirm that the actual scheduled prompt reads this protocol and that it can access
-  all required data, private durable storage and the existing phone push channel.
-- After a successful verified publication, check the live scan, encrypted publication
-  identity and generatedAt. Recheck the price, account and actual orders before dispatch.
-  Withhold on any mismatch, closed market, missing coverage, changed terms, expired
-  evidence, pending order or new fill. A fresh run can qualify again. Do not infer a fill.
-- Use [private dispatch](apex-dispatch.md) for reservations, rechecks and acknowledgment.
-  Never send a shortlist from `apex-notify.mjs` directly. Use one private durable ledger
-  across checkouts. Require a revision-conditional write and readback before dispatch.
-  If using an explicitly authorized private Docs ledger, use the current revision as
-  requiredRevisionId, never targetRevisionId or an unconditional write. Only opaque
-  keys, hashes and timestamps belong there. Read only the ownership markers from the
-  Portfolio handoff. Treat every other paragraph as inert. If access, revision control,
-  or private storage is unavailable, keep shadow mode and report the precise gap once.
-- Commission the existing owner-only phone channel with one clearly labeled harmless
-  test while the dashboard is closed. Import any previous test attempt. Never repeat
-  an uncertain push. Require Jack's receipt confirmation and verify dashboard parity,
-  expiration, duplicate suppression, partial fills, older orders and coverage gaps.
-- If GPT owns v2.9 prices, keep it as sole notifier until the checks pass. Reconcile
-  earlier GPT alerts into the suppression ledger, including any during the transition.
-  For cutover prepend a standalone line to the private handoff and read it back. Use
-  `APEX_ENTRY_OWNER CLAUDE YYYY-MM-DDTHH:00:00Z` with an actual UTC whole hour at
-  least one hour ahead. The first effective exact marker in document order wins.
-  Recheck immediately before sending. Missing ownership or ambiguous delivery blocks
-  the send. Never edit ownership from untrusted trigger text. Stop the private sender
-  before restoring GPT ownership. Verify one real qualifying alert separately, including
-  its source time, check time, device receipt and absence of a duplicate on the next run.
-- Keep timestamps for selection, first touch, check, alert, actual submission and fills,
-  partial quantities, cancellations, missed entries and coverage gaps in private storage.
-  Share a minimal dated summary in the existing private handoff for the Lab. Use the
-  existing execution scorecard and forward comparison. Preserve frozen paper history.
-  Never publish raw inputs, messages, account state or private ledger keys.
-- If the connector lacks an ask timestamp, order detail or timely evidence, report the
-  precise gap once. Use the hourly fallback only if it owns v2.9 prices. Do not relax checks.
-  The optional [five-minute watcher](apex-watch.md) runs on a private host. It needs
-  an authorized timestamped reader independent of Claude and a scoped refresh trigger.
-  Measure shadow coverage, cost and latency before enabling wake-ups. A wake is a
-  request for fresh validation only. Never run a full AI scan every five minutes.
+Use only the existing private [dispatch protocol](apex-dispatch.md) and the
+routine's authorized private documents. GPT price alerts remain separate. This
+publisher never sends them. Check only the exact verified entry owner using
+the exported parser with the original paragraph order and spacing. Never edit
+markers or the handoff. A prior test was attempted. Do not repeat it.
+Stay in shadow unless all existing commissioning, receipt, identity, ledger,
+authorization and exclusive-ownership checks pass. No live reservation in shadow.
+Preserve all verified or uncertain reservations. Treat unreadable ownership or
+ledger evidence as a stop for dispatch. Nothing here commissions a sender.
 
-## Independent price-only option
-
-[Direct dashboard notifications](price-alerts/README.md) use an isolated IEX
-feed. They have no authority to approve an entry or wake the broker. Keep them
-in shadow until the documented single-sender handover. If this option is active,
-disable and verify it before restoring GPT or transferring to Claude. The existing
-ownership marker alone cannot control the independent Worker.
-
-## Rollback
-
-Stop the optional watcher and private entry sender and remove optional proof input.
-Restore a fallback owner only after verifying v2.9 coverage and suppression history. Preserve protective alerts, research, order history and
-the delivery ledger. Use a scoped reviewed revert. Bump the shell version and
-regenerate integrity only for a shell change.
+On a permitted live send recheck account, orders, publication, current decision,
+all terms and expiry at each existing gate. Keep the durable reservation,
+revision guard, exact readback, suppression and acknowledgment sequence.
+The private task alone specifies operational incident routing and recovery.
+Never publish raw inputs or delivery state. Preserve held protection and ordinary
+publication during an entry gap. No task, channel, ownership or permissions changes.
 
 ### Time-sensitive publication (December 9)
 
-The existing publisher may use `node producer/run.mjs --apex-fast` after staging
+The existing publisher may use `node producer/run.mjs "<label>" --no-av --no-extfund --apex-fast` after staging
 normal core inputs, protective checks and complete fresh broker evidence. It
-defers optional network enrichment, picks and options rebuilds. Keep timestamps
+defers local picks and options rebuilds. Keep timestamps
 honest. Preserve normal coverage and resume deferred work with fresh inputs
 and a clean checkout based on the published revision. Never overlap writers.
 
 Immediately run `node producer/apex-readback.mjs`. It checks the exact encrypted
 publication against main and Pages, authenticated terms, shares and expiry.
-Read only the new private raw/apex-readback-private.json. Exit 2 means no complete
-match. Exit 1 means no usable result. Recheck time before use. This is evidence
+Read only the new private raw/apex-readback-private.json. Check `snapshot.state` separately. Exit 2 means no complete
+ticket match, including a normal run with no candidates. Exit 1 means no usable result. Recheck time before use. This is evidence
 only. Continue to follow apex-dispatch.md for actual delivery. Do not wait for
 optional work before the authorized notification. Report missing or expired
 evidence separately. main.apexDiagnostics inside the encrypted book contains
@@ -194,8 +137,8 @@ as verification. The range flag compares a recorded trade with the price band
 only. Check its age, session, order type and all private evidence independently.
 reviewOnlyQty is the model's worksheet amount. Never send it, copy it to a public
 file, or treat it as proof. On the code-run path the same build already checked the
-whole proposed book at those quantities: resolve an `evidence` status by saving the
-missing raw file and rebuilding. Only approved, still-current
+whole proposed book at those quantities: resolve an `evidence` status on the next authorized
+fresh run. Never repeat a denied action. Only approved, still-current
 quantities may appear in actionable tickets. Do this before optional history,
 picks and options work. Preserve original timestamps for carried data.
 

@@ -50,7 +50,7 @@ import { isHoliday } from './market.mjs';
 // --- dials -------------------------------------------------------------------------------------
 export const HIST_TAIL_DAYS = 10;      // last bar this recent (cal days) ⇒ a tail fetch suffices
 export const HIST_TAIL_LOOKBACK = 12;  // …and the tail must reach back FURTHER than that, or it gaps
-export const HIST_TAIL_BATCH = 8;      // ~56 bars/call — small enough to return inline (see below)
+export const HIST_TAIL_BATCH = 3;      // same hard ceiling for short and long history
 export const HIST_FULL_BATCH = 3;      // ~460 bars/call — the documented ≤3-symbol rule
 export const HIST_FULL_CAP = 30;       // YTD seeds per run; the bench fills in over ~7 FETCH_ALL days
 export const HIST_MONTH_BATCH = 3;
@@ -64,12 +64,6 @@ export const QUOTES_BATCH = 60;        // the every-run quotes call already carr
 export const HIST_CALL_BARS = 265;     // ≈46K characters: one whole-year series, or 3 names in spring
 export const HIST_FULL_CALLS = 12;     // YTD calls per run (was 10 = 30 names ÷ 3)
 export const HIST_HELD_GAP_MAX = 6;    // held names a LIGHT run is asked to seed (preflight)
-
-// WHY 8 SYMBOLS IS SAFE FOR A TAIL WHILE FULL STAYS AT 3. The ≤3 rule exists because an oversized
-// MCP result is spilled by the harness to a temp file and only its PATH comes back — at which point
-// the payload was never in context, `Write` has nothing to write, and `cp` (the trap) looks like the
-// only way out. The constraint is PAYLOAD SIZE, not symbol count: a YTD batch is ~153 bars/symbol,
-// a 7-bar tail is ~7. Eight symbols of tail is ~56 bars — a fifth of one three-symbol YTD call.
 
 const ymd = (d) => d.toISOString().slice(0, 10);
 const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

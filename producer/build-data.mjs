@@ -1,3 +1,4 @@
+import { selectionMatches } from './refresh-research.mjs';
 import { readBrokerPages } from './broker-pages.mjs';
 import { buildPrivate } from './apex-ready.mjs';
 import { carryEntryPlans } from './apex-entry-plans.mjs';
@@ -24,7 +25,7 @@ import { emit, decryptEnvelope } from './emit.mjs';
 import { MARKET_SYMBOLS } from './markets.mjs';
 import { LEADERS } from './leaders.mjs';
 import { avKey, specForId } from './av.mjs';
-import { fetchSocialPages, shapeSocial } from './social.mjs';
+import { shapeSocial } from './social.mjs';
 import { computeAlerts } from './alerts.mjs';
 import { computeAgenticTriggers } from './agentic-triggers.mjs';
 import { gradeDecisions, applyMarks } from './agentic-ledger.mjs';
@@ -49,6 +50,9 @@ import { buildPerfPublic } from './perf-public.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAWDIR = join(__dirname, 'raw');
+// Historical fixture replay only. The encrypted producer cannot consume legacy
+// sidecars, even if an unexpected file was left in the workspace.
+const archiveReplay = !process.env.PF_PASSPHRASE && process.argv.includes('--offline-archive');
 const label = process.argv[2] || new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 // Keying account — a placeholder, NOT the real number. Must match ACCOUNT in index.html.
 // The real account number is used only for the live MCP calls (from secret.local.json).
@@ -161,13 +165,25 @@ function regularTradeTime(q, now) {
   return new Date(ms).toISOString();
 }
 
+// Optional broker batches never replace history on unreadable, failed or
+// malformed responses. Account files have separate mandatory fail-stop gates.
+function optionalRows(file, key = 'results') {
+  try {
+    const raw = readJSON(file), body = unwrap(raw);
+    if ([raw,body,body?.data].some(x => x && (x.isError || x.error || x.stale || x.success === false))) throw Error();
+    const rows = Array.isArray(body) ? body : (body.data?.[key] ?? body[key]);
+    if (Array.isArray(rows) && rows.every(r => r && typeof r === 'object')) return rows;
+  } catch { /* no raw content in diagnostics */ }
+  console.warn('Optional broker batch unavailable', basename(file));
+  return [];
+}
+
 // --- quotes (normalize only the regular trade timestamp on this fetch) ---
 const quotes = {};
 const quoteReadAt = Date.now();
 const newestTrade = new Map(), uncertainTrade = new Set();
 for (const f of filesMatching(/^quotes.*\.json$/)) {
-  const d = unwrap(readJSON(f));
-  const arr = Array.isArray(d) ? d : (d.data?.results ?? d.results ?? []);
+  const arr = optionalRows(f);
   for (const item of arr) {
     if (!item) continue;
     const q = item.quote ?? item, sym = q.symbol || q.ticker;
@@ -213,8 +229,7 @@ const hist = {};
 for (const f of filesMatching(/^hist-(day|week|month).*\.json$/)) {
   const interval = /hist-(day|week|month)/.exec(f)[1];
   hist[interval] = hist[interval] || {};
-  const d = unwrap(readJSON(f));
-  const results = d.data?.results ?? d.results ?? [];
+  const results = optionalRows(f);
   // Require CONTENT, not just an array: a transient empty-bars fetch ([] is still an array)
   // must fall through to carry-forward below, not wipe the good prior series for that symbol.
   // v252: a symbol can arrive in more than one raw file (a tail AND a held-name seed, or a window
@@ -275,7 +290,7 @@ recorded[makeKey(RH + 'get_portfolio', { account_number: account })] = { structu
 recorded[makeKey(RH + 'get_equity_positions', { account_number: account })] = { structuredContent: { data: { positions } } };
 // optional Alpha Vantage passthroughs (legacy, hand-keyed): producer/raw/av/<exact key>.json
 const avDir = join(RAWDIR, 'av');
-if (existsSync(avDir)) for (const f of readdirSync(avDir).filter((x) => x.endsWith('.json'))) {
+if (archiveReplay && existsSync(avDir)) for (const f of readdirSync(avDir).filter((x) => x.endsWith('.json'))) {
   recorded[decodeURIComponent(f.replace(/\.json$/, ''))] = readJSON(join(avDir, f));
 }
 // Alpha Vantage daily snapshots: producer/raw/av-src/<id>.json (id = friendly name
@@ -283,7 +298,7 @@ if (existsSync(avDir)) for (const f of readdirSync(avDir).filter((x) => x.endsWi
 // mapped to the exact replay key the shim expects, so the agent never hand-keys.
 const avSrcDir = join(RAWDIR, 'av-src');
 let avCount = 0;
-if (existsSync(avSrcDir)) for (const f of readdirSync(avSrcDir).filter((x) => x.endsWith('.json'))) {
+if (archiveReplay && existsSync(avSrcDir)) for (const f of readdirSync(avSrcDir).filter((x) => x.endsWith('.json'))) {
   const id = f.replace(/\.json$/, '');
   const spec = specForId(id);
   if (!spec) { console.warn('⚠️  av-src: no spec for', f, '— skipped (rename to a known id, see av.mjs)'); continue; }
@@ -306,7 +321,7 @@ const extDir = join(RAWDIR, 'ext-fund');
 // (`ov.ForwardPE`, `ov.Sector`, …) and that `parseAV` returns verbatim, so nothing renders it.
 const extDayET = etDate();   // shared helper (market.mjs) — a second private copy of "today" is how the fetchDays basis drifted
 let extCount = 0, extFilled = 0, extSeen = 0;
-if (existsSync(extDir)) for (const f of readdirSync(extDir).filter((x) => x.endsWith('.json'))) {
+if (archiveReplay && existsSync(extDir)) for (const f of readdirSync(extDir).filter((x) => x.endsWith('.json'))) {
   const sym = f.replace(/^overview-/, '').replace(/\.json$/, '');
   if (!sym) continue;
   const key = avKey('COMPANY_OVERVIEW', { symbol: sym.replace(/\./g, '-') });
@@ -337,9 +352,8 @@ if (extCount || extFilled) console.log(`fundamentals: ext providers added ${extC
 let rhOvCount = 0;
 for (const hfFile of filesMatching(/^(?:holdings-fund|picks-screen-fund)(?:-\d+)?\.json$/).sort()) {
   const FREQ = { Quarterly: 4, Monthly: 12, 'Semi-Annual': 2, 'Semi-Annually': 2, Annual: 1, Annually: 1, Weekly: 52 };
-  const hf = unwrap(readJSON(hfFile));
-  for (const r of (hf.data?.results ?? hf.results ?? [])) {
-    if (!r.symbol) continue;
+  for (const r of optionalRows(hfFile)) {
+    if (!r.symbol || typeof r.symbol !== 'string') continue;
     const key = avKey('COMPANY_OVERVIEW', { symbol: r.symbol.replace(/\./g, '-') });
     if (recorded[key]) continue; // AV already provided richer data — keep it
     const dps = r.dividend_per_share != null ? parseFloat(r.dividend_per_share) : 0;
@@ -365,10 +379,9 @@ for (const hfFile of filesMatching(/^(?:holdings-fund|picks-screen-fund)(?:-\d+)
 const idxFile = filesMatching(/^index-quotes\.json$/)[0];
 let vix = null;
 if (idxFile) {
-  const d = unwrap(readJSON(idxFile));
-  const idxQuotes = d.data?.quotes ?? d.quotes ?? [];
+  const idxQuotes = optionalRows(idxFile, 'quotes');
   const vq = idxQuotes.find((q) => q.symbol === 'VIX');
-  if (vq && (vq.value || vq.last_trade_price)) {
+  if (vq && Number.isFinite(Number(vq.value || vq.last_trade_price)) && Number(vq.value || vq.last_trade_price)>0) {
     vix = parseFloat(vq.value || vq.last_trade_price);
     recorded[avKey('INDEX_DATA', { symbol: 'VIX', interval: 'daily' })] =
       { structuredContent: { data: [{ close: String(vix) }] } };
@@ -848,7 +861,7 @@ const data = {
     let ordersPayload = null;
     try {
       if (incrementalFile) {
-        incremental = deriveIncrementalOrders(readJSON(incrementalFile), { prior: priorLog,
+        incremental = deriveIncrementalOrders(readBrokerPages(RAWDIR,basename(incrementalFile)), { prior: priorLog,
           spyCloses: spyClosesFrom((hist.day && hist.day.SPY) || []), asOfDay });
         ordersPayload = {};
       } else if (orderPages.length) ordersPayload = mergeOrderPages(orderPages.map(readJSON), shiftDay(asOfDay, -FETCH_DAYS));
@@ -906,7 +919,7 @@ const data = {
 if (data.main) {
   const f = filesMatching(/^main-open-orders\.json$/)[0];
   let open = null;
-  try { if (f) open = summarizeOpenOrders(readJSON(f), data.generatedAt); } catch (error) { console.warn(`open orders: unreadable (${error.message}); ticket shows every row.`); }
+  try { if (f) open = summarizeOpenOrders(readBrokerPages(RAWDIR,basename(f)), data.generatedAt); } catch (error) { console.warn(`open orders: unreadable (${error.message}); ticket shows every row.`); }
   data.main.openOrders = open;
   console.log(open ? `open orders: ${Object.keys(open.bySym).length} symbol(s) with a resting sell` : 'open orders: not fetched this run (ticket shows every row)');
 }
@@ -916,7 +929,7 @@ if (data.main) {
   let buys = null;
   try {
     const fo = filesMatching(/^main-open-orders\.json$/)[0], ff = filesMatching(/^main-orders-incremental\.json$/)[0];
-    buys = summarizeBuyOrders(fo ? readJSON(fo) : null, ff ? readJSON(ff) : null, data.generatedAt);
+    buys = summarizeBuyOrders(fo ? readBrokerPages(RAWDIR,basename(fo)) : null, ff ? readBrokerPages(RAWDIR,basename(ff)) : null, data.generatedAt);
   } catch (error) { console.warn(`placed buys: unreadable (${error.message}); ticket shows every buy.`); }
   data.main.placedBuys = buys;
   console.log(buys ? `placed buys: ${Object.keys(buys.bySym).length} symbol(s) with a buy order open or filled` : 'placed buys: no order files this run (ticket shows every buy)');
@@ -987,7 +1000,7 @@ if (data.main) {
   const flowDay = etDate(new Date(data.generatedAt));   // ET for the same reason as fetchDays above — flow-fetch gates on this with etDate()
   const symbols = (prior && prior.flow && prior.flow.symbols) ? { ...prior.flow.symbols } : {};
   let fresh = 0;
-  if (existsSync(flowDir)) {
+  if (archiveReplay && existsSync(flowDir)) {
     for (const f of readdirSync(flowDir).filter((x) => x.endsWith('.json') && !x.startsWith('_') && !x.startsWith('.'))) {
       try {
         const read = readJSON(join(flowDir, f));
@@ -1002,7 +1015,7 @@ if (data.main) {
   let polEvents = (prior && prior.flow && Array.isArray(prior.flow.polEvents)) ? prior.flow.polEvents : [];
   let polClusters = (prior && prior.flow && prior.flow.polClusters) || {};
   const polFile = join(flowDir, '_polflow.json');
-  if (existsSync(polFile)) {
+  if (archiveReplay && existsSync(polFile)) {
     try {
       const freshPol = (readJSON(polFile) || {}).events || [];
       const before = polEvents.length;
@@ -1024,7 +1037,7 @@ if (data.main) {
     try {
       const priorPerf = (prior && prior.flow && prior.flow.perf) || null;
       const marksFile = join(flowDir, '_marks.json');
-      const marks = existsSync(marksFile) ? readJSON(marksFile) : null;
+      const marks = archiveReplay && existsSync(marksFile) ? readJSON(marksFile) : null;
       let perf = priorPerf;
       if (marks && marks.quotes) perf = updatePerf(priorPerf, data.flow, marks.quotes, { asOf: marks.asOf || flowDay });
       if (perf && Array.isArray(perf.trades) && perf.trades.length) {
@@ -1044,7 +1057,10 @@ function fmtMoney(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('
 // Daily Picks (Robinhood scanner → scored in picks-build.mjs). Embedded as data.picks; the
 // dashboard reads it directly. Fresh when built this run, else carried from the prior snapshot.
 const picksFile = filesMatching(/^picks\.json$/)[0];
-if (picksFile) data.picks = readJSON(picksFile);
+if (picksFile) {
+  try { data.picks = readJSON(picksFile); }
+  catch { data.picks = prior?.picks; console.warn('picks.json unreadable — retaining prior coverage.'); }
+}
 else if (prior && prior.picks) data.picks = prior.picks;
 
 // Pick track-record ledger (data.picks.history). When a FRESH scan is built (new date), archive the
@@ -1167,7 +1183,7 @@ if (data.options && optionsFile) {
 // PRECEDENCE: fresh broker fetch → committed producer/realized.json (owner override / the fallback
 // for the Railway producer, whose robin_stocks path has no realized endpoint) → prior snapshot.
 {
-  const rawPnl = (name) => { const f = filesMatching(new RegExp(`^${name}\\.json$`))[0]; return f ? readJSON(f) : null; };
+  const rawPnl = (name) => { const f = filesMatching(new RegExp(`^${name}\\.json$`))[0]; try { return f ? readJSON(f) : null; } catch { return null; } };
   const mainEq = rawPnl('realized-main'), mainOpt = rawPnl('realized-main-opt');
   const agEq = rawPnl('realized-agentic'), agOpt = rawPnl('realized-agentic-opt');
   const year = String(new Date(data.generatedAt).getUTCFullYear()) + ' YTD';
@@ -1248,7 +1264,7 @@ if (existsSync(notesFile)) {
 // rate-limited, so this is opt-in and never required). Aggregated per ticker for the Analyze
 // tab's News card; absent → the card simply hides. data.news = { SYM: {score,label,n,recent[]} }.
 const newsDir = join(RAWDIR, 'news');
-if (existsSync(newsDir)) {
+if (archiveReplay && existsSync(newsDir)) {
   const news = {};
   for (const f of readdirSync(newsDir).filter((x) => x.endsWith('.json'))) {
     const sym = f.replace(/\.json$/, '').toUpperCase();
@@ -1273,47 +1289,37 @@ if (existsSync(newsDir)) {
   if (Object.keys(news).length) data.news = news;
 }
 
-// Social / retail-sentiment signal (data.social). ApeWisdom Reddit/social buzz (fetched
-// in-process every build — keyless, degrades to nothing if apewisdom.io isn't in the egress
-// allowlist), blended with Robinhood retail-popularity rank (raw/popular.json, optional) and our
-// AV news sentiment. Surfaced on Analyze ("Social Pulse") + Markets ("Retail Buzz"). NOTE: this
-// block is the DISPLAY layer only — the Picks composite DOES fold a social/buzz score in at 20%
-// (picks.mjs, from its own fetchSocial call in picks-build.mjs). Absent → the cards just hide.
+// Only broker popularity is a refresh input. The archived social parser has
+// no network fallback. Retain the original time on historical data.
 {
   const heldSyms = (positions || []).map((p) => p.symbol).filter(Boolean);
   const pickSyms = (data.picks && Array.isArray(data.picks.candidates))
     ? data.picks.candidates.map((c) => c.ticker).filter(Boolean) : [];
   const wantSet = [...new Set([...heldSyms, ...pickSyms].map((s) => String(s).toUpperCase()))];
 
-  // Reuse the raw pages picks-build already fetched this run (FETCH_ALL sidecar) — one ApeWisdom
-  // trip per run, and picks + data.social see identical data. Light runs (no sidecar) fetch live.
-  let social = null, socialSrc = 'fresh fetch';
-  try {
-    const pagesFile = filesMatching(/^social-pages\.json$/)[0];
-    const pages = pagesFile ? unwrap(readJSON(pagesFile)) : await fetchSocialPages();
-    if (pagesFile) socialSrc = 'reused picks-build fetch';
-    social = shapeSocial(pages, wantSet);
-  } catch { social = null; }
-  console.log(social
-    ? `social: ApeWisdom ${social.universe} tracked (${socialSrc}) · ${Object.values(social.tickers).filter((t) => t.tracked).length}/${wantSet.length} of your names trending`
-    : 'social: ApeWisdom unreachable (add apewisdom.io to the egress allowlist) — using RH popularity / news only');
+  let social = null;
+  if (archiveReplay) {
+    const file = filesMatching(/^social-pages\.json$/)[0];
+    if (file) try { social = shapeSocial(unwrap(readJSON(file)), wantSet); } catch { /* unavailable */ }
+    if (social) console.log('social: offline archive');
+  }
 
   // Robinhood retail popularity: the "100 most popular" watchlist items in rank order. The agent
   // optionally saves a get_watchlist_items result to producer/raw/popular.json; rank = list order.
   const rhRank = {};
   const popFile = filesMatching(/^popular\.json$/)[0];
-  if (popFile) {
+  if (popFile) try {
     const d = unwrap(readJSON(popFile));
     const items = d.data?.items ?? d.items ?? d.data?.results ?? d.results ?? (Array.isArray(d) ? d : []);
     items.forEach((it, i) => { const s = (it.symbol || it.ticker || '').toUpperCase(); if (s && !(s in rhRank)) rhRank[s] = i + 1; });
-  }
+  } catch { console.warn('Popularity unavailable.'); }
 
-  if (social || Object.keys(rhRank).length || data.news) {
+  if (social || Object.keys(rhRank).length) {
     social = social || { asOf: new Date().toISOString(), source: 'rh', universe: 0, tickers: {}, trending: [] };
     for (const sym of wantSet) {
       const t = (social.tickers[sym] = social.tickers[sym] || { tracked: false });
       if (rhRank[sym] != null) t.rhRank = rhRank[sym];
-      const nw = data.news && data.news[sym];
+      const nw = archiveReplay && data.news && data.news[sym];
       if (nw) t.news = { label: nw.label, score: nw.score };
     }
     data.social = social;
@@ -1419,8 +1425,8 @@ if (data.agentic) {
 {
   let search = null; const messages = [];
   const sf = join(RAWDIR, 'predict-mail-search.json');
-  if (existsSync(sf)) { try { search = unwrap(readJSON(sf)); } catch { console.warn('Predict mail: unreadable search result; mailbox not marked as read.'); } }
-  for (const f of existsSync(RAWDIR) ? readdirSync(RAWDIR) : []) {
+  if (archiveReplay && existsSync(sf)) { try { search = unwrap(readJSON(sf)); } catch { console.warn('Predict mail: unreadable search result; mailbox not marked as read.'); } }
+  for (const f of archiveReplay && existsSync(RAWDIR) ? readdirSync(RAWDIR) : []) {
     if (!/^predict-mail-.+\.json$/.test(f) || f === 'predict-mail-search.json') continue;
     try { messages.push(unwrap(readJSON(join(RAWDIR, f)))); } catch { console.warn('Predict mail: unreadable ' + f + ' skipped.'); }
   }
@@ -1441,7 +1447,7 @@ if (data.main) {
   data.main.apexEntryPlans = { asOf: ep.asOf, plans: ep.plans };
   console.log(`apex entry plans: ${Object.keys(ep.plans).length} kept · ${ep.added.length} added · ${ep.dropped.length} dropped (no longer held)`);
 }
-buildPrivate(RAWDIR,join(__dirname,'../data/apex-targets.json'),data,mainPositionsRaw,prior);
+buildPrivate(RAWDIR,join(__dirname,'../data/apex-targets.json'),data,mainPositionsRaw,prior,{codeOnly:true,researchMatched:selectionMatches(join(__dirname,'..'))});
 // Attach only at publication, outside canonical account history.
 const scoreFile = join(RAWDIR, 'score-close-private.json');
 let estimate = prior?.agenticScoreClose;
@@ -1460,13 +1466,7 @@ try {
   writeFileSync(join(RAWDIR, 'perf-public.json'), JSON.stringify(buildPerfPublic(data), null, 1) + '\n');
   console.log('perf-public: widget returns written (percent only)');
 } catch (e) { console.warn('perf-public: skipped —', e.message); }
-console.log('built:',
-  positions.length, 'positions ·', Object.keys(quotes).length, 'quotes ·',
-  Object.entries(hist).map(([k, v]) => Object.keys(v).length + ' ' + k).join(' · ') || 'no hist',
-  '·', Object.keys(recorded).length, 'recorded ·', avCount, 'AV ·', rhOvCount, 'RH-overview',
-  '·', vix != null ? 'VIX ' + vix : 'no VIX',
-  '·', data.picks && Array.isArray(data.picks.candidates) ? data.picks.candidates.length + ' picks' : 'no picks',
-  avCount ? '' : '(macro/fundamentals will show "—" until av-src is populated)');
+console.log('Producer inputs assembled.', Array.isArray(data.picks?.candidates) ? 'picks available' : 'no picks');
 
 // --- Markets-tab coverage check ---------------------------------------------
 // The Markets tab renders a fixed set of benchmark/risk/sector tickers. Anything

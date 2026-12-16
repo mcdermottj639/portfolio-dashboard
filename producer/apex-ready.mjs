@@ -10,7 +10,7 @@ import {dirname,join} from 'node:path';
 import ApexLive from '../ui/apex-live.js';
 import ApexHeld from '../ui/apex-held.js';
 import {setupIdentity} from './apex-alert-source.mjs';
-import {collect,instruments as codeInstruments,rows as codeRows} from './apex-evidence.mjs';
+import {collect,FILES,instruments as codeInstruments,rows as codeRows} from './apex-evidence.mjs';
 
 const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 export const expiryLine=until=>'Check expires by '+localTime.format(until)+'. Recheck before placing. No order sent.';
@@ -36,7 +36,8 @@ function orders(x){
     const rows=x.orders??x.results;
     if(Array.isArray(rows))return rows.every(o=>validSymbol(o?.symbol)&&['buy','sell'].includes(o.side)&&
       apexAccount(o))?rows:null;
-    x=x.structuredContent??x.payload??x.data??(x.content?.[0]?.text?JSON.parse(x.content[0].text):null);
+    try{x=x.structuredContent??x.payload??x.data??(x.content?.[0]?.text?JSON.parse(x.content[0].text):null);}
+    catch{return null;}
   }
   return null;
 }
@@ -45,7 +46,7 @@ const index=rows=>Object.fromEntries((rows||[]).map(r=>[r.sym,r]));
 // cannot support the separate account and exit review.
 export const heldAvailable=(legacy,scan,now)=>Array.isArray(legacy?.heldLevels) &&
   Number.isFinite(Date.parse(scan?.heldAsOf)) && Date.parse(scan.heldAsOf)<=now;
-export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,reviewSizes,evidence},now=Date.now()){
+export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,reviewSizes,evidence,reviewChecks},now=Date.now()){
   const m=data.main;
   if(!m)return [];
   m.apexChecks={};
@@ -72,7 +73,14 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   diag.reason=!heldAvailable(legacy,scan,now)?"held":!session||now<session.openAt||now>=session.closeAt?"session":"proof";
   if(!heldAvailable(legacy,scan,now)||!session||now<session.openAt||now>=session.closeAt||
      !Array.isArray(proof.withdrawn)||!proof.withdrawn.every(validSymbol))return [];
-  const pending=orders(open), done=orders(filled);
+  // The scheduled review must use the reconciled, unfiltered order book.
+  // Never substitute the creation-window history for old GTC executions.
+  if(reviewChecks&&(!evidence?.orderCoverage||evidence.orderCoverage.missing.length)){
+    diag.reason='evidence';
+    return [];
+  }
+  const pending=reviewChecks?evidence.orderCoverage.pending:orders(open);
+  const done=reviewChecks?evidence.orderCoverage.done:orders(filled);
   diag.reason=!pending?"open":!done?"history":!Array.isArray(proof.rows)?"proof":"account";
   if(!pending||!done||!Array.isArray(proof.rows)||!Array.isArray(positions)||
      !Number.isFinite(m.cash)||!(m.equity>0)||!Number.isFinite(m.equity)||m.positionsCarried!==false||
@@ -106,6 +114,19 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   // derived here from this run's raw broker files. `evidence` is supplied only
   // by buildPrivate, never read from the proof file.
   const code=evidence&&!proof.rows.length?codeRows({ev:evidence,scan,cfg,st,out,sizes,pending,conflict,data,paused,now}):null;
+  if(reviewChecks&&code){
+    for(const a of code.rows){
+      const gaps=code.gaps[a.symbol];
+      reviewChecks[a.symbol]=Object.fromEntries(R.checks.map(k=>[k,a[k]===true?'pass':gaps.includes(k)?'evidence':'block']));
+    }
+    for(const s of proposed){
+      const lv=cfg.levels[s], last=Number(data.quotes?.[s]?.last_trade_price);
+      if(lv?.orderType!=='limit'||!(last>lv.stop&&last<=lv.limit))continue;
+      const askAt=Date.parse(code.rows.find(a=>a.symbol===s)?.askAt);
+      if((!Entry.sameOpenSession(askAt,now)||now-askAt>=300000)&&!evidence.missing.includes('quotes.json'))
+        evidence.missing.push('quotes.json');
+    }
+  }
   diag.reason='missing';
   // A proposed buy the code could not build a row for (no usable ask, or a
   // breakout) is unfinished verification, never a quiet block.
@@ -162,9 +183,16 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
   return candidates;
 }
 
+function withdrawalOnly(proof,manifest){
+  return proof?.schema===1&&proof.scan===manifest?.asOf&&Object.keys(proof).length===4&&
+    Array.isArray(proof.rows)&&proof.rows.length===0&&Array.isArray(proof.withdrawn)&&proof.withdrawn.length>0&&
+    new Set(proof.withdrawn).size===proof.withdrawn.length&&
+    proof.withdrawn.every(s=>validSymbol(s)&&s!=='IREN'&&Object.hasOwn(manifest?.targets??{},s));
+}
+
 // Avoid retaining an old candidate on a failed or partial run. The separate
 // sidecar cannot accidentally trigger the existing protective push handler.
-export function buildPrivate(raw,feed,data,positions,prior){
+export function buildPrivate(raw,feed,data,positions,prior,{codeOnly=false,researchMatched=false}={}){
   const file=join(raw,'apex-ready-private.json');
   const audit=join(raw,'apex-review-private.json');
   rmSync(audit,{force:true});
@@ -178,35 +206,59 @@ export function buildPrivate(raw,feed,data,positions,prior){
   // Missing order coverage blocks approvals but must not discard a withdrawal.
   const optional=path=>{try{return read(path);}catch{return null;}};
   let candidates=[],manifest,evidence=null;
-  const reviewSizes={};
+  const reviewSizes={},reviewChecks=codeOnly?{}:null;
+  let invalidProof=false,active=[],now;
   try{
     manifest=read(join(dirname(feed),'apex-live-v29.json'));
-    // Reviewer-written rows remain accepted during the transition. Without
-    // them the code reads this run's raw broker files and derives the review.
-    let proof=optional(join(raw,'apex-checks.json'));
-    if(!(Array.isArray(proof?.rows)&&proof.rows.length)){
+    // The scheduled path accepts only a current, closed-schema withdrawal.
+    // A broken or unreadable file is never equivalent to an absent file.
+    let proof;
+    try{proof=read(join(raw,'apex-checks.json'));invalidProof=codeOnly&&!withdrawalOnly(proof,manifest);}
+    catch(e){invalidProof=codeOnly&&e.code!=='ENOENT';}
+    if(invalidProof)proof=null;
+    if(codeOnly||!(Array.isArray(proof?.rows)&&proof.rows.length)){
       const names=(Array.isArray(manifest?.top5)?manifest.top5:[]).map(r=>r?.sym).filter(validSymbol);
-      evidence=collect(raw,names);
       const same=proof?.schema===1&&proof.scan===manifest?.asOf;
+      const withdrawn=same&&Array.isArray(proof.withdrawn)?proof.withdrawn:[];
+      const paused=data.main.apexPaused;
+      active=codeOnly?names.filter(s=>!manifest.withdrawn?.includes(s)&&!withdrawn.includes(s)&&
+        !(paused?.scan===manifest.asOf&&paused.names?.includes(s))):names;
+      evidence=collect(raw,active,Date.now(),{codeOnly,data});
       const found=codeInstruments(evidence,manifest);
-      proof={schema:1,scan:manifest?.asOf,rows:[],withdrawn:same&&Array.isArray(proof.withdrawn)?proof.withdrawn:[],
-        instruments:Object.keys(found).length||!same||!proof.instruments?found:proof.instruments};
+      proof={schema:invalidProof||(codeOnly&&!researchMatched)?0:1,scan:manifest?.asOf,rows:[],withdrawn,
+        instruments:codeOnly||Object.keys(found).length||!same||!proof.instruments?found:proof.instruments};
     }
-    candidates=prepare({scan:manifest,reviewSizes,legacy:optional(feed),data,positions,proof,evidence,
-      open:optional(join(raw,'main-open-orders.json')),filled:optional(join(raw,'main-orders-incremental.json'))});
+    const inputs={scan:manifest,reviewSizes,reviewChecks,legacy:optional(feed),data,positions,proof,evidence,
+      open:codeOnly?null:optional(join(raw,FILES.open)),filled:codeOnly?null:optional(join(raw,FILES.filled))};
+    now=Date.now();
+    candidates=prepare(inputs,now);
   }catch(e){data.main.apexChecks={};delete data.main.apexDiagnostics;if(e.code!=='ENOENT')console.warn('Apex checks incomplete. New entries withheld.');}
+  now??=Date.now();
+  const session=strictSession(etDate(new Date(now)));
+  const outsideSession=!session||now<session.openAt||now>=session.closeAt;
   const d=data.main.apexDiagnostics;
+  const researchUnavailable=(codeOnly&&!outsideSession&&!researchMatched)||!d||d.reason==='research'||!manifest?.top5?.length;
+  const missingFiles=codeOnly&&(researchUnavailable||outsideSession||!active.length)?[]:evidence?.missing??[];
+  if(invalidProof)missingFiles.push('apex-checks.json');
+  // Sizing is for the full book. A partial batch cannot approve a subset.
+  if(codeOnly&&missingFiles.length){
+    for(const c of candidates)d.symbols[c.symbol]='evidence';
+    candidates=[];
+    data.main.apexChecks={};
+  }
   const rows=[];
   if(d&&Array.isArray(manifest?.top5))for(const r of manifest.top5){
     if(!validSymbol(r?.sym))continue;
     const q=data.quotes?.[r.sym],last=Number(q?.last_trade_price);
     const inRange=Number.isFinite(last)&&last>r.stop&&last<=r.limit;
-    const accepted=candidates.some(c=>c.symbol===r.sym);
+    const accepted=candidates.find(c=>c.symbol===r.sym);
+    if(codeOnly&&(outsideSession||(!active.includes(r.sym)&&!researchUnavailable)))continue;
     rows.push({symbol:r.sym,inRange,tradeAt:q?.last_trade_at??null,
+      ...(codeOnly?{checks:reviewChecks[r.sym]??null,approvedQty:accepted?.qty??null,expiresAt:accepted?.until??null}:{}),
       reviewOnlyQty:reviewSizes[r.sym]??null,
       status:accepted?'candidate':d.symbols[r.sym]||d.reason});
   }
-  const needsReview=!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
+
   // Counted by code, not by the reviewer: an in-range name with no usable review
   // row. A recorded block (conflict, sizing, a failed check, no buy proposed) is a
   // completed review. A refused or absent proof write stays missing ('proof') and
@@ -223,9 +275,14 @@ export function buildPrivate(raw,feed,data,positions,prior){
     else if(r.status==='research')reasons.research++;
     else reasons.blocked[r.status]=(reasons.blocked[r.status]||0)+1;}
   // File names only. Which raw broker files the code-run review could not read.
-  const mode=evidence?'code':'reviewer', missingFiles=evidence?evidence.missing:[];
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,missingFiles,needsReview,skipped,reasons,rows}),{mode:0o600});
-  if(evidence)console.log('[apex] code-run review'+(missingFiles.length?' · raw files not found: '+missingFiles.join(', '):' · all raw files read'));
+  const mode=codeOnly||evidence?'code':'reviewer';
+  const coverageIncomplete=invalidProof||(!outsideSession&&!researchUnavailable&&active.length>0&&
+    (missingFiles.length>0||skipped>0||d.reason!=='missing'));
+  const flags=codeOnly?{coverageIncomplete,researchUnavailable,outsideSession,researchMatched}:{};
+  const needsReview=codeOnly?coverageIncomplete||researchUnavailable:!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,...flags,missingFiles,needsReview,skipped,reasons,rows}),{mode:0o600});
+  if(codeOnly)console.log('[apex] code-run review · '+(researchUnavailable?'selection unavailable':coverageIncomplete?'coverage incomplete':outsideSession?'outside session':'coverage complete'));
+  else if(evidence)console.log('[apex] code-run review'+(missingFiles.length?' · raw files not found: '+missingFiles.join(', '):' · all raw files read'));
   const fmt=o=>Object.entries(o).map(([k,v])=>k+' '+v).join(', ')||'none';
   console.log(`[apex] review: in range ${rows.filter(r=>r.inRange).length} · ready ${candidates.length} · valid blocks (${fmt(reasons.blocked)}) · missing evidence (${fmt(reasons.missing)})`+(reasons.research?` · selection not current ${reasons.research}`:''));
   if(needsReview)console.warn('APEX REVIEW INCOMPLETE. Inspect raw/apex-review-private.json now. Resolve each gap or record the specific block. Publication alone does not complete verification.');

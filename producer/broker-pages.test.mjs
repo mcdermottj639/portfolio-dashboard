@@ -51,6 +51,20 @@ test('single original including an unfinished cursor stays unmodified', t => {
   assert.throws(() => readBrokerEvidence(dir, '../main-open-orders.json'));
 });
 
+test('strict single order normalization rejects ambiguous, paged or errored evidence', t => {
+  const { dir, write } = fixture(t);
+  const strict = () => readBrokerEvidence(dir, ALL, now, true).json;
+  write(1, { request: { account_number }, payload: { account_number, structuredContent: { data: { orders: [a] } } } });
+  assert.deepEqual(strict(), {request: { account_number }, payload: { data: { account_number, orders: [a] } } });
+  for (const value of [all([], 'second'), { ...all([]), error: true },
+    { ...all([]), request: { account_number, state_group: 'open' } },
+    { request: { account_number }, payload: { isError: true, data: { orders: [] } } },
+    { request: { account_number }, payload: { orders: [], data: { orders: [a] } } }]) {
+    write(1, value);
+    assert.equal(strict(), null);
+  }
+});
+
 test('unfiltered request and originals are preserved, all pages count toward freshness', t => {
   const { file, write, get } = fixture(t);
   const initial = all([a], 'second');
@@ -76,6 +90,16 @@ test('open orders bind exact account and group across MCP responses', t => {
   write(2, next);
   write(1, { structuredContent: first, content: [{ type: 'text', text: JSON.stringify({ data: { orders: [] } }) }] });
   assert.equal(get().json, null);
+});
+
+test('metadata-only account echoes remain available for cross-file reconciliation', t => {
+  const { write, get } = fixture(t, OPEN);
+  write(1, { data: { orders: [], next: 'second' } });
+  write(2, { request: { account_number, state_group: 'open', cursor: 'second' },
+    payload: { data: { orders: [], page_info: { account_number, total_count: 0 } } } });
+  assert.deepEqual(get().json, { data: { orders: [], account_number } });
+  delete process.env.PF_ACCOUNT;
+  assert.equal(get().json, null, 'first page account is unbound');
 });
 
 test('incremental window and all filled orders preserved without a history sweep', t => {
@@ -137,6 +161,7 @@ test('conflicting filters, accounts, rows, missing IDs and unsupported paginatio
     x => x.payload.data.results = [], x => x.payload.data.pagination = { has_more: true },
     x => x.payload.data.next_cursor = 'second', x => x.payload.data.next_cursor = 'third',
     x => x.payload.data.next_cursor = '  ', x => x.payload.data.truncated = true,
+    x => x.payload.data.page_info = { total_count: 3 }, x => x.payload.data.next_page = 'more',
     x => x.payload.data.has_more = 'false', x => x.payload.data.next_page_token = 'more',
     x => x.payload.data.error = 'no', x => x.isError = true, x => x.payload.isError = true,
     x => x.payload.data.state_group = 'open', x => x.payload.data.request = { state: 'filled' },

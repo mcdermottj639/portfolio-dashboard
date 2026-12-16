@@ -1,10 +1,7 @@
 name: Data freshness watchdog
 
-# Safety net for the producer: if data.json hasn't been refreshed in a while during US market
-# hours, open (or update) an issue so a missed/stalled producer run never goes unnoticed. This is
-# a PLAIN Action — it only reads the commit timestamp of data.json (the file itself is encrypted),
-# so it needs no Robinhood/Alpha Vantage connectors and no secrets beyond the default token.
-#
+# Read main's publication timestamps even when a scheduled run starts late.
+# Deployment and weekly research remain separate checks.
 # Second job (deploy-health): the commit-age check above is blind to "committed but never
 # DEPLOYED" — on 2026-07-02 two consecutive branch Pages deploys sat in deployment_queued until
 # the 10-min timeout, so the live site served a stale data.json while this watchdog stayed green.
@@ -17,8 +14,8 @@ on:
     # 13:00 UTC (= 9:00 AM ET in EDT, the producer's first FETCH_ALL slot) so a deploy that fails
     # right at the 9:30 open is auto-healed within the hour. The old 15:00 UTC start was ~10:00 ET
     # in EST but 11:00 ET in EDT, leaving the whole summer morning (open → 11:00 ET) uncovered —
-    # exactly the gap that let the 2026-07-06 open-time deploy failure sit stale. Extra pre-open
-    # runs no-op via the market-closed guard, so widening the window is free.
+    # exactly the gap that let the 2026-07-06 open-time deploy failure sit stale. A delayed or
+    # pre-open run still checks prior completed sessions.
     - cron: '0 13-21 * * 1-5'
   workflow_dispatch: {}
 
@@ -29,57 +26,24 @@ permissions:
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: dashboard-publication-coverage
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - id: age
-        run: |
-          last=$(git log -1 --format=%ct -- data.json)
-          now=$(date +%s)
-          mins=$(( (now - last) / 60 ))
-          # Holiday/half-day-aware session check (producer/market.mjs) — after a 13:00 close or on
-          # a full-closure holiday the producer CORRECTLY stops pushing, so staleness only counts
-          # while the market is actually open.
-          open=$(node -e "import('./producer/market.mjs').then(m=>console.log(m.isMarketOpen()?'1':'0'))")
-          echo "minutes=$mins" >> "$GITHUB_OUTPUT"
-          echo "open=$open"    >> "$GITHUB_OUTPUT"
-          echo "data.json last updated $mins minutes ago · market open: $open"
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/github-script@v7
-        env:
-          STALE_MINUTES: ${{ steps.age.outputs.minutes }}
-          MARKET_OPEN: ${{ steps.age.outputs.open }}
         with:
           script: |
-            const mins = parseInt(process.env.STALE_MINUTES, 10);
-            const marketOpen = process.env.MARKET_OPEN === '1';
-            // Producer cadence is ~30 min, so 3 consecutive missed slots = something's wrong. (Was
-            // 180m, which let real 60–105m scheduler gaps sail through unflagged.)
-            const THRESHOLD = 90;
-            const TITLE = '⚠️ Dashboard data is stale — producer may have stalled';
-            const { owner, repo } = context.repo;
-            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: 'producer-watchdog', per_page: 50 });
-            const existing = open.data.find(i => i.title === TITLE);
-            if (mins <= THRESHOLD) {
-              core.info(`Fresh (${mins}m ≤ ${THRESHOLD}m).`);
-              if (existing) { // recovered — close the stale alert
-                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Recovered ✅ — data.json refreshed ${mins} minutes ago. Closing.` });
-                await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
-              }
-              return;
-            }
-            if (!marketOpen) { // holiday / half-day afternoon / after close — the producer is SUPPOSED to be idle
-              core.info(`Stale (${mins}m) but the market is closed — not alarming. (Any open alert closes on the next fresh snapshot.)`);
-              return;
-            }
-            const body = `The producer hasn't pushed a fresh \`data.json\` in **${mins} minutes** (threshold ${THRESHOLD}m) during US market hours.\n\nLikely causes: the scheduled Claude Code routine didn't fire, stalled on a permission prompt, or a Robinhood/AV call failed. Check the routine's latest run log (the orchestrator prints \`[run]\`/\`social:\` status lines), then re-run it manually if needed.\n\n_This issue auto-closes when a fresh snapshot lands._`;
-            if (existing) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
-              core.warning(`Still stale (${mins}m) — commented on #${existing.number}.`);
-            } else {
-              const created = await github.rest.issues.create({ owner, repo, title: TITLE, body, labels: ['producer-watchdog'] });
-              core.warning(`Stale (${mins}m) — opened #${created.data.number}.`);
-            }
+            const monitor = require(process.cwd() + '/producer/refresh-coverage.cjs');
+            await monitor.run({github, context, core});
 
   # Is the DEPLOYED site actually serving what the producer committed? (see header comment)
   deploy-health:

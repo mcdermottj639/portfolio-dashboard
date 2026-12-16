@@ -1,5 +1,5 @@
 // Prints the option contracts the Trade Ideas want priced, so the producer agent
-// can fetch live quotes. Run AFTER picks.json + positions.json + quotes.json exist.
+// can fetch live quotes. Run AFTER positions.json, quotes.json and any requested Picks rebuild.
 //   node producer/options-plan.mjs
 //
 // For each target: prefer the contract nearest its `targetDelta` (a defensible, IV-aware strike)
@@ -22,14 +22,23 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { ideaTargets, sharesLockedByShortCalls } from './options.mjs';
+import { readSnapshot } from './fetchgate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAW = join(__dirname, 'raw');
 const readJSON = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const unwrap = (r) => r?.structuredContent ?? (r?.content?.[0]?.text ? JSON.parse(r.content[0].text) : r);
 
+// Mirror options-build on light runs. An explicitly empty scan supersedes prior picks.
+// Never materialize carried picks as raw/picks.json, which enables watchlist sync.
+const picksFile = join(RAW, 'picks.json');
 let picks = [];
-if (existsSync(join(RAW, 'picks.json'))) picks = readJSON(join(RAW, 'picks.json')).candidates ?? [];
+if (existsSync(picksFile)) picks = readJSON(picksFile).candidates ?? [];
+else {
+  const prior = (await readSnapshot())?.picks?.candidates;
+  if (Array.isArray(prior)) picks = prior;
+  else console.warn('options-plan: no fresh or readable prior Daily Picks. Planning from holdings only.');
+}
 const sharesBySym = {}, pxBySym = {};
 if (existsSync(join(RAW, 'positions.json'))) {
   const d = unwrap(readJSON(join(RAW, 'positions.json')));
@@ -62,10 +71,14 @@ const holdings100 = Object.entries(sharesBySym)
   .filter((h) => h.px && h.freeShares >= 100)
   .sort((a, b) => b.freeShares * b.px - a.freeShares * a.px).slice(0, 3);
 
-const targets = ideaTargets(picks, holdings100);
+// The builder cannot attribute a per-underlying quote to two different ideas.
+const planned = ideaTargets(picks, holdings100);
+const targets = planned.filter(t => planned.filter(other => other.underlying === t.underlying).length === 1);
+if (targets.length < planned.length)
+  console.warn(`options-plan: ${planned.length - targets.length} overlapping targets remain estimates.`);
 console.log(`Option idea contracts to price (${targets.length}) — save quotes to producer/raw/option-quotes.json:\n`);
 for (const t of targets) {
   console.log(`  ${t.underlying}  ${t.type}  exp ${t.expiration}  ~Δ${t.targetDelta} (≈strike $${t.targetStrike})  (${t.strategy})`);
 }
-if (!targets.length) console.log('  (no targets — need picks.json and/or 100+ share holdings)');
-console.log('\nFor each: get_option_instruments → contract nearest the target delta (or strike) → get_option_quotes → append the normalized object (incl. optionId = the resolved instrument UUID, + theta/vega/gamma).');
+if (!planned.length) console.log('  (no targets — need eligible Daily Picks or 100+ free shares)');
+if (targets.length) console.log('\nFor each: get_option_instruments → contract nearest the target delta (or strike) → get_option_quotes → append the normalized object (incl. optionId = the resolved instrument UUID, + theta/vega/gamma).');

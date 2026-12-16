@@ -3,20 +3,22 @@
 // The scheduled agent's ONLY job becomes: make the Robinhood MCP calls and `Write` the raw
 // files into producer/raw/ (per PRODUCER.md), then run:
 //
-//     node producer/run.mjs "Jun 22 2026, 3:45 PM ET"
+//     node producer/run.mjs "<label>" --no-av --no-extfund --no-flow
 //
-// This script does EVERYTHING else deterministically — optional Alpha Vantage fetch, picks,
+// This script does EVERYTHING else deterministically — picks,
 // options, the encrypted build, validation, and the git commit/push — with no improvised shell,
 // subject to the host permission checks. A denial is terminal; do not bypass it.
 // Mandatory validation and authenticated encryption precede every publish.
 //
 // Flags:
 //   --require-open   exit without building/pushing when US equities are closed (old behavior).
-//                    Default: build + push always, so social/news stay fresh off-hours.
+//                    Default: allow a preflight-authorized off-hours build.
 //   --no-push        build + validate but don't commit/push (dry run).
-//   --apex-fast    defer optional enrichment. Still requires the normal full core inputs.
-//   --no-av          skip the direct Alpha Vantage fetch even if ALPHAVANTAGE_KEY is set.
-import { execFileSync } from 'node:child_process';
+//   --apex-fast      defer optional enrichment. Still requires the normal full core inputs.
+//   --no-av --no-extfund --no-flow are permanent, including when flags are omitted.
+import { discardOutput, optionalOutput, saveObservations } from './refresh-plan.mjs';
+import { accountInputs, RefreshError, verifyAccounts, verifyStart } from './refresh-accounts.mjs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -25,7 +27,8 @@ import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, gradesMarker } 
 import { resolveLabel } from './snapshot-label.mjs';
 import { picksStatusNote } from './preflight-directives.mjs';
 import { decryptEnvelope } from './emit.mjs';
-import { validatePerfPublic } from './perf-public.mjs';
+import { buildPerfPublic } from './perf-public.mjs';
+import { isDeepStrictEqual } from 'node:util';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -33,21 +36,49 @@ const RAW = join(__dirname, 'raw');
 const args = process.argv.slice(2);
 const fast=args.includes("--apex-fast");
 const flags = new Set(args.filter((a) => a.startsWith('--')));
-if(fast)for(const flag of ["--no-av","--no-extfund","--no-flow"])flags.add(flag);
-// The label is derived from the clock in America/New_York (snapshot-label.mjs). A supplied
-// argument is still accepted for compatibility but only compared and logged — see 2026-10-19 fix.
+const publish = !flags.has('--no-push');
+// Labels always come from the server clock. Never echo untrusted arguments.
 const labelInfo = resolveLabel(args.find((a) => !a.startsWith('--')));
 const label = labelInfo.label;
-
 const log = (...m) => console.log('[run]', ...m);
-if (labelInfo.warning) log(`⚠️  ${labelInfo.warning}`);
-else if (labelInfo.supplied) log(`supplied label "${labelInfo.supplied}" (drift ${labelInfo.driftMin} min) → "${label}"`);
-function node(script, extra = []) {
-  execFileSync(process.execPath, [join(__dirname, script), ...extra], { stdio: 'inherit', cwd: ROOT });
+if (labelInfo.warning) log('supplied label invalid or outside tolerance; using clock label');
+const started = Date.now();
+function stop(reason) {
+  console.error('[run] NOT_PUBLISHED —', reason);
+  process.exit(1);
 }
-function tryNode(script, extra = []) {
-  try { node(script, extra); return true; }
-  catch (e) { log(`⚠️  ${script} failed (non-fatal): ${e.message.split('\n')[0]}`); return false; }
+function failMessage(error, fallback) {
+  if (error instanceof RefreshError) return error.message;
+  const details = String(error.stderr || error.error?.code || error.message || '');
+  if (/permission denied|access denied|approval denied|EACCES|EPERM|(?:HTTP|error|status)[: ]+403\b|authentication failed/i.test(details))
+    return 'access or authentication denied';
+  if (/^Remote snapshot changed during this run/.test(details)) return 'Remote snapshot changed during this run';
+  if (/ACCOUNT MIX-UP/.test(details)) return 'account mix-up guard';
+  return fallback;
+}
+// Build and validator output contains private values even on success. Emit only
+// fixed outcomes, elapsed times and allowlisted warnings. Never forward stderr.
+function stage(script, optional = false, extra = []) {
+  const at = Date.now();
+  const env = { ...process.env };
+  for (const k of ['ALPHAVANTAGE_KEY', 'FINNHUB_KEY', 'FMP_KEY']) delete env[k];
+  const result = spawnSync(process.execPath, [join(__dirname, script), ...extra], {
+    cwd: ROOT, env, stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8', maxBuffer: 4 * 1024 * 1024
+  });
+  const ok = result.status === 0 && !result.error;
+  log(script, ok ? 'exited zero' : 'failed', Date.now() - at, 'ms');
+  if (!ok) {
+    const reason = failMessage(result, 'stage error');
+    const message = (script === 'validate.mjs' ? 'validation' : script) + ' failed — ' + reason;
+    if (!optional || reason === 'access or authentication denied') stop(message);
+    log('Optional step incomplete:', message);
+  } else if (script === 'build-data.mjs') {
+    for (const warning of ['decision log SHRANK', 'order history was not refreshed', 'order-history coverage is incomplete',
+      'DRAWDOWN', 'no main-trades.json', '[alerts] skipped', '[agentic-trigger] skipped', 'APEX REVIEW INCOMPLETE']) {
+      if (result.stderr.includes(warning)) log('WARNING:', warning);
+    }
+  }
+  return ok;
 }
 
 // Deterministic market-hours gate (shared with preflight.mjs via market.mjs).
@@ -57,103 +88,115 @@ if (!open && flags.has('--require-open')) { log('closed + --require-open → not
 
 // Fail before building if we cannot preserve/decrypt the prior history. Publishing always
 // requires a passphrase; plaintext remains available only for explicit local --no-push runs.
-let sourceBlob;
+let sourceBlob, inputs, since = 0;
 try {
-  if (!flags.has('--no-push') && !process.env.PF_PASSPHRASE)
-    throw new Error('PF_PASSPHRASE is required for publishing.');
-  const priorBytes = readFileSync(join(ROOT, 'data.json'));
-  if (JSON.parse(priorBytes).enc === 1)
-    await assertEncryptedSnapshot(priorBytes, process.env.PF_PASSPHRASE);
-  if (!flags.has('--no-push')) sourceBlob = execFileSync('git', ['rev-parse', 'HEAD:data.json'], { cwd: ROOT, encoding: 'utf8' }).trim();
-} catch (e) {
-  console.error('[run] ABORT — prior snapshot / encryption preflight failed:', e.message.split('\n')[0]);
-  process.exit(1);
-}
-
-// Guard: never build (and risk pushing) without the core portfolio inputs the agent should have
-// fetched. If they're missing, the RH fetch failed — abort loudly rather than ship a broken file.
-for (const f of ['portfolio.json', 'positions.json']) {
-  if (!existsSync(join(RAW, f))) { console.error(`[run] ABORT — producer/raw/${f} is missing. Did the Robinhood fetch run?`); process.exit(1); }
-}
-
-// 1. Alpha Vantage direct fetch (optional; only when a key is configured) — #2.
-if (process.env.ALPHAVANTAGE_KEY && !flags.has('--no-av')) tryNode('av-fetch.mjs');
-else log(process.env.ALPHAVANTAGE_KEY ? 'AV fetch skipped (--no-av)' : 'AV direct fetch off (no ALPHAVANTAGE_KEY) — using any agent-saved av-src + RH-synthesized fundamentals');
-
-// 1b. Supplementary fundamentals (Finnhub / FMP) — optional; fills the fields/holdings AV's free
-// daily cap skipped. AV stays primary; runs only when a provider key is configured.
-if ((process.env.FINNHUB_KEY || process.env.FMP_KEY) && !flags.has('--no-extfund')) tryNode('extfund-fetch.mjs');
-else log((process.env.FINNHUB_KEY || process.env.FMP_KEY) ? 'ext-fund fetch skipped (--no-extfund)' : 'ext-fund fetch off (no FINNHUB_KEY / FMP_KEY)');
-
-// 1c. Flow & Positioning signals (analyst revisions / insider Form 4 clusters / earnings surprise) —
-// optional, Finnhub-only, once/day ET gate inside. Display-only until the sleeve weight is switched on
-// (see PROPOSAL-flow-signals.md Phase 4); non-fatal like every other enrichment step.
-if (process.env.FINNHUB_KEY && !flags.has('--no-flow')) tryNode('flow-fetch.mjs');
-else log(process.env.FINNHUB_KEY ? 'flow fetch skipped (--no-flow)' : 'flow signals off (no FINNHUB_KEY)');
-
-// 2–3. Picks + options (each optional, gated on its raw input; non-fatal so the snapshot still ships).
-// The outcome goes into the public commit subject (counts only, no account data), because the snapshot
-// is encrypted and a run's log is not readable afterwards: "picks rebuilt 10/3" = 10 scored, 3 picks.
-let picksOutcome = 'picks not attempted';
-if (!fast && existsSync(join(RAW, 'scan.json'))) {
-  picksOutcome = 'picks FAILED';
-  if (tryNode('picks-build.mjs')) {
-    try { const pk = JSON.parse(readFileSync(join(RAW, 'picks.json'), 'utf8'));
-      picksOutcome = `picks rebuilt ${(pk.candidates || []).length}/${(pk.picks || []).length}`; } catch { picksOutcome = 'picks FAILED'; }
+  if (publish && !process.env.PF_PASSPHRASE) stop('PF_PASSPHRASE is required for publishing');
+  const prior = readFileSync(join(ROOT, 'data.json'));
+  if (publish || JSON.parse(prior).enc === 1)
+    await assertEncryptedSnapshot(prior, process.env.PF_PASSPHRASE);
+  if (publish) {
+    const git = args => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }).trim();
+    sourceBlob = git(['rev-parse', 'HEAD:data.json']);
+    since = verifyStart(RAW, { head: git(['rev-parse', 'HEAD']), sourceBlob,
+      actualBlob: git(['hash-object', '--no-filters', 'data.json']) });
   }
-} else log('no scan.json — skipping picks');
-log(`Daily Picks outcome: ${picksOutcome}`);
-if (!fast && existsSync(join(RAW, 'options-orders.json'))) tryNode('options-build.mjs'); else log('no options-orders.json — skipping options');
+  inputs = accountInputs(RAW, since);
+  log('Both accounts validated', Date.now() - started, 'ms');
+} catch (e) {
+  stop(failMessage(e, 'prior snapshot or encryption preflight failed'));
+}
+
+// 2–3. Never let an optional builder's failed attempt reuse its earlier output.
+// Fast mode can consume a validated result prepared before short-lived evidence.
+const generated = {};
+let picksOutcome = 'picks not attempted';
+for (const [kind, input] of [['picks', 'scan.json'], ['options', 'options-orders.json']]) {
+  const attempt = !fast && existsSync(join(RAW, input));
+  const output = join(RAW, kind + '.json');
+  try {
+    if (attempt) discardOutput(RAW, kind);
+    if (!attempt && !existsSync(output)) {
+      log(kind, fast ? 'deferred' : 'input unavailable');
+      continue;
+    }
+    const ran = !attempt || stage(kind + '-build.mjs', true);
+    generated[kind] = ran ? optionalOutput(RAW, kind, since) : null;
+    if (!generated[kind]) {
+      discardOutput(RAW, kind);
+      log(kind, 'failed or unverified — retaining prior data if available');
+    }
+    if (kind === 'picks') picksOutcome = 'picks FAILED';
+  } catch (e) {
+    stop(failMessage(e, 'cannot safely isolate failed optional output'));
+  }
+}
 
 // 4. Build the (encrypted) data.json — FATAL on failure: abort before any commit.
-log('building data.json…');
-try { node('build-data.mjs', [label]); }
-catch (e) { console.error('[run] ABORT — build-data failed:', e.message.split('\n')[0]); process.exit(1); }
+const buildStarted = Date.now();
+stage('build-data.mjs', false, [label]);
+stage('validate.mjs');
 
-// 5. Validation is a publication gate, not a warning.
-try { node('validate.mjs'); }
-catch { console.error('[run] ABORT — validation failed; no commit or push.'); process.exit(1); }
-
-// 5a. No rebuild on this run: say whether the published picks are today's or stale (commit subject only).
-if (picksOutcome === 'picks not attempted') {
-  try { const env = JSON.parse(readFileSync(join(ROOT, 'data.json'), 'utf8'));
-    const built = env && env.enc ? await decryptEnvelope(env, process.env.PF_PASSPHRASE) : env;
-    picksOutcome = picksStatusNote(built && built.picks, etDate(new Date())); }
-  catch { picksOutcome = 'picks date unreadable'; }
-  log(`Daily Picks status: ${picksOutcome}`);
+// 5. Verify the exact bytes being sent. A successful child process does not
+// establish that either account was refreshed or that optional feeds succeeded.
+let bytes, perfBytes = null;
+try {
+  bytes = readFileSync(join(ROOT, 'data.json'));
+  const env = JSON.parse(bytes);
+  if (publish && env.enc !== 1) stop('unsealed build');
+  const built = env.enc === 1 ? await decryptEnvelope(env, process.env.PF_PASSPHRASE) : env;
+  verifyAccounts(built, inputs, buildStarted);
+  // #431 publishes percentages only. Derive and validate the exact widget from
+  // the authenticated snapshot. An absent or mismatched sidecar cannot replace it
+  // or prevent the encrypted account refresh. Never publish arbitrary raw bytes.
+  if (publish && existsSync(join(RAW, 'perf-public.json'))) {
+    try {
+      const expected = buildPerfPublic(built);
+      const candidate = JSON.parse(readFileSync(join(RAW, 'perf-public.json'), 'utf8'));
+      if (isDeepStrictEqual(candidate, expected)) perfBytes = Buffer.from(JSON.stringify(expected, null, 1) + '\n');
+      else log('perf-public withheld — snapshot mismatch');
+    } catch { log('perf-public withheld — validation failed'); }
+  }
+  if (generated.picks && ['ts', 'candidates', 'picks'].every(k => isDeepStrictEqual(generated.picks[k], built.picks?.[k])))
+    picksOutcome = `picks rebuilt ${generated.picks.candidates.length}/${generated.picks.picks.length}`;
+  log(`Daily Picks outcome: ${picksOutcome}`);
+  if (publish) {
+    try { saveObservations(RAW, since, built, generated, Date.now() - started); }
+    catch { log('Private checklist unavailable. Check each preflight directive separately.'); }
+  }
+  if (picksOutcome === 'picks not attempted') {
+    picksOutcome = picksStatusNote(built.picks, etDate(new Date()));
+    log(`Daily Picks status: ${picksOutcome}`);
+  }
+  if (built.refreshInputs?.status === 'partial') {
+    const scopes = ['daily-picks', 'holdings-fundamentals', 'holdings-quotes', 'holdings-history',
+      'option-idea-premiums', 'order-history', 'options'];
+    const missing = scopes.filter(s => built.refreshInputs.missing.some(v => String(v).startsWith(s + ':')));
+    log('REFRESH_PARTIAL:', missing.join(', ') || 'coverage incomplete');
+  }
+} catch (e) {
+  stop(failMessage(e, 'built snapshot verification failed'));
 }
 
-// 5b. Watchlist reminders — picks-build / options-build emit these sidecars only on FETCH_ALL.
-// run.mjs can't do the syncs itself (MCP writes are agent-only), so just remind the agent of the
-// post-publish steps.
-if (existsSync(join(RAW, 'picks-watchlist.json')))
-  log('NOTE: picks rebuilt → after publishing, sync the "Dashboard Top 10 Picks" Robinhood watchlist (PRODUCER.md → "Sync the Picks watchlist").');
-if (existsSync(join(RAW, 'option-watchlist.json')))
-  log('NOTE: options ideas rebuilt → after publishing, sync the Robinhood OPTIONS watchlist (PRODUCER.md → "Sync the options watchlist").');
-
-// 5c. Skipped Apex review marker. Counted by build-data, carried in the commit subject so the
+// 5b. Skipped Apex review marker. Counted by build-data, carried in the commit subject so the
 // GitHub watchdog (apex-review-watchdog.yml) raises it without relying on this run's own report.
 const review = reviewMarker(RAW);
 const grades = gradesMarker(RAW);   // Daily Picks grading coverage, counts only (pickgrade.gradingMarker)
 if (grades) log(`Daily Picks grading: ${grades}`);
-if (review.includes('skipped')) console.error(`[run] APEX REVIEW SKIPPED — ${review}. The published commit is flagged; the watchdog opens an issue. Do a fresh review now.`);
+log('Apex marker:', review || 'unknown', '· inspect private review for actual coverage');
+if (review.includes('skipped')) console.error('[run] APEX REVIEW SKIPPED — verification incomplete.');
 
 // 6. Publish from a detached worktree. Keep the caller's branch and edits intact.
-if (flags.has('--no-push')) { log('built and validated · --no-push set (not published).'); process.exit(0); }
+if (!publish) { log('built and validated · --no-push set (not published).'); process.exit(0); }
+const publishStarted = Date.now();
 try {
-  // Percent-only widget file from build-data (gitignored raw dir). Missing → data.json publishes alone.
-  const perfFile = join(RAW, 'perf-public.json');
-  let perfBytes = existsSync(perfFile) ? readFileSync(perfFile) : null;
-  if (perfBytes) try { validatePerfPublic(JSON.parse(perfBytes.toString('utf8'))); }
-  catch (e) { log(`perf-public withheld — ${e.message}`); perfBytes = null; }
-  const result = await publishSnapshot({ root: ROOT, bytes: readFileSync(join(ROOT, 'data.json')),
+  const result = await publishSnapshot({ root: ROOT, bytes,
     passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades, perfBytes });
-  log("Remote publication checked",new Date().toISOString());
+  log('Remote publication checked', new Date().toISOString(), Date.now() - publishStarted, 'ms');
+  log('Verify served bytes separately. Read private alerts.json and agentic-triggers.json per the existing protocol.');
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`
     : `UNCHANGED ${result.commit} — data.json already matches origin/main`);
 } catch (e) {
-  console.error(`[run] ${e.code === 'PUBLISH_UNVERIFIED' ? 'PUBLISH_UNVERIFIED' : 'NOT_PUBLISHED'} —`, e.message.split('\n')[0]);
-  if (e.stderr) console.error(e.stderr.toString().trim());
+  console.error(`[run] ${e.code === 'PUBLISH_UNVERIFIED' ? 'PUBLISH_UNVERIFIED' : 'NOT_PUBLISHED'} —`, failMessage(e, 'snapshot publication or verification failed'));
   console.error('[run] STOP. Preserve the exact error. Permission/auth/validation failures need diagnosis; do not try alternate push methods.');
   process.exit(1);
 }

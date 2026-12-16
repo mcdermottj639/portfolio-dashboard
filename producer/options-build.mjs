@@ -12,9 +12,11 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { analyzeLeg, buildIdeas, sharesLockedByShortCalls, positionPremium, orderPremium } from './options.mjs';
+import { analyzeLeg, buildIdeas, ideaTargets, sharesLockedByShortCalls, positionPremium, orderPremium } from './options.mjs';
 import { decryptEnvelope } from './emit.mjs';
 import { optionHistory } from './option-history.mjs';
+import { readBrokerEvidence } from './broker-pages.mjs';
+import { coveredTradeHistory } from './realizedpnl.mjs';
 import { buildIvBySym, VOL_WINDOW_BARS } from './optvol.mjs';
 import { guardrail, stockExtension, detectRolls, settleRolls, rollStats } from './option-guardrail.mjs';
 
@@ -254,10 +256,21 @@ if (rolls.length) console.log(`options rolls: ${rollSummary.rolls} recorded (${r
 console.log(`options: realized-vol IV proxy — ${Object.keys(ivBySym).length} symbols over a ${VOL_WINDOW_BARS}-bar window (raw batches ${Object.keys(rawSeries).length}, prior snapshot ${Object.keys(snapSeries).length})`);
 
 // live option quotes for the idea contracts (producer/raw/option-quotes.json), if fetched
-const liveBySym = {};
+const liveBySym = Object.create(null);
 if (existsSync(join(RAW, 'option-quotes.json'))) {
   const d = unwrap(readJSON(join(RAW, 'option-quotes.json')));
-  for (const q of (Array.isArray(d) ? d : (d.quotes ?? d.results ?? []))) if (q && q.underlying) liveBySym[q.underlying] = q;
+  const quotes = Array.isArray(d) ? d : (d.quotes ?? d.results ?? []);
+  const targets = ideaTargets(picksCands, holdings100);
+  // A resolved optionId identifies a contract, but the planned target has no ID.
+  // Only a one-to-one match can use this per-underlying quote format safely.
+  for (const symbol of new Set(targets.map(t => t.underlying))) {
+    if (!symbol) continue;
+    const matches = quotes.filter(q => q?.underlying === symbol);
+    if (!matches.length) continue;
+    if (matches.length === 1 && targets.filter(t => t.underlying === symbol).length === 1)
+      liveBySym[symbol] = matches[0];
+    else console.warn('options: ambiguous contract match. Keeping affected ideas as estimates.');
+  }
 }
 const ideas = buildIdeas(picksCands, holdings100, pxBySym, liveBySym, ivBySym);
 const liveCount = ideas.ideas.filter((i) => i.live).length;
@@ -325,12 +338,17 @@ const exposure = (() => {
 const eventFile = join(RAW, 'options-events.json');
 const eventData = existsSync(eventFile) ? unwrap(readJSON(eventFile)) : null;
 const events = eventData?.data?.events ?? eventData?.events ?? eventData?.results ?? [];
-// Settlement evidence: the self-directed P&L rows the producer already fetches EVERY-RUN (no extra call).
-const pnlFile = join(RAW, 'main-trades.json');
-const pnlData = existsSync(pnlFile) ? unwrap(readJSON(pnlFile)) : null;
-const pnlTrades = pnlData?.data?.trades ?? pnlData?.trades ?? [];
-const incomeHistory = optionHistory(orders, prevSnap?.options?.incomeHistory, new Date().toISOString(),
-  Array.isArray(events) ? events : [], {pnlTrades: Array.isArray(pnlTrades) ? pnlTrades : [], fullHistory: ordersFullHistory});
+// A later trade page can contain either the expiry or a contradictory equity
+// fill at the strike. Never infer a fresh settlement from incomplete history.
+const asOf = new Date();
+const { json: tradeEvidence } = readBrokerEvidence(RAW, 'main-trades.json', asOf.getTime(), true);
+const pnl = coveredTradeHistory(tradeEvidence, '0741', asOf.toISOString());
+// Missing side or price cannot establish that a row was a zero-cash expiry
+// or exclude assignment. Retain previously confirmed events independently.
+const usable = pnl?.trades.every(t => !t.symbol || (['buy','sell',''].includes(t.side) &&
+  ['string','number'].includes(typeof t.price) && /^\d+(?:\.\d+)?$/.test(String(t.price)) && Number.isFinite(+t.price)));
+const incomeHistory = optionHistory(orders, prevSnap?.options?.incomeHistory, asOf.toISOString(),
+  Array.isArray(events) ? events : [], {pnlTrades: usable ? pnl.trades : [], fullHistory: ordersFullHistory});
 if (incomeHistory.awaitingSettlement.length) console.warn(`options history: ${incomeHistory.awaitingSettlement.length} expired contract(s) still lack settlement evidence — ` +
   incomeHistory.awaitingSettlement.map((t) => `${t.symbol} ${t.strike}${t.type?.[0] || ''} ${t.expiration}`).join(', '));
 const history = incomeHistory.trades;

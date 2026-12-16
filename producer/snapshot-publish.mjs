@@ -100,7 +100,9 @@ export function reviewMarker(raw){
   try{
     const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
     if(!Array.isArray(a.rows)||!a.rows.length||!Number.isSafeInteger(a.skipped)||a.skipped<0)return '';
-    return a.skipped?'apex review skipped '+Math.min(a.skipped,99):'apex review ok';
+    if (a.skipped) return 'apex review skipped '+Math.min(a.skipped,99);
+    if (a.coverageIncomplete || a.researchUnavailable || a.outsideSession) return '';
+    return 'apex review ok';
   }catch{return '';}
 }
 

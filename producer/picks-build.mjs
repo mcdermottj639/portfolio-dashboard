@@ -4,14 +4,12 @@
 // Reads:
 //   producer/raw/scan.json                 run_scan(SCAN_ID) result (finalist prices/RSI/mcap)
 //   producer/raw/picks-fund.json           get_equity_fundamentals for the finalists
-//   producer/raw/av-src/overview-<SYM>.json (optional) AV COMPANY_OVERVIEW per finalist
 //
 // Usage: node producer/picks-build.mjs
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { scanRows, scanReportedCount, scanIsValid, scanProvenance, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS, WATCHLIST_ID, WATCHLIST_NAME } from './picks.mjs';
-import { fetchSocialPages, shapeSocial } from './social.mjs';
+import { scanRows, scanReportedCount, scanIsValid, scanProvenance, unwrapMcp, selectFinalists, buildPicks, recentStopCooldown, N_FINALISTS } from './picks.mjs';
 import { decryptEnvelope } from './emit.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -48,33 +46,14 @@ if (!finalists.length && scanReportedCount(scanRaw) > 0) {
 
 // RH fundamentals by symbol
 const fundBySym = {};
-if (existsSync(join(RAW, 'picks-fund.json'))) {
-  const d = unwrap(readJSON(join(RAW, 'picks-fund.json')));
+for (const file of readdirSync(RAW).filter(f=>/^picks-fund(?:-\d+)?\.json$/.test(f)).sort()) {
+  const d = unwrap(readJSON(join(RAW, file)));
   for (const r of (Array.isArray(d) ? d : (d.data?.results ?? d.results ?? []))) if (r && r.symbol) fundBySym[r.symbol] = r;
 }
 
-// AV overviews by symbol (optional, hybrid growth metrics)
-const ovBySym = {};
-const avDir = join(RAW, 'av-src');
-if (existsSync(avDir)) for (const f of readdirSync(avDir).filter((x) => x.startsWith('overview-') && x.endsWith('.json'))) {
-  const ov = unwrap(readJSON(join(avDir, f)));
-  if (ov && ov.Symbol) ovBySym[ov.Symbol] = ov;
-}
-
-// Retail-sentiment for the finalists → folded into the composite (20%) by buildPicks. Keyless,
-// in-process; degrades to {} (neutral social for all) if ApeWisdom is unreachable. The raw pages
-// are saved as a sidecar so build-data (which runs seconds later with a wider symbol set) reuses
-// this exact fetch instead of hitting ApeWisdom a second time — and both see identical data.
-let socialMap = {};
-try {
-  const pages = await fetchSocialPages();
-  if (pages) {
-    writeFileSync(join(RAW, 'social-pages.json'), JSON.stringify(pages));
-    const social = shapeSocial(pages, finalists.map((f) => f.ticker));
-    if (social && social.tickers) socialMap = social.tickers;
-  }
-} catch { socialMap = {}; }
-const socialCovered = Object.values(socialMap).filter((t) => t && t.tracked).length;
+// Use the engine's existing missing-input treatment. No outside provider
+// queries, stale third-party sidecars or adjustments to scoring weights.
+const ovBySym = {}, socialMap = {};
 
 // Recent stop-out cooldown (research picks screen): read the prior COMMITTED snapshot's graded pick history
 // so the engine benches any name it just stopped out on (~10 trading days) instead of re-emitting a fresh
@@ -102,23 +81,10 @@ const picks = buildPicks(finalists, fundBySym, ovBySym, socialMap, cooldown);
 { const prov = scanProvenance(scanRaw); if (prov) picks.screen = prov; }
 writeFileSync(join(RAW, 'picks.json'), JSON.stringify(picks, null, 2));
 
-// Sidecar for the Robinhood watchlist sync (FETCH_ALL only — this file's mere presence is the
-// signal that picks rebuilt this run). The agent reads it after run.mjs and diffs it against the
-// live list via sync-watchlist.mjs (MCP writes are agent-only, so Node can only emit the target).
-const top = picks.candidates.map((c) => c.ticker);
-writeFileSync(join(RAW, 'picks-watchlist.json'), JSON.stringify(
-  { listId: WATCHLIST_ID, listName: WATCHLIST_NAME, date: picks.ts, tickers: top }, null, 2));
-
-const avCount = Object.keys(ovBySym).length;
-console.log(`picks: ${picks.candidates.length} candidates · top ${picks.picks.length}: ` +
-  picks.picks.map((p) => `${p.ticker}(${p.composite} ${p.signal})`).join(', '));
-console.log(`watchlist: queued sync of ${top.length} → "${WATCHLIST_NAME}" (${top.join(' ')})`);
-console.log(`cooldown: ${cooldownList.length ? 'benched ' + cooldownList.join(' ') + ' (recent stop-outs, ~' + 10 + ' trading days)' : 'none (no recent stop-outs in window)'}`);
+console.log('Daily Picks assembled from Robinhood. External growth and sentiment inputs unavailable.');
 // Fresh quotes for the NEW list (2026-12-01): the every-run quotes call ran before this rebuild, so it
 // covered the previous candidates, and preview_scan saves no quotes. Without this one call a name new
 // to the list showed an old carried-forward quote as its "Live price" (Dec 1: MS, GS, CRM, ADBE, PM).
 const quoteSyms = [...new Set([...picks.candidates.map((c) => c.ticker), ...picks.picks.map((p) => p.ticker)])];
 if (quoteSyms.length) console.log(`QUOTES (required, one call): Robinhood · get_equity_quotes ${JSON.stringify({ symbols: quoteSyms })} → Write the reply as-is to producer/raw/quotes-picks.json, then run.mjs.`);
-console.log(`social: ${socialCovered}/${finalists.length} finalists with ApeWisdom buzz (20% of composite)`);
-console.log(`fundamentals: ${Object.keys(fundBySym).length} RH · ${avCount} AV overview${avCount === 1 ? '' : 's'}` +
-  (avCount ? '' : ' (value-only scoring — AV skipped/capped)'));
+console.log('Robinhood fundamentals coverage:',Object.keys(fundBySym).length,'of',finalists.length);
