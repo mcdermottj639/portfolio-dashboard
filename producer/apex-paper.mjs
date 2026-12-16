@@ -13,6 +13,7 @@
 // Thresholds are the approved v2.9-paper-1 starting points. Never loosen one without
 // bumping RULES_VERSION.
 
+import { coverageProblem } from './apex-scan-proof.mjs';
 import { strictSession, CALENDAR_COVERAGE, etDate } from './market.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -659,6 +660,9 @@ export function simulate(cohorts, shadowCohorts, paths, holdDays = SIM.holdDays,
 
 export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null }) {
   const m = mergeBatches(batches);
+  const problem = m.complete
+    ? coverageProblem(m.batches, m.rows.length, prior?.cohorts, asOf) : null;
+  if (problem) m.complete = false;
   const scored = m.rows.map(p => scoreRow(p, bench, { today, themeMap, checks }));
   const setupMatches = { A: 0, B: 0, C: 0, none: 0 }; const rej = {};
   for (const s of scored) {
@@ -713,7 +717,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   } else if (cohort && today && cohorts.some(c => String(c.asOf).slice(0, 10) === today)) frozen = true;
   // A Monday that could not freeze a cohort is recorded, never skipped silently.
   let skipped = Array.isArray(prior && prior.skipped) ? prior.skipped.slice() : [];
-  if (cohort && !frozen && today && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: status === 'ok' ? 'no complete run' : 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
+  if (cohort && !frozen && today && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: status === 'ok' ? 'no complete run' : problem || 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
   const marks = mergeMarks(prior && prior.marks, newMarks);
   // Fresh prices can extend only existing frozen evidence. Unknown keys must not
   // consume the retention window and evict historical paths, even if their rows are valid.
@@ -736,14 +740,14 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   const bad = m.batches.filter(b => b.total == null || b.rows !== b.total);
   const doc = {
     schema: 1, paper: true, rulesVersion: RULES_VERSION, asOf, status,
-    statusNote: status === 'ok' ? null : (bad.length ? `${bad.length} of ${m.batches.length} scanner batches came back short or unreadable: ${bad.map(b => `${b.label} ${b.rows}/${b.total ?? '?'}`).join(', ')}` : 'SPY benchmark missing'),
+    statusNote: status === 'ok' ? null : problem || (bad.length ? `${bad.length} of ${m.batches.length} scanner batches came back short or unreadable: ${bad.map(b => `${b.label} ${b.rows}/${b.total ?? '?'}`).join(', ')}` : 'SPY benchmark missing'),
     lastSuccessAsOf: status === 'ok' ? asOf : (prior && prior.lastSuccessAsOf) || null, nextRun: nextRun || null, quoteBasis: quoteBasis || null,
     universe: {
       eligible: m.eligibleReported - m.duplicatesRemoved, scanned: scored.length, unique: scored.length, duplicatesRemoved: m.duplicatesRemoved,
       complete: m.complete, batches: m.batches, bySector: count(scored), filters: FILTERS,
       coverageNote: m.complete
         ? `All ${m.batches.length} scanner batches returned every row they reported (rows = total in each), so the whole eligible universe was scored. Stocks with no sector label in the feed are not reachable by the sector-sliced pull and are not counted.`
-        : 'Coverage is partial: at least one scanner batch returned fewer rows than it reported. Counts below cover only the rows received.',
+        : problem || 'Coverage is partial: at least one scanner batch returned fewer rows than it reported. Counts below cover only the rows received.',
     },
     funnel: { setupMatches, qualified: qualified.length, near: near.length, emerging: emerging.length, rejected: scored.length - qualified.length },
     rejections: Object.entries(rej).map(([key, count]) => ({ key, label: REJ_LABEL[key] || key, count })).sort((a, b) => b.count - a.count),
