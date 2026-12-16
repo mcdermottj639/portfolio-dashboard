@@ -20,7 +20,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Main pushes run the synthetic suite and then repeat browser checks on Pages.
+    timeout-minutes: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 50 || 30 }}
     steps:
       - uses: actions/checkout@v4
         with:
