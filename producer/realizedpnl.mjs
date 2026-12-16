@@ -165,8 +165,7 @@ export function coveredTradeHistory(raw, suffix, asOf) {
   const r = readTradeHistory(raw);
   if (!r || typeof r.account_number !== 'string' || !/^\d+$/.test(r.account_number) ||
       !r.account_number.endsWith(suffix) || !Number.isFinite(Date.parse(asOf))) return null;
-  const day = new Date(asOf).toISOString().slice(0,10);
-  if (r.span !== '3month' && !(r.span === 'ytd' && shiftDays(day,-31).slice(0,4) === day.slice(0,4))) return null;
+  if (r.span !== '3month') return null;
   for (const t of r.trades) {
     if (!t || (t.account_number != null && t.account_number !== r.account_number) ||
         typeof t.symbol !== 'string' || (t.symbol === '' ? t.side !== '' : !/^[A-Za-z0-9.-]+$/.test(t.symbol)) ||
@@ -302,11 +301,12 @@ export function mergeEventTrades(prior, raw, { asOf } = {}) {
 }
 
 // Incomplete evidence can add a known loss, never clear one or certify coverage.
-// Calculate each representation independently so duplicate MCP envelopes do not
-// inflate the daily total. Never import rows explicitly attributed to another book.
+// Combine pages before applying the daily floor. Mirror envelopes cannot inflate
+// the total, even if the same page appears in several representations. Never import rows explicitly attributed to another book.
 export function retainObservedLosses(prior, raw, options) {
   const suffix = options.account === 'main' ? '0741' : '3900';
   const ledger = new Map(prior.map(e => [e.sym+'|'+e.date, e]));
+  const observed = new Map();
   const belongs = id => id == null || (/^\d+$/.test(String(id)) && String(id).endsWith(suffix));
   function visit(x, depth = 0, id) {
     if (depth >= 8 || !x || typeof x !== 'object' || !belongs(x.account_number)) return;
@@ -319,11 +319,21 @@ export function retainObservedLosses(prior, raw, options) {
         typeof t.timestamp === 'string' && Number.isFinite(Date.parse(t.timestamp)) &&
         t.timestamp.slice(0,10) <= options.asOf.slice(0,10) &&
         ['number','string'].includes(typeof t.realized_gain) && Number.isFinite(Number(t.realized_gain)));
-      for (const e of lossesFromTrades({trades}, options)) {
-        const key = e.sym+'|'+e.date, old = ledger.get(key);
-        if (old?.realized == null || e.realized < old.realized) ledger.set(key, e);
+      // Preserve repeated id-less fills within one page, taking the largest
+      // observed multiplicity across mirrors. Never sum the same id twice.
+      const counts = new Map();
+      for (const t of trades) {
+        const id = t.trade_id ?? t.id;
+        const key = id != null ? 'id:'+id : JSON.stringify(Object.keys(t).sort().map(k=>[k,t[k]]));
+        const count = id != null ? 1 : (counts.get(key) ?? 0) + 1;
+        counts.set(key,count);
+        const prev = observed.get(key);
+        if (!prev || count > prev.count || +t.realized_gain < +prev.row.realized_gain)
+          observed.set(key,{count,row:t});
       }
     }
+    if (Array.isArray(x.pages)) for (const page of x.pages) visit(page, depth+1, id);
+    if (Array.isArray(x)) for (const page of x) if (page?.type !== 'text') visit(page,depth+1,id);
     for (const part of [x.data,x.result,x.payload,x.structuredContent]) {
       if (part) visit(typeof part === 'string' ? safeParse(part) : part, depth+1, id);
     }
@@ -332,5 +342,10 @@ export function retainObservedLosses(prior, raw, options) {
       if (typeof c?.text === 'string') visit(safeParse(c.text), depth+1, id);
   }
   visit(raw);
+  const trades = [...observed.values()].flatMap(({row,count})=>Array(count).fill(row));
+  for (const e of lossesFromTrades({trades}, options)) {
+    const key = e.sym+'|'+e.date, old = ledger.get(key);
+    if (old?.realized == null || e.realized < old.realized) ledger.set(key, e);
+  }
   return [...ledger.values()];
 }

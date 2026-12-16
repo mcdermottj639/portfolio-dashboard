@@ -1,3 +1,4 @@
+import { readBrokerPages } from './broker-pages.mjs';
 import { buildPrivate } from './apex-ready.mjs';
 import { carryEntryPlans } from './apex-entry-plans.mjs';
 import { normalizePredictionAccount } from './prediction-account.mjs';
@@ -17,7 +18,7 @@ import { observeTargets, riskDiagnostics } from './agentic-observatory.mjs';
 // Usage: node producer/build-data.mjs "Jun 18 2026, 3:45 PM ET" [account_number]
 import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { makeKey, RH } from './key.mjs';
 import { emit, decryptEnvelope } from './emit.mjs';
 import { MARKET_SYMBOLS } from './markets.mjs';
@@ -100,7 +101,7 @@ function warnIfLogShrank(label, priorLen, freshLen) {
 function tradesSidecar(re) {
   const f = filesMatching(re)[0];
   if (!f) return null;
-  try { return readJSON(f); } catch { return null; }
+  try { return readBrokerPages(RAWDIR,basename(f)); } catch { return null; }
 }
 
 function filesMatching(re) {
@@ -732,7 +733,8 @@ const data = {
     const mainTrades = coveredTradeHistory(mainRawHistory,'0741',data.generatedAt);
     // Match contract-reconciled expiries on both full and incomplete reads.
     const freshOptions = filesMatching(/^options\.json$/)[0];
-    const mainOptionHistory = (freshOptions ? readJSON(freshOptions) : prior?.options)?.incomeHistory;
+    let mainOptionHistory = prior?.options?.incomeHistory;
+    if (freshOptions) try { mainOptionHistory = readJSON(freshOptions)?.incomeHistory; } catch { /* retain prior */ }
     if (mainTrades) {
       mainLosses = lossesFromTrades(mainTrades, { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
       console.log(`cross-account wash ledger: ${mainLosses.length} margin-book realized loss(es) in the last 31d${mainLosses.length ? ' — ' + mainLosses.map((e) => e.sym).join(' ') : ''}`);
@@ -1106,7 +1108,10 @@ if (data.picks) {
 }
 // Options page (your positions/pending + directional ideas). Embedded as data.options.
 const optionsFile = filesMatching(/^options\.json$/)[0];
-if (optionsFile) data.options = readJSON(optionsFile);
+if (optionsFile) {
+  try { data.options = readJSON(optionsFile); }
+  catch { data.options = prior?.options; console.warn('options.json unreadable — retaining prior coverage.'); }
+}
 else if (prior && prior.options) data.options = prior.options;
 
 // IV RANK: maintain a rolling per-symbol implied-vol history (the only options state that must

@@ -26,7 +26,7 @@ function fixture(t, {stale, withLoss = false, wrapped = false} = {}) {
     quantity:String(p.qty), average_buy_price:String(p.px)}));
   // Only the four-character, non-routable test suffixes needed by the account checks.
   const mainTrades = {data:{account_number:'0741', span:'3month', trades:[]}};
-  const agentic = {data:{account_number:'3900', span:'ytd', trades:withLoss ? [loss] : []}};
+  const agentic = {data:{account_number:'3900', span:'3month', trades:withLoss ? [loss] : []}};
   const agenticTrades = wrapped ? {content:[{type:'text', text:JSON.stringify(agentic)}]} : agentic;
   const files = {
     'apex-live-v29.json':scan, 'apex-targets.json':legacy,
@@ -168,4 +168,29 @@ test('January partial coverage adds only attributable losses and preserves the D
   assert.deepEqual(next.map(e=>e.sym),['DEC','Y']);
   assert.deepEqual(retainObservedLosses(next,raw,options),next);
   assert.deepEqual(retainObservedLosses(prior,{account_number:'0741',payload:reply},options),prior);
+});
+
+test('one daily floor spans distinct trade pages, never duplicate reply copies',async t=>{
+  const {retainObservedLosses}=await import('./realizedpnl.mjs');
+  const {readBrokerPages}=await import('./broker-pages.mjs');
+  const opt={asOf:at,account:'agentic'};
+  const raw=mkdtempSync(join(tmpdir(),'loss-pages-'));
+  t.after(()=>rmSync(raw,{recursive:true,force:true}));
+  const page=(id,next_cursor)=>({data:{account_number:'3900',span:'3month',next_cursor,
+    trades:[{...loss,trade_id:id,realized_gain:'-20'}]}});
+  const a=page('one','c2'),b=page('two','');
+  for(const value of [[a,b],{pages:[a,b]},{content:[a,b].map(p=>({type:'text',text:JSON.stringify(p)}))}]) {
+    assert.deepEqual(retainObservedLosses([],value,opt).map(e=>e.sym),['Y']);
+    assert.equal(coveredTradeHistory(value,'3900',at),null);
+  }
+  assert.deepEqual(retainObservedLosses([], [a,a],opt),[]);
+  const file='agentic-trades.json';
+  writeFileSync(join(raw,file),JSON.stringify(a));
+  assert.equal(coveredTradeHistory(readBrokerPages(raw,file),'3900',at),null);
+  writeFileSync(join(raw,'agentic-trades-page-002.json'),JSON.stringify({
+    request:{account_number:'3900',span:'3month',cursor:'c2'},payload:b}));
+  const both=coveredTradeHistory(readBrokerPages(raw,file),'3900',at);
+  assert.equal(both.trades.length,2);
+  assert.deepEqual(lossesFromTrades(both,opt).map(e=>e.sym),['Y']);
+  assert.equal(coveredTradeHistory({...both,span:'ytd'},'3900',at),null);
 });

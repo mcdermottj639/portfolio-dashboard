@@ -265,11 +265,12 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    | `Robinhood · get_pnl_trade_history` | `{ account_number: <account>, span: "3month" }` — every page, including December history in January | `producer/raw/main-trades.json` | EVERY-RUN (also the option-expiry evidence, step 3c) |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state: "filled", created_at_gte: "<main-order-plan.mjs date>" }` | `producer/raw/main-orders-incremental.json` (request wrapper above) | EVERY-RUN |
    | `Robinhood · get_equity_orders` | `{ account_number: <account>, state_group: "open" }` (READ-ONLY; v260 — the Apex morning ticket marks a row Jack already placed. OCO / TP-SL legs come back as ordinary open orders, so no advanced-orders call. Never place, review or cancel anything.) | `producer/raw/main-open-orders.json` | EVERY-RUN |
-   > For both trade histories, preserve the complete response verbatim. Follow every cursor.
-   > Only a complete broker result with no outstanding cursor can certify coverage.
-   > If separate pages cannot be verified as one complete response, retain them privately,
-   > report incomplete coverage and withhold entries. Never remove a cursor or edit a reply.
-   > An incomplete reply can add a loss but cannot remove an unexpired one.
+   > For both histories keep page one verbatim in the listed file. Follow every cursor.
+   > Write each continuation to `main-trades-page-002.json` or `agentic-trades-page-002.json`,
+   > then 003 and so on. Use `{"request":{"account_number":"…","span":"3month","cursor":"…"},"payload":<entire reply>}`
+   > with the exact arguments and unedited reply. Code joins only a complete, ordered chain
+   > in memory. Never delete a cursor. Gaps withhold entry approvals. Observed losses from
+   > partial history can add to the existing guard but cannot remove an unexpired loss.
 
    > **v267 — buys are marked placed from these same two files; there is NO extra fetch.** `build-data.mjs` reads the ••••0741 `main-open-orders.json` (open buys) and `main-orders-incremental.json` (filled buys, 14-day-overlap window) through `summarizeBuyOrders` (`producer/open-orders.mjs`) and publishes `main.placedBuys` = symbol → `{ at, state }` only (no prices, sizes or ids). Cancelled / rejected / expired orders, sells and any order tagged with another account never count. The ticket compares `at` with the research timestamp. A run without either file publishes `null` (every buy stays a to-do).
    | `Robinhood · get_realized_pnl` | `{ account_number: <account>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["equity"] }` | `producer/raw/realized-main.json` | **FETCH_ALL only** |

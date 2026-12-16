@@ -9,6 +9,7 @@
 import {readFileSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import A from '../ui/apex.js';
+import {readBrokerPages} from './broker-pages.mjs';
 import {coveredTradeHistory} from './realizedpnl.mjs';
 import Entry from '../ui/apex-entry.js';
 
@@ -53,7 +54,8 @@ function tradable(r){
 }
 
 export function collect(dir,symbols,now=Date.now(),io={}){
-  const read=io.read??(f=>JSON.parse(readFileSync(join(dir,f),'utf8')));
+  const read=io.read??(f=>[FILES.mainTrades,FILES.agenticTrades].includes(f)
+    ?readBrokerPages(dir,f):JSON.parse(readFileSync(join(dir,f),'utf8')));
   const mtime=io.mtime??(f=>statSync(join(dir,f)).mtimeMs);
   const missing=[];
   const file=(key)=>{

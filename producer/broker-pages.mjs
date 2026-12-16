@@ -1,0 +1,169 @@
+// Read only. Originals stay verbatim on disk. A continuation can contribute to
+// complete coverage only with its exact request and a fully linked cursor chain.
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual as same } from 'node:util';
+
+const OPEN = 'main-open-orders.json', FILLED = 'main-orders-incremental.json', ALL = 'main-all-orders.json';
+const TRADE = ['main-trades.json', 'agentic-trades.json'];
+const object = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const token = x => typeof x === 'string' && x.length > 0 && !/\s/.test(x);
+function check(ok) {
+  if (!ok) throw Error('Unverified broker pages');
+}
+function valid(x) {
+  check(object(x) && !x.isError && !x.error && (!x.errors || (Array.isArray(x.errors) && !x.errors.length)) && x.success !== false && !x.stale);
+}
+
+// Match every account echo, including row-level identifiers. No approximations
+// or shortened windows in the request for a continuation.
+function context(name, first) {
+  const trade = TRADE.includes(name);
+  const main = name !== 'agentic-trades.json';
+  let account = main ? process.env.PF_ACCOUNT : undefined;
+  const filters = trade ? { span: '3month' } : name === OPEN ? { state_group: 'open' }
+    : name === FILLED ? { state: 'filled', created_at_gte: first.createdAtGte } : {};
+  function identity(x) {
+    for (const id of [x.account_number, x.accountNumber]) if (id != null) {
+      check(typeof id === 'string' && /^\d+$/.test(id) && id.endsWith(main ? '0741' : '3900'));
+      account ??= id;
+      check(account === id);
+    }
+  }
+  function request(x, cursor) {
+    check(object(x) && typeof x.account_number === 'string');
+    identity(x);
+    check(same(x, { account_number: account, ...filters, ...(cursor == null ? {} : { cursor }) }));
+  }
+  if (name === ALL) request(first.request, null);
+  if (name === FILLED) {
+    const d = first.createdAtGte;
+    check(first.mode === 'incremental' && typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)
+      && new Date(d).toISOString().slice(0, 10) === d);
+  }
+  return { identity, request, filters, trade, bound: () => !!account };
+}
+
+function pageOf(raw, ctx) {
+  const next = new Set(), more = new Set();
+  function unwrap(x, depth = 0) {
+    check(depth < 8);
+    if (Array.isArray(x)) x = { content: x };
+    valid(x);
+    ctx.identity(x);
+    check(x.payload == null && x.request == null && x.filters == null);
+    for (const key of ['state', 'state_group', 'span', 'created_at_gte', 'created_at_lte', 'symbol', 'symbols']) {
+      if (x[key] != null) check(x[key] === ctx.filters[key]);
+    }
+    for (const p of [x, x.pagination, x.page_info]) if (p != null) {
+      valid(p);
+      check(!p.truncated && !p.hasNextPage && !p.has_next_page && !p.nextCursor && !p.nextPageToken);
+      ctx.identity(p);
+      if (p.has_more != null) { check(typeof p.has_more === 'boolean'); more.add(p.has_more); }
+      for (const k of ['next', 'next_cursor', 'next_page_token']) if (Object.hasOwn(p, k)) {
+        const v = p[k];
+        check(v === null || v === '' || token(v));
+        next.add(v || null);
+      }
+    }
+    const parts = [];
+    for (const k of ['data', 'structuredContent', 'result']) if (x[k] != null)
+      parts.push(unwrap(typeof x[k] === 'string' ? JSON.parse(x[k]) : x[k], depth + 1));
+    if (x.content != null) {
+      check(Array.isArray(x.content) && x.content.length === 1 && x.content[0]?.type === 'text');
+      parts.push(unwrap(JSON.parse(x.content[0].text), depth + 1));
+    }
+    const keys = ['orders', 'results', 'trades'].filter(k => Object.hasOwn(x, k));
+    if (keys.length) {
+      check(!parts.length && keys.length === 1 && Array.isArray(x[keys[0]]));
+      check(ctx.trade ? keys[0] === 'trades' && x.span === '3month' && x.account_number : keys[0] !== 'trades');
+      return { key: keys[0], rows: x[keys[0]], account_number: x.account_number ?? x.accountNumber, span: x.span };
+    }
+    check(parts.length && parts.every(p => same(p, parts[0])));
+    const page = parts[0];
+    page.account_number ??= x.account_number ?? x.accountNumber;
+    return page;
+  }
+  const page = unwrap(raw);
+  const cursor = [...next][0] ?? null;
+  check(next.size <= 1 && more.size <= 1 && (!more.size || more.has(!!cursor)));
+  return { ...page, cursor };
+}
+
+// Keep distinct fills, including same-second fills. An id-less trade duplicated
+// across page boundaries is ambiguous and must not change a wash-loss total.
+function append(page, ctx, rows, ids, anonymous) {
+  const batch = new Set();
+  for (const row of page.rows) {
+    valid(row);
+    ctx.identity(row);
+    const id = ctx.trade ? row.trade_id ?? row.id : row.id;
+    if (ctx.trade && id == null) {
+      const key = JSON.stringify(Object.keys(row).sort().map(k => [k, row[k]]));
+      check(!anonymous.has(key));
+      batch.add(key);
+    } else {
+      check(token(id));
+      if (ids.has(id)) { check(same(ids.get(id), row)); continue; }
+      ids.set(id, row);
+    }
+    rows.push(row);
+  }
+  for (const key of batch) anonymous.add(key);
+}
+
+export function readBrokerEvidence(raw, name, now = Date.now()) {
+  check([OPEN, FILLED, ALL, ...TRADE].includes(name));
+  let at = Infinity, first;
+  const rows = [];
+  function read(file) {
+    const path = join(raw, file);
+    const stat = lstatSync(path);
+    check(stat.isFile() && Math.floor(stat.mtimeMs) <= now);
+    at = Math.min(at, stat.mtimeMs);
+    return JSON.parse(readFileSync(path, 'utf8'));
+  }
+  try {
+    first = read(name);
+    const prefix = name.slice(0, -5) + '-page-';
+    const files = readdirSync(raw).filter(s => s.startsWith(prefix));
+    if (!files.length) return { json: first, at };
+    const ctx = context(name, first);
+    const cursors = new Set(), ids = new Map(), anonymous = new Set();
+    const wrapped = name === FILLED || name === ALL;
+    if (wrapped) {
+      valid(first);
+      check(same(Object.keys(first).sort(), name === ALL ? ['payload','request'] : ['createdAtGte','mode','payload']));
+    }
+    const initial = pageOf(wrapped ? first.payload : first, ctx);
+    append(initial, ctx, rows, ids, anonymous);
+    // The initial open/filled response may omit the account. In that case the
+    // verified main account from the scheduled environment must bind the chain.
+    check(ctx.bound());
+    let cursor = initial.cursor;
+    for (let n = 2; n <= files.length + 1; n++) {
+      check(cursor && !cursors.has(cursor));
+      cursors.add(cursor);
+      const input = read(prefix + String(n).padStart(3, '0') + '.json');
+      check(object(input) && same(Object.keys(input).sort(), ['payload', 'request']));
+      ctx.request(input.request, cursor);
+      const page = pageOf(input.payload, ctx);
+      check(page.key === initial.key && page.account_number === initial.account_number);
+      append(page, ctx, rows, ids, anonymous);
+      cursor = page.cursor;
+    }
+    check(cursor === null);
+    const body = { [ctx.trade ? 'trades' : 'orders']: rows };
+    if (initial.account_number != null) body.account_number = initial.account_number;
+    if (ctx.trade) body.span = initial.span;
+    const payload = { data: body };
+    return { json: wrapped ? { ...first, payload } : payload, at };
+  } catch {
+    // Never let an invalid chain look like a successful empty/terminal page.
+    // A verified trade prefix can add observed losses, never clear prior ones.
+    const json = TRADE.includes(name) ? { truncated: true, data: rows.length ? { trades: rows } : first } : null;
+    return { json, at: NaN };
+  }
+}
+
+export const readBrokerPages = (raw, filename) => readBrokerEvidence(raw, filename).json;
