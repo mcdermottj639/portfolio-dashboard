@@ -1,3 +1,9 @@
+## Producer — single-publisher refresh reliability (Dec 16, 2026, morning ET, proposed #433)
+Jack requested a full refresh optimization after #432, keeping Opus and the existing schedule.
+Preflight checks the checkout and prior snapshot. The producer requires both complete books, follows linked position and order pages, checks deployed research and verifies the encrypted result. Readback covers zero candidates. The existing freshness workflow reports past gaps.
+The source and read-only rules exclude new email payouts, outside social/news reads and watchlist writes. Robinhood retail rank remains optional. Daily Picks uses its neutral 5/10 fallback on the 20% social factor, which can change ranks. No Apex limits or notification roles change.
+Synthetic tests cover both modes, pagination, timeouts, two-book replay and stale writers. Live broker shapes, simultaneous cloud starts, timings, served rendering and delivery remain unverified. The live task stays unchanged pending owner approval.
+
 ## v327 — Apex instrument expiry and trade history (Dec 16, 2026)
 Jack requested both refresh safeguards first. Instrument time now bounds producer, UI and authenticated readback expiry, including the dispatch recheck. The ledger and evidence gate validate the same complete trade history in both accounts. Incomplete history retains prior and newly observed losses, including after malformed rows. Preflight requests three months for both books. The producer verifies cursor links and uses the combined history for option settlement evidence. No changes to scoring, sizing, stops, ownership or schedules.
 Synthetic tests cover stale evidence, both account envelopes, conflicts, pagination, year rollover and encrypted publication. Server prompts, live broker behavior and phone delivery remain unverified.

@@ -10,7 +10,11 @@ export function needsResearchRefresh(prior, now = new Date()) {
     && prior.refreshInputs.missing.some(s => /^(daily-picks|holdings-fundamentals|holdings-quotes|holdings-history):/.test(s));
 }
 export function refreshCheck(inputs, { full = true, optionQuotes = null } = {}) {
-  const missing = [];
+  const missing = (inputs.unreadable || []).map(file => {
+    const area = file.startsWith('hist-') ? 'holdings-history' : file.startsWith('quotes') ? 'holdings-quotes' :
+      file.startsWith('holdings-fund') ? 'holdings-fundamentals' : 'daily-picks';
+    return area + ': unreadable broker input';
+  });
   const files = new Set(inputs.files);
   if(![...files].some(f=>/^main-orders(?:-incremental|-page-\d+)?\.json$/.test(f))) missing.push('order-history: no current input');
   if(full) {
@@ -22,7 +26,7 @@ export function refreshCheck(inputs, { full = true, optionQuotes = null } = {}) 
     if(unpriced.length) missing.push(`holdings-quotes: ${[...new Set(unpriced)].join(', ')}`);
   }
   if(!full && files.has('scan.json') && !files.has('picks.json')) missing.push('daily-picks: catch-up rebuild failed');
-  if(!Array.isArray(optionQuotes) || !optionQuotes.some(q=>q.optionId && Number(q.mark)>0)) missing.push('option-idea-premiums: no usable live quotes; estimates');
+  if(!Array.isArray(optionQuotes) || !optionQuotes.some(q=>q?.optionId && Number(q.mark)>0)) missing.push('option-idea-premiums: no usable live quotes; estimates');
   return { status:missing.length?'partial':'inputs-present', full, missing };
 }
 export async function checkRaw(raw, prior, full) {

@@ -77,7 +77,7 @@ if(import.meta.url===`file://${process.argv[1]}`) {
       if(kind==='rsi') { for(let i=0;i<syms.length;i+=size) console.log(`rsi: ${syms.slice(i,i+size).join(' ')}`); continue; }
       for(let i=0;i<syms.length;i+=size) console.log(`${kind}: ${syms.slice(i,i+size).join(' ')}`);
     }
-    console.log('Save each quotes/rsi/fundamentals batch as a COMPACT file picks-screen-compact-N.json: an array of {"t":SYMBOL,"last":last_trade_price,"prev":previous_close,"rsi":latest completed-day RSI value,"rsiDate":"YYYY-MM-DD","cap":market_cap} (only the fields you have; numbers copied exactly). Full replies (picks-screen-fund-N / quotes-picks-screen-N / picks-screen-rsi-N) are still accepted. SPY historicals: hist-day-picks-screen-N.json, day, last 3 months.');
+    console.log('Save whole replies in picks-screen-fund-N.json, quotes-picks-screen-N.json or picks-screen-rsi-N.json. SPY historicals go in hist-day-picks-screen-N.json, day, last 3 months.');
     console.log(`RSI batches: get_equity_technical_indicators { type: "rsi", interval: "day", start_time: "${new Date(Date.now()-92*864e5).toISOString().slice(0,10)}", output: "last:2", symbols: [the batch] } → picks-screen-rsi-N.json.`);
     if(missing && !process.argv.includes('--plan')) process.exitCode=1;
   } else {

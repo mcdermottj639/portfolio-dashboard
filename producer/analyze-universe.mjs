@@ -34,6 +34,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { MARKET_SYMBOLS } from './markets.mjs';
+import { equityPositions } from './refresh-inputs.mjs';
 import { LEADER_SYMBOLS } from './leaders.mjs';
 import { RESEARCH_SYMBOLS } from './research-universe.mjs';
 
@@ -113,23 +114,13 @@ export function tierOf(sym, { positions = [], target = [] } = {}) {
 // the bench falls back to its static tiers, which is a smaller fetch list, never a wrong one.
 
 const readJSON = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
-const unwrap = (r) => {
-  if (r == null) return r;
-  if (r.structuredContent) return r.structuredContent;
-  if (r.content && r.content[0] && typeof r.content[0].text === 'string') { try { return JSON.parse(r.content[0].text); } catch { return r.content[0].text; } }
-  return r;
-};
-
 /** Held tickers across BOTH accounts, from this run's raw position files. Symbols only — never
  *  quantities or values: this feeds output that lands in a scheduled run's log. */
 export function heldFromRaw(rawDir = RAWDIR) {
   const out = [];
   if (!existsSync(rawDir)) return out;
   for (const f of readdirSync(rawDir).filter((x) => /^(positions|agentic-positions)\.json$/.test(x))) {
-    const raw = unwrap(readJSON(join(rawDir, f)));
-    if (!raw) continue;
-    const positions = raw.data?.positions ?? raw.positions ?? (Array.isArray(raw) ? raw : []);
-    for (const p of positions || []) if (p && p.symbol) out.push(p.symbol);
+    for (const p of equityPositions(rawDir, f)) if (p && p.symbol) out.push(p.symbol);
   }
   return [...new Set(out)];
 }

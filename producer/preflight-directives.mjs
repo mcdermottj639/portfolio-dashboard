@@ -6,18 +6,17 @@
 // felt too long, freezing the whole dashboard. Publishing always comes first; Picks is the top extra.
 // 2026-11-30: the 4:35 PM run skipped the catch-up because the batch planner listed ~25 large broker
 // replies to retype. The rebuild is now about 3 small calls: one preview_scan (saved as-is, ~6 KB) and
-// fundamentals for the ≤12 finalists (compact rows accepted). The small-batch planner is the fallback.
+// fundamentals for the ≤12 finalists (whole responses). The small-batch planner is the fallback.
 import { createRequire } from 'node:module';
 import { closeMinutes, etDate, etMinutes, isHoliday, isWeekday } from './market.mjs';
 
 export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and Write the reply as-is to producer/raw/scan.json (about 6 KB). ' +
-  '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund.json (compact rows with only the fields it lists are fine). ' +
-  'Then `node producer/picks-build.mjs`; it prints ONE get_equity_quotes call for the new candidates: make it and Write the reply as-is to producer/raw/quotes-picks.json (without it the Screens page shows those names at their scan price, not live). Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each batch as a compact picks-screen-compact-N.json file, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
-export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks on THIS run whenever you can. ' +
-  PICKS_STEPS + ' Then options-plan and run.mjs. ' +
-  'PUBLISHING COMES FIRST: never end a run without running run.mjs because Picks, historicals, fundamentals, options or Alpha Vantage are unfinished. ' +
-  'Once portfolio.json and positions.json (both accounts) are saved, if you run short, skip what is left, run run.mjs with what you have ' +
-  '(build-data keeps prior data for anything missing) and name every skipped item in the report.';
+  '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund-1.json, -2.json, etc. (whole responses). ' +
+  'Then `node producer/picks-build.mjs`; it prints ONE get_equity_quotes call for the new candidates: make it and Write the reply as-is to producer/raw/quotes-picks.json (without it the Screens page shows those names at their scan price, not live). Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each full batch as printed, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
+export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks on THIS run before short-lived evidence. ' +
+  PICKS_STEPS + ' Then options-plan. Do not skip it to save time or calls. Name the failed call on error or spill. ' +
+  'PUBLISHING COMES FIRST: with both accounts verified and no denial, run run.mjs with what you have if an extra fails. ' +
+  'Report incomplete inputs separately from publication.';
 
 // ── Daily Picks CATCH-UP (2026-11-25, owner-approved; not a new scheduled task) ─────────────────────
 // Picks are rebuilt only on the day's first FETCH_ALL run, and later runs are FETCH_LIGHT, so a missed
@@ -25,7 +24,7 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // older than today (ET), this prints ONE directive to rebuild them. Freshness = `data.picks.ts` (the
 // 'YYYY-MM-DD' build date that the app's "Last scan" stamp reads), read from the prior snapshot that
 // preflight already decrypts in-run; only a yes/no decision and a date-free note are printed — no
-// snapshot content leaves the run. Fail safe: an unreadable marker prints a note and no directive.
+// snapshot content leaves the run. An unreadable marker requests one catch-up.
 // At most one attempt per run (a single directive); publishing still comes first, so a failed or
 // unfinished catch-up never blocks run.mjs.
 // 2026-11-30: the 10:39 AM–2:39 PM light runs each published in about 4 minutes with Picks still on
@@ -34,9 +33,9 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 // that line for this run, and that these calls are the work, not an extra to drop for speed.
 export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
   'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 4 small broker calls), not an optional extra. ' +
-  'Rebuild them ONCE, AFTER the every-run fetches and BEFORE run.mjs. ' + PICKS_STEPS + ' ' +
+  'Rebuild them ONCE before the short-lived broker reads and run.mjs. ' + PICKS_STEPS + ' ' +
   'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or a result spills, and then say which call. ' +
-  'PUBLISHING COMES FIRST: run.mjs always runs; a failed or unfinished catch-up never blocks it. Name the outcome in the report.';
+  'PUBLISHING COMES FIRST: with both accounts verified and no denial, run.mjs always runs even if catch-up fails. Name the outcome in the report.';
 
 // Pure decision. Returns { directive: string|null, note: string|null }.
 //   mode: preflight mode about to print; prior: decrypted prior snapshot; todayET: 'YYYY-MM-DD' (ET)
@@ -101,14 +100,15 @@ export function apexRecoveryDirective(mode, now, readPublicTargets) {
 
 // Code-run Apex review (owner, December 10 2026). The run saves raw Robinhood
 // results. build-data derives every check, time and share count from them.
-export const apexEvidenceDirective = (names) => {
+export const apexEvidenceDirective = (names, regular = true) => {
   const list = JSON.stringify(names);
   return 'CODE RUNS THE APEX CHECK (producer/APEX-PROACTIVE.md). Save two more read-only Robinhood results verbatim: ' +
     `(1) get_equity_tradability { account_number: <Apex ••••0741>, symbols: ${list} } → producer/raw/apex-tradability.json. ` +
     `(2) get_earnings_calendar { symbols: ${list}, days: 14 } → producer/raw/apex-earnings.json as ` +
     `{ "request": { "symbols": ${list}, "days": 14 }, "payload": <entire response> }. ` +
-    'Fetch portfolio, positions, the open and filled order files, the tradability file and the quotes LAST, together, ' +
-    'then run the build at once: the check needs those six saved inside the last four minutes. ' +
+    (regular ? 'Also collect unfiltered main get_equity_orders (account_number only) in main-all-orders.json with the exact request and complete payload, including every linked page. ' : '') +
+    'Fetch portfolio, positions, all required order files, tradability and quotes LAST, together, ' +
+    'then build immediately. The existing five-minute expiry includes collection and publication. ' +
     'main-trades.json, agentic-trades.json and the earnings file may be saved earlier in the same run. ' +
     'Do NOT write rows, times, sizes or pass marks in producer/raw/apex-checks.json, and do not use apex-clock.mjs. ' +
     'After the build read producer/raw/apex-review-private.json: status "evidence" names a raw file to fetch again.';

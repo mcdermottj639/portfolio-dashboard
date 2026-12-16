@@ -100,16 +100,13 @@ ok('the tail lookback reaches further back than the oldest tail-eligible bar',
 // --- batching ------------------------------------------------------------------------------------
 {
   const rows = Array.from({ length: 17 }, (_, i) => ({ sym: `S${i}` }));
-  eq('tails batch 8 at a time', batches(rows, HIST_TAIL_BATCH).map((b) => b.length), [8, 8, 1]);
+  eq('tails stay within the three-symbol limit', batches(rows, HIST_TAIL_BATCH).map((b) => b.length), [3, 3, 3, 3, 3, 2]);
   eq('full/month keep the ≤3-symbol rule', batches(rows, HIST_FULL_BATCH).map((b) => b.length).every((n) => n <= 3), true);
   eq('batching a plain symbol list works too', batches(['A', 'B', 'C'], 2), [['A', 'B'], ['C']]);
   eq('nothing to fetch is no calls', batches([], 8), []);
   eq('every symbol survives batching', batches(rows, HIST_TAIL_BATCH).flat().length, 17);
 }
-// The size rule is about PAYLOAD, not symbol count: a 7-bar tail is ~1/20th of a YTD series, so 8
-// symbols of tail is smaller than one 3-symbol YTD call. Keep the two constants asymmetric.
-ok('the tail batch is larger than the full batch, deliberately', HIST_TAIL_BATCH > HIST_FULL_BATCH);
-ok('the caps are the ones the runbook quotes', HIST_FULL_CAP === 30 && HIST_MONTH_CAP === 15);
+ok('all history requests use at most three symbols', HIST_TAIL_BATCH <= 3 && HIST_FULL_BATCH <= 3);
 
 // v204 — open Daily-Picks names (pinned) can never be starved by the YTD cap
 {

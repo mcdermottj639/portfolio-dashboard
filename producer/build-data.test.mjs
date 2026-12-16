@@ -366,7 +366,7 @@ try {
 
   // PF_PASSPHRASE stripped → plaintext in, plaintext out (dev mode). Throws on non-zero exit —
   // which is itself the regression test for the old unguarded data.picks.candidates.length crash.
-  stdout = execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'integration test'],
+  stdout = execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'integration test','ACCT','--offline-archive'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
 
   const out = JSON.parse(readFileSync(DATA, 'utf8'));
@@ -427,7 +427,7 @@ try {
   eq('fresh quote stamped with this run', out.quotes.AAA._fetchedAt, out.generatedAt);
   eq('carried quote keeps no current-run stamp', out.quotes.BBB._fetchedAt === out.generatedAt, false);
   eq('no-picks run still publishes (log guard)', stdout.includes('no picks'), true);
-  eq('social sidecar reused (no live fetch)', stdout.includes('reused picks-build fetch'), true);
+  eq('social legacy sidecar is available only for explicit offline archive replay', stdout.includes('social: offline archive'), true);
   eq('social shaped from sidecar', out.social.tickers.AAA.tracked, true);
 
   // ── Track record: graded + frozen in the producer (2026-09-09) ──────────────────────────────
