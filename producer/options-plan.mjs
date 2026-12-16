@@ -20,6 +20,7 @@
 // collisions — no action needed here for them.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { equityPositions } from './refresh-inputs.mjs';
 import { dirname, join } from 'node:path';
 import { ideaTargets, sharesLockedByShortCalls } from './options.mjs';
 import { readSnapshot } from './fetchgate.mjs';
@@ -41,8 +42,7 @@ else {
 }
 const sharesBySym = {}, pxBySym = {};
 if (existsSync(join(RAW, 'positions.json'))) {
-  const d = unwrap(readJSON(join(RAW, 'positions.json')));
-  for (const p of (d.data?.positions ?? d.positions ?? [])) sharesBySym[p.symbol] = parseFloat(p.quantity) || 0;
+  for (const p of equityPositions(RAW)) sharesBySym[p.symbol] = parseFloat(p.quantity) || 0;
 }
 for (const f of readdirSync(RAW).filter((x) => /^quotes.*\.json$/.test(x))) {
   const d = unwrap(readJSON(join(RAW, f)));

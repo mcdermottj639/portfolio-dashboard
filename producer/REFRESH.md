@@ -21,7 +21,8 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
    both three-month trade histories and the 14-day calendar first. Follow the
    conditional one-time score repair in the reference. Keep every page.
 3. On every FETCH refresh both taxable books, quotes, VIX and options. A failed
-   portfolio or positions read for either book stops the build. Preserve prior
+   portfolio or positions read for either book, including any missing page,
+   stops the build. Preserve prior
    coverage on other failures and record the exact failed call privately.
    Check [live research](APEX-LIVE.md) and [code review](APEX-PROACTIVE.md)
    from current main. Only a deployed, byte-matched frozen current Eastern-week

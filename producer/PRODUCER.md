@@ -71,7 +71,7 @@ On success, handle protective alerts and private readback promptly before any sl
    | Tool | Coverage | File |
    | --- | --- | --- |
    | `get_portfolio` | Main and Agentic separately | `portfolio.json`, `agentic-portfolio.json` |
-   | `get_equity_positions` | Main and Agentic separately | `positions.json`, `agentic-positions.json` |
+   | `get_equity_positions` | Main and Agentic separately, account number only, every page | `positions.json`, `agentic-positions.json` |
    | `get_pnl_trade_history` | Each account separately, `span: "3month"`, every page including across year-end | `main-trades.json`, `agentic-trades.json` |
    | `get_equity_orders` | Main, `state_group: "open"`, every page, no date cutoff | `main-open-orders.json` |
    | `get_equity_orders` | Main, `state: "filled"`, `created_at_gte` from the plan below, every page | `main-orders-incremental.json` |
@@ -115,7 +115,7 @@ On success, handle protective alerts and private readback promptly before any sl
    This unfiltered read supplements both open and incremental orders. It never replaces
    either file, broadens execution authority or enables a history sweep.
 
-   **Pagination.** For each of the three main order streams and both trade histories,
+   **Pagination.** For both equity position sets, all three main order streams and both trade histories,
    keep page one under the name and shape above. Follow every cursor through the last
    page. Replace the filename extension with `-page-002.json`, `-page-003.json` and so
    on for subsequent pages of that same stream. For example, page two of open orders
@@ -124,7 +124,14 @@ On success, handle protective alerts and private readback promptly before any sl
    Include the exact account and unchanged filters on every continuation. Never trim
    cursors, change the window, strip pagination or create a combined broker response.
    `broker-pages.mjs` checks the chain in memory and uses the oldest save time.
-   A missing, conflicting, incomplete or unsupported page withholds entry approval only.
+   For positions, keep page one verbatim. For each continuation use only the same
+   account number and the exact preceding cursor, in the wrapper above. Use
+   `positions-page-002.json` and `agentic-positions-page-002.json` for page two.
+   A paged response must establish its account on the first page or from the
+   existing main account binding. Never supply missing identity from a later page.
+   Refresh the whole set in the final group, including all continuations.
+   **Stop before building** on any missing, conflicting, incomplete or unsupported
+   portfolio or position page. Order or trade history gaps instead block entries.
    Report the failing call and filename and preserve earlier history.
 
    Check older GTC orders, advanced and linked legs, all outstanding commitments,
@@ -159,6 +166,14 @@ with `get_equity_fundamentals` (at most ten per call). Save whole replies to
 `holdings-fund-1.json`, `holdings-fund-2.json`, etc.
 
 2e. **Predict settled payouts** — retired. Preserve the encrypted archive. No mailbox access.
+
+2f. **Optional retail rank** — when available, use the Robinhood public “100 most
+popular” list from `get_popular_watchlists` and save its entire `get_watchlist_items`
+reply as `popular.json` before timed reads. Read only. This provides a display rank.
+External social and news feeds are unavailable under the source restriction.
+Daily Picks retains its existing 20% social weight with the existing missing-data
+score of 5/10 for every name. This can change relative rankings compared with runs
+that used external social data. Do not substitute a popularity rank for that score.
 
 3. **Alpha Vantage** — retired. No provider refresh or fallback in either mode.
 

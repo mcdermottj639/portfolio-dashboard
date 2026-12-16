@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { mergeBars } from './histbars.mjs';
+import { readPositionEvidence } from './broker-pages.mjs';
 export function unwrap(raw) {
   for (let i = 0; i < 8; i++) {
     if (Array.isArray(raw) && raw[0]?.type === 'text') raw = {content:raw};
@@ -12,6 +13,16 @@ export function unwrap(raw) {
   }
   throw new Error('Unrecognized broker envelope.');
 }
+// Share the exact equity position set across planning, scoring and the encrypted
+// build. The evidence reader owns cursor validation for both accounts. A broken
+// continuation must never turn into a shorter list of holdings.
+export function equityPositions(dir, name = 'positions.json') {
+  const value = unwrap(readPositionEvidence(dir, name).json);
+  const rows = Array.isArray(value) ? value : value?.positions;
+  if (!Array.isArray(rows)) throw new Error('Invalid equity positions response.');
+  return rows;
+}
+
 export function loadInputs(dir, prior = {}) {
   const files = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort() : [];
   const read = f => unwrap(JSON.parse(readFileSync(join(dir, f), 'utf8')));
@@ -53,7 +64,7 @@ export function loadInputs(dir, prior = {}) {
   }
   const positions = ['positions.json', 'agentic-positions.json'].flatMap(f => {
     if (!files.includes(f)) return [];
-    const p = read(f); return Array.isArray(p) ? p : p.positions || [];
+    return equityPositions(dir, f);
   });
   return { quotes, funds, rsi, bars, positions, files, unreadable };
 }

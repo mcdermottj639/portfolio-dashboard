@@ -32,7 +32,7 @@ refresh and protective notifications running independently. No second research w
 
 | Raw file (saved verbatim) | Tool and arguments | Feeds |
 | --- | --- | --- |
-| `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741 | account, buyingPower, sizing |
+| `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741, all linked position pages per [PRODUCER.md](PRODUCER.md) | account, buyingPower, sizing, oldest page time |
 | `main-open-orders.json`, `main-orders-incremental.json` | Every run, every linked page | allOrders, noConflict, resting buy commitments |
 | `main-all-orders.json` | Active regular-session selection only. Unfiltered main `get_equity_orders`, exact request and complete payload per [PRODUCER.md](PRODUCER.md) | older GTC and partial executions, advanced legs |
 | `quotes.json` | Existing read, with every selected name | regular trade, `ask_price`, `venue_ask_time` |

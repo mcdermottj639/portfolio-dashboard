@@ -11,6 +11,7 @@
 // Usage: node producer/options-build.mjs
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { equityPositions } from './refresh-inputs.mjs';
 import { dirname, join } from 'node:path';
 import { analyzeLeg, buildIdeas, ideaTargets, sharesLockedByShortCalls, positionPremium, orderPremium } from './options.mjs';
 import { decryptEnvelope } from './emit.mjs';
@@ -38,8 +39,7 @@ const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : nu
 // equity holdings → shares + avg cost by symbol
 const sharesBySym = {}, costBySym = {};
 if (existsSync(join(RAW, 'positions.json'))) {
-  const d = unwrap(readJSON(join(RAW, 'positions.json')));
-  for (const p of (d.data?.positions ?? d.positions ?? [])) {
+  for (const p of equityPositions(RAW)) {
     sharesBySym[p.symbol] = num(p.quantity) || 0; costBySym[p.symbol] = num(p.average_buy_price);
   }
 }

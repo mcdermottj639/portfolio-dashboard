@@ -4,6 +4,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { etDate } from './market.mjs';
 import { brokerageEquity } from './equityseries.mjs';
+import { readPositionEvidence } from './broker-pages.mjs';
 
 export class RefreshError extends Error {}
 function requireThat(ok, message) {
@@ -41,7 +42,17 @@ const partial = x => x && (x.next || x.next_cursor || x.next_page_token || x.has
 // account_number; check it wherever supplied and retain the builder's independent
 // check against the prior books. File names alone do not prove the broker identity.
 function accountFile(raw, name, account, since, now) {
-  const { body } = read(raw, name, now, since);
+  let body;
+  if (name.endsWith('positions.json')) {
+    let evidence;
+    try { evidence = readPositionEvidence(raw, name, now); }
+    catch { throw new RefreshError(name + ' incomplete or unreadable position pages'); }
+    requireThat(evidence.at >= since && etDate(new Date(evidence.at)) === etDate(new Date(now)),
+      name + ' is outside this run');
+    body = evidence.json;
+  } else {
+    body = read(raw, name, now, since).body;
+  }
   function check(x) {
     requireThat(x && typeof x === 'object' && !x.isError && !x.error && !x.errors?.length && x.success !== false && !x.stale &&
       !partial(x) && !partial(x.pagination) && !partial(x.page_info), name + ' incomplete or errored');

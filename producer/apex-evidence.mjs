@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import A from '../ui/apex.js';
 import {coveredTradeHistory} from './realizedpnl.mjs';
 import Entry from '../ui/apex-entry.js';
-import {readBrokerEvidence} from './broker-pages.mjs';
+import {readBrokerEvidence,readPositionEvidence} from './broker-pages.mjs';
 import {ALL_ORDERS,reconcileOrders} from './apex-order-coverage.mjs';
 
 // A file is saved after its tool result arrives. Read time is taken as the
@@ -64,6 +64,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   const file=key=>{
     const name=sources[key];
     try{
+      if(io.codeOnly&&key==='positions')return readPositionEvidence(dir,name,now);
       if(io.codeOnly&&['open','filled','all','mainTrades','agenticTrades'].includes(key)){
         const result=readBrokerEvidence(dir,name,now,['open','filled','all'].includes(key));
         if(!Number.isFinite(result.at)||!result.json){mark(name);return null;}

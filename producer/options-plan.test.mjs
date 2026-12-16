@@ -12,7 +12,8 @@ function fixture(t) {
   const raw = join(root, 'producer', 'raw');
   mkdirSync(raw, { recursive: true });
   for (const name of ['options-plan', 'options-build', 'options', 'fetchgate', 'emit',
-    'option-history', 'option-guardrail', 'optvol', 'pickgrade', 'broker-pages', 'realizedpnl']) {
+    'option-history', 'option-guardrail', 'optvol', 'pickgrade', 'broker-pages', 'realizedpnl',
+    'refresh-inputs', 'histbars']) {
     copyFileSync(new URL(`./${name}.mjs`, import.meta.url), join(root, 'producer', `${name}.mjs`));
   }
   const pass = 'synthetic-only';
@@ -33,7 +34,11 @@ test('light option planning quotes exactly the carried single legs without enabl
   const candidates = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'].map(ticker => ({ ticker, price: 50 }));
   const prior = { picks: { candidates }, unrelated: 'private-test-value' };
   writeFileSync(join(root, 'data.json'), JSON.stringify(await encryptEnvelope(JSON.stringify(prior), pass)));
-  write('positions.json', { positions: [{ symbol: 'HHH', quantity: '100' }] });
+  // A covered position on page two must reach both planning and the build.
+  const account_number = '900000741';
+  write('positions.json', { account_number, positions: [], next_cursor: 'next' });
+  write('positions-page-002.json', { request: { account_number, cursor: 'next' },
+    payload: { positions: [{ symbol: 'HHH', quantity: '100' }] } });
   write('quotes.json', { results: [{ symbol: 'HHH', last_trade_price: '100' }] });
   const plan = run('options-plan');
   assert.doesNotMatch(plan.stdout + plan.stderr, /private-test-value|synthetic-only/);

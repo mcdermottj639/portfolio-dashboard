@@ -84,6 +84,24 @@ test('a complete response is distinct from errors, pagination, wrong identity an
   assert.equal(books.main.positions.size + books.agentic.positions.size, 0);
 });
 
+test('both books include same-run continuations and stop on a stale or duplicate page', t => {
+  const { write, inputs } = example(t);
+  for (const [prefix, account_number] of [['', '100000741'], ['agentic-', '100003900']]) {
+    const name = prefix + 'positions-page-002.json';
+    const page = symbol => ({ request: { account_number, cursor: 'next' },
+      payload: { data: { account_number, positions: [{ symbol, quantity: '3' }] } } });
+    write(prefix + 'positions.json', { data: { account_number, next_cursor: 'next',
+      positions: [{ symbol: 'AAA', quantity: '1' }] } });
+    assert.throws(inputs, RefreshError);
+    write(name, page('BBB'), start - 1);
+    assert.throws(inputs, RefreshError);
+    write(name, page('AAA'));
+    assert.throws(inputs, RefreshError);
+    write(name, page('BBB'));
+    assert.deepEqual([...inputs()[prefix ? 'agentic' : 'main'].positions], [['AAA', 1], ['BBB', 3]]);
+  }
+});
+
 test('both replayed books match this build and their own inputs, including fractional quantities', t => {
   const books = example(t).inputs(), asOf = new Date(now).toISOString();
   const good = { generatedAt: asOf,

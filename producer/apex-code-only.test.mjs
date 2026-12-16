@@ -68,6 +68,22 @@ test('scheduled review derives all checks and exact approval from raw files',t=>
   assert.deepEqual(audit.rows[0].checks,Object.fromEntries(R.checks.map(k=>[k,'pass'])));
 });
 
+test('all position pages share one account clock and an expired page blocks entry',t=>{
+  t.mock.method(Date,'now',()=>now);
+  function split(x){
+    const account_number='900000741';
+    x.files['positions.json']={data:{account_number,positions:x.positions.slice(0,1),next_cursor:'next'}};
+    x.files['positions-page-002.json']={request:{account_number,cursor:'next'},
+      payload:{data:{account_number,positions:x.positions.slice(1),next_cursor:null}}};
+  }
+  assert.equal(run(t,split).ready.length,1);
+  for(const file of ['positions.json','positions-page-002.json']){
+    const {audit,ready}=run(t,x=>{split(x);x.times[file]=now-300000;});
+    assert.deepEqual(ready,[]);
+    assert.ok(audit.missingFiles.includes('positions.json'));
+  }
+});
+
 test('manual checks, extra instruments, malformed or untrusted withdrawals cannot authorize or pause',t=>{
   t.mock.method(Date,'now',()=>now);
   for(const value of [null,{...withdrawal(),rows:[{}]},{...withdrawal(),instruments:{}},{...withdrawal(),scan:at},

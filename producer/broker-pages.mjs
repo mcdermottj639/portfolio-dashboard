@@ -20,7 +20,7 @@ function valid(x) {
 // or shortened windows in the request for a continuation.
 function context(name, first) {
   const trade = TRADE.includes(name);
-  const main = name !== 'agentic-trades.json';
+  const main = name !== 'agentic-trades.json' && name !== 'agentic-positions.json';
   let account = main ? process.env.PF_ACCOUNT : undefined;
   let echo;
   const filters = trade ? { span: '3month' } : name === OPEN ? { state_group: 'open' }
@@ -187,3 +187,114 @@ export function readBrokerEvidence(raw, name, now = Date.now(), validateSingle =
 }
 
 export const readBrokerPages = (raw, filename) => readBrokerEvidence(raw, filename).json;
+
+// Positions are mandatory. A partial response must never become an empty book.
+// Keep a single verbatim response when the existing replay readers understand it.
+export function readPositionEvidence(raw, name, now = Date.now()) {
+  try {
+    check(['positions.json', 'agentic-positions.json'].includes(name) && Number.isFinite(now));
+    const ctx = context(name), prefix = name.slice(0, -5) + '-page-';
+    const count = readdirSync(raw).filter(s => s.startsWith(prefix)).length;
+    const rows = [], symbols = new Set(), ids = new Set(), cursors = new Set();
+    let at = Infinity, first, cursor, normalize = false;
+    for (let n = 1; n <= count + 1; n++) {
+      const path = join(raw, n === 1 ? name : prefix + String(n).padStart(3, '0') + '.json');
+      const stat = lstatSync(path);
+      check(stat.isFile() && Math.floor(stat.mtimeMs) <= now);
+      at = Math.min(at, stat.mtimeMs);
+      const file = JSON.parse(readFileSync(path, 'utf8'));
+      if (n === 1) first = file;
+      else {
+        // The continuation cannot supply its own missing first-page identity.
+        check(ctx.bound() && cursor && !cursors.has(cursor));
+        cursors.add(cursor);
+        check(object(file) && same(Object.keys(file).sort(), ['payload', 'request']));
+        ctx.request(file.request, cursor);
+      }
+      const next = new Set(), more = new Set();
+      function metadata(x, paging) {
+        valid(x);
+        ctx.identity(x);
+        check(!x.partial && !x.incomplete && !x.truncated && !x.isPartial && !x.is_partial &&
+          !x.hasNextPage && !x.has_next_page && !x.hasMore && !x.has_next && !x.hasNext &&
+          !x.nextCursor && !x.nextPageToken && !x.next_page && !x.nextPage && !x.nextPageUrl &&
+          !x.next_page_url && !x.continuation_token && !x.continuationToken && !x.cursor &&
+          !x.next_token && !x.nextToken && !x.is_truncated && !x.isTruncated && !x.has_more_pages &&
+          x.request == null && x.filters == null);
+        for (const k of ['next', 'next_cursor', 'next_page_token']) if (Object.hasOwn(x, k)) {
+          const v = x[k];
+          check(paging && (v === null || v === '' || token(v)));
+          next.add(v || null);
+        }
+        if (x.has_more != null) {
+          check(paging && typeof x.has_more === 'boolean');
+          more.add(x.has_more);
+        }
+        for (const total of [x.total_count, x.totalCount]) if (total != null) {
+          check(paging && Number.isSafeInteger(total) && total >= 0);
+          ctx.totals.add(total);
+        }
+      }
+      function inspect(x, paging) {
+        metadata(x, paging);
+        for (const p of [x.pagination, x.page_info, x.pageInfo]) if (p != null) {
+          metadata(p, paging);
+          if (p.account_number != null || p.accountNumber != null) normalize = true;
+          check(p.pagination == null && p.page_info == null && p.pageInfo == null);
+        }
+      }
+      function decode(x, depth = 0) {
+        check(depth < 8);
+        if (Array.isArray(x)) {
+          if (!x.some(v => v?.type === 'text')) return x;
+          x = { content: x };
+        }
+        inspect(x, true);
+        check(x.payload == null && x.result == null && x.results == null && x.orders == null &&
+          x.trades == null && x.symbol == null && x.symbols == null && x.nonzero == null);
+        if (x.positions != null) {
+          check(Array.isArray(x.positions) && x.data == null && x.structuredContent == null && x.content == null);
+          return x.positions;
+        }
+        if (x.data != null) {
+          check(object(x.data) && Array.isArray(x.data.positions) && x.structuredContent == null && x.content == null);
+          return decode(x.data, depth + 1);
+        }
+        const parts = [];
+        if (depth > 0) normalize = true;
+        if (x.structuredContent != null) parts.push(decode(x.structuredContent, depth + 1));
+        if (x.content != null) {
+          check(Array.isArray(x.content) && x.content.length === 1);
+          const part = x.content[0];
+          inspect(part, false);
+          check((part.type == null || part.type === 'text') && typeof part.text === 'string');
+          if (part.account_number != null || part.accountNumber != null) normalize = true;
+          parts.push(decode(JSON.parse(part.text), depth + 1));
+        }
+        if (parts.length > 1 && ctx.echo()) normalize = true;
+        check(parts.length && parts.every(p => same(p, parts[0])));
+        return parts[0];
+      }
+      for (const row of decode(n === 1 ? file : file.payload)) {
+        inspect(row, false);
+        const symbol = row.symbol ?? row.ticker, qty = row.quantity ?? row.qty;
+        check(token(symbol) && !symbols.has(symbol.toUpperCase()) &&
+          (row.ticker == null || row.ticker === symbol));
+        for (const v of [qty, row.qty ?? qty]) check((typeof v === 'number' ||
+          (typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v))) && Number.isFinite(+v) && +v >= 0 && +v === +qty);
+        if (row.id != null) { check(token(row.id) && !ids.has(row.id)); ids.add(row.id); }
+        symbols.add(symbol.toUpperCase());
+        rows.push(row);
+      }
+      cursor = [...next][0] ?? null;
+      check(next.size <= 1 && more.size <= 1 && (!more.size || more.has(!!cursor)));
+    }
+    check(cursor === null && [...ctx.totals].every(total => total === rows.length));
+    if (!count && !normalize) return { json: first, at };
+    const data = { positions: rows };
+    if (ctx.echo()) data.account_number = ctx.echo();
+    return { json: { data }, at };
+  } catch {
+    throw Error('Unverified position pages');
+  }
+}

@@ -1,5 +1,6 @@
 import { selectionMatches } from './refresh-research.mjs';
 import { readBrokerPages } from './broker-pages.mjs';
+import { equityPositions } from './refresh-inputs.mjs';
 import { buildPrivate } from './apex-ready.mjs';
 import { carryEntryPlans } from './apex-entry-plans.mjs';
 import { normalizePredictionAccount } from './prediction-account.mjs';
@@ -137,8 +138,7 @@ for (const issue of refreshInputStatus.missing) console.warn('REFRESH_PARTIAL: '
 // --- portfolio + positions ---
 const pRaw = unwrap(readJSON(filesMatching(/^portfolio\.json$/)[0]));
 const portfolio = pRaw.data ?? pRaw;
-const posRaw = unwrap(readJSON(filesMatching(/^positions\.json$/)[0]));
-const positions = posRaw.data?.positions ?? posRaw.positions ?? posRaw;
+const positions = equityPositions(RAWDIR);
 // Stable alias for the SELF-DIRECTED raw positions. The agentic block below declares its own
 // block-scoped `positions`, so referring to the outer one from inside it hits the temporal dead zone
 // (the v121 exec-gate bug, same shape). The cross-account swap guard needs both books, so it reads this.
@@ -452,8 +452,7 @@ const data = {
   if (apFile) {
     const pd = (() => { const r = unwrap(readJSON(apFile)); return r.data ?? r; })();
     const aposFile = filesMatching(/^agentic-positions\.json$/)[0];
-    const aposRaw = aposFile ? unwrap(readJSON(aposFile)) : null;
-    const aPositions = aposRaw ? (aposRaw.data?.positions ?? aposRaw.positions ?? aposRaw) : [];
+    const aPositions = aposFile ? equityPositions(RAWDIR, 'agentic-positions.json') : [];
     // ── CROSS-ACCOUNT SWAP GUARD (2026-08-31) ────────────────────────────────────────────────────
     // ABORT rather than publish: this check exists because a run published the two accounts' position
     // arrays transposed, and while a wrong snapshot can be republished an hour later, the deposit
