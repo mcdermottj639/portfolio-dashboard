@@ -1,3 +1,9 @@
+## v328 candidate — Find holding on the interactive map (Dec 16, 2026)
+Jack’s 10 AM ET UI pass. On the 390px synthetic map four of nine positions had no visible ticker. The smallest measured 9px.
+- ui/atlas.js and .css add a 44px alphabetical picker to the legend. It includes positions without a plotted value and preserves the account, measure and view. Close returns focus to the picker.
+- Today browser tests check the account list, missing quotes, masking, shared symbols and Folded and Book control reachability. Cache and app markers advance together. No new feed, trading or scoring changes.
+- Draft only. Physical Duo unverified. Requires Claude review of the exact revision and Jack’s release approval.
+
 ## Producer — single-publisher refresh reliability (Dec 16, 2026, morning ET, proposed #433)
 Jack requested a full refresh optimization after #432, keeping Opus and the existing schedule.
 Preflight checks the checkout and prior snapshot. The producer requires both complete books, follows linked position and order pages, checks deployed research and verifies the encrypted result. Readback covers zero candidates. The existing freshness workflow reports past gaps.
