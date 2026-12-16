@@ -539,6 +539,20 @@
  "COST": {
   "quarters": [
    {
+    "periodEnd": "2026-11-22",
+    "periodStart": "2026-08-31",
+    "filingDate": "2026-12-10",
+    "form": "8-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/costex9918-k121026.htm",
+    "fetchedAt": "2026-12-16",
+    "revenueBasis": "Total revenue including membership fees",
+    "revenue": 75767000000,
+    "netIncome": 2514000000,
+    "operatingCashFlow": 5426000000,
+    "capex": 2180000000,
+    "totalEquity": 23866000000
+   },
+   {
     "periodEnd": "2026-08-30",
     "source": "mcp:Robinhood-get_sec_filing/47a72a29-be6c-459f-859e-a6533420c1d2",
     "fetchedAt": "2026-12-04",
@@ -1869,6 +1883,21 @@
  },
  "ORCL": {
   "quarters": [
+   {
+    "periodEnd": "2026-11-30",
+    "filingDate": "2026-12-15",
+    "form": "10-Q",
+    "source": "sec:companyfacts/CIK0001341439/0001193125-26-497485",
+    "fetchedAt": "2026-12-16",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss"
+    },
+    "revenue": 22089000000,
+    "netIncome": 4958000000,
+    "periodStart": "2026-09-01",
+    "filingUrl": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm"
+   },
    {
     "periodEnd": "2026-08-31",
     "filingDate": "2026-09-11",
