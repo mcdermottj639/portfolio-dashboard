@@ -6,6 +6,9 @@
 
 ## Index
 
+- `ui/pulse.css` and `ui/pulse-live.js/.css` — dashboard layout, account panels, Today shortcuts and daily moves.
+- `ui/atlas.js/.css`, `ui/equity-view.js/.css`, `ui/holding-comparison.js/.css` — interactive holdings, recorded balance chart and read-only comparisons within Actions.
+
 - `ui/card-updated.js` — card-to-feed mappings, Eastern display times and refresh schedules for the fine-print labels.
 
 - `producer/price-alerts/`, `ui/price-alerts.js` and `ui/price-alerts.css` — independent IEX observation and private Web Push inbox. See [setup and handover](../../producer/price-alerts/README.md).

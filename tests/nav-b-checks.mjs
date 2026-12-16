@@ -107,11 +107,11 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
   const tapTable={};
   {
     const PATH=(r,a)=>{const ag=a==='agentic',A=ag?'agentic':'apex',sel=ag?['SELECT']:[];
-      const m={today:[],plan:[area(A)],accounts:[area(A),chip('accounts')],holdings:[area(A),chip('holdings')],
+      const m={today:[],plan:[area(A),chip('plan')],accounts:[area(A)],holdings:[area(A),chip('holdings')],
         options:[area('research'),chip('options')],markets:[area('research')],screens:[area('research'),chip('screens')],analyze:[area('research'),chip('analyze')],
-        apexpaper:[area('apex'),chip('accounts'),'.ws-row[data-ex-route="apexpaper"]'],smartmoney:[area('research'),chip('smartmoney')],predictions:[area('research'),chip('predictions')],
+        apexpaper:[area('apex'),'.ws-row[data-ex-route="apexpaper"]'],smartmoney:[area('research'),chip('smartmoney')],predictions:[area('research'),chip('predictions')],
         decisions:[area('more'),chip('decisions'),...sel],activity:[area('more'),chip('activity'),...sel]};
-      for(const k of Object.keys(RAIL))m[k]=[area(A),chip('accounts')];return m[r];};
+      for(const k of Object.keys(RAIL))m[k]=[area(A)];return m[r];};
     for(const acct of ['main','agentic'])for(const route of ROUTES){
       if(acct==='agentic'&&!(route in OLD_TAPS.agentic))continue;
       const path=PATH(route,acct),{ctx,p}=await open(),label=`tap path ${acct}:${route}`;
@@ -162,10 +162,12 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     await ctx.close();
   }
 
-  // ── 4. Old stored preferences: every old route id, old area memories, garbage ──
-  for(const [i,route] of ROUTES.entries()){
+  // ── 4. A clean account launch enters Overview. Explicit links and reloads above still open their exact destinations. ──
+  for(const [i,route] of [...ROUTES,'acctresearch'].entries()){
     const acct=i%2?'agentic':'main',label=`stored pf_experience_route=${route} (${acct})`,{ctx,p}=await open({seed:{pf_acct:acct,pf_experience_route:route}});
-    assert.equal((await st(p)).route,route,label);assert.deepEqual(await areas(p),[expectedArea(route,acct)],label);
+    const landing=SCOPED.includes(route)||['acctresearch','apexpaper'].includes(route)?'accounts':route;
+    assert.equal((await st(p)).route,landing,label);assert.deepEqual(await areas(p),[expectedArea(landing,acct)],label);
+    assert.equal((await st(p)).account,acct,label+': preserves selected account');
     assert.ok((await p.locator('body').innerText()).length>(route==='apexpaper'?150:400),label+': not blank');await ctx.close();
   }
   for(const bad of ['constructor','__proto__','toString','','zzz','Plan'])for(const acct of ['weird','agentic']){
@@ -177,19 +179,45 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     let {ctx,p}=await open({seed:{pf_area_research:'plan',pf_signals_last:'predictions',pf_area_portfolio:'options',pf_area_signals:'predictions',pf_area_activity:'log'}});
     await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'analyze','v269: an old Predict memory lands Research on Analyze (the page is cut)');
     await p.locator(area('more')).click();await settle(p);assert.equal((await st(p)).route,'decisions','More opens Decision evidence when nothing new is stored (v279: Options moved to Research)');
-    await p.locator(area('apex')).click();await settle(p);assert.equal((await st(p)).route,'plan','Apex opens the plan; old pf_area_portfolio is not an Apex route memory');await ctx.close();
+    await p.locator(area('apex')).click();await settle(p);assert.equal((await st(p)).route,'accounts','Apex opens Overview regardless of the old Portfolio memory');await ctx.close();
     ({ctx,p}=await open({seed:{pf_area_research:'analyze',pf_signals_last:'predictions'}}));
     await p.locator(area('research')).click();await settle(p);assert.equal((await st(p)).route,'analyze','a valid Research memory wins over the Signals memory');await ctx.close();
     ({ctx,p}=await open({seed:{pf_area_apex:'predictions',pf_area_agentic:'options',pf_area_more:'plan',pf_area_research:'constructor'}}));
-    for(const [a,want] of [['apex','plan'],['agentic','plan'],['more','decisions'],['research','markets']]){await p.locator(area(a)).click();await settle(p);assert.equal((await st(p)).route,want,`garbage memory for ${a} falls back to ${want}`);}
+    for(const [a,want] of [['apex','accounts'],['agentic','accounts'],['more','decisions'],['research','markets']]){await p.locator(area(a)).click();await settle(p);assert.equal((await st(p)).route,want,`garbage memory for ${a} falls back to ${want}`);}
     await ctx.close();
-    // Last-used memory per area, per account side.
-    ({ctx,p}=await open());
-    await p.locator(area('apex')).click();await p.locator(chip('accounts')).click();await settle(p);
-    await p.locator(area('agentic')).click();await settle(p);assert.equal((await st(p)).route,'plan','Agentic has its own memory (default plan)');
-    await p.evaluate(()=>PFExperience.navigate('holdings'));await settle(p);   // v255: was scenario (What if? removed)
-    await p.locator(area('apex')).click();await settle(p);assert.deepEqual([(await st(p)).route,(await st(p)).account],['accounts','main'],'Apex reopens its last-used route');
-    await p.locator(area('agentic')).click();await settle(p);assert.deepEqual([(await st(p)).route,(await st(p)).account],['holdings','agentic'],'Agentic reopens its last-used route');
+  }
+  for(const [name,acct] of [['apex','main'],['agentic','agentic']]){
+    const {ctx,p}=await open({seed:{pf_area_apex:'plan',pf_area_agentic:'holdings'}});
+    const overview=async label=>{
+      const s=await st(p);
+      assert.deepEqual([s.route,s.account,...await areas(p)],['accounts',acct,name],label);
+      assert.equal(await p.locator(chip('accounts')).getAttribute('aria-current'),'page',label+': Overview selected');
+      assert.equal(await p.evaluate(()=>window.scrollY),0,label+': starts at the top');
+    };
+    await p.locator(area(name)).click();await settle(p);await overview(name+' ignores a stored account subpage');
+    await p.locator(chip('plan')).click();await settle(p);
+    await assertContent(p,'plan',acct,name+' explicit Actions');
+    const step=(await st(p)).j.index;
+    await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await settle(p);
+    assert.deepEqual([(await st(p)).route,(await st(p)).j.index],['plan',step],name+' foreground keeps Actions');
+    await p.reload();await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);await settle(p);
+    await assertContent(p,'plan',acct,name+' reload keeps Actions');
+    await p.locator(area(name)).click();await settle(p);await overview(name+' repeat tap from Actions');
+    await p.evaluate(()=>window.scrollTo(0,650));await settle(p);
+    assert.ok(await p.evaluate(()=>window.scrollY>0),name+' scrolled away from header');
+    await p.locator(area(name)).click();await settle(p);await overview(name+' repeat tap from deep in Overview');
+    await p.locator(chip('holdings')).click();await settle(p);
+    await p.locator(area('today')).click();await settle(p);
+    await p.locator(area(name)).click();await settle(p);await overview(name+' never restores Positions from a previous visit');
+    await p.locator(chip('plan')).click();await settle(p);
+    // A fresh visit has no journey history or hash but may still have older sessionStorage.
+    await p.goto(base+'index.html');await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);await settle(p);
+    await overview(name+' fresh launch after Actions');assert.equal((await st(p)).j.index,0);
+    await ctx.close();
+  }
+  {
+    const {ctx,p}=await open({seed:{pf_acct:'agentic',pf_experience_route:'holdings'},hash:'#apex-ticket'});
+    await assertContent(p,'plan','main','Explicit Apex ticket overrides saved Agentic account');
     await ctx.close();
   }
 
@@ -197,18 +225,23 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
   {
     const {ctx,p}=await open();
     await p.locator(area('apex')).click();await settle(p);
+    await assertContent(p,'accounts','main','Apex Overview');await p.locator(chip('plan')).click();await settle(p);
     await assertContent(p,'plan','main','Apex plan');assert.deepEqual(await areas(p),['apex']);
     await p.locator(area('agentic')).click();await settle(p);
+    await assertContent(p,'accounts','agentic','Agentic Overview');await p.locator(chip('plan')).click();await settle(p);
     await assertContent(p,'plan','agentic','Agentic plan');assert.deepEqual(await areas(p),['agentic']);
     assert.match(await p.locator('#acct-tg-agentic').getAttribute('class'),/\bactive\b/,'Accounts toggle mirrors the area while the plan shows');
     await p.locator(chip('accounts')).click();await settle(p);await assertContent(p,'accounts','agentic','Agentic account');
-    await p.locator(area('apex')).click();await settle(p);await assertContent(p,'plan','main','Apex plan again');
+    await p.locator(area('apex')).click();await settle(p);await assertContent(p,'accounts','main','Apex Overview again');
+    await p.locator(chip('plan')).click();await settle(p);await assertContent(p,'plan','main','Apex plan again');
     assert.equal((await st(p)).account,'main');
     await p.locator(area('research')).click();await settle(p);
     assert.equal((await st(p)).route,'markets');assert.deepEqual(await areas(p),['research']);
     // Back/Forward across areas
     await p.goBack();await settle(p);assert.deepEqual([(await st(p)).route,(await st(p)).account],['plan','main']);assert.deepEqual(await areas(p),['apex']);await assertContent(p,'plan','main','Back to Apex plan');
+    await p.goBack();await settle(p);await assertContent(p,'accounts','main','Back to Apex Overview');
     await p.goBack();await settle(p);assert.deepEqual([(await st(p)).route,(await st(p)).account],['accounts','agentic']);assert.deepEqual(await areas(p),['agentic']);await assertContent(p,'accounts','agentic','Back to Agentic account');
+    await p.goForward();await settle(p);await assertContent(p,'accounts','main','Forward to Apex Overview');
     await p.goForward();await settle(p);assert.deepEqual(await areas(p),['apex']);await assertContent(p,'plan','main','Forward to Apex plan');
     await ctx.close();
   }
@@ -232,11 +265,12 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     await assertContent(p,'plan','main','apex plan');await assertIdentity(p,'plan','main','apex plan');
     j=(await st(p)).j;
     await p.locator(area('agentic')).click();await settle(p);
-    assert.deepEqual(await areas(p),['agentic'],'Agentic nav item flips the plan');await assertContent(p,'plan','agentic','plan flip');
+    assert.deepEqual(await areas(p),['agentic'],'Agentic nav item switches from Apex Actions');await assertContent(p,'accounts','agentic','Agentic Overview from Apex Actions');
     assert.equal((await st(p)).j.index,j.index+1,'exactly one history step for the plan flip');
     await p.locator('#pj-back').click();await settle(p);
     assert.deepEqual(await areas(p),['apex'],'Back undoes the plan flip');await assertContent(p,'plan','main','Back after plan flip');assert.equal((await st(p)).j.index,j.index);
-    await p.goForward();await settle(p);assert.deepEqual(await areas(p),['agentic']);await assertContent(p,'plan','agentic','Forward after plan flip');
+    await p.goForward();await settle(p);assert.deepEqual(await areas(p),['agentic']);await assertContent(p,'accounts','agentic','Forward after plan flip');
+    await p.locator(chip('plan')).click();await settle(p);await assertContent(p,'plan','agentic','Agentic Actions via explicit tap');
     // The hidden switches still work programmatically (legacy code, tests and journey steps call setAccount / setPlanAccount).
     await p.evaluate(()=>setPlanAccount('main'));await settle(p);
     assert.equal(await p.locator('#plan-tg-main').getAttribute('aria-selected'),'true','setPlanAccount still updates the hidden plan switch');
@@ -299,6 +333,30 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     assert.deepEqual(await areas(p),['research'],'bare Analyze highlights Research');
     assert.equal(await p.locator('#ex-subnav [data-ws-tab="research"]').count(),0,'no workspace Research tab in the Research area');
     assert.deepEqual(await chipsOf(p),CHIPS.research);
+    await ctx.close();
+  }
+  // Deep links from the map target an exact account holding, including Agentic's lazy first render.
+  {
+    const {ctx,p}=await open();
+    const syms=await p.evaluate(()=>['main','agentic'].map(a=>PFExperienceModel.snapshot(__DATA,__SNAP,a).positions.map(x=>x.symbol)));
+    const main=syms[0].find(s=>!syms[1].includes(s)),agentic=syms[1].find(s=>!syms[0].includes(s));
+    assert.ok(main&&agentic);
+    assert.equal(await p.evaluate(sym=>PFExperience.focusHolding(sym),main),false,'no focus from outside Positions');
+    for(const [account,sym,other] of [['agentic',agentic,main],['main',main,agentic]]){
+      const ok=await p.evaluate(({account,sym})=>{PFExperience.navigate('holdings',{account});return PFExperience.focusHolding(sym);},{account,sym});
+      assert.equal(ok,true,account+' accepts a held symbol');
+      await settle(p);
+      assert.equal(await p.locator('#ws-poscards .ws-open').getAttribute('data-ws-sym'),sym);
+      assert.equal(await p.locator('#pj-symbol').inputValue(),sym);
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.wsPos),sym,'the holding receives keyboard focus');
+      const box=await p.locator('#ws-poscards [data-ws-pos]:focus').boundingBox();
+      assert.ok(box&&box.y>=0&&box.y+box.height<=p.viewportSize().height,'the selected holding is in view');
+      assert.equal(await p.evaluate(s=>PFExperience.focusHolding(s),other),false,'never open a symbol unique to the other account');
+      assert.equal(await p.locator('#ws-poscards .ws-open').getAttribute('data-ws-sym'),sym);
+    }
+    const stale=await p.evaluate(s=>{const requested=PFExperience.focusHolding(s);PFExperience.navigate('accounts',{account:'agentic'});return requested;},main);
+    assert.equal(stale,false,'an obsolete selection cannot redirect a later account visit');
+    assert.deepEqual([(await st(p)).route,(await st(p)).account],['accounts','agentic']);
     await ctx.close();
   }
   // Apex never renders agentic content and vice versa: scan every scoped route in both areas.
@@ -366,7 +424,8 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     // privacy: labels and counts are not private data, dollar amounts stay masked, switching keeps working
     await p.evaluate(()=>setPrivacy(true));await settle(p);
     assert.doesNotMatch(await p.locator('.ex-main').innerText()+await p.locator('#ex-subnav').innerText(),/\$\d/);
-    await p.locator(area('apex')).click();await settle(p);assert.deepEqual(await areas(p),['apex']);await assertContent(p,'plan','main','privacy on');
+    await p.locator(area('apex')).click();await settle(p);assert.deepEqual(await areas(p),['apex']);await assertContent(p,'accounts','main','Overview with privacy on');
+    await p.locator(chip('plan')).click();await settle(p);await assertContent(p,'plan','main','Actions with privacy on');
     await p.evaluate(()=>setPrivacy(false));await settle(p);
     for(const theme of ['light','dark','system']){await p.evaluate(t=>PFTheme.set(t),theme);await p.waitForTimeout(150);
       assert.equal(await p.locator('.ex-main [data-ex-area]').evaluateAll(n=>n.every(e=>e.getBoundingClientRect().width>40&&getComputedStyle(e).visibility==='visible')),true,'nav visible in '+theme);

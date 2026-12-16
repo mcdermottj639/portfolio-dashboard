@@ -4,7 +4,7 @@
 (() => {
   if (!window.ResizeObserver || !CSS.supports('selector(&)')) return;
   const root = document.documentElement, wide = matchMedia('screen and (min-width:740px)');
-  const today = ['td-hero','td-waiting','td-score','td-market','td-holdings','td-monitor','td-links'];
+  const today = ['td-hero','td-holdings','td-waiting','td-score','td-market','td-movers','td-monitor','td-links'];
   const grids = [
     ['.td-layout','today'], ['.ws-on[data-ws-tab="overview"] #page-portfolio','account'],
     ['#apexpaper-app .apx','paper'], ['#az-result','analysis'],

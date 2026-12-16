@@ -46,7 +46,7 @@ const experience=fs.readFileSync(path.join(root,'ui/experience.js'),'utf8');
 for(const route of ['technicals','fundamentals','flow']){
   assert.match(experience,new RegExp(route+": \\{area:'apex', scoped:true, hidden:true"),'account area owns '+route);
 }
-assert.match(experience,/const defaults = \{today:'today',apex:'plan',agentic:'plan',research:'markets',more:'decisions'\}/,'five areas, in order, with their defaults');
+assert.match(experience,/const defaults = \{today:'today',apex:'accounts',agentic:'accounts',research:'markets',more:'decisions'\}/,'five areas, in order, with their defaults');
 const routeIds=[...experience.matchAll(/^    (\w+): \{area:'(\w+)'/gm)].map(m=>m[1]);
 assert.deepEqual(routeIds.slice().sort(),['accounts','acctresearch','activity','analyze','apexpaper','decisions','flow','fundamentals','heatmap','holdings','income','log','markets','options','performance','plan','predictions','risk','screens','smartmoney','technicals','today'],'the Navigation B route ids are kept (v255 removed What if?, scenario), plus apexpaper (v244) and acctresearch (v253: the account research tab)');
 assert.match(experience,/    acctresearch: \{area:'apex', scoped:true, hidden:true, label:'Research', tab:'picks'\}/,'the account research tab is the plan page, account-scoped');

@@ -1,3 +1,9 @@
+## v326 — Portfolio dashboard and account navigation (Dec 15, 2026)
+Apex and Agentic open Overview at the top on account entry or after closing an account page. Explicit Actions and ticket links, history, refresh and returning to an open app preserve context.
+- Light layout with aligned navigation and Duo panes, a recorded balance chart, holdings bubbles, tiles and list, and daily stock contributions. Today retains the original map and list. Account views stay scoped.
+- Actions compares held levels for Apex and weights for Agentic. Existing ticket checks, model rules, privacy controls, encrypted data and trade authority are unchanged.
+- Synthetic checks cover account entry, history, stock navigation, filters, cold starts, and viewport behavior. Physical Duo remains unverified.
+
 ## v325 — Apex holdings research date (Dec 14, 2026)
 The holdings card shows the newest published held-row review date and flags missed weekday 7:52 AM Eastern updates. Undated holdings show “Updated: unknown”.
 

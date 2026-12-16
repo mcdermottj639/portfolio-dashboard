@@ -23,7 +23,14 @@ try {
  await page.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await page.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
  await mockApexFeeds(page);
- const ready=()=>page.waitForFunction(()=>window.__SNAP&&window.PFJourney&&document.querySelector('#ex-combined-equity'));
+ // Classic and the fixture change both reload the document. A visible header
+ // can precede the two asynchronous fixture responses. WebKit reports a page
+ // error if a second reload tears down these fetches before they complete.
+ const feedsReady=()=>page.waitForFunction(()=>window.__SNAP && window.__APEX_TGT != null && Array.isArray(window.publishedApexHeldLevels?.()));
+ const ready=async()=>{
+   await page.waitForFunction(()=>window.__SNAP&&window.PFJourney&&document.querySelector('#ex-combined-equity'));
+   await feedsReady();
+ };
  await page.goto(base);await ready();
  await page.evaluate(()=>PFExperience.navigate('today'));await page.waitForTimeout(150);
  /* v269: the Weekend wrap card shows on Saturday and Sunday only; hide it so first-screen checks do not depend on the day the suite runs. */
@@ -99,6 +106,9 @@ try {
  // The retained Classic button still uses its original handler and storage key.
  await page.locator('#ex-classic').click();await page.waitForSelector('.ex-classic-return');
  assert.equal(await page.evaluate(()=>localStorage.getItem('pf_classic')),'1');
+ // Classic may leave the Apex card unmounted. Wait for its active requests only.
+ await page.waitForFunction(()=>window.__SNAP);
+ await page.waitForLoadState("networkidle");
  await page.locator('.ex-classic-return').click();await ready();
  await checkRejectedStocks(page,out,engine);
  // A Monday scan file can carry a newer, date-only Tuesday holdings review.
