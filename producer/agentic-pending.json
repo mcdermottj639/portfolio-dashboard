@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-14-jv09sy",
-  "created": "2026-12-14",
+  "id": "2026-12-16-o2aq5j",
+  "created": "2026-12-16",
   "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
@@ -16,18 +16,18 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 479.1,
-  "book": 9239.48,
-  "planHash": "s[COST:479]b[]t[]",
+  "turnover": 486.67,
+  "book": 9016.42,
+  "planHash": "s[UNP:487]b[]t[]",
   "legs": {
     "sells": [
       {
-        "sym": "COST",
+        "sym": "UNP",
         "kind": "exit",
-        "dollars": 479.1,
-        "shares": 0.463134,
-        "price": 1034.47,
-        "pl": -23.22,
+        "dollars": 486.67,
+        "shares": 1.755614,
+        "price": 277.21,
+        "pl": -43.35,
         "note": "not in the current target — exit funds the underweight names"
       }
     ],
@@ -36,8 +36,8 @@
   },
   "taxSummary": {
     "realizedGain": 0,
-    "realizedLoss": -23.22,
-    "net": -23.22,
+    "realizedLoss": -43.35,
+    "net": -43.35,
     "term": "short",
     "note": null
   },
@@ -48,57 +48,69 @@
       "until": "2027-01-08"
     },
     {
+      "sym": "LLY",
+      "reason": "below-entry",
+      "until": null
+    },
+    {
       "sym": "NEM",
       "reason": "wash-sale",
       "until": "2026-12-20"
-    }
-  ],
-  "blockedSells": [
+    },
     {
-      "sym": "UNP",
-      "kind": "exit",
-      "blocked": "min-hold",
-      "dollars": 501.75,
-      "shares": 1.755614,
-      "partial": false,
-      "pl": -28.27,
-      "plPct": -5.33,
-      "until": "2026-12-15",
-      "heldDays": 13,
-      "note": "all 1.7556 sh held were bought inside the 14d min-hold (1.7731 sh, latest 2026-12-01) — no older lot is free to sell yet; unlocks 2026-12-15"
+      "sym": "AAPL",
+      "reason": "below-entry",
+      "until": null
+    },
+    {
+      "sym": "SPY",
+      "reason": "below-entry",
+      "until": null
     }
   ],
+  "blockedSells": [],
   "warnings": [
-    "$2,402.27 of deferred weight (MSFT, NEM) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
-    "2 name(s) deferred (MSFT, NEM) — ~$2,402.27 of intended weight held pending earnings/re-verify/wash-sale",
-    "1 sell(s) held by the 14d min-hold (UNP) — churn guard: only the SHARES bought inside the window are held; older lots trim/exit normally (“part” = the rest of that name already sold this ticket)",
-    "$479.1 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)"
+    "$2,381.03 of deferred weight (MSFT, LLY, NEM, AAPL, SPY) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "5 name(s) deferred (MSFT, LLY, NEM, AAPL, SPY) — ~$2,381.03 of intended weight held pending earnings/re-verify/wash-sale",
+    "$1,306.46 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "fresh cash $1,639.58 arrived 2d ago — deploying a 50% tranche ($819.79) today and the rest one tranche per day over the next 1d, so a lump doesn't buy one arbitrary day's prices; the 5d idle deadline still forces the remainder in"
   ],
   "history": [
     {
-      "at": "2026-12-14",
+      "at": "2026-12-16",
       "to": "proposed"
     },
     {
-      "at": "2026-12-14",
+      "at": "2026-12-16",
       "to": "confirmed"
     },
     {
-      "at": "2026-12-14",
+      "at": "2026-12-16",
       "to": "sells-placed"
     },
     {
-      "at": "2026-12-14",
+      "at": "2026-12-16",
       "to": "buys-placed"
     },
     {
-      "at": "2026-12-14",
+      "at": "2026-12-16",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-12-14",
-  "sells-placedAt": "2026-12-14",
-  "buys-placedAt": "2026-12-14",
-  "doneAt": "2026-12-14",
-  "completedAt": "2026-12-14T15:21:48.566Z"
+  "confirmedAt": "2026-12-16",
+  "sells-placedAt": "2026-12-16",
+  "buys-placedAt": "2026-12-16",
+  "doneAt": "2026-12-16",
+  "completedAt": "2026-12-16T16:21:07.379Z",
+  "fills": [
+    {
+      "sym": "UNP",
+      "side": "SELL",
+      "shares": 1.755614,
+      "price": 278.73,
+      "dollars": 489.34,
+      "orderId": "6b22ba73-9cc5-4b0f-a61c-8742f703d539",
+      "at": "2026-12-16T16:21:07.379Z"
+    }
+  ]
 }
