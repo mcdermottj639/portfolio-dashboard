@@ -214,5 +214,49 @@ class FrozenControlsTests(unittest.TestCase):
             self.assertNotIn('secret', str(error.exception))
 
 
+class PerfPublicTests(unittest.TestCase):
+    """Public widget file: percent returns only, exact shape, no money-like keys (synthetic)."""
+
+    @staticmethod
+    def doc():
+        series = lambda: {'ret': {'1W': 1.25, '1M': None, 'YTD': 6.11, '12M': None},
+                          'from': {'1W': '2026-12-09', '1M': None, 'YTD': '2026-01-02', '12M': None}}
+        return {'schema': 1, 'asOf': '2026-12-16T12:00:00-05:00', 'periods': ['1W', '1M', 'YTD', '12M'],
+                'accounts': {'apex': {'label': 'Apex ••0741', **series()}, 'agentic': {'label': 'Agentic ••3900', **series()}},
+                'bench': {'SPY': series(), 'QQQ': series()}}
+
+    def write(self, doc):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / 'perf-public.json'
+        path.write_text(json.dumps(doc, ensure_ascii=False), encoding='utf-8')
+        return VALIDATOR.validate_file(path)
+
+    def test_valid_document_passes(self):
+        self.write(self.doc())
+
+    def test_money_like_keys_rejected_anywhere(self):
+        for key in ('balance', 'equity', 'value', 'qty', '$', 'marketValue', 'cash', 'buyingPower', 'positions', 'shares'):
+            for where in ('root', 'account', 'ret'):
+                doc = self.doc()
+                target = {'root': doc, 'account': doc['accounts']['apex'], 'ret': doc['accounts']['apex']['ret']}[where]
+                target[key] = 1
+                with self.subTest(key=key, where=where), self.assertRaises(VALIDATOR.DataError):
+                    self.write(doc)
+
+    def test_shape_label_and_null_pairing_enforced(self):
+        changes = [lambda d: d['bench'].update(DIA=d['bench']['SPY']),
+                   lambda d: d['accounts']['apex'].update(label='Apex 123450741'),
+                   lambda d: d['accounts'].update(ira=d['accounts']['apex']),
+                   lambda d: d['accounts']['apex']['ret'].update(YTD=0) or d['accounts']['apex']['from'].update(YTD=None),
+                   lambda d: d['accounts']['apex']['ret'].update(YTD='6%'),
+                   lambda d: d.update(periods=['YTD'])]
+        for i, change in enumerate(changes):
+            doc = self.doc()
+            change(doc)
+            with self.subTest(case=i), self.assertRaises(VALIDATOR.DataError):
+                self.write(doc)
+
+
 if __name__ == '__main__':
     unittest.main()

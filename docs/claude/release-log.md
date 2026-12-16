@@ -1,3 +1,10 @@
+## Producer — public widget returns file (Dec 16, 2026; no app version)
+Jack approved Dec 15 ("Yes, % only."): each real refresh also publishes `data/perf-public.json` for the Home Screen widget.
+- Percent returns only for Apex ••0741, Agentic ••3900, SPY and QQQ over 1W / 1M / YTD / 12M, each with its start date. No balances, positions, shares, buying power, holdings or IRAs.
+- Account math is a port of the dashboard's acctPerfStats (deposit-adjusted, time-weighted); YTD rebases like acctYTDStats. Missing, short or stale history is null, never 0.
+- Files: producer/perf-public.mjs, build-data.mjs (writes producer/raw/perf-public.json), run.mjs and snapshot-publish.mjs (the publish commit may carry exactly data.json + that file, validated twice), scripts/validate-data.py.
+- Tests: perf-public.test.mjs runs the real index.html functions for parity; snapshot-publish and test_validate_data cover money-key rejection. Not verified: a real refresh run, and the served file.
+
 ## v326 — Portfolio dashboard and account navigation (Dec 15, 2026)
 Apex and Agentic open Overview at the top on account entry or after closing an account page. Explicit Actions and ticket links, history, refresh and returning to an open app preserve context.
 - Light layout with aligned navigation and Duo panes, a recorded balance chart, holdings bubbles, tiles and list, and daily stock contributions. Today retains the original map and list. Account views stay scoped.
