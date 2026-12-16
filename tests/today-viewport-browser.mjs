@@ -86,6 +86,29 @@ try {
    assert.equal(await page.locator('.ex-main [data-ex-area]').count(),5);
   }
  }
+ // Find tiny positions without inflating their weight on the map. Hit-test
+ // both ends of the journey so the pinned Folded header cannot cover them.
+ const picker=page.locator('.td-atlas [data-atlas-pick]');
+ const reachable=selector=>page.waitForFunction(sel=>{
+   const el=document.querySelector(sel);
+   if (!el || document.activeElement!==el) return false;
+   const r=el.getBoundingClientRect();
+   return r.height>=44 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ },'.td-atlas '+selector,{timeout:5000});
+ for(const [width,height,mode] of [[466,677,'folded'],[960,676,'book']]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(m=>PFDuo.setMode(m),mode);
+   await page.waitForSelector('html[data-duo-layout="'+mode+'"][data-duo-split="on"]');
+   const tiny=await page.locator('.td-atlas .pa-cell').evaluateAll(nodes=>nodes.find(n=>n.offsetWidth<44)?.dataset.atlasSymbol);
+   assert.ok(tiny,'sample includes a holding smaller than a touch target');
+   await picker.selectOption(tiny);
+   await reachable('[data-atlas-close]');
+   assert.equal(await page.locator('.td-atlas .pa-track strong').evaluate(el=>el.firstChild.textContent.trim()),tiny);
+   await page.locator('.td-atlas [data-atlas-close]').click();
+   await reachable('[data-atlas-pick]');
+   assert.equal(await picker.inputValue(),'','the same holding can be picked again');
+ }
+ await page.evaluate(()=>{PFDuo.setMode('standard');scrollTo(0,0);});
  await page.setViewportSize({width:373,height:678});
  await page.evaluate(()=>PFTheme.set('light'));
  for(const wanted of ['dark','system','light']) {

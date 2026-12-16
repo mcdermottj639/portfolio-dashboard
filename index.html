@@ -44,8 +44,8 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=327"></script>
-<script src="ui/experience-model.js?v=327"></script>
+<script src="ui/theme.js?v=330"></script>
+<script src="ui/experience-model.js?v=330"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -801,14 +801,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=327">
-<link rel="stylesheet" href="ui/journey.css?v=327">
-<link rel="stylesheet" href="ui/apex-paper.css?v=327">
-<link rel="stylesheet" href="ui/ticker.css?v=327">
-<link rel="stylesheet" href="ui/today.css?v=327">
-<link rel="stylesheet" href="ui/book.css?v=327">
-<link rel="stylesheet" href="ui/duo.css?v=327">
-<link rel="stylesheet" href="ui/living.css?v=327">
+<link rel="stylesheet" href="ui/experience.css?v=330">
+<link rel="stylesheet" href="ui/journey.css?v=330">
+<link rel="stylesheet" href="ui/apex-paper.css?v=330">
+<link rel="stylesheet" href="ui/ticker.css?v=330">
+<link rel="stylesheet" href="ui/today.css?v=330">
+<link rel="stylesheet" href="ui/book.css?v=330">
+<link rel="stylesheet" href="ui/duo.css?v=330">
+<link rel="stylesheet" href="ui/living.css?v=330">
 <style>
 [data-card-updated]::before {content:attr(data-card-updated);display:block;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
@@ -848,6 +848,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       <button class="acct-tg" id="plan-tg-agentic" role="tab" aria-selected="false" onclick="setPlanAccount('agentic')">🤖 Agentic<span class="acct-sub">target · guardrails</span></button>
     </div>
   </div>
+  <section id="plan-week" class="ws-block" data-apex-week="full" data-priv="market" aria-label="Weekly picks and daily research" hidden></section>
   <div id="picks-app"><div class="loading-wrap"><div class="spinner"></div>Loading daily picks…</div></div>
   <div id="plan-agentic-app" style="display:none"><div class="loading-wrap"><div class="spinner"></div>Loading agentic plan…</div></div>
 </div>
@@ -880,24 +881,25 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=327"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=327">
-<link rel="stylesheet" href="ui/apex-top.css?v=327">
-<script src="ui/price-alerts.js?v=327"></script>
-<script src="ui/apex-live.js?v=327"></script>
-<script src="ui/apex-held.js?v=327"></script>
-<script src="ui/apex.js?v=327"></script>
-<script src="ui/apex-entry.js?v=327"></script>
-<script src="ui/apex-alternatives.js?v=327"></script>
-<script src="ui/apex-review.js?v=327"></script>
-<script src="ui/apex-reference.js?v=327"></script>
-<script src="ui/apex-reference-view.js?v=327"></script>
-<script src="ui/apex-stock-results.js?v=327"></script>
-<script src="ui/apex-performance.js?v=327"></script>
-<script src="ui/apex-benchmark.js?v=327"></script>
-<script src="ui/business.js?v=327"></script>
-<script src="ui/apex-paper.js?v=327"></script>
-<script src="ui/paper-comparison.js?v=327"></script>
+<script src="ui/sd-rules.js?v=330"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=330">
+<link rel="stylesheet" href="ui/apex-top.css?v=330">
+<script src="ui/price-alerts.js?v=330"></script>
+<script src="ui/apex-live.js?v=330"></script>
+<script src="ui/apex-held.js?v=330"></script>
+<script src="ui/apex.js?v=330"></script>
+<script src="ui/apex-week.js?v=330"></script>
+<script src="ui/apex-entry.js?v=330"></script>
+<script src="ui/apex-alternatives.js?v=330"></script>
+<script src="ui/apex-review.js?v=330"></script>
+<script src="ui/apex-reference.js?v=330"></script>
+<script src="ui/apex-reference-view.js?v=330"></script>
+<script src="ui/apex-stock-results.js?v=330"></script>
+<script src="ui/apex-performance.js?v=330"></script>
+<script src="ui/apex-benchmark.js?v=330"></script>
+<script src="ui/business.js?v=330"></script>
+<script src="ui/apex-paper.js?v=330"></script>
+<script src="ui/paper-comparison.js?v=330"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1018,7 +1020,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v327'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v330'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -2308,9 +2310,11 @@ function apexPaperPaint(){
         let comparison='';
         try { comparison=window.PaperComparison.html(doc,window.__DATA); }
         catch (_) { comparison='<p>Account comparison unavailable. Check the paper data or refresh the app.</p>'; }
+        comparison += '<section data-apex-week="full" data-priv="market" aria-label="Weekly picks and daily research"></section>';
         AP.render(el,doc,{error:err,comparison});
       }
     }
+    window.ApexWeek?.paint(window);
     document.querySelectorAll('[data-apx-pointer]').forEach(n=>{ n.textContent=!AP?'View not loaded →':loading?'Loading… →':AP.pointer(doc,Date.now(),err); });
   }catch(e){ const el=document.getElementById('apexpaper-app'); if(el)el.innerHTML='<div class="tech-empty">Apex Simulation couldn\'t render: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</div>'; }
 }
@@ -2363,6 +2367,7 @@ function rebuildApexTargets(){
   }
   if(JSON.stringify(next)===JSON.stringify(window.__APEX_TGT))return false;
   window.__APEX_TGT=next;
+  window.ApexWeek?.paint(window);
   return true;
 }
 function loadApexTargets(){
@@ -9631,18 +9636,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=327"></script>
-<script src="ui/equity-view.js?v=327"></script>
-<script src="ui/atlas.js?v=327"></script>
-<script src="ui/pulse-live.js?v=327"></script>
-<script src="ui/today.js?v=327"></script>
-<script src="ui/experience.js?v=327"></script>
-<script src="ui/ticker.js?v=327"></script>
-<script src="ui/duo.js?v=327"></script>
-<script src="ui/compact.js?v=327"></script>
-<script src="ui/journey.js?v=327"></script>
-<script src="ui/book.js?v=327"></script>
-<script src="ui/living.js?v=327"></script>
+<script src="ui/today-model.js?v=330"></script>
+<script src="ui/equity-view.js?v=330"></script>
+<script src="ui/atlas.js?v=330"></script>
+<script src="ui/pulse-live.js?v=330"></script>
+<script src="ui/today.js?v=330"></script>
+<script src="ui/experience.js?v=330"></script>
+<script src="ui/ticker.js?v=330"></script>
+<script src="ui/duo.js?v=330"></script>
+<script src="ui/compact.js?v=330"></script>
+<script src="ui/journey.js?v=330"></script>
+<script src="ui/book.js?v=330"></script>
+<script src="ui/living.js?v=330"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -9997,18 +10002,18 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=327">
-<script src="ui/cleanup.js?v=327"></script>
-<link rel="stylesheet" href="ui/layout.css?v=327">
-<script src="ui/layout.js?v=327"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=327">
-<script src="ui/analyze-answers.js?v=327"></script>
-<script src="ui/card-updated.js?v=327"></script>
-<script src="ui/holding-comparison.js?v=327"></script>
-<link rel="stylesheet" href="ui/pulse.css?v=327">
-<link rel="stylesheet" href="ui/equity-view.css?v=327">
-<link rel="stylesheet" href="ui/atlas.css?v=327">
-<link rel="stylesheet" href="ui/holding-comparison.css?v=327">
-<link rel="stylesheet" href="ui/pulse-live.css?v=327">
+<link rel="stylesheet" href="ui/cleanup.css?v=330">
+<script src="ui/cleanup.js?v=330"></script>
+<link rel="stylesheet" href="ui/layout.css?v=330">
+<script src="ui/layout.js?v=330"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=330">
+<script src="ui/analyze-answers.js?v=330"></script>
+<script src="ui/card-updated.js?v=330"></script>
+<script src="ui/holding-comparison.js?v=330"></script>
+<link rel="stylesheet" href="ui/pulse.css?v=330">
+<link rel="stylesheet" href="ui/equity-view.css?v=330">
+<link rel="stylesheet" href="ui/atlas.css?v=330">
+<link rel="stylesheet" href="ui/holding-comparison.css?v=330">
+<link rel="stylesheet" href="ui/pulse-live.css?v=330">
 </body>
 </html>

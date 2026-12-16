@@ -6,6 +6,7 @@
 
 ## Index
 
+- `ui/apex-week.js` — explains weekly Apex status from the existing validated model. Daily research provides context only.
 - `producer/perf-public.mjs` — the public widget file `data/perf-public.json`: percent returns only (accounts, SPY, QQQ), its validator, and the dashboard-parity math. snapshot-publish.mjs may commit it beside data.json.
 - `ui/pulse.css` and `ui/pulse-live.js/.css` — dashboard layout, account panels, Today shortcuts and daily moves.
 - `ui/atlas.js/.css`, `ui/equity-view.js/.css`, `ui/holding-comparison.js/.css` — interactive holdings, recorded balance chart and read-only comparisons within Actions.

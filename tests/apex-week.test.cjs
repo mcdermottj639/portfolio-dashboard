@@ -1,0 +1,60 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {describe} = require('../ui/apex-week.js');
+const Live = require('../ui/apex-live.js');
+const mon = '2026-12-14T07:52:00-05:00', wed = '2026-12-16T09:20:00-05:00';
+const now = Date.parse(wed);
+const tried = {date:'2026-12-14', asOf:mon};
+const paper = {schema:1,paper:true,rulesVersion:'v2.9-paper-1',status:'ok',asOf:wed,lastSuccessAsOf:wed,
+  universe:{complete:true}, skipped:[tried], batch:{asOf:wed,indicative:true,picks:[{sym:'RANK'}]}};
+const missing = Live.build({},null,now);
+const fixtures = import('./apex-live-fixture.mjs');
+
+test('failed Monday, expired list and later successful research stay distinct', async () => {
+  const {liveFixture} = await fixtures;
+  const weekly = Live.build({},liveFixture({sym:'OLD',asOf:'2026-12-07T07:52:00-05:00'}),now);
+  const view = describe(weekly,paper,now);
+  assert.equal(view.state,'skipped');
+  assert.match(view.detail,/Dec 14.*incomplete.*Dec 7.*expired.*Dec 21/);
+  assert.doesNotMatch(view.title+view.detail,/OLD|RANK/);
+  assert.match(view.research,/Dec 16 research only.*RANK/);
+  assert.equal(describe(weekly,{...paper,status:'failed'},now).research.includes('RANK'),false);
+  assert.equal(describe(weekly,{...paper,status:'partial'},now).research.includes('RANK'),false);
+  assert.equal(describe(weekly,{...paper,skipped:[]},now).state,'stale');
+});
+test('a current weekly list wins over a conflicting skip, a daily rerank or missing research', async () => {
+  const {liveFixture} = await fixtures;
+  const live = liveFixture({sym:'WEEK',asOf:mon});
+  for (const p of [paper,null,undefined]) {
+    const model = describe(Live.build({},live,now),p,now);
+    assert.equal(model.title,'Weekly picks · WEEK');
+    assert.match(model.detail,/account checks/);
+    assert.equal(describe(Live.build({},{...live,withdrawn:['WEEK']},now),p,now).state,'empty');
+  }
+  assert.equal(describe(Live.build({},{...live,top5:[],targets:{}},now),paper,now).state,'empty');
+});
+test('a recorded cohort can indicate pending publication but can never supply the list', () => {
+  const result = describe(missing,{...paper,cohorts:[{asOf:mon,picks:[{sym:'SIM'}]}]},now);
+  assert.equal(result.state,'pending');
+  assert.doesNotMatch(result.title+result.detail,/SIM|RANK/);
+  assert.equal(describe(undefined,paper,now).state,'loading');
+  assert.equal(describe(missing,null,now).state,'missing');
+});
+test('invalid, future and malformed evidence does not authorize names or explain away an error', async () => {
+  const {liveFixture} = await fixtures;
+  for (const live of [{},liveFixture({asOf:'2026-12-21T07:52:00-05:00'})])
+    assert.equal(describe(Live.build({},live,now),paper,now).state,'invalid');
+  for (const p of [{...paper,paper:false},{...paper,skipped:[{...tried,asOf:wed}]},
+    {...paper,asOf:'2026-12-19T11:00:00Z'}, {...paper,skipped:[{...tried,asOf:'junk'}]}])
+    assert.equal(describe(missing,p,now).state,'missing');
+  assert.doesNotMatch(describe(missing,{...paper,batch:{...paper.batch,picks:[{sym:'<bad>'}]}},now).research,/bad/);
+});
+test('turnover is Monday midnight New York time even when cached or before 9:30', async () => {
+  const {liveFixture} = await fixtures;
+  const weekly = Live.build({},liveFixture({asOf:mon}),now);
+  assert.equal(describe(weekly,paper,Date.parse('2026-12-21T04:59:59Z')).state,'current');
+  const rolled = describe(weekly,paper,Date.parse('2026-12-21T05:00:00Z'));
+  assert.equal(rolled.state,'stale');
+  assert.equal(rolled.date,'Dec 21');
+  assert.doesNotMatch(rolled.detail,/incomplete/);
+});

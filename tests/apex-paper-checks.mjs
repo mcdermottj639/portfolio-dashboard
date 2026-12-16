@@ -68,11 +68,18 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
   {
     const {ctx,p,hits}=await open();
     await p.locator(area('apex')).click();await settle(p);
+    const status=p.locator('#ws-actions [data-apex-week]');
+    await status.waitFor({state:'visible'});
+    assert.match(await status.innerText(),/Weekly picks · MSFT/);
+    assert.doesNotMatch(await status.innerText(),/QAAA/,'simulated picks never reach the weekly list');
     assert.deepEqual(await chips(p),['Overview','Positions','Research','Actions'],'four Apex tabs, no paper tab');
     await p.locator(chip('accounts')).click();await settle(p);
     await p.locator('.ws-row[data-ex-route="apexpaper"]').click();await settle(p);
     assert.deepEqual(await st(p),{route:'apexpaper',account:'main'});
     assert.equal(await p.locator('#page-apexpaper').isVisible(),true,'paper page visible');
+    const week=p.locator('#apexpaper-app [data-apex-week]');
+    assert.match(await week.innerText(),/Weekly picks · MSFT/);
+    assert.match(await week.innerText(),/research only · QAAA/);
     assert.equal(await p.locator('#picks-app').isVisible(),false,'the live plan is not on the paper page');
     assert.equal(await p.locator('#apexpaper-app [data-apex-confirm], #apexpaper-app a[href*="claude.ai"], #apexpaper-app button').count(),0,'no confirm, link-out or button on the paper page');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [aria-current="page"][data-ex-area]')].map(b=>b.dataset.exArea)),['apex'],'Apex stays highlighted on the paper page');

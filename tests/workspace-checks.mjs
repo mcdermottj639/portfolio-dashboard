@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 export async function runWorkspaceChecks({browser,base,sample,stub,writes=[]}){
 const errors=[];
-const STAMP=/^(Account|Research|Last scan)\s+[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2}\s?(AM|PM) ET$/;   // full date + time + AM/PM (+ zone)
-const DATE_ONLY=/^(Research|Last scan)\s+[A-Z][a-z]{2} \d{1,2} \(date only\)$/;                     // sources that record a day, never a time
+const STAMP=/^(Account|Research|Weekly list|Stock screen)\s+[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2}\s?(AM|PM) ET$/;   // full date + time + AM/PM (+ zone)
+const DATE_ONLY=/^(Research|Weekly list|Stock screen)\s+[A-Z][a-z]{2} \d{1,2} \(date only\)$/;                     // sources that record a day, never a time
 async function open({data=sample,viewport={width:390,height:844},inset=null,seed={}}={}){
   const ctx=await browser.newContext({viewport,timezoneId:'America/New_York',serviceWorkers:'block'});const p=await ctx.newPage();
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
@@ -69,6 +69,37 @@ const goArea=async(p,a)=>{await p.locator(area(a)).click();await settle(p);};
   {const {ctx,p}=await open({seed:{pf_acct:'main'}});await p.goto(base+'#view=analyze');await p.reload();await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);await settle(p);
    assert.deepEqual(await areas(p),['research'],'a bare #view=analyze highlights Research');await ctx.close();}
 
+  // One session exercises the map and weekly selection in the same Overview.
+  // Changing accounts must replace the picker and remove Apex's weekly list.
+  {
+    const {ctx,p}=await open();
+    const picker=p.locator('.pf-atlas [data-atlas-pick]:visible');
+    const week=p.locator('#ws-actions [data-apex-week][data-week-state="current"]');
+    const checkOverview=async account=>{
+      await picker.waitFor();
+      const symbols=await p.evaluate(a=>__pfPosRows(a).map(r=>r.symbol).sort(),account);
+      assert.ok(symbols.length>0);
+      assert.deepEqual(await picker.evaluate(el=>Array.from(el.options,o=>o.value).filter(Boolean)),symbols);
+      if(account==='main'){
+        await week.waitFor();
+        assert.match(await week.innerText(),/Weekly picks · MSFT/);
+      }else{
+        assert.equal(await p.locator('[data-apex-week]:visible').count(),0);
+      }
+      await picker.selectOption(symbols[0]);
+      const detail=p.locator('.pf-atlas .pa-selected:visible');
+      assert.deepEqual(await detail.locator('[data-atlas-action="position"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.owner)),[account]);
+      await detail.locator('[data-atlas-close]').click();
+      await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-atlas-pick'));
+    };
+    await goArea(p,'apex');await checkOverview('main');
+    await goArea(p,'agentic');await checkOverview('agentic');
+    await goArea(p,'apex');await p.reload();
+    await p.waitForFunction(()=>window.__SNAP&&window.PFJourney);
+    await checkOverview('main');
+    await ctx.close();
+  }
+
   // ── 2. Vertical budget above the first investment number (chrome rows before → after, measured on v241: 328 / 348 px) ──
   for(const [name,vp,inset,budget] of [['466x677',{width:466,height:677},{right:84},{accounts:280,holdings:360}],['390x844',{width:390,height:844},null,{accounts:340,holdings:420}]]){
     for(const [A,acct] of [['apex','main'],['agentic','agentic']]){
@@ -80,7 +111,7 @@ const goArea=async(p,a)=>{await p.locator(area(a)).click();await settle(p);};
   }
 
   // ── 3. Freshness stamps: labelled, full date + time + AM/PM, real sources only; stale is flagged ──
-  for(const [A,expect] of [['apex',['Research','Last scan']],['agentic',['Research']]]){
+  for(const [A,expect] of [['apex',['Weekly list','Stock screen']],['agentic',['Research']]]){
     const {ctx,p}=await open();await goArea(p,A);const stamps=await p.locator('#ws-stamps .ws-stamp').evaluateAll(n=>n.map(e=>({text:e.innerText.replace(/\s+/g,' ').trim(),key:e.dataset.stamp,state:e.dataset.state})));
     assert.deepEqual(stamps.map(x=>x.text.split(/ (?=[A-Z][a-z]{2} \d)/)[0].replace(/^⚠?\s*/,'')),expect,A+': stamp labels (a stamp with no source is omitted)');
     for(const s of stamps){const t=s.text.replace(/^⚠?\s*/,'');assert.ok(STAMP.test(t)||DATE_ONLY.test(t),`${A}: "${s.text}" is a full date and time with AM/PM (or a recorded day, flagged date only)`);}

@@ -292,6 +292,8 @@
   function researchHtml(c, entries) {
     var T = c.T, h = '<div class="ll-head"><h2>Apex v2.9 selections</h2></div>';
     function study() { return ledgerHtml() + '<button class="ll-link" type="button" data-ll-go="apexpaper">Compare returns in Apex Simulation →</button>'; }
+    if (window.ApexWeek && !c.A.researchStatus(T).ready)
+      return '<div class="ll-head"><h2>Research history</h2></div>' + study();
     if (!T) return h + '<p class="ll-empty">No research file loaded, so the current picks are unknown.</p>' + study();
     var picks = (Array.isArray(T.top5) ? T.top5 : []).filter(function (r) { return r && r.picked === true; });
     h += '<p class="ll-sub">Research ' + esc(fmtStamp(T.asOf) || 'date not in the file') + ' · ' + (num(T.gatedCount) !== null && num(T.universeCount) !== null ? T.gatedCount + ' of ' + T.universeCount + ' passed the gates' : 'gate counts not in the file') + '</p>';
@@ -389,7 +391,11 @@
     if (el.nextSibling !== app) app.parentNode.insertBefore(el, app);
     var entries = window.PFExperience?.apexEntries?.() || [];
     var states = entries.map(function (r) { return [r.sym, r.entryLabel, r.watchReason]; });
-    fill(el, '<section class="ll" data-ll="research" data-priv="market" aria-label="Apex v2.9 selections" style="margin:0 0 12px">' + researchHtml(c, entries) + '</section>', sigOf(c, ['rs', states]));
+    var history = window.ApexWeek && !c.A.researchStatus(c.T).ready;
+    var source = history ? ' data-refresh-feed="paper"' : '';
+    fill(el, '<section class="ll" data-ll="research"' + source + ' data-priv="market" aria-label="' +
+      (history ? 'Research history' : 'Apex v2.9 selections') + '" style="margin:0 0 12px">' +
+      researchHtml(c, entries) + '</section>', sigOf(c, ['rs', states, !!history]));
   }
   function syncToday(c) {
     var host = document.getElementById('page-ex-today'), lay = host && host.querySelector('.td-layout'), hero = lay && lay.querySelector('.td-hero'), shell = host && host.querySelector('.td-shell');
