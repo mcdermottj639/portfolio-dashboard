@@ -472,6 +472,14 @@ const data = {
     const cash = parseFloat(pd.cash ?? 0) || 0;
     const bp = parseFloat((pd.buying_power && pd.buying_power.buying_power) ?? pd.buying_power ?? 0) || 0;
     const posVal = positions.reduce((s, p) => s + p.value, 0);
+    // A re-priced, carried book is also stamped asOf now. Preserve actual
+    // input availability privately so that it cannot appear on the widget.
+    data.refreshInputs.agenticValuation = !!aposFile && Array.isArray(aPositions) &&
+      pd.cash != null && Number.isFinite(parseFloat(pd.cash)) &&
+      positions.every(p => {
+        const q = quotes[p.symbol];
+        return q?._fetchedAt === data.generatedAt && !q.stale && pxOf(p.symbol) > 0;
+      });
     data.agentic = { asOf: data.generatedAt, cash, buyingPower: bp, equity: +(cash + posVal).toFixed(2), positions };
     console.log(`agentic: ${positions.length} positions · ${fmtMoney(posVal)} invested · ${fmtMoney(cash)} cash`);
   } else if (prior && prior.agentic) {

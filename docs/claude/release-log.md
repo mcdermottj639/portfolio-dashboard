@@ -1,3 +1,8 @@
+## Producer draft — Public performance percentages (Dec 16, 2026)
+The authenticated snapshot publisher stages the allowlisted performance feed with the encrypted snapshot.
+Synthetic coverage includes deposit-adjusted returns, stale sources, nested privacy rejection and a local bare remote.
+No UI release or new schedule. A real refresh creates the first feed after approval. Roll back by reverting this change and removing the published feed if required.
+
 ## v326 — Portfolio dashboard and account navigation (Dec 15, 2026)
 Apex and Agentic open Overview at the top on account entry or after closing an account page. Explicit Actions and ticket links, history, refresh and returning to an open app preserve context.
 - Light layout with aligned navigation and Duo panes, a recorded balance chart, holdings bubbles, tiles and list, and daily stock contributions. Today retains the original map and list. Account views stay scoped.

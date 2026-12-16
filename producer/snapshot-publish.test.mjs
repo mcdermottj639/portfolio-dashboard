@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { encryptEnvelope } from './emit.mjs';
 import { assertEncryptedSnapshot, publishSnapshot } from './snapshot-publish.mjs';
 const passphrase = 'synthetic-test-only';
-const bytes = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: true }), passphrase)));
+const bytes = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: true, generatedAt: '2026-12-14T15:00:00.000Z' }), passphrase)));
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
 async function fixture(fn) {
   const temp = mkdtempSync(join(tmpdir(), 'snapshot-test-'));
@@ -15,6 +15,8 @@ async function fixture(fn) {
     const root = join(temp, 'work'), remote = join(temp, 'remote.git');
     mkdirSync(root);
     git(temp, ['init', '--bare', '--initial-branch=main', remote]);
+    mkdirSync(join(root, 'scripts'));
+    copyFileSync(new URL('../scripts/validate-data.py', import.meta.url), join(root, 'scripts', 'validate-data.py'));
     git(root, ['init', '--initial-branch=main']);
     git(root, ['config', 'user.name', 'Synthetic Test']);
     git(root, ['config', 'user.email', 'test@example.invalid']);
@@ -23,11 +25,11 @@ async function fixture(fn) {
     git(root, ['add', '.']); git(root, ['commit', '-m', 'fixture']);
     git(root, ['remote', 'add', 'origin', remote]); git(root, ['push', '-u', 'origin', 'main']);
     const sourceBlob = git(root, ['rev-parse', 'HEAD:data.json']);
-    const fresh = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: 'fresh' }), passphrase)));
+    const fresh = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: 'fresh', generatedAt: '2026-12-16T15:00:00.000Z' }), passphrase)));
     await fn({ root, remote, temp, sourceBlob, fresh });
   } finally { rmSync(temp, { recursive: true, force: true }); }
 }
-test('only encrypted data.json publishes; branch, staging area and worktree survive', async () => fixture(async ({ root, remote, sourceBlob, fresh }) => {
+test('only encrypted snapshot and public performance publish; branch, staging area and worktree survive', async () => fixture(async ({ root, remote, sourceBlob, fresh }) => {
   git(root, ['switch', '-c', 'test-session']);
   writeFileSync(join(root, 'code.txt'), 'staged'); git(root, ['add', 'code.txt']);
   writeFileSync(join(root, 'code.txt'), 'unstaged');
@@ -41,7 +43,11 @@ test('only encrypted data.json publishes; branch, staging area and worktree surv
   assert.equal(readFileSync(join(root, 'code.txt'), 'utf8'), 'unstaged');
   assert.equal(git(remote, ['show', 'main:code.txt']), 'original');
   assert.equal(git(remote, ['show', 'main:data.json']), fresh.toString());
-  assert.equal(git(remote, ['diff', '--name-only', 'main^', 'main']), 'data.json');
+  assert.equal(git(remote, ['diff', '--name-only', 'main^', 'main']), 'data.json\ndata/perf-public.json');
+  const feed = JSON.parse(git(remote, ['show', 'main:data/perf-public.json']));
+  assert.equal(feed.asOf, '2026-12-16T15:00:00.000Z');
+  assert.equal(feed.accounts.apex.ret.YTD, null);
+  assert.equal(feed.synthetic, undefined);
 }));
 test('reject plaintext, extra plaintext fields, missing passphrase and wrong key', async () => {
   await assert.rejects(assertEncryptedSnapshot(Buffer.from('{"holdings":[]}'), passphrase));

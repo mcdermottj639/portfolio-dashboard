@@ -8,6 +8,7 @@ This is a publication gate, not a freshness, research, or trading approval.
 """
 from __future__ import annotations
 
+from datetime import datetime
 import argparse
 import json
 import math
@@ -77,9 +78,40 @@ def validate_file(path: Path) -> dict | list:
         raise DataError('unsupported JSON numeric value or nesting') from None
     if not isinstance(value, (dict, list)):
         raise DataError('root must be an object or array')
+    if path.name == 'perf-public.json':
+        check_performance(value, path.stat().st_size)
     if path.name == 'apex-targets.json' and isinstance(value, dict):
         check_account_independence(value)
     return value
+
+
+def check_performance(doc, size):
+    """Allow only fixed labels, an ISO timestamp and percentage numbers or null."""
+    def require(ok):
+        if not ok:
+            raise DataError('invalid public performance feed')
+
+    def exact(row, keys):
+        require(isinstance(row, dict) and set(row) == set(keys))
+
+    periods = ['1W', '1M', 'YTD', '12M']
+    labels = {'apex': 'Apex ••0741', 'agentic': 'Agentic ••3900'}
+    exact(doc, ('schema', 'asOf', 'periods', 'accounts', 'bench'))
+    require(size < 512000 and type(doc['schema']) is int and doc['schema'] == 1 and doc['periods'] == periods)
+    require(isinstance(doc['asOf'], str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}\.[0-9]{3}Z', doc['asOf']))
+    try:
+        datetime.strptime(doc['asOf'], '%Y-%m-%dT%H:%M:%S.%fZ')
+    except ValueError:
+        raise DataError('invalid public performance timestamp') from None
+    exact(doc['accounts'], labels)
+    exact(doc['bench'], ('SPY', 'QQQ'))
+    for key, row in {**doc['accounts'], **doc['bench']}.items():
+        exact(row, ('label', 'ret') if key in labels else ('ret',))
+        if key in labels:
+            require(row['label'] == labels[key])
+        exact(row['ret'], periods)
+        for pct in row['ret'].values():
+            require(pct is None or (type(pct) in (int, float) and math.isfinite(pct)))
 
 
 # Owner rule 2026-11-30 (Apex rules v2.8.3): Apex ••0741 and Agentic ••3900 are independent strategies.

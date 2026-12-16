@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { encryptEnvelope } from './emit.mjs';
 import { makeKey, RH } from './key.mjs';
 const source = dirname(fileURLToPath(import.meta.url)), passphrase = 'synthetic-run-test';
-const replay = { recorded: {
+const replay = { generatedAt: '2026-12-16T15:00:00.000Z', recorded: {
   [makeKey(RH + 'get_portfolio', { account_number: 'ACCT' })]: { structuredContent: { data: { total_value: '10' } } },
   [makeKey(RH + 'get_equity_positions', { account_number: 'ACCT' })]: { structuredContent: { data: { positions: [] } } },
 }, quotes: {}, hist: {} };
@@ -20,12 +20,14 @@ async function scenario({ pass = passphrase, valid = true } = {}) {
   try {
     const producer = join(root, 'producer'), remote = join(root, 'remote.git');
     mkdirSync(join(producer, 'raw'), { recursive: true });
-    for (const file of ['run.mjs', 'snapshot-publish.mjs', 'snapshot-label.mjs', 'market.mjs', 'emit.mjs', 'validate.mjs', 'key.mjs', 'preflight-directives.mjs']) copyFileSync(join(source, file), join(producer, file));
+    for (const file of ['run.mjs', 'snapshot-publish.mjs', 'perf-public.mjs', 'snapshot-label.mjs', 'market.mjs', 'emit.mjs', 'validate.mjs', 'key.mjs', 'preflight-directives.mjs']) copyFileSync(join(source, file), join(producer, file));
     for (const file of ['portfolio.json', 'positions.json']) writeFileSync(join(producer, 'raw', file), '{}');
     writeFileSync(join(root, '.gitignore'), 'remote.git/\nproducer/raw/\n');
     writeFileSync(join(producer, 'build-data.mjs'), `import { emit } from './emit.mjs'; await emit(${JSON.stringify(valid ? replay : { recorded: {} })});`);
     const prior = JSON.stringify(await encryptEnvelope(JSON.stringify(replay), passphrase));
     writeFileSync(join(root, 'data.json'), prior);
+    mkdirSync(join(root, 'scripts'));
+    copyFileSync(new URL('../scripts/validate-data.py', import.meta.url), join(root, 'scripts', 'validate-data.py'));
     git(root, ['init', '--initial-branch=main']);
     git(root, ['config', 'user.name', 'Synthetic Test']); git(root, ['config', 'user.email', 'test@example.invalid']);
     git(root, ['add', '.']); git(root, ['commit', '-m', 'synthetic fixture']);

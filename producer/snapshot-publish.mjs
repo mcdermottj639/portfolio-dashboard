@@ -1,8 +1,9 @@
-// Publish ONLY an encrypted snapshot. A detached worktree leaves the working branch,
+// Publish an encrypted snapshot and its percentage-only widget. A detached worktree leaves the working branch,
 // tracked edits and staging area untouched. No force checkout, reset or force push.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { publicPerformance } from './perf-public.mjs';
 import { decryptEnvelope } from './emit.mjs';
 
 // Daily Picks grading coverage marker (pickgrade.gradingMarker): "grades 31/34 2 pending was 28/34".
@@ -24,11 +25,15 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
     }
   }
   // Successful authentication is required, not merely an enc:1 marker.
-  await decryptEnvelope(envelope, passphrase);
+  return decryptEnvelope(envelope, passphrase);
 }
 
 export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '' }) {
-  await assertEncryptedSnapshot(bytes, passphrase);
+  // Derive both files from the same authenticated bytes. Never stage a
+  // sidecar from an earlier run, the caller, or the user's checkout.
+  const data = await assertEncryptedSnapshot(bytes, passphrase);
+  const feed = 'data/perf-public.json';
+  const widget = JSON.stringify(publicPerformance(data)) + '\n';
   if (!/^[a-f0-9]{40,64}$/.test(sourceBlob || '')) throw new Error('Missing source snapshot identity.');
   const git = (args, options = {}) => execFileSync('git', args, {
     cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...options,
@@ -50,7 +55,11 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     attached = true;
     writeFileSync(join(worktree, 'data.json'), bytes);
     const workGit = args => git(args, { cwd: worktree });
-    workGit(['add', 'data.json']);
+    const widgetBlob = git(['hash-object', '--stdin'], { input: widget });
+    mkdirSync(join(worktree, 'data'), { recursive: true });
+    writeFileSync(join(worktree, feed), widget);
+    execFileSync('python3', ['scripts/validate-data.py', feed], { cwd: worktree, stdio: 'pipe' });
+    workGit(['add', 'data.json', feed]);
     // Normal commit preserves configured Git hooks. Inspect the finished commit too:
     // a hook must not silently stage unrelated files or change the encrypted payload.
     workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '') +
@@ -58,7 +67,9 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
       (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : '')]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]);
-    if (paths !== 'data.json') throw new Error('Publish tree contains unexpected changes.');
+    if (paths !== 'data.json' && paths !== 'data.json\n' + feed) throw new Error('Publish tree contains unexpected changes.');
+    if (workGit(['rev-parse', commit + ':' + feed]) !== widgetBlob)
+      throw new Error('Committed widget differs from the percentage-only projection.');
     if (workGit(['rev-parse', `${commit}:data.json`]) !== blob)
       throw new Error('Committed snapshot differs from the authenticated encrypted payload.');
     // A rejection is terminal. No alternate transport, force push, or blind retry.

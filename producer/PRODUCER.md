@@ -647,13 +647,20 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
      rendered in the dashboard's Risk card; absent → carried forward from the prior snapshot, so it
      persists across fresh-clone runs like `realized.json`/picks.
    - **validate** — mandatory replay-contract gate; failure prevents publication.
-   - **commit + push** — only encrypted `data.json`, through an detached Git worktree with no forced
+   - **commit + push** — encrypted `data.json` plus the percentage-only `data/perf-public.json` in a detached Git worktree without forced
      checkout/reset. Concurrent code changes survive; changed remote snapshot data aborts the run.
      Permission/auth/push failures stop without retries. Success verifies the remote commit.
 
    Useful flags: `--no-push` (dry run / local build), `--no-av` (skip the AV fetch),
    `--no-extfund` (skip the Finnhub/FMP supplementary fetch), `--require-open`.
-   Only `data.json` changes on a normal run; GitHub Pages serves it within a minute (the PWA's
+   A real publish derives the public feed directly from the authenticated snapshot.
+   The first publish after deployment creates it. No extra fetch or manual file is needed.
+   Read asOf before displaying. A stalled refresh cannot rewrite an old file.
+   Account returns use recorded, flow-adjusted intervals. Missing baselines, including
+   a partial first year, remain null. Benchmark returns use daily closes and a current
+   regular trade during the session. Percentages use two decimals. The validator
+   rejects any extra fields, including at depth. Keep this scope limited to Apex,
+   Agentic, SPY and QQQ. GitHub Pages serves the snapshot after deployment (the PWA's
    service worker is network-first for `data.json`, so the next open shows it).
 
 5. **Sync the Picks watchlist — FETCH_ALL only, best-effort, AFTER `run.mjs` succeeds.** This is the

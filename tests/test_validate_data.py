@@ -23,6 +23,29 @@ class DataValidationTests(unittest.TestCase):
         self.path.write_bytes(raw if isinstance(raw, bytes) else raw.encode())
         VALIDATOR.validate_file(self.path)
 
+    def test_public_performance_allowlist(self):
+        self.path = self.root / 'perf-public.json'
+        periods = ['1W', '1M', 'YTD', '12M']
+        ret = dict(zip(periods, [6.11, -1.2, None, 0]))
+        doc = {'schema': 1, 'asOf': '2026-12-16T19:00:00.000Z', 'periods': periods,
+               'accounts': {'apex': {'label': 'Apex ••0741', 'ret': ret},
+                            'agentic': {'label': 'Agentic ••3900', 'ret': ret}},
+               'bench': {s: {'ret': ret} for s in ('SPY', 'QQQ')}}
+        self.check(json.dumps(doc))
+        for key in ['$', 'balance', 'equity', 'value', 'qty', 'holdings', 'IRA', 'shares', 'buyingPower']:
+            for target in (doc, doc['accounts'], doc['accounts']['apex'], doc['bench']['SPY'], ret):
+                with self.subTest(key=key), self.assertRaises(VALIDATOR.DataError):
+                    target[key] = 123
+                    self.check(json.dumps(doc))
+                del target[key]
+        for value in [False, '1.2', {'qty': 1}, []]:
+            with self.assertRaises(VALIDATOR.DataError):
+                self.check(json.dumps(doc).replace('6.11', json.dumps(value)))
+        with self.assertRaises(VALIDATOR.DataError):
+            self.check(json.dumps(doc).replace('Agentic', 'Private'))
+        with self.assertRaises(VALIDATOR.DataError):
+            self.check(json.dumps(doc) + ' ' * 512000)
+
     def test_object_and_array(self):
         for raw in ['{"v":1,"unknown":null}', '[{"v":0}]', '{}', '[]']:
             with self.subTest(raw=raw):
