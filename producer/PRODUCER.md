@@ -200,7 +200,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    - **`FETCH_LIGHT`** → an intraday/close run. Fetch **only the EVERY-RUN items** — **both
      accounts'** portfolio + positions (your main account **AND** the ••••3900 agentic account —
      resolve it via `get_accounts`, see the callout below; the `agentic-*.json` rows are EVERY-RUN,
-     **not** FETCH_ALL-only), plus the ••••3900 `get_pnl_trade_history` row (the wash-sale ledger's
+     **not** FETCH_ALL-only), plus **both** `get_pnl_trade_history` rows (the wash-sale ledger's
      source — also EVERY-RUN), the ••••0741 `get_equity_orders` row (the self-directed Rebalance
      Log's source — also EVERY-RUN), the ••••0741 open-orders row (v260, the Apex ticket's "Placed"
      marks — also EVERY-RUN), quotes, VIX, options, and (v252) any `PREFLIGHT ALSO: held names with no usable daily history` call preflight printed — one
@@ -269,10 +269,11 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    > Write each continuation to `main-trades-page-002.json` or `agentic-trades-page-002.json`,
    > then 003 and so on. Use `{"request":{"account_number":"…","span":"3month","cursor":"…"},"payload":<entire reply>}`
    > with the exact arguments and unedited reply. Code joins only a complete, ordered chain
-   > in memory. Never delete a cursor. Gaps withhold entry approvals. Observed losses from
+   > in memory once the last page has no remaining cursor. Keep both accounts separate.
+   > Never delete a cursor or merge by hand. Gaps withhold Apex entry approvals. Observed losses from
    > partial history can add to the existing guard but cannot remove an unexpired loss.
 
-   > **v267 — buys are marked placed from these same two files; there is NO extra fetch.** `build-data.mjs` reads the ••••0741 `main-open-orders.json` (open buys) and `main-orders-incremental.json` (filled buys, 14-day-overlap window) through `summarizeBuyOrders` (`producer/open-orders.mjs`) and publishes `main.placedBuys` = symbol → `{ at, state }` only (no prices, sizes or ids). Cancelled / rejected / expired orders, sells and any order tagged with another account never count. The ticket compares `at` with the research timestamp. A run without either file publishes `null` (every buy stays a to-do).
+   > **v267 — buys are marked placed from the two equity order files; there is NO extra fetch.** `build-data.mjs` reads the ••••0741 `main-open-orders.json` (open buys) and `main-orders-incremental.json` (filled buys, 14-day-overlap window) through `summarizeBuyOrders` (`producer/open-orders.mjs`) and publishes `main.placedBuys` = symbol → `{ at, state }` only (no prices, sizes or ids). Cancelled / rejected / expired orders, sells and any order tagged with another account never count. The ticket compares `at` with the research timestamp. A run without either file publishes `null` (every buy stays a to-do).
    | `Robinhood · get_realized_pnl` | `{ account_number: <account>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["equity"] }` | `producer/raw/realized-main.json` | **FETCH_ALL only** |
    | `Robinhood · get_realized_pnl` | `{ account_number: <account>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["option"] }` | `producer/raw/realized-main-opt.json` | **FETCH_ALL only** |
    | `Robinhood · get_realized_pnl` | `{ account_number: <agentic acct …3900>, start_date: "<Jan 1 this year>", end_date: "<today>", asset_classes: ["equity"] }` | `producer/raw/realized-agentic.json` | **FETCH_ALL only** |
@@ -289,7 +290,7 @@ Work from the project root: `C:\Users\mcder\OneDrive\Documents\Claude\Projects\P
    > ••••3900 **wash-sale ledger** (`data.agentic.recentLosses`). That ledger used to be *inferred* by
    > diffing positions between snapshots, which mis-booked five losses on 2026-08-03 for an account with
    > no closing trades that week — and wash-sale blocked a real NVDA buy for 30 days off one of them.
-   > Real closing trades cannot drift like that; when this file is present it REPLACES the inference.
+   > Only complete history replaces this account’s ledger. Partial history retains unexpired losses.
    >
    > `main-trades.json` is also **EVERY-RUN** (v105) — the SELF-DIRECTED account's closing trades feed
    > the SAME wash-sale ledger, tagged `account:'main'`. The IRS window is per taxpayer, not per account:

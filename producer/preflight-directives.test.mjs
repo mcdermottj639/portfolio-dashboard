@@ -151,6 +151,9 @@ test('preflight CLI keeps first line and exit code, using only the public export
     assert.equal(r.stdout.includes('producer/APEX-DELIVERY.md'), expected);
     assert.equal(r.stdout.includes('Apex v2.9 only (data/apex-live-v29.json)'), mode !== 'SKIP');
     assert.equal(r.stdout.includes('Preserve held protection independently.'), mode !== 'SKIP');
+    const tradeLines = r.stdout.split('\n').filter(line => line.startsWith('PREFLIGHT ALSO: get_pnl_trade_history'));
+    assert.equal(tradeLines.length, mode === 'SKIP' ? 0 : 1);
+    if (tradeLines.length) assert.match(tradeLines[0], /span 3month.*main-trades\.json.*agentic-trades\.json.*next_cursor.*-page-002\.json.*incomplete/);
     assert.doesNotMatch(r.stdout + r.stderr, /SECRET/);
   }
 });

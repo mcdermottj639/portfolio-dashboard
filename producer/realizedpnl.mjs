@@ -307,17 +307,20 @@ export function retainObservedLosses(prior, raw, options) {
   const suffix = options.account === 'main' ? '0741' : '3900';
   const ledger = new Map(prior.map(e => [e.sym+'|'+e.date, e]));
   const observed = new Map();
+  const nextDay = Date.parse(shiftDays(options.asOf.slice(0,10),1) + 'T00:00:00Z');
   const belongs = id => id == null || (/^\d+$/.test(String(id)) && String(id).endsWith(suffix));
+  function matches(row, parent) {
+    const id = parent ?? row.account_number ?? row.accountNumber;
+    return belongs(id) && [row.account_number, row.accountNumber].every(v => v == null || String(v) === String(id));
+  }
   function visit(x, depth = 0, id) {
-    if (depth >= 8 || !x || typeof x !== 'object' || !belongs(x.account_number)) return;
-    if (id != null && x.account_number != null && String(x.account_number) !== String(id)) return;
-    id ??= x.account_number;
+    if (depth >= 8 || !x || typeof x !== 'object' || !matches(x,id)) return;
+    id ??= x.account_number ?? x.accountNumber;
     if (Array.isArray(x.trades)) {
       const trades = x.trades.filter(t => t && typeof t.symbol === 'string' &&
-        /^[A-Za-z0-9.-]+$/.test(t.symbol) && belongs(t.account_number) &&
-        (t.account_number == null || id == null || String(t.account_number) === String(id)) &&
-        typeof t.timestamp === 'string' && Number.isFinite(Date.parse(t.timestamp)) &&
-        t.timestamp.slice(0,10) <= options.asOf.slice(0,10) &&
+        /^[A-Za-z0-9.-]+$/.test(t.symbol) && matches(t,id) &&
+        typeof t.timestamp === 'string' && Date.parse(t.timestamp) < nextDay &&
+        shiftDays(t.timestamp.slice(0,10),0) === t.timestamp.slice(0,10) &&
         ['number','string'].includes(typeof t.realized_gain) && Number.isFinite(Number(t.realized_gain)));
       // Preserve repeated id-less fills within one page, taking the largest
       // observed multiplicity across mirrors. Never sum the same id twice.

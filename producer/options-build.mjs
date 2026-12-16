@@ -15,6 +15,8 @@ import { dirname, join } from 'node:path';
 import { analyzeLeg, buildIdeas, sharesLockedByShortCalls, positionPremium, orderPremium } from './options.mjs';
 import { decryptEnvelope } from './emit.mjs';
 import { optionHistory } from './option-history.mjs';
+import { readBrokerPages } from './broker-pages.mjs';
+import { coveredTradeHistory } from './realizedpnl.mjs';
 import { buildIvBySym, VOL_WINDOW_BARS } from './optvol.mjs';
 import { guardrail, stockExtension, detectRolls, settleRolls, rollStats } from './option-guardrail.mjs';
 
@@ -326,9 +328,10 @@ const eventFile = join(RAW, 'options-events.json');
 const eventData = existsSync(eventFile) ? unwrap(readJSON(eventFile)) : null;
 const events = eventData?.data?.events ?? eventData?.events ?? eventData?.results ?? [];
 // Settlement evidence: the self-directed P&L rows the producer already fetches EVERY-RUN (no extra call).
-const pnlFile = join(RAW, 'main-trades.json');
-const pnlData = existsSync(pnlFile) ? unwrap(readJSON(pnlFile)) : null;
-const pnlTrades = pnlData?.data?.trades ?? pnlData?.trades ?? [];
+// Use the same linked trade history as the stock guard. A partial page
+// cannot exclude assignment evidence that could appear on a later page.
+const pnlData = readBrokerPages(RAW, 'main-trades.json');
+const pnlTrades = coveredTradeHistory(pnlData, '0741', new Date().toISOString())?.trades ?? [];
 const incomeHistory = optionHistory(orders, prevSnap?.options?.incomeHistory, new Date().toISOString(),
   Array.isArray(events) ? events : [], {pnlTrades: Array.isArray(pnlTrades) ? pnlTrades : [], fullHistory: ordersFullHistory});
 if (incomeHistory.awaitingSettlement.length) console.warn(`options history: ${incomeHistory.awaitingSettlement.length} expired contract(s) still lack settlement evidence — ` +

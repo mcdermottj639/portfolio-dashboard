@@ -680,7 +680,7 @@ const data = {
   // accounts feed the ledger.
   //
   // PREFERRED SOURCE (v98): REAL closing trades per account — get_pnl_trade_history responses, each
-  // account's portion rebuilt wholesale when its file is present, carried forward (and expired) when not.
+  // complete history replaces its account’s holds. A partial one can add losses but never clear holds.
   //
   // FALLBACK (agentic portion only): the original inference — diff prior→fresh positions and call a
   // holding "reduced while underwater" a realized loss, dated today. Kept for the Railway producer
@@ -714,7 +714,7 @@ const data = {
       // merely lacks the trade file carries it forward and expires it — it does NOT layer inferences
       // back on top (that mixing is precisely what produced the phantom 2026-08-03 entries).
       agReal = prior?.agentic?.lossSource === 'trades' || agLosses.some(e => Number.isFinite(e.realized));
-      if (!agReal && apFile && prior && prior.agentic && Array.isArray(prior.agentic.positions)) {
+      if (!agReal && !filesMatching(/^agentic-trades\.json$/).length && apFile && Array.isArray(prior?.agentic?.positions)) {
         const nowQty = Object.fromEntries((data.agentic.positions || []).map((p) => [p.symbol, p.qty || 0]));
         for (const pp of prior.agentic.positions) {
           if (!pp || !pp.symbol || !(pp.qty > 0)) continue;
@@ -724,7 +724,7 @@ const data = {
             agLosses.push({ sym: pp.symbol, date: day, avgCost: pp.avgCost, exitPx: pp.px, account: 'agentic' });
         }
       }
-      if (agLosses.length) console.log(`agentic wash-sale ledger: ${agLosses.length} ${agReal ? 'carried real' : 'INFERRED'} agentic loss(es) — ${agLosses.map((e) => e.sym).join(' ')} (no agentic-trades.json this run)`);
+      console.warn(`agentic wash-sale ledger: incomplete history, guarding ${agLosses.length} loss(es)`);
     }
 
     // Margin-book portion — trades file wins, else carry forward. No inference fallback, ever.
@@ -740,8 +740,7 @@ const data = {
       console.log(`cross-account wash ledger: ${mainLosses.length} margin-book realized loss(es) in the last 31d${mainLosses.length ? ' — ' + mainLosses.map((e) => e.sym).join(' ') : ''}`);
     } else {
       mainLosses = retainObservedLosses(priorOf('main'), mainRawHistory, { asOf: data.generatedAt, days: 31, account: 'main', optionHistory: mainOptionHistory });
-      if (mainLosses.length) console.log(`cross-account wash ledger: carried ${mainLosses.length} margin-book loss(es) forward — ${mainLosses.map((e) => e.sym).join(' ')} (no main-trades.json this run)`);
-      else console.warn('cross-account wash ledger: no main-trades.json and nothing carried — margin-book losses are NOT guarding agentic buys this run');
+      console.warn(`cross-account wash ledger: incomplete margin-book history, guarding ${mainLosses.length} loss(es)`);
     }
 
     // Keep the entire active window. A size cap could omit a still-guarded name.

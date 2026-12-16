@@ -114,7 +114,7 @@ function append(page, ctx, rows, ids, anonymous) {
 
 export function readBrokerEvidence(raw, name, now = Date.now()) {
   check([OPEN, FILLED, ALL, ...TRADE].includes(name));
-  let at = Infinity, first;
+  let at = Infinity, first, pendingTradePage;
   const rows = [];
   function read(file) {
     const path = join(raw, file);
@@ -135,8 +135,10 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
       valid(first);
       check(same(Object.keys(first).sort(), name === ALL ? ['payload','request'] : ['createdAtGte','mode','payload']));
     }
+    if (ctx.trade) pendingTradePage = first;
     const initial = pageOf(wrapped ? first.payload : first, ctx);
     append(initial, ctx, rows, ids, anonymous);
+    pendingTradePage = undefined;
     // The initial open/filled response may omit the account. In that case the
     // verified main account from the scheduled environment must bind the chain.
     check(ctx.bound());
@@ -147,9 +149,13 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
       const input = read(prefix + String(n).padStart(3, '0') + '.json');
       check(object(input) && same(Object.keys(input).sort(), ['payload', 'request']));
       ctx.request(input.request, cursor);
+      // Only a request linked to this account and cursor may contribute.
+      // Keep the raw reply until every row has passed the strict check.
+      if (ctx.trade) pendingTradePage = {account_number:input.request.account_number, payload:input.payload};
       const page = pageOf(input.payload, ctx);
       check(page.key === initial.key && page.account_number === initial.account_number);
       append(page, ctx, rows, ids, anonymous);
+      pendingTradePage = undefined;
       cursor = page.cursor;
     }
     check(cursor === null);
@@ -162,6 +168,10 @@ export function readBrokerEvidence(raw, name, now = Date.now()) {
     // Never let an invalid chain look like a successful empty/terminal page.
     // A verified trade prefix can add observed losses, never clear prior ones.
     const json = TRADE.includes(name) ? { truncated: true, data: rows.length ? { trades: rows } : first } : null;
+    // A malformed row can interrupt append before a later valid loss.
+    // Only the additive guard reads pages. Keep the verified prefix for
+    // other consumers, and never turn the partial reply into coverage.
+    if (json && pendingTradePage && pendingTradePage !== json.data) json.pages = [pendingTradePage];
     return { json, at: NaN };
   }
 }

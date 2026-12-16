@@ -35,6 +35,10 @@ function decide(mode, code, msg) {
   console.log(`PREFLIGHT ${mode}`); console.log(`[preflight] ${msg}`);
   if (mode !== 'SKIP') {
     console.log(MAIL_DIRECTIVE);
+    console.log('PREFLIGHT ALSO: get_pnl_trade_history span 3month for BOTH taxable accounts (PRODUCER.md step 2). ' +
+      'Keep page one verbatim in main-trades.json and agentic-trades.json respectively. Follow every next_cursor. ' +
+      'Save each continuation with request and payload in the matching -page-002.json, then 003, etc. ' +
+      'Code joins the pages. Preserve cursors and flag incomplete fetches.');
     const names = liveQuoteSymbols(now.getTime());
     const action = names === null ? 'No verified current Monday file. Withhold entries and report the gap.'
       : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' + apexEvidenceDirective(names)
