@@ -105,3 +105,32 @@ html[data-theme="gold"] .eqv-view {
   .eqv-ranges button[aria-pressed="false"]:hover {background:var(--eqv-bg);color:var(--eqv-delta)}
   .eqv-view .eqv-card:hover {border-color:var(--eqv-start)}
 }
+
+/* Keep exact values below the trace, even in a short Book pane. */
+.eqv-hint {color:var(--eqv-delta);font-weight:650}
+.eqv-reader:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;
+  padding:8px;margin-top:6px;border-radius:12px;background:var(--eqv-soft);
+}
+.eqv-record {display:contents;color:var(--eqv-muted);font-size:12px;font-weight:600}
+.eqv-record strong {display:block;color:var(--eqv-ink);font-size:15px;letter-spacing:-.02em}
+.eqv-record .eqv-total {color:var(--eqv-delta);font-size:19px}
+.eqv-parts {
+  grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;border-top:1px solid var(--eqv-border);padding-top:6px;
+}
+.eqv-parts span:last-child {text-align:right}
+.eqv-reader button {background:var(--eqv-bg);border:1px solid var(--eqv-border);
+  border-radius:10px;color:var(--eqv-delta);font-size:14px;font-weight:680;min-width:44px}
+.eqv-steps {display:flex;gap:4px}
+.eqv-steps .eqv-prev,.eqv-steps .eqv-next {font:24px/1 system-ui}
+.eqv-steps button:disabled {opacity:.45;cursor:default}
+.eqv-panel:has(.eqv-reader:not([hidden])) .eqv-hint {visibility:hidden}
+@container (max-width:335px) {
+  .eqv-reader:not([hidden]) {grid-template-columns:1fr}
+  .eqv-steps {grid-row:3}
+  .eqv-steps button {flex:1}
+}
+/* Re-pinning the Folded summary temporarily moves its children into the flow.
+   Do not let browser scroll anchoring move the active date under the summary. */
+html[data-duo-layout="folded"][data-duo-split="on"]:has(.eqv-reader:not([hidden])) {overflow-anchor:none}
