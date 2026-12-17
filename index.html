@@ -2578,8 +2578,8 @@ function renderRisk(enriched, clusters, totalVal, betaInfo, metrics, corrG, opts
       <div class="scn"><div class="scn-lbl">Max Drawdown</div><div class="scn-val ${M&&M.maxDD<0?'neg':''}">${ddTxt}</div></div>
       <div class="scn"><div class="scn-lbl">Beta</div><div class="scn-val" style="color:${betaTileCol}">${betaTileTxt}</div></div>
     </div>
-    <div class="stress-row"><div class="stress-big ${beta!=null?'neg':''}">${stressTxt}</div><div class="stress-cap">estimated portfolio move if the market drops 10%${beta!=null?` (beta ${fmt(beta,2)})`:''}</div></div>
-    <div class="scn-grid mm-stress">${scn.map(s=>`<div class="scn"><div class="scn-lbl">${s.l}</div><div class="scn-val ${s.v!=null?'neg':''}">${s.v!=null?fmtP(s.v):'—'}</div>${Number.isFinite(s.v)?`<i aria-hidden="true"><b style="width:${Math.min(Math.abs(s.v),100)}%"></b></i>`:''}</div>`).join('')}</div>
+    <div class="stress-row"><div class="stress-big ${beta!=null?sc(-10*beta):''}">${stressTxt}</div><div class="stress-cap">estimated portfolio move if the market drops 10%${beta!=null?` (beta ${fmt(beta,2)})`:''}</div></div>
+    <div class="scn-grid mm-stress">${scn.map(s=>`<div class="scn"><div class="scn-lbl">${s.l}</div><div class="scn-val ${s.v!=null?sc(s.v):''}">${s.v!=null?fmtP(s.v):'—'}</div>${Number.isFinite(s.v)?`<i aria-hidden="true"><b style="width:${Math.min(Math.abs(s.v),100)}%"></b></i>`:''}</div>`).join('')}</div>
     <div style="margin-top:14px">
       <div class="risk-line"><span class="risk-name">Largest single position</span><span class="risk-val">${top?`${top.symbol} · ${fmt(top.pct,1)}%`:'—'}</span></div>
       <div class="risk-line"><span class="risk-name">Largest correlated cluster</span><span class="risk-val">${topCl?`${topCl[0]} · ${fmt(topCl[1].pct,1)}%`:'—'}</span></div>

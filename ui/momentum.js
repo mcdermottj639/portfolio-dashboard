@@ -16,7 +16,7 @@
       const sym=String(p.symbol),f=ov[sym]||{},score=num(rsi[sym]),avg=num(sma[sym]);
       const rs=score!==null&&score>=0&&score<=100?score:null;
       return {sym,weight:num(p.pct),rsi:rs,signal:label(rs),avg,
-        delta:avg>0&&p.px>0?(p.px-avg)/avg*100:null,pnl:p.cost>0&&p.px>0?num(p.pnlP):null,
+        delta:avg>0&&p.px>0?(p.px-avg)/avg*100:null,pnl:p.cost>0&&p.val>0?num(p.pnlP):null,
         pe:num(f.PERatio),forward:num(f.ForwardPE),growth:pct(f.QuarterlyRevenueGrowthYOY),
         eps:num(f.EPS),yield:pct(f.DividendYield),cap:num(f.MarketCapitalization)};
     });
@@ -111,15 +111,16 @@
       return '<th aria-sort="'+sort+'"><button type="button" data-order="'+k+'">'+columns[k]+(sort==='none'?'':ui.dir===1?' ↑':' ↓')+'</button></th>';
     }).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
   }
-  const choices=new Map();
+  const choices=new Map(), active=new WeakMap();
   function begin(positions,sfx,min){
     const chart=w.document.getElementById('tech-content'+sfx),grid=w.document.getElementById('fund-content'+sfx);
     if(!chart||!grid)return null;
     const ui=choices.get(sfx)||{selected:'',sort:'weight',dir:-1,fund:true};
     choices.set(sfx,ui);
     const feed={}; let rows=[];
+    active.set(chart,feed);
     function paint(){
-      if(!chart.isConnected||!grid.isConnected)return;
+      if(!chart.isConnected||!grid.isConnected||active.get(chart)!==feed)return;
       rows=derive(positions,min,feed);
       if(!rows.length){
         chart.innerHTML=grid.innerHTML='<p class="mm-note">No holdings meet this account’s display threshold.</p>';return;
@@ -132,7 +133,7 @@
         '<p class="mm-note">Daily closes, about 15 min delayed. Above the 50-day average indicates an uptrend. Check thesis and size before acting on a signal.</p></div>';
       grid.innerHTML='<div class="mm no-stack"><div class="mm-bar"><h3>Holdings · '+rows.length+'</h3><div class="mm-toggle">'+
         '<button type="button" data-view="signals">Signals</button><button type="button" data-view="facts">Fundamentals</button></div></div>'+
-        '<div class="mm-bar mm-note"><span class="mm-coverage"></span><span class="mm-clock"></span></div>'+
+        '<div class="mm-bar mm-note"><span class="mm-coverage"></span><span class="mm-sort" aria-live="polite"></span><span class="mm-clock"></span></div>'+
         '<div class="mm-scroll" tabindex="0" role="region" aria-label="Sortable holdings comparison"></div>'+
         '<p class="mm-note">Latest quarter revenue growth vs. a year ago. A lower forward P/E can indicate expected earnings growth. Robinhood fundamentals and SEC filings, cached daily. Dashes mean unavailable.</p></div>';
       chart.querySelector('select').onchange=e=>select(+e.target.value);
@@ -142,7 +143,7 @@
         const btn=e.target.closest('button'),row=e.target.closest('[data-row]');
         if(row){select(+row.dataset.row);return;}
         if(!btn)return;
-        if(btn.dataset.view){ui.fund=btn.dataset.view==='facts';ui.sort='weight';ui.dir=-1;paintTable();}
+        if(btn.dataset.view){ui.fund=btn.dataset.view==='facts';paintTable();}
         if(btn.dataset.order){
           const key=btn.dataset.order;
           ui.dir=key===ui.sort?-ui.dir:key==='sym'||key==='signal'?1:-1;ui.sort=key;
@@ -155,6 +156,7 @@
       grid.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='facts')===ui.fund)));
       const clock=grid.querySelector('.mm-clock');clock.removeAttribute('data-card-updated');clock.dataset.refreshFeed=ui.fund?'fund':'technical';
       grid.querySelector('.mm-coverage').textContent=(ui.fund?'Fundamentals':'Signals')+' · '+rows.filter(r=>ui.fund?facts.slice(1).some(k=>r[k]!==null):r.rsi!==null).length+' of '+rows.length+' covered';
+      grid.querySelector('.mm-sort').textContent='Sorted by '+columns[ui.sort]+(ui.dir===1?' ↑':' ↓');
       grid.querySelector('.mm-scroll').innerHTML=table(rows,ui);
       w.__privScan?.();
     }

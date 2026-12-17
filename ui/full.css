@@ -127,3 +127,29 @@ html.experience-on [id^=page-] table.pf-stack td[data-l]::before {color:var(--mm
   :is(#app,#agentic-app) [data-sec=risk] .mm-stress .scn {grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:7px;text-align:left}
   .mm-stress .scn i {grid-column:1/-1;margin:0}
 }
+/* Secondary sections keep the same type, comparison grid and detail hierarchy
+   past the first screen. Leave the size of navigation and action controls intact. */
+html.experience-on #page-ex-today .td-shell :is(.td-monitor,.td-score,.td-market,.td-links,.td-movers),
+html.experience-on :is(#page-ex-activity,#page-ex-decisions) .ex-card {
+  border-color:var(--mm-edge)!important;
+  box-shadow:inset 0 1px 0 var(--mm-edge),var(--mm-shadow)!important;
+}
+#page-ex-today .td-shell :is(.td-sb-row,.td-trade-row,.td-row,.td-status-row),
+:is(#page-picks,#page-portfolio) :is(.xr-row,.tg-row,.ws-pos,.ws-act,.pc-plan,.pc-line),
+:is(#page-markets,#page-screens,#page-analyze,#page-apexpaper) :is(.pk-m,.lab-azm,.apx-card) {
+  border-color:var(--mm-edge);font-variant-numeric:tabular-nums;
+}
+#page-ex-today .td-shell :is(.td-sb-tier,.td-sb-val,.td-sb-name,.td-ticker),
+:is(#page-markets,#page-screens,#page-analyze) :is(.mkt-name,.lab-az-call,.pk-tk),
+#page-portfolio :is(.pm-v,.pc-price,.pc-quote,.ws-pos h3,.inc-val) {letter-spacing:-.023em}
+#page-ex-today .td-shell .td-sb-row:nth-child(2n),
+#page-portfolio :is(.ws-pos,.pc-totals,.pc-extra,.ag-trade-review,.tg-lv),
+#page-picks .tg-row[open],#page-picks .xr-row[open] {background-color:var(--mm-wash);border-radius:10px}
+#page-portfolio :is(.pm-l,.inc-lbl,.pc-extra dt,.pc-line dt) {color:var(--mm-muted);font-weight:650}
+#page-portfolio :is(.perf-metric,.inc-tile) {box-shadow:inset 0 2px 0 var(--mm-edge)}
+#page-portfolio [data-sec=rebalance-log] table:not(.pf-stack) td {vertical-align:top;line-height:1.45;padding-block:12px}
+#page-portfolio [data-sec=rebalance-log] table tbody td:first-child {border-inline-start:3px solid var(--mm-tint)}
+#page-portfolio [data-sec=rebalance-log] details>summary {color:var(--mm-accent);font-weight:700;cursor:pointer;line-height:1.5}
+#page-portfolio [data-sec=rebalance-log] table span[style*="color:#9ca3af"] {color:var(--mm-muted)!important}
+#page-portfolio .mm-sort {color:var(--mm-accent);font-weight:650}
+.mm-stress .scn .scn-val.pos + i b {background:var(--mm-up)}

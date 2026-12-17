@@ -115,11 +115,11 @@ with no file the book is the core alone and the build rule writes nothing. Contr
 - Data PRs: only the intended file changes; `scripts/validate-data.py` + the domain test must pass.
 
 ## 5. UI and iPhone Duo — ACTIVE RULE (release requirement)
-- Duo optimization is a release requirement. Layout modes Standard / Folded / Book are owned by
+- Duo optimization is a release requirement. Auto uses Full (standard) when open and Folded for stacked segments. Book is opt-in. Modes are owned by
   `ui/duo.js` (`html[data-duo-*]`); Book-only rules are keyed to
   `html[data-duo-split="on"][data-duo-layout="book"]`.
 - Check every UI change at phone and Duo widths: 320, 390×844, 466×677 (folded), 678×453 (folded sideways),
-  951×669 / 960×676 (open, Book). `document.scrollWidth == innerWidth`, no sideways drift, no blank
+  951×669 / 960×676 (Full and Book). `document.scrollWidth == innerWidth`, no sideways drift, no blank
   background ("abyss") on overscroll, no clipped figures, 44px touch targets, privacy masking, Back/refresh.
 - Browser viewports are not the phone: say "Not verified: a physical iPhone Duo" unless Jack confirms.
 - The dashboard must not become a second Robinhood: keep function, simplify, visuals first, short lines,

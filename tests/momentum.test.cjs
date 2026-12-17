@@ -23,5 +23,7 @@ test('chart area tracks weight, extremes stay in view, and missing prices never 
   const {marks}=points(a);
   assert.ok(marks.length===3 && marks.every(m=>m.x-m.radius>=0 && m.x+m.radius<=550 && m.y>=24 && m.y<=238));
   assert.ok(Math.abs((marks[0].radius/marks[1].radius)**2-31/26)<1e-8);
-  assert.equal(points(derive([{...data[0],px:0}],1,feed)).marks.length,0);
+  const valued=derive([{...data[0],px:0,pnlP:12}],1,feed);
+  assert.equal(points(valued).marks.length,0);
+  assert.equal(valued[0].pnl,12,'a valued holding retains its return without a share price');
 });

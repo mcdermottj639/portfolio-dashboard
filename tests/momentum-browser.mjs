@@ -37,9 +37,16 @@ try{
  await page.locator('#app [data-sec="technicals"]').screenshot({path:out+'/momentum-dark.png'});
  await page.locator('#fund-content [data-view="signals"]').click();
  await page.locator('#fund-content [data-order="delta"]').click();
+ const symbols=()=>page.locator('#fund-content [data-row] button').allTextContents();
+ const sorted=await symbols();
  const second=page.locator('#fund-content [data-row] button').nth(1);
  await second.click();
  assert.equal(await view.locator('strong').first().textContent(),await second.textContent());
+ await page.locator('#fund-content [data-view="facts"]').click();
+ assert.deepEqual(await symbols(),sorted);
+ assert.match(await page.locator('#fund-content .mm-sort').textContent(),/50-DMA ↓/);
+ await page.locator('#fund-content [data-view="signals"]').click();
+ assert.deepEqual(await symbols(),sorted);
  await page.locator('#fund-content [data-view="facts"]').click();
  await page.evaluate(()=>setPrivacy(true));await page.waitForTimeout(150);
  assert.doesNotMatch(await page.locator('#fund-content').innerText(),/\$\d/);

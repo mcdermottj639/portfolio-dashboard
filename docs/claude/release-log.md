@@ -1,3 +1,10 @@
+## v331 candidate — Full on the open Duo and linked holdings (Dec 16, 2026, evening ET)
+Jack approved the full-view redesign. Auto uses a continuous layout when opened. Book remains optional.
+The two original holdings analysis cards share a chart, detail and sortable comparison per account. Allocation, risk, history and supporting tables retain their underlying data.
+Changed ui/duo.js, ui/layout.js, ui/momentum.js, ui/full.css, index.html, tests and the generated sw.js shell.
+Synthetic tests covered open and folded layouts, sorting, field coverage, privacy and offline updates. PR #442 tracks the hosted suites. Physical Duo and live deployment remain unverified.
+No producer, trade, permission or schedule changes.
+
 ## v330 candidate — Find holding and Apex weekly status (Dec 16, 2026, afternoon ET)
 Jack asked for a combined UI draft. Today and both account maps can open small or unplotted holdings by ticker. Apex distinguishes the published weekly list from daily research and shows when a missed scan leaves the previous list expired.
 The interface combines the map from #439 with the display changes from #440. The replay tool, hypothetical reranking and producer rounding remain separate. No changes to holdings, trading rules, orders, alerts or automation.
