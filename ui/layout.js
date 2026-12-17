@@ -21,7 +21,7 @@
       // shortcuts in their original DOM location and under the same account.
       if(e.matches('.header,#ws-strip,#ws-selected,[data-sec="snapshot"],.pulse-account-chart'))return 'left';
       if(e.matches('#ws-actions,#ws-more,.pulse-account-map'))return 'right';
-      if(e.matches('[data-sec="performance"],[data-sec="income"],[data-sec="allocation"],[data-sec="heatmap"],[data-sec="risk"],[data-sec="technicals"],[data-sec="fundamentals"],[data-sec="flow"]'))return 'auto';
+      if(e.matches('[data-sec="performance"],[data-sec="income"],[data-sec="allocation"],[data-sec="heatmap"],[data-sec="risk"],[data-sec="flow"]'))return 'auto';
       return 'wide';
     }
     if(type==='paper')return e.matches('[data-apx-sec="sectors"],[data-apx-sec="funnel"],[data-apx-sec="results"],[data-apx-sec="history"],[data-apx-sec="cohorts"],[data-apx-sec="compare"]')?'auto':'wide';

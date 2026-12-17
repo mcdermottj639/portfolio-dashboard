@@ -6,6 +6,7 @@
 
 ## Index
 
+- `ui/momentum.js` and `ui/full.css` — read-only signal and valuation views, account-specific selection and sorting, and Full layout styling.
 - `ui/apex-week.js` — explains weekly Apex status from the existing validated model. Daily research provides context only.
 - `producer/perf-public.mjs` — the public widget file `data/perf-public.json`: percent returns only (accounts, SPY, QQQ), its validator, and the dashboard-parity math. snapshot-publish.mjs may commit it beside data.json.
 - `ui/pulse.css` and `ui/pulse-live.js/.css` — dashboard layout, account panels, Today shortcuts and daily moves.
