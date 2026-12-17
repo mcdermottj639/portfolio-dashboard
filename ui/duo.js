@@ -40,7 +40,7 @@
      mode   auto | folded | book | standard   (localStorage 'pf:duo-mode'; storage failure or junk = auto)
      layout standard | folded | book          (what is actually applied)
    auto    = the browser's own fold signals only (Viewport Segments API, or its CSS media queries + env() geometry, and
-             Device Posture): two stacked segments -> folded, two side-by-side -> book, anything else -> standard.
+             Device Posture): two stacked segments -> folded, two side-by-side -> full (book on request), anything else -> standard.
              Never screen-size guessing. Safari without the flags (or any browser without the APIs) stays standard in auto.
    folded  = top / bottom split at the reported fold, or at 50% of the viewport height when none is reported.
    book    = left / right split at the reported fold, or at 50% of the viewport width.
@@ -77,7 +77,7 @@
     if(b.left>=a.right-1&&Math.abs(a.top-b.top)<2)return {layout:'book',a:a,b:b};
     return {layout:'standard',a:null,b:null};
   }
-  function resolve(mode,detected){mode=normalizeMode(mode);return mode==='auto'?(detected||'standard'):mode;}
+  function resolve(mode,detected){mode=normalizeMode(mode);return mode==='auto'?(detected==='folded'?'folded':'standard'):mode;}
   // Fold geometry in px. Real segments set the crease (with a gutter of at least GAP px); otherwise half the viewport.
   function geometry(layout,W,H,det){
     if(layout==='folded'){
@@ -306,8 +306,8 @@
     Array.prototype.slice.call(document.querySelectorAll('[id^="page-"],#pj-context,#ex-top,#ex-subnav')).forEach(function(n){mo.observe(n,{childList:true,subtree:true});});
   }
   // ── the control ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  var LABEL={auto:'Auto',folded:'Folded',book:'Book',standard:'Standard'};
-  var HINT={auto:'Follows the fold sensor when the browser reports one; otherwise Standard.',folded:'Top / bottom split on Today, Apex, Agentic, Research and Paper.',book:'Left / right: in Apex and Agentic a command panel on the left, the analysis on the right. Paper keeps its list on the left. Today and Research split too.',standard:'The normal layout. No split.'};
+  var LABEL={auto:'Auto',folded:'Folded',book:'Book',standard:'Full'};
+  var HINT={auto:'Full when open. Stacked screens use Folded. Choose Book for two pages.',folded:'Top / bottom split on Today, Apex, Agentic, Research and Paper.',book:'Left / right: in Apex and Agentic a command panel on the left, the analysis on the right. Paper keeps its list on the left. Today and Research split too.',standard:'One continuous canvas across the full display.'};
   var ICON={standard:'<rect x="3" y="2.5" width="10" height="11" rx="1.5"/>',folded:'<rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M3 8h10"/>',book:'<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M8 3v10"/>'};
   var pop=null,btn=null;
   function ensureControl(){
@@ -344,7 +344,7 @@
   function paintControl(sg){
     ensureControl();if(!btn)return;
     var shown=layout;
-    btn.innerHTML='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'+ICON[shown]+'</svg><span class="pf-duo-word">'+LABEL[mode]+'</span>';
+    btn.innerHTML='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'+ICON[shown]+'</svg><span class="pf-duo-word">'+(mode==='auto'?LABEL[shown]:LABEL[mode])+'</span>';
     var txt='Duo layout: '+LABEL[mode]+(mode==='auto'?' (currently '+LABEL[layout]+')':'')+'. Change layout';
     btn.setAttribute('aria-label',txt);btn.title=txt;btn.setAttribute('data-duo-state',mode);
     if(pop){

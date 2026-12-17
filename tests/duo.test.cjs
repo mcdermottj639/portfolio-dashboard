@@ -24,15 +24,15 @@ assert.equal(core.detect({segments:[{top:0,bottom:NaN,left:0,right:1},stacked()[
 assert.equal(core.detect({segments:[{top:0,bottom:10,left:0,right:10},{top:5,bottom:20,left:5,right:20}],posture:''}).layout, 'standard', 'overlapping segments are not a fold');
 assert.equal(core.detect(undefined).layout, 'standard');
 
-// Resolution: auto follows detection (standard when none); the three explicit modes ignore it.
+// Resolution: auto uses Full unless stacked; the three explicit modes ignore it.
 for (const det of ['standard','folded','book']) {
-  assert.equal(core.resolve('auto',det), det);
+  assert.equal(core.resolve('auto',det), det==='folded'?'folded':'standard');
   assert.equal(core.resolve('standard',det), 'standard');
   assert.equal(core.resolve('folded',det), 'folded');
   assert.equal(core.resolve('book',det), 'book');
 }
 assert.equal(core.resolve('auto',undefined), 'standard');
-assert.equal(core.resolve('nonsense','book'), 'book', 'an unknown mode is auto');
+assert.equal(core.resolve('nonsense','book'), 'standard', 'an unknown mode is auto');
 
 // Geometry: a reported crease keeps a 24px gutter; a forced split falls back to half the viewport.
 const d = core.detect({segments:stacked(),posture:'folded'});

@@ -69,7 +69,7 @@ await p.setViewportSize({width:466,height:677});await nav('accounts','main');
 await p.evaluate(()=>{window.__marker='kept';});
 await segs(STACK(466,677));assert.deepEqual(await attrs(),{mode:'auto',layout:'folded',split:'on'},'stacked segments -> folded');
 assert.equal(await p.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fold-top'))),Math.round(677*.45),'--fold-top is the reported top segment');
-await segs(SIDE(466,677));assert.equal((await attrs()).layout,'book','side-by-side segments -> book');
+await segs(SIDE(466,677));assert.deepEqual(await attrs(),{mode:'auto',layout:'standard',split:null},'side-by-side segments use a continuous full canvas');
 await segs(null);assert.deepEqual(await attrs(),{mode:'auto',layout:'standard',split:null},'segments gone -> standard');
 await segs(STACK(466,677));await mode('standard');await segs(STACK(466,677));assert.equal((await attrs()).layout,'standard','an explicit Standard survives a fold report and a reload');
 await p.reload();await boot();await segs(STACK(466,677));assert.deepEqual(await attrs(),{mode:'standard',layout:'standard',split:null});
@@ -150,7 +150,7 @@ await p.goForward();await settle();assert.equal((await attrs()).split,null,'Forw
 await p.evaluate(()=>{window.__marker='kept';});
 await mode('auto');await p.setViewportSize({width:960,height:676});await segs(STACK(960,676));assert.equal((await attrs()).layout,'folded');
 await p.setViewportSize({width:466,height:677});await segs(STACK(466,677));await settle();assert.equal((await attrs()).layout,'folded');
-await p.setViewportSize({width:677,height:466});await segs(SIDE(677,466));await settle();assert.equal((await attrs()).layout,'book','rotated: stacked -> side by side without a reload');
+await p.setViewportSize({width:677,height:466});await segs(SIDE(677,466));await settle();assert.equal((await attrs()).layout,'standard','rotated to full without a reload');
 await segs(null);await settle();assert.equal((await attrs()).layout,'standard');
 assert.equal(await p.evaluate(()=>window.__marker),'kept','resizes and rotations never reload');
 
