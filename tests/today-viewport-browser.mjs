@@ -52,8 +52,9 @@ try {
     await stamp.waitFor({state:'visible'});
     const value=await stamp.getAttribute('data-card-updated');
     const instant=new Date(sample.generatedAt), tz={timeZone:'America/New_York'};
-    const expected='Updated '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' '+instant.toLocaleDateString('en-US',{...tz,weekday:'short'});
-    assert.ok(value===expected || value===expected+' · stale','the card uses the source time in ET');
+    const expected='Refreshed '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' ET '+instant.toLocaleDateString('en-US',{...tz,month:'short',day:'numeric'});
+    const plain=value.replaceAll('\u00a0',' ');
+    assert.ok(plain.includes(expected) && plain.includes(' · Next '),'the card uses the source time in ET and shows its next refresh');
     assert.equal(await stamp.evaluate(e=>getComputedStyle(e,'::before').content),JSON.stringify(value));
    }
    const clipped=await page.locator('#ex-combined-equity,#ex-combined-move,.td-account-value,.td-account-head .td-link').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id));
@@ -165,6 +166,56 @@ try {
    const card=page.locator('[data-ll="tracks"][data-card-updated="'+expected+'"]');
    await card.waitFor({state:'visible'});assert.equal(await card.evaluate(el=>el.hasAttribute('data-card-stale')),stale);
  }
+ // The option feed can lag the dashboard. Its own timestamp drives the clock.
+ sample.options.asOf='2026-12-17T08:52:00-05:00';
+ sample.generatedAt='2026-12-17T09:41:00-05:00';
+ await page.clock.setFixedTime(new Date(sample.generatedAt));
+ await page.reload();await page.waitForFunction(()=>window.__SNAP && window.PFExperience);
+ await page.evaluate(()=>PFExperience.navigate('options',{account:'main'}));
+ const ideas=page.locator('#options-app .card:has(#opt-idea-grid)');
+ const idea=ideas.locator('#opt-idea-grid .card').first();
+ await ideas.waitFor({state:'visible'});
+ await page.locator('#opt-idea-dir').selectOption('Income');
+ await idea.waitFor({state:'visible'});
+ const assertClock=async(text,stale)=>{
+   await page.waitForFunction(({text,stale})=>{
+     const el=document.querySelector('#opt-idea-grid')?.closest('.card');
+     const stamp=el?.dataset.cardUpdated;
+     return stamp?.replaceAll('\u00a0',' ')===text && el.querySelector('#opt-idea-grid .card')?.dataset.cardUpdated===stamp &&
+       el.hasAttribute('data-card-stale')===stale;
+   },{text,stale},{timeout:6000});
+   assert.equal(await ideas.evaluate(el=>getComputedStyle(el,'::before').content.replaceAll('\u00a0',' ')),JSON.stringify(text));
+   assert.equal(await idea.evaluate(el=>getComputedStyle(el,'::before').display==='none'),!stale);
+ };
+ const dueText='9:35 AM due · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17';
+ await assertClock(dueText,false);
+ for(const [width,height,mode='standard'] of [[320,690],[390,844],[466,677],[678,453],[768,840],
+   [951,669],[951,669,'book'],[960,676],[960,676,'book'],[1280,800]]) {
+   await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+   // Options stays full width even when the Book preference is selected.
+   await page.waitForSelector('html[data-duo-mode="'+mode+'"]');
+   for(const theme of ['light','dark']) {
+     await page.evaluate(t=>PFTheme.set(t),theme);
+     await ideas.evaluate(el=>{el.style.scrollMarginTop='112px';el.scrollIntoView({block:'start',behavior:'instant'});});
+     await assertClock(dueText,false);
+     assert.ok(await ideas.evaluate(el=>{
+       const style=getComputedStyle(el,'::before'), box=el.getBoundingClientRect();
+       const clockHeight=el.querySelector('.card-title').getBoundingClientRect().top-box.top-parseFloat(getComputedStyle(el).paddingTop);
+       return clockHeight>0 && clockHeight<=2*parseFloat(style.lineHeight)+3 &&
+         box.left>=0 && box.right<=innerWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+     }),engine+' '+width+' '+mode+' option clock fits in two lines');
+     if(theme==='light' && [320,466,960].includes(width)) {
+       await ideas.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+       await page.screenshot({path:out+'/clock-'+engine+'-'+width+'-'+mode+'.png'});
+     }
+   }
+ }
+ // Advance without reloading. The same view must clear as soon as the source catches up.
+ await page.clock.setFixedTime(new Date('2026-12-17T09:50:00-05:00'));
+ await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+ await assertClock('Stale · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17',true);
+ await page.evaluate(()=>{window.__DATA.options.asOf=window.__DATA.generatedAt;window.dispatchEvent(new Event('pageshow'));});
+ await assertClock('Refreshed 9:41 AM ET Dec 17 · Next 10:35 AM ET Dec 17',false);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);
