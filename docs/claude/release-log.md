@@ -1,3 +1,9 @@
+## v334 · Read account balances together on the same date (Dec 17, 2026, 11 AM ET)
+Jack approved #448. Tap the Today chart to see matched balances below the line. Step through recorded dates with the buttons or keyboard. Solo views retain account scope.
+The chart uses existing observations and includes deposits and withdrawals. No new storage, feeds, calculations or changes to operations.
+Changed ui/equity-view.js and .css, index.html, sw.js, tests/journey.test.cjs and tests/equity-reader-browser.mjs.
+Synthetic Chromium and WebKit passed six layouts each, including Folded, Book and Full. Privacy, Back, reload, source gaps, real zero and offline checks passed. Physical Duo unverified.
+
 ## v331 candidate — Full on the open Duo and linked holdings (Dec 16, 2026, evening ET)
 Jack approved the full-view redesign. Auto uses a continuous layout when opened. Book remains optional.
 The two original holdings analysis cards share a chart, detail and sortable comparison per account. Allocation, risk, history and supporting tables retain their underlying data.
