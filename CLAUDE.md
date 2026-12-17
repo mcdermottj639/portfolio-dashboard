@@ -243,7 +243,7 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
 - UNVERIFIED: every Duo layout since v219 on a physical iPhone Duo; iOS momentum / fixed-in-scroller
   behaviour of the Book independent-scroll trial (`INDEP_ROUTES` = `plan` only — extend only if the phone
   confirms it).
-- Known, left alone: the Apex header "Last scan" stamp reads the Daily Picks screen date, not the Apex scan
+- The v330 draft distinguishes Weekly list (published Apex targets) from Stock screen (Daily Picks).
   (v253); in Book, Markets and Analyze have no left-page command panel (v250).
 - v2.9 paper: first Monday cohort freezes 2026-11-23; results are descriptive until 12 Monday cohorts.
   The same Monday run freezes the rejected-names ledger (`shadow` in the paper file: legacy v2.8 picks as a

@@ -1,3 +1,10 @@
+## v330 candidate — Find holding and Apex weekly status (Dec 16, 2026, afternoon ET)
+Jack asked for a combined UI draft. Today and both account maps can open small or unplotted holdings by ticker. Apex distinguishes the published weekly list from daily research and shows when a missed scan leaves the previous list expired.
+The interface combines the map from #439 with the display changes from #440. The replay tool, hypothetical reranking and producer rounding remain separate. No changes to holdings, trading rules, orders, alerts or automation.
+Updated `ui/atlas.*`, `ui/apex-week.js`, `ui/apex-paper.js`, the workspace and the offline shell. Synthetic checks cover the picker, account changes, missed weeks, privacy, reload and offline recovery. Physical-device and deployment verification remain open.
+
+Review follow-up on the same candidate. Wide Standard Apex places the two Overview shortcuts below Action Center, with independent balance and holdings columns. The weekly panel clears Collapse all. Resume checks daily freshness even when the weekly list does not change, without replacing active filters. Holding selection supports keyboard browsing before committing. No producer or permission changes.
+
 ## Producer — single-publisher refresh reliability (Dec 16, 2026, morning ET, proposed #433)
 Jack requested a full refresh optimization after #432, keeping Opus and the existing schedule.
 Preflight checks the checkout and prior snapshot. The producer requires both complete books, follows linked position and order pages, checks deployed research and verifies the encrypted result. Readback covers zero candidates. The existing freshness workflow reports past gaps.

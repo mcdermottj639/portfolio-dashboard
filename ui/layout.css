@@ -26,6 +26,19 @@
     &.ws-on[data-ws-tab="overview"] #page-portfolio[data-stack-grid]:not([style*="display: none"]):not([style*="display:none"]) {
       display:grid !important;
     }
+    /* Keep the heading and Collapse all together, ahead of weekly status. */
+    & #page-portfolio[data-stack-grid] #ws-actions:has(>[data-apex-week]) {
+      display:flex;
+      flex-direction:column;
+    }
+    & #page-portfolio[data-stack-grid] #ws-actions:has(>[data-apex-week]) .ws-h {order:-1}
+    /* The same privacy region owns both children. Its balance graph can now
+       follow the metrics while the holdings map follows the shortcuts. */
+    &.ws-on #page-portfolio[data-stack-grid="account"]>.pv-account[data-pulse-scope="main"] {
+      display:contents;
+      & > * {order:52;min-width:0}
+      & .eqv-panel {height:auto}
+    }
     & #page-portfolio[data-stack-grid] #ws-actions .ws-h {
       min-height:44px;
       padding-right:145px;

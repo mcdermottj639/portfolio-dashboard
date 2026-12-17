@@ -788,6 +788,15 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       const ws=wsOn(), acct=account();
       document.querySelectorAll('#app>.ws-block,#agentic-app>.ws-block').forEach(n=>{ if(!ws||n.parentElement.id!==(acct==='agentic'?'agentic-app':'app'))n.remove(); });
       researchEntry(ws,acct);
+      // A restored Apex page may never visit Today. Reuse the single public
+      // ledger request so skipped Mondays are explained on direct loads too.
+      if(ws && acct==='main' && ['accounts','plan','acctresearch'].includes(routeKey) &&
+          window.__APEX_PAPER===undefined && !window.__APEX_PAPER_REQ)window.__apexPaperLoad?.();
+      const week=$('plan-week');
+      if(week) {
+        week.hidden=!(ws&&acct==='main'&&(routeKey==='plan'||routeKey==='acctresearch'));
+        week.dataset.apexWeek=routeKey==='plan'?'compact':'full';
+      }
       ticketAccount(ws&&acct==='main'&&routeKey==='plan');
       window.PFHoldingComparison?.refresh();
       if(!ws)return;
@@ -801,13 +810,15 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
         if(!strip||strip.dataset.sig!==sig){ const n=document.createElement('section'); n.id='ws-strip'; n.className='ws-block ws-strip'; n.dataset.sig=sig; n.setAttribute('aria-label','Account summary'); tiles.forEach(t=>{const k=t.cloneNode(true);k.removeAttribute('data-book-dup');n.appendChild(k);}); if(strip)strip.replaceWith(n); else hdr.after(n); strip=n; }
         if(!tiles.length)strip.remove();
         const lead=tiles.length?strip:hdr, picked=placeBlock(root,'ws-selected',selectedHTML(),lead), prev=picked||lead;
-        const act=placeBlock(root,'ws-actions',actionsHTML(true),prev), more=placeBlock(root,'ws-more',moreHTML(),act);
+        const weekly=acct==='main'?'<section data-apex-week="compact" data-priv="market" aria-label="Weekly picks"></section>':'';
+        const act=placeBlock(root,'ws-actions',weekly+actionsHTML(true),prev), more=placeBlock(root,'ws-more',moreHTML(),act);
         placeBlock(root,'ws-poscards',null,more);
       } else if(tab==='positions') {
         ['ws-strip','ws-selected','ws-actions','ws-more'].forEach(id=>placeBlock(root,id,null,hdr));
         placeBlock(root,'ws-poscards',posCards(),hdr);filterCards();
       } else ['ws-strip','ws-selected','ws-actions','ws-more','ws-poscards'].forEach(id=>placeBlock(root,id,null,hdr));
       protect();
+      window.ApexWeek?.paint(window);
     } finally { blocksBusy=false; }
   }
   let blocksTimer;

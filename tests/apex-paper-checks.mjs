@@ -2,7 +2,7 @@
 //   node tests/apex-paper-checks.mjs   (against tests/preview.mjs)
 // Synthetic fixture only, fed by intercepting data/apex-paper-v29.json; the committed file is never read here.
 // Nothing here submits an order; the suite asserts no non-GET requests.
-import {mockApexFeeds} from './apex-live-fixture.mjs';
+import {liveFixture,mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -68,11 +68,18 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
   {
     const {ctx,p,hits}=await open();
     await p.locator(area('apex')).click();await settle(p);
+    const status=p.locator('#ws-actions [data-apex-week]');
+    await status.waitFor({state:'visible'});
+    assert.match(await status.innerText(),/Weekly picks · MSFT/);
+    assert.doesNotMatch(await status.innerText(),/QAAA/,'simulated picks never reach the weekly list');
     assert.deepEqual(await chips(p),['Overview','Positions','Research','Actions'],'four Apex tabs, no paper tab');
     await p.locator(chip('accounts')).click();await settle(p);
     await p.locator('.ws-row[data-ex-route="apexpaper"]').click();await settle(p);
     assert.deepEqual(await st(p),{route:'apexpaper',account:'main'});
     assert.equal(await p.locator('#page-apexpaper').isVisible(),true,'paper page visible');
+    const week=p.locator('#apexpaper-app [data-apex-week]');
+    assert.match(await week.innerText(),/Weekly picks · MSFT/);
+    assert.match(await week.innerText(),/research only · QAAA/);
     assert.equal(await p.locator('#picks-app').isVisible(),false,'the live plan is not on the paper page');
     assert.equal(await p.locator('#apexpaper-app [data-apex-confirm], #apexpaper-app a[href*="claude.ai"], #apexpaper-app button').count(),0,'no confirm, link-out or button on the paper page');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [aria-current="page"][data-ex-area]')].map(b=>b.dataset.exArea)),['apex'],'Apex stays highlighted on the paper page');
@@ -110,9 +117,56 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
   {
     const {ctx,p}=await open({seed:{pf_acct:'agentic'},hash:'#view=apexpaper'});
     assert.deepEqual(await st(p),{route:'apexpaper',account:'main'});
+    const weekly=p.locator('#apexpaper-app [data-apex-week][data-week-state="current"]');
+    await weekly.waitFor({timeout:5000});
+    assert.match(await weekly.innerText(),/Weekly picks · MSFT/,'direct launch resolves the list without visiting Overview or Actions');
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.ex-main [data-ex-area]')].filter(b=>b.getAttribute('aria-current')==='page').map(b=>b.dataset.exArea)),['apex']);
     await p.locator(chip('plan')).click();await settle(p);
     assert.equal(await p.locator('#picks-app').isVisible(),true,'its Plan chip opens the Apex plan');assert.equal(await p.locator('#plan-agentic-app').isVisible(),false);
+    await ctx.close();
+  }
+
+  // Simulation can stay open without an account review as the daily file
+  // ages and then the published Monday list expires. No new ledger request.
+  {
+    const {ctx,p,hits}=await open({hash:'#view=apexpaper'});
+    const now=Date.parse('2026-12-16T18:00:00Z');
+    const live=liveFixture({asOf:'2026-12-14T13:00:00Z'});
+    await p.evaluate(({now,live})=>{
+      Date.now=()=>now;
+      window.__PF_APEX_REVIEW=null;
+      window.__APEX_TGT=ApexLive.build({},live,now);
+    },{now,live});
+    await paint(p,paperFixture(now));
+    const week=p.locator('#apexpaper-app [data-apex-week]');
+    const filter=p.locator('[data-apx-filters] input[name=q]');
+    assert.match(await week.innerText(),/research only · QAAA/);
+    await filter.fill('QAA');
+    await filter.evaluate(f=>{
+      f.scrollIntoView({block:'center'});
+      f.setSelectionRange(1,2);
+      document.querySelector('[data-apx-sec="ranked"] details.apx-row').open=true;
+    });
+    const y=(await filter.boundingBox()).y;
+    await p.evaluate(()=>{
+      Date.now=()=>Date.parse('2026-12-18T19:00:00Z');
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await settle(p);
+    assert.match(await week.innerText(),/Weekly picks · MSFT/);
+    assert.match(await week.innerText(),/daily research is stale/);
+    assert.doesNotMatch(await week.innerText(),/QAAA/);
+    assert.equal(await p.locator('[data-apx-state="stale"] [data-apx-status="stale"] .apx-stalenote').count(),1);
+    assert.deepEqual(await filter.evaluate(f=>[document.activeElement===f,f.value,f.selectionStart,f.selectionEnd]),[true,'QAA',1,2]);
+    assert.ok(Math.abs((await filter.boundingBox()).y-y)<2,'focused filter stays anchored');
+    assert.ok(await p.locator('[data-apx-sec="ranked"] details.apx-row').first().evaluate(row=>row.open));
+    await p.evaluate(()=>{
+      Date.now=()=>Date.parse('2026-12-21T05:00:00Z');
+      window.dispatchEvent(new Event('pageshow'));
+    });
+    assert.match(await week.innerText(),/Dec 14 list expired/);
+    assert.doesNotMatch(await week.innerText(),/MSFT|QAAA/);
+    assert.equal(hits.length,1);
     await ctx.close();
   }
 

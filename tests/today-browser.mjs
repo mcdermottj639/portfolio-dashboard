@@ -58,6 +58,28 @@ export async function runTodayChecks(page) {
     await atlas.locator('[data-atlas-view="list"]').click();
     await atlas.locator('[data-atlas-account]').selectOption('main');
     assert.ok(await atlas.locator('[data-atlas-symbol]').count());
+    const finder=atlas.locator('[data-atlas-pick]');
+    const options=await finder.evaluate(el=>Array.from(el.options,o=>o.value).filter(Boolean));
+    const holdings=await atlas.locator('[data-atlas-symbol]').evaluateAll(nodes=>nodes.map(n=>n.dataset.atlasSymbol).sort());
+    assert.deepEqual(options,holdings,'ticker picker follows the selected account and sorts by symbol');
+    assert.ok(holdings.length>=2,'exercise multiple keyboard choices');
+    await finder.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await finder.inputValue(),holdings[1]);
+    assert.ok(await finder.evaluate(el=>document.activeElement===el),'arrows keep focus in the ticker picker');
+    assert.equal(await atlas.locator('[data-atlas-close]').count(),0);
+    await page.keyboard.press('Enter');
+    assert.ok((await atlas.locator('.pa-track strong').innerText()).startsWith(holdings[1]));
+    await atlas.locator('[data-atlas-close]').click();
+    assert.ok(await finder.evaluate(el=>document.activeElement===el),'Close returns focus to the ticker picker');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    assert.equal(await finder.inputValue(),'');
+    assert.equal(await atlas.locator('[data-atlas-close]').count(),0);
+    await finder.selectOption(holdings.at(-1));
+    assert.deepEqual(await atlas.locator('[data-atlas-action="position"]').evaluateAll(nodes=>nodes.map(b=>b.dataset.owner)),['main']);
+    await atlas.locator('[data-atlas-close]').click();
     await page.locator('.pv-scope').selectOption('agentic');
     await page.locator('[data-pv-sign="net"]').click();
     const mover = page.locator('[data-pv-stock]').first();
@@ -282,6 +304,25 @@ async function checkCoverageAndTicketStates(page, symbol) {
     assert.match(await tile.innerText(), /—|unknown|unavailable|no quote/i, 'missing day quotes remain visibly unknown');
     assert.doesNotMatch(await tile.innerText(), /(?:^|\s)[+−-]?0(?:\.0+)?%/, 'missing quotes never become a flat move');
     assert.match(await page.locator('#page-ex-today').innerText(), /partial|lack day quotes|incomplete|missing (?:day )?quotes/i, 'coverage limitation is visible');
+
+    // A shared holding without a day quote is unplotted in Impact. Both
+    // account destinations should still be accessible, with no invented zero.
+    await page.locator('[data-td-view="atlas"]').click();
+    const atlas=page.locator('.td-atlas');
+    await atlas.locator('[data-atlas-metric="impact"]').click();
+    assert.equal(await atlas.locator('[data-atlas-symbol="'+symbol+'"]').count(),0);
+    await page.evaluate(()=>setPrivacy(true));
+    await atlas.locator('[data-atlas-pick]').selectOption(symbol);
+    assert.deepEqual(await atlas.locator('[data-atlas-action="position"]').evaluateAll(nodes=>nodes.map(b=>b.dataset.owner).sort()),['agentic','main']);
+    assert.equal(await atlas.locator('.pa-figures div').filter({hasText:'Day impact'}).locator('b').innerText(),'—');
+    // Public prices stay readable. Account figures and share counts must be masked.
+    const amounts=await atlas.locator('.pa-figures,.pa-lot').allInnerTexts();
+    assert.equal(amounts.length,3);
+    assert.doesNotMatch(amounts.join(' '),/\$[\d,]+|\d[\d,.]*\s+shares/);
+    await page.evaluate(()=>setPrivacy(false));
+    await atlas.locator('[data-atlas-close]').click();
+    await atlas.locator('[data-atlas-metric="value"]').click();
+    await page.locator('[data-td-view="map"]').click();
 
     const setTicket = async (status, autoEligible = false) => {
       await page.evaluate(({status, autoEligible}) => {

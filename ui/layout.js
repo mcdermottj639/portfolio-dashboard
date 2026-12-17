@@ -17,8 +17,10 @@
   function lane(e,type) {
     if(type==='today')return index(e)<0?'wide':index(e)%2?'right':'left';
     if(type==='account'){
-      if(e.matches('.header,#ws-strip,#ws-selected,#ws-more,[data-sec="snapshot"]'))return 'left';   // v318: the account numbers stay under the value header
-      if(e.id==='ws-actions')return 'right';
+      // In wide Standard, let each column follow its own content. Keep all
+      // shortcuts in their original DOM location and under the same account.
+      if(e.matches('.header,#ws-strip,#ws-selected,[data-sec="snapshot"],.pulse-account-chart'))return 'left';
+      if(e.matches('#ws-actions,#ws-more,.pulse-account-map'))return 'right';
       if(e.matches('[data-sec="performance"],[data-sec="income"],[data-sec="allocation"],[data-sec="heatmap"],[data-sec="risk"],[data-sec="technicals"],[data-sec="fundamentals"],[data-sec="flow"]'))return 'auto';
       return 'wide';
     }
