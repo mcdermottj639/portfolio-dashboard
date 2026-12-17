@@ -3298,6 +3298,59 @@
           "weightAfter": null
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-17-deploy",
+      "date": "2026-12-17",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-09",
+      "book": 9143.55,
+      "equityAtDecision": 9143.55,
+      "spyAt": 711.655,
+      "rationale": "EXEC_AUTO ticket 2026-12-17-3ed4uv: topped LLY (9.7%→10%) and AAPL (6.2%→6.5%) to target from settled cash, $54.94 total. MSFT/NEM still wash-sale deferred (to 2027-01-08 / 2026-12-20); ~$2,074 stays in cash.",
+      "trades": [
+        {
+          "sym": "LLY",
+          "side": "BUY",
+          "dollars": 27.74,
+          "shares": 0.020997,
+          "priceAt": 1321.1177,
+          "weightBefore": 9.7,
+          "weightAfter": 10,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AAPL",
+          "side": "BUY",
+          "dollars": 27.2,
+          "shares": 0.083128,
+          "priceAt": 327.205,
+          "weightBefore": 6.2,
+          "weightAfter": 6.5,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        }
+      ]
     }
   ]
 }

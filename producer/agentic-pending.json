@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-16-o2aq5j",
-  "created": "2026-12-16",
+  "id": "2026-12-17-3ed4uv",
+  "created": "2026-12-17",
   "targetId": "be4c2e62e4252b083cbb",
   "modelVersion": "mandate-a-ai-evidence-v1",
   "mandateVersion": "A-2026-09-08",
@@ -16,28 +16,37 @@
   "universeVersion": "80f4c5d54ce396515cb7",
   "status": "done",
   "autoEligible": true,
-  "turnover": 486.67,
-  "book": 9016.42,
-  "planHash": "s[UNP:487]b[]t[]",
+  "turnover": 54.94,
+  "book": 9100.15,
+  "planHash": "s[]b[AAPL:27,LLY:28]t[]",
   "legs": {
-    "sells": [
+    "sells": [],
+    "buysNow": [
       {
-        "sym": "UNP",
-        "kind": "exit",
-        "dollars": 486.67,
-        "shares": 1.755614,
-        "price": 277.21,
-        "pl": -43.35,
-        "note": "not in the current target — exit funds the underweight names"
+        "sym": "LLY",
+        "kind": "buy",
+        "dollars": 27.74,
+        "shares": 0.021,
+        "price": 1319.375,
+        "pl": null,
+        "note": "9.7% → 10% target"
+      },
+      {
+        "sym": "AAPL",
+        "kind": "buy",
+        "dollars": 27.2,
+        "shares": 0.0836,
+        "price": 325.43,
+        "pl": null,
+        "note": "6.2% → 6.5% target"
       }
     ],
-    "buysNow": [],
     "buysT1": []
   },
   "taxSummary": {
     "realizedGain": 0,
-    "realizedLoss": -43.35,
-    "net": -43.35,
+    "realizedLoss": 0,
+    "net": 0,
     "term": "short",
     "note": null
   },
@@ -48,69 +57,56 @@
       "until": "2027-01-08"
     },
     {
-      "sym": "LLY",
-      "reason": "below-entry",
-      "until": null
-    },
-    {
       "sym": "NEM",
       "reason": "wash-sale",
       "until": "2026-12-20"
-    },
-    {
-      "sym": "AAPL",
-      "reason": "below-entry",
-      "until": null
-    },
-    {
-      "sym": "SPY",
-      "reason": "below-entry",
-      "until": null
     }
   ],
   "blockedSells": [],
   "warnings": [
-    "$2,381.03 of deferred weight (MSFT, LLY, NEM, AAPL, SPY) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
-    "5 name(s) deferred (MSFT, LLY, NEM, AAPL, SPY) — ~$2,381.03 of intended weight held pending earnings/re-verify/wash-sale",
-    "$1,306.46 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
-    "fresh cash $1,639.58 arrived 2d ago — deploying a 50% tranche ($819.79) today and the rest one tranche per day over the next 1d, so a lump doesn't buy one arbitrary day's prices; the 5d idle deadline still forces the remainder in"
+    "$2,366.04 of deferred weight (MSFT, NEM) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "2 name(s) deferred (MSFT, NEM) — ~$2,366.04 of intended weight held pending earnings/re-verify/wash-sale",
+    "$2,074.94 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "entry zones are 8d old (target asOf 2026-12-09) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up"
   ],
   "history": [
     {
-      "at": "2026-12-16",
+      "at": "2026-12-17",
       "to": "proposed"
     },
     {
-      "at": "2026-12-16",
+      "at": "2026-12-17",
       "to": "confirmed"
     },
     {
-      "at": "2026-12-16",
-      "to": "sells-placed"
-    },
-    {
-      "at": "2026-12-16",
+      "at": "2026-12-17",
       "to": "buys-placed"
     },
     {
-      "at": "2026-12-16",
+      "at": "2026-12-17",
       "to": "done"
     }
   ],
-  "confirmedAt": "2026-12-16",
-  "sells-placedAt": "2026-12-16",
-  "buys-placedAt": "2026-12-16",
-  "doneAt": "2026-12-16",
-  "completedAt": "2026-12-16T16:21:07.379Z",
+  "confirmedAt": "2026-12-17",
+  "buys-placedAt": "2026-12-17",
+  "doneAt": "2026-12-17",
+  "completedAt": "2026-12-17T15:21:19.014Z",
   "fills": [
     {
-      "sym": "UNP",
-      "side": "SELL",
-      "shares": 1.755614,
-      "price": 278.73,
-      "dollars": 489.34,
-      "orderId": "6b22ba73-9cc5-4b0f-a61c-8742f703d539",
-      "at": "2026-12-16T16:21:07.379Z"
+      "sym": "LLY",
+      "side": "BUY",
+      "dollars": 27.74,
+      "shares": 0.020997,
+      "price": 1321.1177,
+      "orderId": "6b23fded-86f5-4efe-a39b-c9fdec022a70"
+    },
+    {
+      "sym": "AAPL",
+      "side": "BUY",
+      "dollars": 27.2,
+      "shares": 0.083128,
+      "price": 327.205,
+      "orderId": "6b23fdee-6e79-41de-8f4e-bec0d8946305"
     }
   ]
 }
