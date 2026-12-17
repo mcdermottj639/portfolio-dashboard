@@ -1,0 +1,37 @@
+/* Scope the extra analysis to Options. No personal figures on visible charts in privacy mode. */
+.pf-private #options-app .oc-private {display:none!important}
+#options-app .oc-source {display:block;font-size:11px;font-weight:500;color:var(--text);opacity:.76}
+#options-app .oc-iv {background:var(--surface-2);color:var(--text)}
+#options-app .oc-panel {
+  font-size:13px;line-height:1.45;color:var(--text);margin:12px 0 6px;
+  overflow-wrap:anywhere;container-type:inline-size;font-variant-numeric:tabular-nums
+}
+#options-app .oc-panel p {margin:6px 0}
+#options-app .oc-lead {padding:9px 10px;border-inline-start:3px solid #2b9d90;background:var(--surface-2);border-radius:5px}
+#options-app .oc-alert {font-weight:650}
+#options-app .oc-panel dl,#options-app .oc-inputs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0
+}
+#options-app .oc-panel :is(dt,label) {font-size:12px;line-height:1.3}
+#options-app .oc-panel dd {font-size:15px;font-weight:650;margin:3px 0}
+#options-app .oc-panel details {border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+#options-app .oc-panel summary {cursor:pointer;padding:12px 0;min-height:44px;box-sizing:border-box;font-weight:650}
+#options-app .oc-panel input,#options-app :is(#opt-idea-dir,#opt-idea-sort) {
+  min-width:0;box-sizing:border-box;min-height:44px;font-size:16px!important;
+  border-radius:8px;padding:6px;background:var(--surface-2);color:var(--text);
+  border:1px solid color-mix(in srgb,currentColor 35%,transparent)
+}
+#options-app .oc-panel input {width:100%;margin-top:4px}
+#options-app .oc-panel output {display:block;margin:8px 0 12px}
+#options-app .oc-panel output div {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:right;padding:6px 4px
+}
+#options-app .oc-panel output div>:first-child {text-align:left}
+#options-app .oc-panel output div:nth-child(odd) {background:var(--surface-2)}
+@container (max-width:310px) {
+  #options-app .oc-panel dl,#options-app .oc-inputs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #options-app .oc-inputs label:first-child {grid-column:1/-1}
+  #options-app .oc-panel output div {font-size:12px}
+}
+#options-app .oc-date {display:block;max-width:100%}
+#options-app .oc-date input {min-width:0;max-width:100%}

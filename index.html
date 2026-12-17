@@ -44,9 +44,11 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=331"></script>
-<script src="ui/experience-model.js?v=331"></script>
-<script src="ui/momentum.js?v=331"></script>
+<script src="ui/theme.js?v=333"></script>
+<script src="ui/experience-model.js?v=333"></script>
+<script src="ui/momentum.js?v=333"></script>
+<script src="ui/options-math.js?v=333"></script>
+<script src="ui/options-view.js?v=333"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -802,14 +804,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=331">
-<link rel="stylesheet" href="ui/journey.css?v=331">
-<link rel="stylesheet" href="ui/apex-paper.css?v=331">
-<link rel="stylesheet" href="ui/ticker.css?v=331">
-<link rel="stylesheet" href="ui/today.css?v=331">
-<link rel="stylesheet" href="ui/book.css?v=331">
-<link rel="stylesheet" href="ui/duo.css?v=331">
-<link rel="stylesheet" href="ui/living.css?v=331">
+<link rel="stylesheet" href="ui/experience.css?v=333">
+<link rel="stylesheet" href="ui/journey.css?v=333">
+<link rel="stylesheet" href="ui/apex-paper.css?v=333">
+<link rel="stylesheet" href="ui/ticker.css?v=333">
+<link rel="stylesheet" href="ui/today.css?v=333">
+<link rel="stylesheet" href="ui/book.css?v=333">
+<link rel="stylesheet" href="ui/duo.css?v=333">
+<link rel="stylesheet" href="ui/living.css?v=333">
 <style>
 [data-card-updated]::before {content:attr(data-card-updated);display:block;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
@@ -882,25 +884,25 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=331"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=331">
-<link rel="stylesheet" href="ui/apex-top.css?v=331">
-<script src="ui/price-alerts.js?v=331"></script>
-<script src="ui/apex-live.js?v=331"></script>
-<script src="ui/apex-held.js?v=331"></script>
-<script src="ui/apex.js?v=331"></script>
-<script src="ui/apex-entry.js?v=331"></script>
-<script src="ui/apex-alternatives.js?v=331"></script>
-<script src="ui/apex-review.js?v=331"></script>
-<script src="ui/apex-reference.js?v=331"></script>
-<script src="ui/apex-reference-view.js?v=331"></script>
-<script src="ui/apex-stock-results.js?v=331"></script>
-<script src="ui/apex-performance.js?v=331"></script>
-<script src="ui/apex-benchmark.js?v=331"></script>
-<script src="ui/business.js?v=331"></script>
-<script src="ui/apex-paper.js?v=331"></script>
-<script src="ui/apex-week.js?v=331"></script>
-<script src="ui/paper-comparison.js?v=331"></script>
+<script src="ui/sd-rules.js?v=333"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=333">
+<link rel="stylesheet" href="ui/apex-top.css?v=333">
+<script src="ui/price-alerts.js?v=333"></script>
+<script src="ui/apex-live.js?v=333"></script>
+<script src="ui/apex-held.js?v=333"></script>
+<script src="ui/apex.js?v=333"></script>
+<script src="ui/apex-entry.js?v=333"></script>
+<script src="ui/apex-alternatives.js?v=333"></script>
+<script src="ui/apex-review.js?v=333"></script>
+<script src="ui/apex-reference.js?v=333"></script>
+<script src="ui/apex-reference-view.js?v=333"></script>
+<script src="ui/apex-stock-results.js?v=333"></script>
+<script src="ui/apex-performance.js?v=333"></script>
+<script src="ui/apex-benchmark.js?v=333"></script>
+<script src="ui/business.js?v=333"></script>
+<script src="ui/apex-paper.js?v=333"></script>
+<script src="ui/apex-week.js?v=333"></script>
+<script src="ui/paper-comparison.js?v=333"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1021,7 +1023,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v331'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v333'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -1695,7 +1697,7 @@ function optTradePrompt(o){
   } else {
     L.push('• Contract: '+(o.contracts||1)+'× $'+o.strike+' '+(o.optType||'call')+(o.side?' ('+o.side+')':'')+', expiry '+o.expiration+(o.dte!=null?' (~'+o.dte+' DTE)':''));
   }
-  if(o.premium!=null)L.push('• Est. net premium: ~$'+(+o.premium).toFixed(2)+'/contract');
+  if(o.premium!=null)L.push('• Est. net premium: ~$'+(+o.premium).toFixed(2)+'/share');
   if(o.breakeven!=null)L.push('• Breakeven: $'+o.breakeven);
   L.push('','Use the Robinhood connector: find the exact contract(s) with get_option_instruments / get_option_quotes, run review_option_order to show me the live mark, greeks and cost, then place_option_order once I confirm. Education only — not advice.');
   return L.join('\n');
@@ -6830,11 +6832,6 @@ let _optionsInit=false;
 function initOptions(){ const app=document.getElementById('options-app'); if(!app)return; (window.__dataReady||Promise.resolve(window.__DATA||{})).then(function(d){ try{ renderOptions(app,(d&&d.options)||null,d&&d.realized); }catch(e){ app.innerHTML='<div class="card"><div class="tech-empty">Options data error: '+(e&&e.message)+'</div></div>'; } }); }
 
 function optSideBadge(o){ const isShort=o.side==='short'; const c=isShort?'#f59e0b':'#6366f1'; return '<span class="badge" style="background:'+(isShort?'#fef3c7':'#ede9fe')+';color:'+(isShort?'#92400e':'#5b21b6')+'">'+(o.side||'').toUpperCase()+' '+(o.type||'').toUpperCase()+'</span>'; }
-// IV rank badge — where today's implied vol sits in its trailing range. High = options rich
-// (favors selling premium), low = cheap (favors buying). Builds with history, so it may be absent.
-function ivRankBadge(r){ if(r==null)return ''; const rich=r>=60, cheap=r<=30;
-  const bg=rich?'#fef3c7':cheap?'#d1fae5':'var(--surface-2)', fg=rich?'#92400e':cheap?'#065f46':'#6b7280';
-  return '<span class="badge" title="Implied-vol rank: where IV sits in its ~1y range. High = rich (sell), low = cheap (buy)." style="background:'+bg+';color:'+fg+'">IV rank '+r+'</span>'; }
 /* ── payoff-at-expiration diagram ── */
 function payoffSeries(spec){
   // Normalize any structure to a list of option legs (+ optional stock leg) so one routine draws
@@ -6873,32 +6870,31 @@ function optCard(o,cid){
   const dteB=o.dte!=null?'<span class="badge" style="background:'+(o.dte<=7?'#fee2e2':'var(--surface-2)')+';color:'+(o.dte<=7?'#991b1b':'#6b7280')+'">'+o.dte+'d left</span>':'';
   const itmB=o.itm!=null?'<span class="badge" style="background:'+(o.itm?'#fef3c7':'var(--surface-2)')+';color:'+(o.itm?'#92400e':'#6b7280')+'">'+(o.itm?'ITM':'OTM')+'</span>':'';
   const isPending=/queued|confirmed|partial/.test(o.state||'');
-  const m=[['Strike','$'+o.strike],['Underlying',o.underlyingPx!=null?'$'+o.underlyingPx:'—'],['Breakeven',o.breakeven!=null?'$'+o.breakeven:'—']];
-  if(o.premium!=null)m.push([o.side==='short'?'Credit':'Debit',fmtD(o.premium)]);
+  const m=[['Strike','$'+o.strike],['Underlying',o.underlyingPx!=null?'$'+o.underlyingPx:'—'],...(o.cc?[]:[['Breakeven',o.breakeven!=null?'$'+o.breakeven:'—']])];
+  if(o.premium!=null)m.push([o.side==='short'?(o.kind==='pending'?'Order credit':'Credit'):'Debit',fmtD(o.premium)]);
   if(o.mark!=null)m.push(['Mark','$'+o.mark.toFixed(2)]);
   if(isPending&&o.limitPrice!=null)m.push(['Your limit','$'+o.limitPrice.toFixed(2)]);
-  if(!isPending&&o.pnl!=null)m.push(['P&L','<span style="color:'+(o.pnl>=0?'#10b981':'#ef4444')+'">'+(o.pnl>=0?'+':'')+fmtD(o.pnl)+'</span>']);
+  if(!isPending&&o.pnl!=null)m.push(['Option P&L','<span style="color:'+(o.pnl>=0?'#10b981':'#ef4444')+'">'+(o.pnl>=0?'+':'')+fmtD(o.pnl)+'</span>']);
   if(o.delta!=null)m.push(['Delta',o.delta]);
   if(o.theta!=null)m.push(['Theta',o.theta]);
   if(o.vega!=null)m.push(['Vega',o.vega]);
   if(o.gamma!=null)m.push(['Gamma',o.gamma]);
   if(o.iv!=null)m.push(['IV',o.iv+'%']);
-  if(o.assignProb!=null)m.push([o.side==='short'?'Assign odds':'ITM odds',o.assignProb+'%']);
-  let fill='';
-  if(isPending&&o.mark!=null&&o.limitPrice!=null){ const likely=o.side==='short'?o.mark>=o.limitPrice:o.mark<=o.limitPrice; fill='<div style="font-size:11px;color:'+(likely?'#059669':'#9ca3af')+';margin-top:8px">'+(likely?'✓ Limit looks fillable at the current mark.':'⏳ Mark hasn’t reached your limit yet.')+'</div>'; }
+  const canDraw=o.strike>0&&o.perShare!=null&&(!o.cc || o.chartBasis!=null);
   const spec={type:o.type,side:o.side,strike:o.strike,prem:o.perShare,contracts:o.contracts,covered:o.covered,costBasis:o.costBasis,px:o.underlyingPx};
-  if(o.strike!=null&&o.perShare!=null)_optCharts.push([cid,spec]);
-  return '<div class="card" style="padding:16px 18px"><div class="pk-head" style="margin-bottom:10px"><div><div class="pk-tkr">'+o.underlying+' <span style="font-size:13px;color:#9ca3af">×'+(o.contracts||1)+'</span></div><div class="pk-meta">'+optSideBadge(o)+' '+cov+' '+dteB+' '+itmB+' '+ivRankBadge(o.ivRank)+' '+st+'</div></div></div>'+
-  (function(){ const G=/^(Delta|Theta|Vega|Gamma|IV|Assign odds|ITM odds)$/; const cell=function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';};
+  if(canDraw)_optCharts.push([cid,spec]);
+  return '<div class="card" style="padding:16px 18px"><div class="pk-head" style="margin-bottom:10px"><div><div class="pk-tkr">'+o.underlying+' <span style="font-size:13px;color:#9ca3af">×'+(o.contracts||1)+'</span></div><div class="pk-meta">'+optSideBadge(o)+' '+cov+' '+dteB+' '+itmB+' '+PFOptions.badge(o)+' '+st+'</div></div></div>'+
+  (function(){ const G=/^(Delta|Theta|Vega|Gamma|IV)$/; const cell=function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';};
     const main=m.filter(function(x){return !G.test(x[0]);}), gk=m.filter(function(x){return G.test(x[0]);});
-    const odds=gk.find(function(x){return /odds$/.test(x[0]);});
     return '<div class="pk-metrics" style="grid-template-columns:repeat(3,1fr)">'+main.map(cell).join('')+'</div>'+
-      (gk.length?'<details class="sd-more"><summary>Greeks'+(odds?' · '+odds[0].toLowerCase()+' '+odds[1]:'')+'</summary><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr);margin-top:6px">'+gk.map(cell).join('')+'</div></details>':''); })()+
-  (o.summary?'<div class="cross-note" style="background:var(--surface-2);color:var(--text);margin-top:10px;margin-bottom:0">'+o.summary+'</div>':'')+fill+
+      (gk.length?'<details class="sd-more"><summary>Greeks</summary><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr);margin-top:6px">'+gk.map(cell).join('')+'</div></details>':''); })()+
+  (o.summary?'<div class="cross-note" style="background:var(--surface-2);color:var(--text);margin-top:10px;margin-bottom:0">'+o.summary+'</div>' : '')+PFOptions.panel(o)+
   optGuardrailNote(o)+
-  (o.strike!=null&&o.perShare!=null?'<div style="font-size:11px;color:#9ca3af;margin:10px 0 2px">Payoff at expiration</div><div class="chart-wrap" style="height:130px"><canvas id="'+cid+'"></canvas></div>':'')+'</div>';
+  (o.guardrail?.dte!=null && o.dte!=null && o.guardrail.dte!==o.dte?'<div class="fund-note">Saved alert uses '+o.guardrail.dte+' days. This card counts ET calendar dates.</div>':'')+
+  (canDraw?'<div class="oc-private" style="font-size:12px;margin:10px 0 2px">Payoff at expiration'+(o.cc?' · from cost':'')+'</div><div class="chart-wrap oc-private" style="height:130px"><canvas id="'+cid+'"></canvas></div>':'')+'</div>';
 }
 function ideaCard(i,cid){
+  if(i.quoteIncomplete)return '<div class="card" data-oc-idea><b>'+i.underlying+' · Covered call</b><p>Quote incomplete. Strike, expiry and credit must be verified together.</p></div>';
   const dirC=i.direction==='Bullish'?'#10b981':i.direction==='Income'?'#0ea5e9':i.direction==='Hedge'?'#8b5cf6':'#ef4444';
   const live=!!i.live; const prem=live?i.premium:i.estPremium;
   const multi=Array.isArray(i.legs)&&i.legs.length>1;
@@ -6908,37 +6904,38 @@ function ideaCard(i,cid){
       ['Max loss','$'+i.maxLoss],['Max profit','$'+i.maxProfit],['Breakeven','$'+i.breakeven]];
   } else if(i.strategy==='Collar'){
     rows=[['Floor (put)','$'+i.putStrike],['Ceiling (call)','$'+i.callStrike],
-      [i.netCost>=0?'Net cost':'Net credit','$'+Math.abs(i.netCost)],['Shares','<span data-priv="val">'+i.shares+'</span>'],['Expiry',(i.expiration||'')+' · '+i.dte+'d']];
+      [i.netCost>=0?'Net cost':'Net credit','$'+Math.abs(i.netCost)],['Shares','<span data-priv="val">'+i.shares+'</span>'],['Expiry',(i.expiration||'—')+(i.dte==null?'':' · '+i.dte+'d')]];
   } else {
-    rows=[['Strike','$'+i.strike],['Expiry',(i.expiration||'')+' · '+i.dte+'d'],[live?'Premium (mark)':'Est. premium','~$'+(prem!=null?(+prem).toFixed(2):'—')]];
-    if(i.breakeven!=null)rows.push(['Breakeven','$'+i.breakeven]);
+    rows=[['Strike','$'+i.strike],['Expiry',(i.expiration||'—')+(i.dte==null?'':' · '+i.dte+'d')],[live?'Premium (mark)':'Est. premium','~$'+(prem!=null?(+prem).toFixed(2):'—')]];
+    if(!i.cc&&i.breakeven!=null)rows.push(['Breakeven','$'+i.breakeven]);
     if(i.maxLoss!=null)rows.push(['Max loss','$'+i.maxLoss]);
     if(i.income!=null)rows.push(['Income','~$'+i.income]);
     if(i.cashSecured!=null)rows.push(['Cash req','$'+i.cashSecured]);
     if(i.annYield!=null)rows.push(['Ann. yield',i.annYield+'%']);
     if(live){ if(i.delta!=null)gkRows.push(['Delta',i.delta]); if(i.theta!=null)gkRows.push(['Theta',i.theta]); if(i.vega!=null)gkRows.push(['Vega',i.vega]); if(i.iv!=null)gkRows.push(['IV',i.iv+'%']); if(i.openInterest!=null)gkRows.push(['Open int',i.openInterest]); if(i.pop!=null)gkRows.push(['POP',i.pop+'%']); }
   }
-  const tag='<span class="badge" style="background:'+(live?'#d1fae5':'var(--surface-2)')+';color:'+(live?'#065f46':'#9ca3af')+'">'+(live?'● LIVE':'EST')+'</span>';
+  const tag='<span class="badge" style="background:'+(live?'#d1fae5':'var(--surface-2)')+';color:'+(live?'#065f46':'#9ca3af')+'">'+(live?'Quote':'Estimate')+'</span>';
   // Payoff spec — multi-leg structures carry their own legs[]/stock; single-leg derives a ref price.
   let spec;
   if(multi){ spec={legs:i.legs,stock:i.stock,contracts:1,px:i.stock?i.stock.basis:(i.longStrike?i.longStrike/1.03:i.strike)}; }
   else { const ot=i.optType||'call', os=i.optSide||(i.strategy==='Long call'?'long':'short');
-    const refPx=ot==='put'?i.strike/0.93:(i.covered?i.strike/1.12:i.strike/1.05);
-    spec={type:ot,side:os,strike:i.strike,prem:prem,contracts:1,covered:!!i.covered,costBasis:i.covered?i.strike/1.12:undefined,px:refPx}; }
-  if(prem!=null||multi)_optCharts.push([cid,spec]);
-  const sigCls=(i.direction==='Bullish')?'buy':'cautious';
-  return '<div class="card" style="padding:16px 18px"><div class="pk-head" style="margin-bottom:10px"><div><div class="pk-tkr az-link" onclick="azConfirm(\''+i.underlying+'\')">'+i.underlying+'</div><div class="pk-meta"><span class="badge" style="background:'+dirC+'22;color:'+dirC+'">'+i.direction.toUpperCase()+'</span> <span style="color:#9ca3af">'+i.strategy+'</span> '+tag+' '+ivRankBadge(i.ivRank)+'</div></div><div class="pk-sig '+sigCls+'">'+(i.confidence||'')+'%</div></div>'+
+    const refPx=i.underlyingPx;
+    spec={type:ot,side:os,strike:i.strike,prem:prem,contracts:1,covered:!!i.covered,costBasis:i.chartBasis,px:refPx}; }
+  const canDraw=multi || (prem!=null && i.strike>0 && (!i.cc || i.chartBasis!=null));
+  if(canDraw)_optCharts.push([cid,spec]);
+  return '<div class="card" data-oc-idea style="padding:16px 18px"><div class="pk-head" style="margin-bottom:10px"><div><div class="pk-tkr az-link" onclick="azConfirm(\''+i.underlying+'\')">'+i.underlying+'</div><div class="pk-meta"><span class="badge" style="background:'+dirC+'22;color:'+dirC+'">'+i.direction.toUpperCase()+'</span> <span style="color:#9ca3af">'+i.strategy+'</span> '+tag+' '+PFOptions.badge(i)+'</div></div></div>'+
   '<div class="idea-facts"><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr)">'+rows.map(function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';}).join('')+'</div>'+
+  PFOptions.panel(i)+
   (gkRows.length?'<details class="sd-more"><summary>Greeks'+(i.pop!=null?' · POP '+i.pop+'%':'')+'</summary><div class="pk-metrics" style="grid-template-columns:repeat(3,1fr);margin-top:6px">'+gkRows.map(function(x){return '<div class="pk-m"><div class="pk-m-l">'+x[0]+'</div><div class="pk-m-v">'+x[1]+'</div></div>';}).join('')+'</div></details>':'')+
   ((i.thesis||[]).length?'<details class="sd-more"><summary>Why this trade</summary><ul class="thesis2" style="margin-top:6px">'+(i.thesis||[]).map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></details>':'')+
-  '</div>'+((prem!=null||multi)?'<div class="idea-payoff"><div style="font-size:11px;color:#9ca3af;margin:6px 0 2px">Payoff at expiration</div><div class="chart-wrap" style="height:120px"><canvas id="'+cid+'"></canvas></div></div>':'')+
-  chatBtn('opt-'+cid,optTradePrompt({underlying:i.underlying,strategy:i.strategy,optType:i.optType||'call',side:i.optSide,strike:i.strike,expiration:i.expiration,dte:i.dte,premium:prem,breakeven:i.breakeven,contracts:1,legs:i.legs}))+
+  '</div>'+(canDraw?'<div class="idea-payoff'+(i.cc?' oc-private':'')+'"'+(i.cc?' data-priv="on"':'')+'><div style="font-size:11px;color:#9ca3af;margin:6px 0 2px">Payoff at expiration'+(i.cc?(i.costBasis?' · from cost':' · from spot'):'')+'</div><div class="chart-wrap" style="height:120px"><canvas id="'+cid+'"></canvas></div></div>':'')+
+  chatBtn('opt-'+cid,optTradePrompt({underlying:i.underlying,strategy:i.strategy,optType:i.optType||'call',side:i.optSide,strike:i.strike,expiration:i.expiration,dte:i.dte,premium:prem,breakeven:i.cc?null:i.breakeven,contracts:1,legs:i.legs}))+
   rhBtn(i.underlying,'📲 Open '+i.underlying+' in Robinhood → Options')+'</div>';
 }
 let _optCharts=[];
 const OPT_KNOWLEDGE=[
   ['📈 Calls & Puts','A <b>call</b> profits when the stock rises (right to buy at the strike); a <b>put</b> profits when it falls (right to sell at the strike). Each contract = 100 shares. Buyers risk only the premium paid; sellers collect premium but take on obligation.'],
-  ['🛡️ Covered call','Sell a call against 100+ shares you already own. You collect premium as income and cap your upside at the strike. Low-risk because your shares back it — the income shows up under "Covered-Call Income" below.'],
+  ['🛡️ Covered call','Sell a call against 100+ shares you already own. You collect premium as income and cap your upside at the strike. If the stock falls to zero, the loss is the share cost less the premium. Above strike plus premium, holding the shares alone wins.'],
   ['💵 Cash-secured put','Sell a put while holding enough cash to buy 100 shares at the strike. You get paid to potentially buy a stock you want at a lower effective price; if it stays above the strike you just keep the premium.'],
   ['🔤 The Greeks','<b>Delta</b> ≈ how much the option moves per $1 of stock. <b>Theta</b> = daily time decay (works against buyers). <b>Vega</b> = sensitivity to volatility. <b>Gamma</b> = how fast delta changes. Long options lose value as expiry nears, all else equal.'],
   ['⚠️ Key risks','Options expire — they can go to $0. Buying: max loss is the premium. Selling naked: losses can be large/unlimited. Assignment can happen early on ITM short options. Wide bid/ask and low volume hurt fills — check open interest.'],
@@ -7032,12 +7029,13 @@ function optExpiryCalendar(items){
     }).join('')+'</tbody></table></div><div class="fund-note">Sorted by days-to-expiry; rows ≤7d are flagged. ITM short contracts carry assignment risk.</div></div>';
 }
 /* ── filterable + sortable Trade Ideas grid ── */
-let _optIdeaState={dir:'all',sort:'conf'};
+let _optIdeaState={dir:'all',sort:'source'};
 function optIdeaGridHtml(){
   const f=_optIdeaState; let arr=(window._optIdeas||[]).slice();
   if(f.dir!=='all')arr=arr.filter(function(i){return i.direction===f.dir;});
-  const keys={conf:function(i){return i.confidence||0;},yield:function(i){return i.annYield||0;},dte:function(i){return -(i.dte||0);}};
-  const kf=keys[f.sort]||keys.conf; arr.sort(function(a,b){return kf(b)-kf(a);});
+  if(f.sort==='yield')arr.sort((a,b)=>(b.annYield??-Infinity)-(a.annYield??-Infinity));
+  if(f.sort==='dte')arr.sort((a,b)=>(a.dte??Infinity)-(b.dte??Infinity));
+  window._optVisible=arr;
   if(!arr.length)return '<div class="tech-empty">No ideas match this filter.</div>';
   return '<div class="picks-grid2">'+arr.map(function(i,k){return ideaCard(i,'pf-idea-'+k);}).join('')+'</div>';
 }
@@ -7045,14 +7043,14 @@ function optIdeaApply(){
   const dir=document.getElementById('opt-idea-dir'), sort=document.getElementById('opt-idea-sort');
   if(dir)_optIdeaState.dir=dir.value; if(sort)_optIdeaState.sort=sort.value;
   const g=document.getElementById('opt-idea-grid'); if(!g)return;
-  _optCharts=[]; g.innerHTML=optIdeaGridHtml();
+  _optCharts=[]; g.innerHTML=optIdeaGridHtml(); PFOptions.bind(g,window._optVisible);
   const q=_optCharts.slice(); _optCharts=[];
   setTimeout(function(){ q.forEach(function(x){ drawPayoff(x[0],x[1]); }); },0);
 }
 function optIdeaControls(ideas){
   const dirs=['all'].concat([...new Set(ideas.map(function(i){return i.direction;}))]);
   const dopt=dirs.map(function(d){return '<option value="'+d+'"'+(_optIdeaState.dir===d?' selected':'')+'>'+(d==='all'?'All':d)+'</option>';}).join('');
-  const sorts=[['conf','Confidence'],['yield','Ann. yield'],['dte','Soonest expiry']];
+  const sorts=[['source','Original order'],['yield','Ann. yield'],['dte','Soonest expiry']];
   const sopt=sorts.map(function(s){return '<option value="'+s[0]+'"'+(_optIdeaState.sort===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('');
   return '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px;font-size:12px">'+
     '<label style="color:#9ca3af">Direction <select id="opt-idea-dir" onchange="optIdeaApply()" style="font-size:12px;padding:3px 6px">'+dopt+'</select></label>'+
@@ -7161,7 +7159,8 @@ function optPickIncomeHtml(){
 function renderOptions(app,o,realized){
   _optCharts=[];
   let h='<div class="picks-hero"><div><div class="ph-label">Options</div><div class="ph-date">Open contracts and trade ideas</div><div class="ph-stale">Research &amp; education only — not financial advice.</div></div></div>';
-  const pend=(o&&o.pending)||[], pos=(o&&o.positions)||[];
+  const pend=(o?.pending||[]).map(a=>PFOptions.adapt(o,a,'pending'));
+  const pos=(o?.positions||[]).map(a=>PFOptions.adapt(o,a,'position'));
   /* v236 (Dashboard 2.0 Phase 3a): each card is still BUILT in the original order, by the same builders, into its own string;
      only the order they are placed on the page changes (see the assembly just before the disclaimer). */
   let hHist='',hRoll='',hYour='',hExpiry='',hIdeas='',hCC='',hCSP='',hInc='',hKnow='';
@@ -7177,18 +7176,18 @@ function renderOptions(app,o,realized){
   // Upcoming expirations
   hExpiry+=optExpiryCalendar([...pos,...pend]);
   // Ideas (filterable + sortable)
-  const ideas=(o&&o.ideas&&o.ideas.ideas)||[];
-  window._optIdeas=ideas; _optIdeaState={dir:'all',sort:'conf'};
-  hIdeas+='<div class="card" data-priv="market"><div class="card-title"><span>🎯 Trade Ideas <span class="card-hint">directional · spreads · collars · est. premiums</span></span></div>';
+  const ideas=(o?.ideas?.ideas||[]).map(a=>PFOptions.adapt(o,a,'idea'));
+  window._optIdeas=ideas; _optIdeaState={dir:'all',sort:'source'};
+  hIdeas+='<div class="card" data-priv="market"><div class="card-title"><span>🎯 Trade Ideas <span class="card-hint">quotes and estimates · at snapshot</span></span></div>';
   if(!ideas.length)hIdeas+='<div class="tech-empty">Ideas populate on the next producer run (bullish calls + a defined-risk debit spread from the oversold scan, covered-call income, cash-secured puts, and a collar on your largest holding).</div>';
   else hIdeas+=optIdeaControls(ideas)+'<div id="opt-idea-grid">'+optIdeaGridHtml()+'</div><div class="fund-note">Estimated premiums (spreads/collars are always modeled) — confirm the live ask/bid and open interest in the chain. Not a recommendation to trade.</div>';
   hIdeas+='</div>';
   // Covered-call income ranker (your 100+ share holdings, by annualized yield)
-  const ccs=ideas.filter(function(i){return i.strategy==='Covered call';}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});
-  if(ccs.length){ hCC+='<div class="card" data-priv="market"><div class="card-title"><span>💰 Covered-Call Income <span class="card-hint">your 100+ share holdings · annualized</span></span></div><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="tr">Strike</th><th class="tr">Premium</th><th class="tr">Income</th><th class="tr">Ann. yield</th></tr></thead><tbody>'+ccs.map(function(i){var p=i.live?i.premium:i.estPremium;return '<tr><td class="sym">'+i.underlying+'</td><td class="tr">$'+i.strike+'</td><td class="tr">$'+(p!=null?(+p).toFixed(2):'—')+'</td><td class="tr">~$'+(i.income||'—')+'</td><td class="tr"><b style="color:#10b981">'+(i.annYield!=null?i.annYield+'%':'—')+'</b></td></tr>';}).join('')+'</tbody></table></div><div class="fund-note">Annualized = premium ÷ price × (365 ÷ days). Caps upside at the strike; the premium is yours to keep.</div></div>'; }
+  const ccs=ideas.filter(function(i){return i.strategy==='Covered call' && !i.quoteIncomplete;}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});
+  if(ccs.length){ hCC+='<div class="card" data-priv="market"><div class="card-title"><span>💰 Covered-Call Income <span class="card-hint">your 100+ share holdings · annualized</span></span></div><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="tr">Strike</th><th class="tr">Premium</th><th class="tr">Income</th><th class="tr">Ann. yield</th></tr></thead><tbody>'+ccs.map(function(i){var p=i.live?i.premium:i.estPremium;return '<tr><td class="sym">'+i.underlying+'<small class="oc-source">'+(i.live?'Mark':'Estimate')+'</small></td><td class="tr">$'+i.strike+'</td><td class="tr">$'+(p!=null?(+p).toFixed(2):'—')+'</td><td class="tr">~$'+(i.income??'—')+'</td><td class="tr"><b style="color:#10b981">'+(i.annYield!=null?i.annYield+'%':'—')+'</b></td></tr>';}).join('')+'</tbody></table></div><div class="fund-note">Simple premium yield uses 365 days. It excludes stock losses. Future premiums may differ.</div></div>'; }
   // Cash-secured put income ranker (oversold names, by annualized yield)
   const csps=ideas.filter(function(i){return i.strategy==='Cash-secured put';}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});
-  if(csps.length){ hCSP+='<div class="card" data-priv="market"><div class="card-title"><span>💵 Cash-Secured Put Income <span class="card-hint">oversold names · annualized</span></span></div><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="tr">Strike</th><th class="tr">Premium</th><th class="tr">Income</th><th class="tr">Cash req</th><th class="tr">Ann. yield</th></tr></thead><tbody>'+csps.map(function(i){var p=i.live?i.premium:i.estPremium;return '<tr><td class="sym">'+i.underlying+'</td><td class="tr">$'+i.strike+'</td><td class="tr">$'+(p!=null?(+p).toFixed(2):'—')+'</td><td class="tr">~$'+(i.income||'—')+'</td><td class="tr">'+(i.cashSecured!=null?fmtD(i.cashSecured):'—')+'</td><td class="tr"><b style="color:#0ea5e9">'+(i.annYield!=null?i.annYield+'%':'—')+'</b></td></tr>';}).join('')+'</tbody></table></div><div class="fund-note">Annualized = premium ÷ strike × (365 ÷ days). You set aside the cash; if it stays above the strike you keep the premium.</div></div>'; }
+  if(csps.length){ hCSP+='<div class="card" data-priv="market"><div class="card-title"><span>💵 Cash-Secured Put Income <span class="card-hint">oversold names · annualized</span></span></div><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="tr">Strike</th><th class="tr">Premium</th><th class="tr">Income</th><th class="tr">Cash req</th><th class="tr">Ann. yield</th></tr></thead><tbody>'+csps.map(function(i){var p=i.live?i.premium:i.estPremium;return '<tr><td class="sym">'+i.underlying+'<small class="oc-source">'+(i.live?'Mark':'Estimate')+'</small></td><td class="tr">$'+i.strike+'</td><td class="tr">$'+(p!=null?(+p).toFixed(2):'—')+'</td><td class="tr">~$'+(i.income??'—')+'</td><td class="tr">'+(i.cashSecured!=null?fmtD(i.cashSecured):'—')+'</td><td class="tr"><b style="color:#0ea5e9">'+(i.annYield!=null?i.annYield+'%':'—')+'</b></td></tr>';}).join('')+'</tbody></table></div><div class="fund-note">Annualized = premium ÷ strike × (365 ÷ days). You set aside the cash; if it stays above the strike you keep the premium.</div></div>'; }
   // v203: the scan's covered-call Income Ideas moved here from the Plan page (same PICK_INCOME rows, now beside the rankers)
   hInc+=optPickIncomeHtml();
   // Knowledge
@@ -7199,6 +7198,7 @@ function renderOptions(app,o,realized){
   h+=hYour+hExpiry+hCC+hCSP+hInc+hIdeas+hHist+hRoll+hKnow;
   h+='<div class="disclaimer">Options involve substantial risk and are not suitable for all investors. This page is research/education from your Robinhood data — not financial advice. You trade in the Robinhood app.</div>';
   app.innerHTML=h;
+  PFOptions.bind(app,window._optVisible);
   // draw payoff charts after the DOM is in place
   const queued=_optCharts.slice(); _optCharts=[];
   setTimeout(function(){ queued.forEach(function(q){ drawPayoff(q[0],q[1]); }); },0);
@@ -9653,18 +9653,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=331"></script>
-<script src="ui/equity-view.js?v=331"></script>
-<script src="ui/atlas.js?v=331"></script>
-<script src="ui/pulse-live.js?v=331"></script>
-<script src="ui/today.js?v=331"></script>
-<script src="ui/experience.js?v=331"></script>
-<script src="ui/ticker.js?v=331"></script>
-<script src="ui/duo.js?v=331"></script>
-<script src="ui/compact.js?v=331"></script>
-<script src="ui/journey.js?v=331"></script>
-<script src="ui/book.js?v=331"></script>
-<script src="ui/living.js?v=331"></script>
+<script src="ui/today-model.js?v=333"></script>
+<script src="ui/equity-view.js?v=333"></script>
+<script src="ui/atlas.js?v=333"></script>
+<script src="ui/pulse-live.js?v=333"></script>
+<script src="ui/today.js?v=333"></script>
+<script src="ui/experience.js?v=333"></script>
+<script src="ui/ticker.js?v=333"></script>
+<script src="ui/duo.js?v=333"></script>
+<script src="ui/compact.js?v=333"></script>
+<script src="ui/journey.js?v=333"></script>
+<script src="ui/book.js?v=333"></script>
+<script src="ui/living.js?v=333"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -10019,19 +10019,20 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=331">
-<script src="ui/cleanup.js?v=331"></script>
-<link rel="stylesheet" href="ui/layout.css?v=331">
-<script src="ui/layout.js?v=331"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=331">
-<script src="ui/analyze-answers.js?v=331"></script>
-<script src="ui/card-updated.js?v=331"></script>
-<script src="ui/holding-comparison.js?v=331"></script>
-<link rel="stylesheet" href="ui/pulse.css?v=331">
-<link rel="stylesheet" href="ui/equity-view.css?v=331">
-<link rel="stylesheet" href="ui/atlas.css?v=331">
-<link rel="stylesheet" href="ui/holding-comparison.css?v=331">
-<link rel="stylesheet" href="ui/pulse-live.css?v=331">
-<link rel="stylesheet" href="ui/full.css?v=331">
+<link rel="stylesheet" href="ui/cleanup.css?v=333">
+<script src="ui/cleanup.js?v=333"></script>
+<link rel="stylesheet" href="ui/layout.css?v=333">
+<script src="ui/layout.js?v=333"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=333">
+<script src="ui/analyze-answers.js?v=333"></script>
+<script src="ui/card-updated.js?v=333"></script>
+<script src="ui/holding-comparison.js?v=333"></script>
+<link rel="stylesheet" href="ui/pulse.css?v=333">
+<link rel="stylesheet" href="ui/equity-view.css?v=333">
+<link rel="stylesheet" href="ui/atlas.css?v=333">
+<link rel="stylesheet" href="ui/holding-comparison.css?v=333">
+<link rel="stylesheet" href="ui/pulse-live.css?v=333">
+<link rel="stylesheet" href="ui/full.css?v=333">
+<link rel="stylesheet" href="ui/options-view.css?v=333">
 </body>
 </html>

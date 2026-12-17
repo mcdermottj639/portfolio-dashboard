@@ -1,3 +1,10 @@
+## v333 candidate — Covered calls and holding at expiry (Dec 17, 2026)
+Trade Ideas separates credit, stock basis, opportunity cost and modeled expiry outcomes. Compare another strike or expiry locally.
+Remove default confidence, wrong-side POP and delta-as-assignment. Count ET calendar dates for display, leaving roll decisions on their existing input.
+Require 60 distinct readings for descriptive IV rank. Partial orders and older snapshots with missing inputs withhold unsupported results.
+Synthetic regression and offline replay fixtures only. No changes to account access, order routing, schedules, collateral eligibility or source collection.
+Before release reconcile the current shell, run the full gates, obtain independent financial review and owner approval. No live verification yet.
+
 ## v331 candidate — Full on the open Duo and linked holdings (Dec 16, 2026, evening ET)
 Jack approved the full-view redesign. Auto uses a continuous layout when opened. Book remains optional.
 The two original holdings analysis cards share a chart, detail and sortable comparison per account. Allocation, risk, history and supporting tables retain their underlying data.

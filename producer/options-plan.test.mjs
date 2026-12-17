@@ -45,11 +45,24 @@ test('light option planning quotes exactly the carried single legs without enabl
   const legs = [...plan.stdout.matchAll(/^  (\w+)  (call|put)  exp /gm)].map(([, symbol, type]) => [symbol, type]);
   assert.deepEqual(legs, [['AAA', 'call'], ['BBB', 'call'], ['CCC', 'call'],
     ['HHH', 'call'], ['DDD', 'put'], ['EEE', 'put']]);
-  write('option-quotes.json', legs.map(([underlying]) => ({ underlying, optionId: 'test-' + underlying, mark: 2 })));
+  // Resolve the planned expiry and a concrete strike. A mark alone does not price an identified call.
+  const expiration = plan.stdout.match(/HHH  call  exp (\d{4}-\d{2}-\d{2})/)[1];
+  const quotes = legs.map(([underlying]) => ({ underlying, optionId: 'test-' + underlying,
+    expiration, strike: underlying === 'HHH' ? 110 : 50, mark: 2 }));
+  write('option-quotes.json', quotes);
   run('options-build');
   const { ideas } = read('options.json');
   assert.deepEqual(ideas.ideas.filter(i => i.live).map(i => [i.underlying, i.optType]), legs);
   assert.equal(existsSync(join(raw, 'picks.json')), false);
+  assert.equal(existsSync(join(raw, 'option-watchlist.json')), false);
+
+  write('option-quotes.json', quotes.map(q => q.underlying === 'HHH' ?
+    { underlying:q.underlying, optionId:q.optionId, mark:q.mark } : q));
+  run('options-build');
+  const partial = read('options.json').ideas.ideas.find(i => i.underlying==='HHH' && i.covered);
+  assert.equal(partial.live,false);
+  assert.equal(partial.quoteIncomplete,true);
+  assert.equal(partial.strike,null);
   assert.equal(existsSync(join(raw, 'option-watchlist.json')), false);
 
   const unavailable = run('options-plan', 'wrong');

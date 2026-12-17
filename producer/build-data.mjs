@@ -1122,8 +1122,9 @@ if (data.picks) {
 }
 // Options page (your positions/pending + directional ideas). Embedded as data.options.
 const optionsFile = filesMatching(/^options\.json$/)[0];
+let loadedOptions = false;
 if (optionsFile) {
-  try { data.options = readJSON(optionsFile); }
+  try { data.options = readJSON(optionsFile); loadedOptions = true; }
   catch { data.options = prior?.options; console.warn('options.json unreadable — retaining prior coverage.'); }
 }
 else if (prior && prior.options) data.options = prior.options;
@@ -1134,7 +1135,7 @@ else if (prior && prior.options) data.options = prior.options;
 // derive IV rank = where today's IV sits in its trailing min/max range (0 = cheapest, 100 = richest).
 // Then decorate every position/pending/idea with `ivRank` so the consumer can flag cheap vs. rich
 // options without re-deriving it. Skipped cleanly when options were merely carried forward.
-if (data.options && optionsFile) {
+if (data.options && loadedOptions) {
   const today = data.generatedAt.slice(0, 10);
   const histPrev = (prior && prior.options && prior.options.ivHistory) || {};
   const ivHistory = {};
@@ -1149,10 +1150,13 @@ if (data.options && optionsFile) {
   }
   const ivRank = {};
   for (const [sym, series] of Object.entries(ivHistory)) {
-    if (!series || series.length < 5) continue;            // need a little history to be meaningful
-    const vals = series.map((p) => p.v);
+    // Require a current reading and 60 observed days. Retain short histories without scoring them.
+    if (!Array.isArray(series) || !(observed[sym] > 0)) continue;
+    const distinct = new Map(series.filter(p => p && Number.isFinite(p.v) && p.v > 0 && /^\d{4}-\d\d-\d\d$/.test(p.d)).map(p => [p.d,p.v]));
+    if (distinct.size < 60) continue;
+    const vals = [...distinct.values()].slice(-260);
     const lo = Math.min(...vals), hi = Math.max(...vals), cur = vals[vals.length - 1];
-    ivRank[sym] = hi > lo ? Math.round(((cur - lo) / (hi - lo)) * 100) : 50;
+    if (hi > lo) ivRank[sym] = Math.round(((cur - lo) / (hi - lo)) * 100);
   }
   data.options.ivHistory = ivHistory;
   data.options.ivRank = ivRank;
