@@ -6894,6 +6894,7 @@ function optCard(o,cid){
   (canDraw?'<div class="oc-private" style="font-size:12px;margin:10px 0 2px">Payoff at expiration'+(o.cc?' · from cost':'')+'</div><div class="chart-wrap oc-private" style="height:130px"><canvas id="'+cid+'"></canvas></div>':'')+'</div>';
 }
 function ideaCard(i,cid){
+  if(i.quoteIncomplete)return '<div class="card" data-oc-idea><b>'+i.underlying+' · Covered call</b><p>Quote incomplete. Strike, expiry and credit must be verified together.</p></div>';
   const dirC=i.direction==='Bullish'?'#10b981':i.direction==='Income'?'#0ea5e9':i.direction==='Hedge'?'#8b5cf6':'#ef4444';
   const live=!!i.live; const prem=live?i.premium:i.estPremium;
   const multi=Array.isArray(i.legs)&&i.legs.length>1;
@@ -7182,7 +7183,7 @@ function renderOptions(app,o,realized){
   else hIdeas+=optIdeaControls(ideas)+'<div id="opt-idea-grid">'+optIdeaGridHtml()+'</div><div class="fund-note">Estimated premiums (spreads/collars are always modeled) — confirm the live ask/bid and open interest in the chain. Not a recommendation to trade.</div>';
   hIdeas+='</div>';
   // Covered-call income ranker (your 100+ share holdings, by annualized yield)
-  const ccs=ideas.filter(function(i){return i.strategy==='Covered call';}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});
+  const ccs=ideas.filter(function(i){return i.strategy==='Covered call' && !i.quoteIncomplete;}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});
   if(ccs.length){ hCC+='<div class="card" data-priv="market"><div class="card-title"><span>💰 Covered-Call Income <span class="card-hint">your 100+ share holdings · annualized</span></span></div><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="tr">Strike</th><th class="tr">Premium</th><th class="tr">Income</th><th class="tr">Ann. yield</th></tr></thead><tbody>'+ccs.map(function(i){var p=i.live?i.premium:i.estPremium;return '<tr><td class="sym">'+i.underlying+'<small class="oc-source">'+(i.live?'Mark':'Estimate')+'</small></td><td class="tr">$'+i.strike+'</td><td class="tr">$'+(p!=null?(+p).toFixed(2):'—')+'</td><td class="tr">~$'+(i.income??'—')+'</td><td class="tr"><b style="color:#10b981">'+(i.annYield!=null?i.annYield+'%':'—')+'</b></td></tr>';}).join('')+'</tbody></table></div><div class="fund-note">Simple premium yield uses 365 days. It excludes stock losses. Future premiums may differ.</div></div>'; }
   // Cash-secured put income ranker (oversold names, by annualized yield)
   const csps=ideas.filter(function(i){return i.strategy==='Cash-secured put';}).sort(function(a,b){return (b.annYield||0)-(a.annYield||0);});

@@ -53,3 +53,17 @@ test('short, flat and outdated IV series do not qualify',()=>{
   assert.doesNotMatch(render(obs,61),/IV rank \d/);
   assert.doesNotMatch(render(obs.map(o=>({...o,v:40})),40),/IV rank \d/);
 });
+test('a below-cost sale can be positive with credit. Unknown package results stay withheld',()=>{
+  const guardrail={tier:'STRIKE_UNDER_BASIS',text:'assignment realizes a loss',ifAssignedPerSh:2,profitCaptured:.6};
+  const p={...sample,costBasis:102,type:'call',side:'short',perShare:4,guardrail};
+  const result=adapt(snapshot,p,'position');
+  assert.equal(result.cc.maxGain,2);
+  assert.equal(result.guardrail.tier,guardrail.tier);
+  assert.match(result.guardrail.text,/before premium/);
+  const pending=adapt(snapshot,{...p,multiLeg:true},'pending');
+  assert.equal(pending.guardrail.ifAssignedPerSh,null);
+  assert.equal(pending.guardrail.profitCaptured,null);
+  assert.equal(guardrail.ifAssignedPerSh,2);
+  assert.equal(adapt(snapshot,{...sample,premium:-1},'idea').quoteIncomplete,true);
+  assert.match(panel(adapt(snapshot,{...sample,live:false,estPremium:3},'idea')),/source unverified/);
+});

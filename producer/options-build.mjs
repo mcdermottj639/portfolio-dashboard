@@ -291,7 +291,7 @@ const liveCount = ideas.ideas.filter((i) => i.live).length;
 /* A guard that fires silently is indistinguishable from a broken system: an estimate-path idea with
    no realized vol is priced off a flat default that can be 2-3x the name's real volatility, and the
    only place that shows is a premium nobody can check. Name them in the run log. */
-const noVol = [...new Set(ideas.ideas.filter((i) => !i.live && i.underlying && ivBySym[i.underlying] == null).map((i) => i.underlying))];
+const noVol = [...new Set(ideas.ideas.filter((i) => !i.live && !i.quoteIncomplete && i.underlying && ivBySym[i.underlying] == null).map((i) => i.underlying))];
 if (noVol.length) console.warn(`options: WARNING — no realized vol for ${noVol.join(', ')}; their ESTIMATE premiums use the flat default and may be far off. Fix is upstream: keep these symbols' daily bars in the fetch.`);
 
 // Sidecar for the Robinhood OPTIONS-watchlist sync — the single-leg Trade Ideas that resolved to a
@@ -303,6 +303,8 @@ if (noVol.length) console.warn(`options: WARNING — no realized vol for ${noVol
 // deterministic. The agent diffs this against the live list via sync-option-watchlist.mjs.
 if (existsSync(join(RAW, 'picks.json'))) {
   const watchContracts = ideas.ideas
+    // Keep the same resolved IDs and names even if the pricing display abstains.
+    .map(i => i.watchOnly ? {...i,...i.watchOnly,live:true} : i)
     .filter((i) => i.live && i.optionId)
     .map((i) => ({ optionId: i.optionId, underlying: i.underlying, strategy: i.strategy,
       side: i.optSide || 'long', name: `${i.underlying} $${i.strike} ${i.optType === 'put' ? 'Put' : 'Call'}` }));
@@ -312,6 +314,7 @@ if (existsSync(join(RAW, 'picks.json'))) {
     (watchContracts.length ? ` → ${watchContracts.map((c) => c.name).join(', ')}` : ' (no live single-leg ideas this run)'));
 }
 
+for (const idea of ideas.ideas) delete idea.watchOnly;
 // IV observations (today's live implied vol per underlying) — collected from every contract that
 // carried a live IV: your positions/pending + the idea quotes. build-data.mjs accumulates these
 // into a rolling per-symbol history and derives an IV RANK (where today sits in the trailing range)

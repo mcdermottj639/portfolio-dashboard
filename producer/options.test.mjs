@@ -109,6 +109,11 @@ t('actual quoted expiry, known basis and a single premium drive each idea', () =
   const [priced] = buildIdeas([], holdings, {}, {TEST:future}).ideas;
   assert.equal(priced.dte, calendarDte(future.expiration));
   assert.equal(priced.annYield, Math.round(2 / 92 * 365 / priced.dte * 100));
+  for (const fields of [{strike:null},{strike:0},{mark:-1},{mark:'2bad'},{expiration:null},{expiration:'2026-11-31'}]) {
+    const [bad]=buildIdeas([],holdings,{}, {TEST:{...future,...fields}}).ideas;
+    assert.equal(bad.live,false);assert.equal(bad.quoteIncomplete,true);
+    assert.equal(bad.strike,null);assert.equal(bad.premium,undefined);assert.equal(bad.annYield,undefined);
+  }
   const [estimate] = buildIdeas([], [{...holdings[0], costBasis:0}]).ideas;
   assert.equal(estimate.costBasis, null);
   assert.equal(estimate.live, false);

@@ -53,12 +53,24 @@
       i.thesis=(i.thesis||[]).map(t=>String(t).replace(/~?\d+d(?=\b)/g,i.dte==null?'unknown days':i.dte+'d'));
     }
     if (call) {
+      if (idea && i.live && (premium==null || !strike || i.dte==null)) i.quoteIncomplete=true;
       i.covered = true;
       i.costBasis = basis;
       i.underlyingPx = spot;
       i.cc = math.covered({spot,basis,strike,premium,days:i.dte,ivPct:i.live ? positive(i.iv) : null});
       i.breakeven = i.cc.breakEven;
       i.credit = premium;
+      if (!idea && i.guardrail) {
+        const g={...i.guardrail};
+        // Preserve the saved tier and decision. The share sale alone excludes the credit.
+        if (premium==null) {
+          g.profitCaptured=g.ifAssignedPerSh=g.ifAssignedTotal=null;
+          g.text='Saved alert. Combined outcome unavailable without a confirmed single-leg credit.';
+        } else if (g.tier==='STRIKE_UNDER_BASIS') {
+          g.text='The strike is below the share cost before premium. The combined result includes this credit.';
+        }
+        i.guardrail=g;
+      }
       i.kind = kind;
       // Never substitute the strike, the current mark, or another account's basis.
       i.chartBasis = basis ?? (idea ? spot : null);
@@ -81,7 +93,11 @@
     if (i.live && bid!=null && ask!=null && bid<=ask) {
       quality.push('Bid '+money(bid)+' · ask '+money(ask)+' · spread '+money(ask-bid));
     } else quality.push('Bid and ask unverified');
-    if (!i.live) quality.push(positive(i.realizedVolPct)>5 && i.realizedVolPct<400 ? 'Premium modeled from historical volatility' : 'Premium uses a generic volatility assumption');
+    if (i.kind==='idea' && !i.live) {
+      quality.push(!Object.hasOwn(i,'realizedVolPct') ? 'Estimate source unverified' :
+        positive(i.realizedVolPct)>5 && i.realizedVolPct<400 ? 'Premium modeled from historical volatility' :
+          'Premium uses a generic volatility assumption');
+    }
     if (i.live && num(i.volume)!=null) quality.push('Volume '+i.volume);
     if (i.live && num(i.openInterest)!=null) quality.push('Open interest '+i.openInterest);
     if (i.live && positive(i.iv)) quality.push('IV '+pct(i.iv));

@@ -209,6 +209,16 @@ export function buildIdeas(picks, holdings, quotesBySym = {}, liveBySym = {}, iv
       expiration: t.expiration, dte: t.dte, optType: t.type, optSide, covered: t.kind === 'covered_call',
       underlyingPx: px };
     const hasLive = live && num(live.mark) != null;
+    // A mark alone cannot identify a contract. Keep the pre-existing watchlist
+    // identifier independent of whether there is enough evidence to price it.
+    const decimal = v => typeof v === 'number' ? Number.isFinite(v) :
+      typeof v === 'string' && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(v.trim()) && Number.isFinite(+v);
+    if (hasLive && t.kind === 'covered_call' &&
+        (!decimal(live.strike) || +live.strike <= 0 || !decimal(live.mark) || +live.mark < 0 ||
+          calendarDte(live.expiration) == null)) {
+      return {...base, live:false, quoteIncomplete:true, expiration:null, dte:null, strike:null,
+        watchOnly:live.optionId ? {optionId:live.optionId, strike:num(live.strike) ?? t.targetStrike} : null};
+    }
     let strike, prem;
     if (hasLive) {
       strike = num(live.strike) ?? t.targetStrike; prem = num(live.mark);

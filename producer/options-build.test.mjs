@@ -87,6 +87,16 @@ try {
   assert.equal(idea.earningsDate,'2027-01-12'); assert.ok(idea.realizedVolPct>0);
   assert.equal(idea.realizedVolPct,+(100*volFromBars(bars)).toFixed(1));
   assert.equal(sparse.realizedVolPct,null); assert.equal(sparse.earningsDate,null); assert.equal(sparse.costBasis,null);
+  write('picks.json',{candidates:[]});
+  write('option-quotes.json',[{underlying:'DEMO',optionId:'synthetic',mark:1.3,iv:1.2}]);
+  result=run(); assert.equal(result.status,0,result.stderr);
+  const abstain=read().ideas.ideas.find(i=>i.strategy==='Covered call' && i.underlying==='DEMO');
+  assert.equal(abstain.live,false);assert.equal(abstain.quoteIncomplete,true);
+  assert.equal(abstain.watchOnly,undefined);
+  const watch=JSON.parse(readFileSync(join(raw,'option-watchlist.json'),'utf8'));
+  assert.deepEqual(watch.optionIds,['synthetic']);
+  assert.equal(watch.contracts[0].name,'DEMO $202 Call');
+  rmSync(join(raw,'picks.json'));
   const pending={...order('queued-test','DEMO','sell','open','1'),state:'queued',
     price:'2',premium:'200',processed_premium:'0'};
   write('options-orders.json',{orders:[pending]});
