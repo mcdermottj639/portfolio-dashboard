@@ -539,12 +539,12 @@
  "COST": {
   "quarters": [
    {
-    "periodEnd": "2026-11-22",
     "periodStart": "2026-08-31",
-    "filingDate": "2026-12-10",
-    "form": "8-K",
-    "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/costex9918-k121026.htm",
-    "fetchedAt": "2026-12-16",
+    "periodEnd": "2026-11-22",
+    "form": "10-Q",
+    "filingDate": "2026-12-16",
+    "fetchedAt": "2026-12-17",
+    "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/cost-20261122.htm",
     "revenueBasis": "Total revenue including membership fees",
     "revenue": 75767000000,
     "netIncome": 2514000000,
@@ -1379,6 +1379,16 @@
  },
  "LEN": {
   "quarters": [
+   {
+    "periodEnd": "2026-11-30",
+    "periodStart": "2026-09-01",
+    "revenue": 7646146000,
+    "netIncome": 13953000,
+    "form": "8-K",
+    "filingDate": "2026-12-16",
+    "fetchedAt": "2026-12-17",
+    "source": "https://www.sec.gov/Archives/edgar/data/920760/000162828026079770/ex991-20261130x8kq4.htm"
+   },
    {
     "periodEnd": "2026-08-31",
     "revenue": 8046119000,
