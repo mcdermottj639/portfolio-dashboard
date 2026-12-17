@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {encryptEnvelope} from './emit.mjs';
 import {optionHistory} from './option-history.mjs';
+import {volFromBars} from './optvol.mjs';
 const source = dirname(fileURLToPath(import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'open-option-history-'));
 const producer = join(root, 'producer'), raw = join(producer, 'raw');
@@ -38,6 +39,9 @@ try {
   const pltr=out.positions[0];
   assert.equal(pltr.strike,200); assert.equal(pltr.contracts,2); assert.equal(pltr.side,'short');
   assert.equal(pltr.premium,400); assert.equal(pltr.pnl,200); assert.equal(pltr.covered,true);
+  assert.equal(pltr.breakeven,148); assert.equal(pltr.legBreakeven,202);
+  assert.equal(pltr.delta,0.25); assert.equal(pltr.assignProb,undefined);
+  assert.equal(pltr.dte,pltr.guardrail.dte,'preserve guardrail inputs');
   assert.equal(out.exposure.sharesCapped,400); assert.equal(out.incomeHistory.orders.length,3);
   // Another fresh-clone run with no new orders retains both contracts and their ledger.
   await snapshot(out); write('options-orders.json',{data:{orders:[]}});
@@ -66,6 +70,38 @@ try {
   // Saved orders alone never resurrect contracts the broker has closed.
   write('options-positions.json',{positions:[]});
   result=run(); assert.equal(result.status,0,result.stderr); assert.deepEqual(read().positions,[]);
+  // A separate account holding the same name cannot supply a basis here.
+  write('positions.json',{positions:[{symbol:'DEMO',quantity:'100',average_buy_price:'150'},
+    {symbol:'TINY',quantity:'100'}]});
+  write('quotes.json',{results:[{symbol:'DEMO',last_trade_price:'180'},{symbol:'TINY',last_trade_price:'100'}]});
+  write('agentic-positions.json',{positions:[{symbol:'DEMO',quantity:'200',average_buy_price:'70'}]});
+  write('option-quotes.json',[{underlying:'DEMO',strike:200,mark:2,popLong:0.35,bid:1.95,ask:2.05,expiration:'2027-01-15'}]);
+  const bars=Array.from({length:24},(_,i)=>({t:'2026-12-'+String(i+1).padStart(2,'0'),c:180+i%3}));
+  write('hist-day-test.json',{results:[{symbol:'DEMO',bars}]});
+  write('earnings.json',{earnings:[{symbol:'DEMO',report_date:'2027-01-12'},{symbol:'TINY',report_date:'2027-02-31'}]});
+  result=run(); assert.equal(result.status,0,result.stderr);
+  const calls=read().ideas.ideas.filter(i=>i.strategy==='Covered call');
+  const idea=calls.find(i=>i.underlying==='DEMO'), sparse=calls.find(i=>i.underlying==='TINY');
+  assert.equal(idea.costBasis,150); assert.equal(idea.underlyingPx,180);
+  assert.equal(idea.bid,1.95); assert.equal(idea.ask,2.05); assert.equal(idea.pop,null);
+  assert.equal(idea.earningsDate,'2027-01-12'); assert.ok(idea.realizedVolPct>0);
+  assert.equal(idea.realizedVolPct,+(100*volFromBars(bars)).toFixed(1));
+  assert.equal(sparse.realizedVolPct,null); assert.equal(sparse.earningsDate,null); assert.equal(sparse.costBasis,null);
+  const pending={...order('queued-test','DEMO','sell','open','1'),state:'queued',
+    price:'2',premium:'200',processed_premium:'0'};
+  write('options-orders.json',{orders:[pending]});
+  write('option-pos-quotes.json',{results:[{quote:{instrument_id:'queued-test',mark_price:'3',break_even_price:'203'}}]});
+  result=run(); assert.equal(result.status,0,result.stderr);
+  const queued=read().pending[0];
+  assert.equal(queued.breakeven,148); assert.equal(queued.legBreakeven,202);
+  assert.ok(!read().ideas.ideas.some(i=>i.underlying==='DEMO'),'queued collateral stays reserved');
+  write('options-orders.json',{orders:[{...pending,premium:null}]});
+  result=run(); assert.equal(result.status,0,result.stderr);
+  assert.equal(read().pending[0].breakeven,null,'quoted buyer breakeven is never a missing covered fill');
+  write('options-orders.json',{orders:[{...pending,state:'partially_filled',processed_premium:'100'}]});
+  result=run(); assert.equal(result.status,0,result.stderr);
+  assert.equal(read().pending[0].breakeven,null,'partial premium cannot price a complete contract');
+  for(const f of ['agentic-positions.json','option-quotes.json','hist-day-test.json','earnings.json']) rmSync(join(raw,f));
   // A later page can supply the expiration or contradict it with a same-day assignment.
   const opening = order('opening','AAA');
   opening.created_at = '2026-09-01T15:00:00Z';

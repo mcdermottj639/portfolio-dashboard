@@ -12,8 +12,20 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
 const fmtPct = (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
 
-const dteFrom = (iso, from = new Date()) =>
+// Preserve the existing decision input to option-guardrail (roll windows, alerts).
+const guardrailDte = (iso, from = new Date()) =>
   Math.max(0, Math.round((new Date(iso + 'T00:00:00Z') - from) / 86400000));
+
+// Display and income use elapsed ET calendar dates, independent of time of day and DST.
+const easternDay = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+export function calendarDte(iso, from = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !Number.isFinite(from?.getTime?.())) return null;
+  const end = Date.parse(iso);
+  if (!Number.isFinite(end) || new Date(end).toISOString().slice(0, 10) !== iso) return null;
+  return Math.max(0, (end - Date.parse(easternDay.format(from))) / 86400000);
+}
 
 // 3rd-Friday monthly expiry roughly `targetDays` out (ISO date).
 function monthlyExpiry(targetDays = 35, from = new Date()) {
@@ -37,27 +49,37 @@ function estPremium(px, strike, dte, callPut, ivProxy) {
 // Analyze one option position/leg. `sharesOwned` = underlying shares held.
 export function analyzeLeg(leg, underlyingPx, sharesOwned = 0, opts = {}) {
   const { side, option_type: cp, strike_price, expiration_date } = leg;
-  const strike = num(strike_price), dte = dteFrom(expiration_date);
+  const strike = num(strike_price), dte = guardrailDte(expiration_date);
   const qty = Math.abs(num(opts.quantity ?? leg.quantity ?? 1)) || 1;
   const contracts = qty;                       // 1 contract = 100 shares
   const isShort = side === 'sell' || opts.direction === 'credit';
   /* `opts.premium` is the TOTAL dollars for the whole order/position — a MAGNITUDE, never signed.
      Robinhood reports a short position's average_price as a negative number (a credit), and every
      formula below already knows the direction from `isShort`; letting that sign through inverts the
-     breakeven (a $50 covered call sold for $2.92 broke even at $47.08 instead of $52.92) and turns
+     leg breakeven (a $50 call sold at $2.92 crosses over at $52.92, not $47.08) and turns
      maxProfit negative. Callers hand us a magnitude, and we defend it here too. */
   const premium = num(opts.premium) != null ? Math.abs(num(opts.premium)) : null;
   const perSh = premium != null ? premium / (100 * contracts) : null;
   const covered = cp === 'call' && isShort ? sharesOwned >= 100 * contracts : null;
   const itm = cp === 'call' ? underlyingPx > strike : underlyingPx < strike;
   const moneyPct = ((underlyingPx - strike) / strike) * 100 * (cp === 'call' ? 1 : -1);
-  let breakeven = null, maxProfit = null, maxLossNote = null, summary = '';
+  let breakeven = null, legBreakeven = null, maxProfit = null, maxLossNote = null, summary = '';
   if (isShort && cp === 'call') { // covered/naked call (income)
-    breakeven = perSh != null ? strike + perSh : strike;
-    maxProfit = premium != null ? premium + (covered ? (strike - (opts.costBasis ?? strike)) * 100 * contracts : 0) : premium;
-    summary = covered === false
-      ? 'NAKED short call — risk is open-ended above the strike. Consider closing or buying shares to cover.'
-      : `Covered call — income trade. Keep the $${premium?.toFixed(0)} premium; ${100 * contracts} sh capped at $${strike} until ${expiration_date}.`;
+    legBreakeven = strike != null && perSh != null ? strike + perSh : null;
+    if (!covered) {
+      breakeven = legBreakeven;
+      maxProfit = premium;
+      summary = 'Uncovered short call — risk is open-ended above the strike.';
+    } else {
+      const basis = num(opts.costBasis);
+      if (basis > 0 && legBreakeven != null) {
+        // If the cap locks in a loss, there is no attainable combined breakeven.
+        if (basis >= perSh && basis-legBreakeven <= 1e-9) breakeven = basis - perSh;
+        maxProfit = premium + (strike - basis) * 100 * contracts;
+      }
+      summary = `Covered call — ${100 * contracts} shares capped at $${strike} until ${expiration_date}.` +
+        (premium != null ? ` Premium $${premium.toFixed(0)}. Stock downside remains.` : ' Premium unavailable.');
+    }
   } else if (isShort && cp === 'put') { // cash-secured / naked put
     breakeven = perSh != null ? strike - perSh : strike;
     summary = `Short put — you may be assigned ${100 * contracts} sh at $${strike} (effective ~$${breakeven?.toFixed(2)}). Keep the premium if it expires above $${strike}.`;
@@ -68,9 +90,10 @@ export function analyzeLeg(leg, underlyingPx, sharesOwned = 0, opts = {}) {
   }
   return {
     underlying: leg.chain_symbol || opts.chain_symbol, type: cp, side: isShort ? 'short' : 'long',
-    contracts, strike, expiration: expiration_date, dte,
+    contracts, strike, expiration: expiration_date, dte, calendarDte: calendarDte(expiration_date),
     premium, perShare: perSh, covered, itm,
     moneyness: (itm ? 'ITM ' : 'OTM ') + fmtPct(moneyPct),
+    legBreakeven: legBreakeven != null ? +legBreakeven.toFixed(2) : null,
     breakeven: breakeven != null ? +breakeven.toFixed(2) : null,
     maxProfit: maxProfit != null ? +maxProfit.toFixed(0) : null,
     summary, underlyingPx: +underlyingPx.toFixed(2),
@@ -133,7 +156,7 @@ export function sharesLockedByShortCalls(positions) {
 // remains as a fallback hint and for the estimate path. Single-leg only (covered/CSP/long
 // call) — the defined-risk structures (spreads/collars) are estimate-only, built in buildIdeas.
 export function ideaTargets(picks, holdings) {
-  const expiration = monthlyExpiry(35), dte = dteFrom(expiration);
+  const expiration = monthlyExpiry(35), dte = calendarDte(expiration);
   const targets = [];
   for (const c of (picks || []).slice(0, 3)) {
     if (!c.price) continue;
@@ -150,7 +173,7 @@ export function ideaTargets(picks, holdings) {
     if (!(free >= 100) || !h.px) continue;
     targets.push({ underlying: h.symbol, kind: 'covered_call', type: 'call', direction: 'Income',
       strategy: 'Covered call', expiration, dte, targetStrike: Math.round(h.px * 1.12), targetDelta: 0.30,
-      px: h.px, shares: h.shares, freeShares: free });
+      px: h.px, shares: h.shares, freeShares: free, costBasis: num(h.costBasis) > 0 ? num(h.costBasis) : null });
   }
   // Cash-secured puts on the next oversold names (distinct underlyings from the long calls,
   // so live quotes don't collide) — get paid to potentially own them ~7% cheaper.
@@ -184,12 +207,14 @@ export function buildIdeas(picks, holdings, quotesBySym = {}, liveBySym = {}, iv
     const optSide = t.kind === 'long_call' ? 'long' : 'short';
     const base = { underlying: t.underlying, direction: t.direction, strategy: t.strategy,
       expiration: t.expiration, dte: t.dte, optType: t.type, optSide, covered: t.kind === 'covered_call',
-      confidence: t.composite ? Math.round(t.composite * 9) : 60 };
+      underlyingPx: px };
     const hasLive = live && num(live.mark) != null;
     let strike, prem;
     if (hasLive) {
       strike = num(live.strike) ?? t.targetStrike; prem = num(live.mark);
-      Object.assign(base, { live: true, expiration: live.expiration || t.expiration, strike, premium: prem,
+      const expiration = live.expiration || t.expiration;
+      Object.assign(base, { live: true, expiration, dte: calendarDte(expiration), strike, premium: prem,
+        bid: num(live.bid), ask: num(live.ask),
         optionId: live.optionId || null, // resolved contract UUID → Robinhood options-watchlist sync
 
         iv: live.iv != null ? +(num(live.iv) * 100).toFixed(0) : null,
@@ -199,7 +224,7 @@ export function buildIdeas(picks, holdings, quotesBySym = {}, liveBySym = {}, iv
         gamma: live.gamma != null ? +num(live.gamma).toFixed(4) : null,
         openInterest: live.openInterest != null ? num(live.openInterest) : null,
         volume: live.volume != null ? num(live.volume) : null,
-        pop: live.popLong != null ? +(num(live.popLong) * 100).toFixed(0) : null });
+        pop: optSide === 'long' && num(live.popLong) != null ? +(num(live.popLong) * 100).toFixed(0) : null });
     } else {
       strike = t.kind === 'covered_call' ? (Math.round(px * 1.12 / 5) * 5 || Math.round(px * 1.12))
              : t.kind === 'csp' ? Math.round(px * 0.93) : Math.round(px * 1.05);
@@ -221,23 +246,24 @@ export function buildIdeas(picks, holdings, quotesBySym = {}, liveBySym = {}, iv
       ];
     } else if (t.kind === 'covered_call') {
       base.income = +(prem * 100).toFixed(0);
-      base.annYield = px > 0 ? Math.round((prem / px) * (365 / t.dte) * 100) : null;
+      base.costBasis = t.costBasis;
+      base.annYield = px > 0 && base.dte > 0 ? Math.round((prem / px) * (365 / base.dte) * 100) : null;
       base.shares = Math.floor(t.shares || 0);
       // Uncommitted shares — what you could actually write against right now.
       base.freeShares = Math.floor(t.freeShares != null ? t.freeShares : base.shares);
       const pledged = base.shares - base.freeShares;
       base.thesis = [
-        `You own ${base.shares} sh of ${t.underlying}${pledged > 0 ? ` (${pledged} already backing open short calls — ${base.freeShares} free)` : ''} — sell the $${strike} call (~${t.dte}d) for ~$${base.income} income${L ? ` (live mark $${prem.toFixed(2)})` : ' (est)'}.`,
-        `Caps 100 sh at $${strike} (+${((strike / px - 1) * 100).toFixed(0)}%)${base.annYield != null ? `, ≈${base.annYield}% annualized` : ''}. Keep premium + shares if it expires below.`,
-        L ? `Δ${base.delta ?? '—'} · Θ${base.theta ?? '—'} · IV ${base.iv ?? '—'}% · OI ${base.openInterest ?? '—'}.` : `Defined-risk income — the premium cushions a pullback while you keep the shares below the strike.`,
+        `You own ${base.shares} sh of ${t.underlying}${pledged > 0 ? ` (${pledged} already backing open short calls — ${base.freeShares} free)` : ''} — $${strike} call exp ${base.expiration}, ~$${base.income} income${L ? ` (live mark $${prem.toFixed(2)})` : ' (est)'}.`,
+        `Caps 100 sh at $${strike} (${fmtPct((strike / px - 1) * 100)})${base.annYield != null ? `, ≈${base.annYield}% annualized` : ''}. Keep premium + shares if it expires below.`,
+        L ? `Δ${base.delta ?? '—'} · Θ${base.theta ?? '—'} · IV ${base.iv ?? '—'}% · OI ${base.openInterest ?? '—'}.` : `Modeled premium only. Shares can still fall to zero.`,
       ];
     } else { // cash-secured put
       base.income = +(prem * 100).toFixed(0);
       base.breakeven = (hasLive && num(live.breakeven) != null) ? num(live.breakeven) : +(strike - prem).toFixed(2);
       base.cashSecured = +(strike * 100).toFixed(0);
-      base.annYield = strike > 0 ? Math.round((prem / strike) * (365 / t.dte) * 100) : null;
+      base.annYield = strike > 0 && base.dte > 0 ? Math.round((prem / strike) * (365 / base.dte) * 100) : null;
       base.thesis = [
-        `Sell the $${strike} put (~${t.dte}d) on ${t.underlying} for ~$${base.income}${L ? ` (live mark $${prem.toFixed(2)})` : ' (est)'} — get paid to maybe buy it ${((1 - strike / px) * 100).toFixed(0)}% lower.`,
+        `The $${strike} put exp ${base.expiration} on ${t.underlying} has ~$${base.income}${L ? ` (live mark $${prem.toFixed(2)})` : ' (est)'} — get paid to maybe buy it ${((1 - strike / px) * 100).toFixed(0)}% lower.`,
         `Effective buy ~$${base.breakeven} if assigned; needs ~$${base.cashSecured} cash secured${base.annYield != null ? `, ≈${base.annYield}% annualized` : ''}.`,
         L ? `Δ${base.delta ?? '—'} · IV ${base.iv ?? '—'}% · OI ${base.openInterest ?? '—'}. Keep the premium if it stays above $${strike}.` : `Estimate — confirm the live bid in the chain.`,
       ];
@@ -257,7 +283,7 @@ export function buildIdeas(picks, holdings, quotesBySym = {}, liveBySym = {}, iv
 //     the call), locking a floor and ceiling. A cheap way to protect a big winner.
 function structuredIdeas(picks, holdings, quotesBySym = {}, ivBySym = {}, expiration) {
   const out = [];
-  const dte = dteFrom(expiration);
+  const dte = calendarDte(expiration);
   // Call debit spread off the most-oversold pick.
   const top = (picks || []).find((c) => c && c.price);
   if (top) {
@@ -274,7 +300,7 @@ function structuredIdeas(picks, holdings, quotesBySym = {}, ivBySym = {}, expira
       strike: longK, longStrike: longK, shortStrike: shortK, estPremium: net, netDebit: net,
       maxLoss: +(net * 100).toFixed(0), maxProfit: +((width - net) * 100).toFixed(0),
       breakeven: +(longK + net).toFixed(2),
-      confidence: top.composite ? Math.round(top.composite * 9) : 60, rsi: top.rsi,
+      underlyingPx: px, rsi: top.rsi,
       legs: [
         { type: 'call', side: 'long', strike: longK, prem: longPrem },
         { type: 'call', side: 'short', strike: shortK, prem: shortPrem },
@@ -303,7 +329,7 @@ function structuredIdeas(picks, holdings, quotesBySym = {}, ivBySym = {}, expira
       putStrike: putK, callStrike: callK, strike: putK, shares: 100,
       netCost: +(net * 100).toFixed(0), estPremium: Math.abs(net),
       floor: putK, ceiling: callK,
-      confidence: 55,
+      underlyingPx: px,
       legs: [
         { type: 'put', side: 'long', strike: putK, prem: putPrem },
         { type: 'call', side: 'short', strike: callK, prem: callPrem },

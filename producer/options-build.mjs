@@ -81,10 +81,9 @@ function enrichLive(a, optionId) {
   /* RH's break_even_price is the LONG-side breakeven off today's mark (strike + mark), not off the
      premium YOU took in. For a position we already know our own basis, so ours wins; only borrow
      theirs when we have no premium (e.g. a leg with no recorded fill price). */
-  if (q.break_even_price != null && a.perShare == null) a.breakeven = num(q.break_even_price);
+  if (!a.covered && q.break_even_price != null && a.perShare == null) a.breakeven = num(q.break_even_price);
   if (a.mark != null && a.perShare != null)
     a.pnl = +(((a.side === 'short' ? (a.perShare - a.mark) : (a.mark - a.perShare)) * 100 * (a.contracts || 1))).toFixed(0);
-  if (a.delta != null) a.assignProb = Math.round(Math.abs(a.delta) * 100); // ≈ chance ITM at expiry
   a.live = true;
   return a;
 }
@@ -128,6 +127,13 @@ function analyzeOrder(o) {
   a.costBasis = costBySym[sym] != null ? +costBySym[sym] : null;
   a.limitPrice = num(o.price);
   enrichLive(a, leg.option_id);
+  // A partial fill or package credit cannot stand in for one complete written call.
+  // Keep original quantity, premium and perShare intact for exposure and guardrails.
+  a.multiLeg = o.legs.length > 1;
+  if (a.covered && (a.multiLeg || o.state === 'partially_filled')) {
+    a.breakeven = a.legBreakeven = a.maxProfit = null;
+    a.summary = 'Combined payoff unavailable for a partial fill or multi-leg order.';
+  }
   return a; // guardrail applied after the snapshot's bars are loaded
 }
 
@@ -201,7 +207,7 @@ else if (prevSnap && prevSnap.picks && Array.isArray(prevSnap.picks.candidates))
    sold. `freeShares` gates the ≥100 filter; `shares` is kept for display. */
 const lockedBySym = sharesLockedByShortCalls([...positions, ...pending]);
 const holdings100 = Object.entries(sharesBySym)
-  .map(([symbol, shares]) => ({ symbol, underlying: symbol, shares, px: pxBySym[symbol],
+  .map(([symbol, shares]) => ({ symbol, underlying: symbol, shares, px: pxBySym[symbol], costBasis: costBySym[symbol],
     freeShares: Math.max(0, shares - (lockedBySym[symbol] || 0)) }))
   .filter((h) => h.px && h.freeShares >= 100)
   .sort((a, b) => b.freeShares * b.px - a.freeShares * a.px).slice(0, 3);
@@ -273,6 +279,14 @@ if (existsSync(join(RAW, 'option-quotes.json'))) {
   }
 }
 const ideas = buildIdeas(picksCands, holdings100, pxBySym, liveBySym, ivBySym);
+// Read-only premium context. Use observed annualized log-return dispersion only,
+// never the fallback that prices missing-data estimates. An absent date proves nothing.
+for (const idea of ideas.ideas.filter(i => i.covered)) {
+  const rv = ivBySym[idea.underlying], day = earningsBySym[idea.underlying];
+  idea.realizedVolPct = Number.isFinite(rv) ? +(rv * 100).toFixed(1) : null;
+  idea.earningsDate = /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day))
+    && new Date(day).toISOString().slice(0, 10) === day ? day : null;
+}
 const liveCount = ideas.ideas.filter((i) => i.live).length;
 /* A guard that fires silently is indistinguishable from a broken system: an estimate-path idea with
    no realized vol is priced off a flat default that can be 2-3x the name's real volatility, and the
