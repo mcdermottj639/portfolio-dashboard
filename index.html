@@ -811,8 +811,11 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 <link rel="stylesheet" href="ui/duo.css?v=335">
 <link rel="stylesheet" href="ui/living.css?v=335">
 <style>
-[data-card-updated]::before {content:attr(data-card-updated);display:block;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
+[data-card-updated]::before {content:attr(data-card-updated);display:block;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
+/* Trade Ideas share one options timestamp. Keep stale warnings on scrolled cards. */
+#opt-idea-grid .card[data-card-updated]:not([data-card-stale])::before {display:none}
+#opt-idea-grid .card[data-card-stale]::before {content:"Stale"}
 </style>
 </head>
 <body>

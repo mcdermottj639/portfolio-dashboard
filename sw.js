@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v335';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "bf7738ab6c26ec2256fd9368f2315bf91806838403961e1a61aa6405d5ddc02f",
+  "build": "195cc4689ecc600f17cc91645f3f131ba52752776af36a4448fbc710686ed18c",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-KQAa5mKWb1VmhUcUjMsyDbAfZTZcBP2ekSgAkn+fSJM=",
+      "integrity": "sha256-xcWc60cCaVq0ikzc2KFxHag38Uxl8B67mHLF9uPZfxg=",
       "kind": "html"
     },
     {
@@ -147,7 +147,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/card-updated.js?v=335",
-      "integrity": "sha256-zdqncnzeg4e9fL43tpQptB9ardRbADLCyBevmhfB39E=",
+      "integrity": "sha256-fgIhblnum8wALw8BKPYocn6+RKxTklWnUcKCT2gK2SQ=",
       "kind": "script"
     },
     {

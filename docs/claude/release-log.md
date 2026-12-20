@@ -4,6 +4,13 @@ The chart uses existing observations and includes deposits and withdrawals. No n
 Changed ui/equity-view.js and .css, index.html, sw.js, tests/journey.test.cjs and tests/equity-reader-browser.mjs.
 Synthetic Chromium and WebKit passed six layouts each, including Folded, Book and Full. Privacy, Back, reload, source gaps, real zero and offline checks passed. Physical Duo unverified.
 
+## v332 candidate — Hourly refresh timing (Dec 17, 2026, morning ET)
+Hourly cards show the source refresh and next scheduled run in Eastern time with calendar dates.
+The first late slot shows due for 15 minutes. Stale sources stay stale until fresh data arrives.
+Trade Ideas shares one clock across its grid and keeps a stale warning on each affected idea.
+Display only. No changes to schedules, feed checks, options calculations or trading behavior.
+Synthetic clock, layout, account, privacy and offline checks. Physical Duo and deployment unverified.
+
 ## v331 candidate — Full on the open Duo and linked holdings (Dec 16, 2026, evening ET)
 Jack approved the full-view redesign. Auto uses a continuous layout when opened. Book remains optional.
 The two original holdings analysis cards share a chart, detail and sortable comparison per account. Allocation, risk, history and supporting tables retain their underlying data.
