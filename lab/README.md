@@ -1,28 +1,17 @@
-# Portfolio LAB — practice copy (owner decision, 2026-11-25)
+# Portfolio Dashboard design archive
 
-`lab/` is a practice copy of the dashboard served at
-`https://mcdermottj639.github.io/portfolio-dashboard/lab/`. It is where the Thanksgiving re-envision is
-built. **Nothing in `lab/` is the real app.** The real app (`index.html`, `ui/`, `sw.js`) does not change
-until Jack approves one batch (target: Sunday 2026-11-29).
+## Current routing · 2026-12-21
 
-## Hard rules for anyone working in lab/
-- Change only files under `lab/`. Never `index.html`, `ui/`, `sw.js`, `producer/`, `data/`, `data.json`,
-  `AGENTIC.md`, tests or workflows as part of lab work.
-- The lab reads the SAME data as the real app (`../data.json`, `../data/*.json`). It never writes data,
-  never changes a number, a calculation, a rule constant or a threshold. Layout, structure, navigation,
-  wording and visuals only. A number that looks wrong is reported in `lab/AUDIT.md`, not fixed.
-- The lab never registers a service worker. The real app's worker still caches lab assets cache-first, so
-  EVERY change bumps the lab build: replace `?v=labN` with `?v=labN+1` everywhere in `lab/index.html`
-  and the ribbon text (`PRACTICE COPY · labN+1`).
-- Same origin as the real app: it shares `localStorage` (saved passphrase, routes). Read existing keys
-  freely; any NEW key must start with `lab_`.
-- All of CLAUDE.md §2–§4 still apply (accounts, authorization, strategy rules, privacy; IREN is
-  owner-managed; no IRA anywhere). Synthetic data only when testing (`node tests/preview.mjs`, then
-  `http://127.0.0.1:8767/lab/index.html`).
-- Lab-only styles live in the `<style id="lab-css">` block at the end of `lab/index.html`; before/after pictures
-  in `lab/shots/`, shown by `lab/changes.html` (linked beside the ribbon; keep the 4 newest runs).
-- Screens that must be right (Jack, 2026-11-25): normal iPhone (390×844), iPhone Duo open / Book
-  (960×676), Windows PC full view (1440×900). No sideways scroll, no blank background showing.
+- The live app is [Portfolio Dashboard](https://mcdermottj639.github.io/portfolio-dashboard/). The only user-facing lab is
+  in private Operations HQ under **Test apps → Portfolio Dashboard**.
+- Keep `lab/index.html` a static signpost for old bookmarks. Do not restore a second
+  runnable dashboard, add a sign-in prompt, read storage, fetch data, or expose a
+  private URL here. Keep the live app, research and release approvals separate.
+- The original lab19 source is preserved in Git at
+  `e932efd0fd5945bc1b00a2f9638493a92d4db31c:lab/index.html`.
+  The original UI assets, audit, and [screenshot archive](changes.html) remain in this folder.
+
+The material below records the November 2026 work. It is historical.
 
 ## The vision (Jack's words and choices, 2026-11-25)
 - "I want this to be in support in addition to Robinhood, so I don't need duplicating tons of Robinhood
