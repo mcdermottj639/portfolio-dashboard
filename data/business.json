@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T13:50:56Z",
+  "updated": "2026-12-21T13:52:01.000Z",
   "about": "Business check — one frozen assessment per symbol: is the company doing what it promised? Read by ui/business.js for display ONLY, on both books (Apex card + Agentic plan). No stop, trim, weight, leverage, ticket or executor logic reads this file. Written weekly by the 'Business check writer' scheduled task (and by hand in Jack's chat). To change a verdict, add a NEW assessment and move the current one into history[] unchanged — never edit a past one, so forward paper tests can grade what was known at the time. Funds (SPY, VTI…) get no record.",
   "names": {
     "IREN": {
@@ -1116,6 +1116,61 @@
           "title": "Nasdaq: Costco Q1 FY2027 earnings call transcript",
           "url": "https://www.nasdaq.com/articles/costco-cost-q1-2027-earnings-call-transcript",
           "date": "2026-12-11"
+        }
+      ],
+      "history": []
+    },
+    "NEM": {
+      "thesis": "Newmont can fund its mines from operating cash while delivering its gold production and cost guidance.",
+      "status": "intact",
+      "summary": "Cash generation supports the full-year production plan.",
+      "asOf": "2026-10-22",
+      "frozenAt": "2026-12-21T13:52:01.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 114.11,
+        "date": "2026-10-22",
+        "source": "Stock Analysis, NYSE historical unadjusted close; https://stockanalysis.com/stocks/nem/history/"
+      },
+      "milestones": [
+        {
+          "name": "Cash after capital spending",
+          "state": "met",
+          "metric": "Q3 2026 free cash flow was $1.9 billion, a company-defined non-GAAP measure.",
+          "asOf": "2026-10-22"
+        },
+        {
+          "name": "Gold production",
+          "state": "on-track",
+          "metric": "Q3 2026 attributable gold production was 1.3 million ounces. The company maintained its FY2026 plan of about 5.3 million ounces.",
+          "asOf": "2026-10-22"
+        },
+        {
+          "name": "Cost per ounce",
+          "state": "on-track",
+          "metric": "Q3 2026 gold by-product all-in sustaining costs were $1,454 per ounce. The company improved its FY2026 outlook to $1,520 per ounce.",
+          "asOf": "2026-10-22"
+        }
+      ],
+      "changed": "Newmont generated cash after capital spending and maintained its annual output plan. Higher gold prices helped the cash result, so the next test is whether full-year production and costs meet guidance.",
+      "invalidators": [
+        "Full-year attributable gold production finishes below the issuer’s guidance range and gold by-product all-in sustaining costs exceed its guidance range.",
+        "Free cash flow is negative for two consecutive quarters."
+      ],
+      "nextReview": {
+        "date": "2027-01-20",
+        "trigger": "90 days after the earnings release. Review sooner if Newmont reports results or changes guidance."
+      },
+      "sources": [
+        {
+          "title": "Newmont third-quarter 2026 earnings release, SEC exhibit",
+          "url": "https://www.sec.gov/Archives/edgar/data/1164727/000116472726000041/newmontq32026earningsrelea.htm",
+          "date": "2026-10-22"
+        },
+        {
+          "title": "Reuters on Newmont earnings and the Cadia recovery",
+          "url": "https://www.reuters.com/business/newmont-beats-quarterly-profit-estimates-higher-gold-prices-2026-10-22/",
+          "date": "2026-10-22"
         }
       ],
       "history": []
