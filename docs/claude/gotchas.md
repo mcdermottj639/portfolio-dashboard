@@ -19,6 +19,7 @@
 - Never plan a sell of shares that back a short call (v119).
 - The Portfolio background-enrichment block is fault-isolated
 - `producer/raw/` is gitignored and EMPTY on every scheduled run
+- Saved broker replies are placed by `raw-intake.mjs`, never retyped (Dec 23 2026; replaces the next line for the normal path).
 - Never `cp` a result into `producer/raw/` — and the reason is NOT shell variables (corrected
 - On `run.mjs` push failure (e.g. a 403 proxy/egress blip): STOP.
 - ApeWisdom has NO sentiment field
@@ -1081,3 +1082,16 @@
   fire print NOT_DUE and pushed the next real research to 10-04. That is correct behaviour and it is
   easy to mistake for a missed run, so say which one you are spending before you spend it.
 
+- **Saved broker replies are placed by `raw-intake.mjs`, never retyped (Dec 23 2026).** This replaces
+  "Never `cp` a result" above for the normal path. The September refusal was a copy out of Claude's own
+  state folder (`/root/.claude/projects/…/tool-results/`). MCP replies now land in
+  `/tmp/claude-tool-results/<session>/`, with `_save_result_to_file: true` or when a reply is too large to
+  return inline, and the tool message says to process that path with tools. Reading it was allowed in an
+  interactive auto-mode session on Dec 23. **UNVERIFIED in a scheduled run.** Why it matters: a reply typed
+  back out with Write costs roughly a second per 370 characters (estimate), and the first run of the day
+  carries about 400,000. Three things to keep:
+  (1) The raw file takes the reply's own save time. `apex-evidence.mjs` and `refresh-accounts.mjs` read
+  mtime as the age of the evidence, so a plain copy would make old evidence look new.
+  (2) Exact paths only. That folder is shared by every tool and agent in the session: never list or glob it.
+  (3) `/root/.claude` stays off limits and a denial is final. The fallback is `hist-plan.mjs --inline`
+  (three names a call) with Write. A short reply (about 2,000 characters or fewer) stays inline even with the option set.

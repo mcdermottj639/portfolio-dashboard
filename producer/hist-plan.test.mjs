@@ -106,7 +106,66 @@ ok('the tail lookback reaches further back than the oldest tail-eligible bar',
   eq('nothing to fetch is no calls', batches([], 8), []);
   eq('every symbol survives batching', batches(rows, HIST_TAIL_BATCH).flat().length, 17);
 }
-ok('all history requests use at most three symbols', HIST_TAIL_BATCH <= 3 && HIST_FULL_BATCH <= 3);
+ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH <= 3 && HIST_FULL_BATCH <= 3);
+
+// --- Dec 23 2026: saved replies. Same plan and symbols, only the batch size differs ---------------
+{
+  const { planCalls, callText, estBars, SAVED_SYMBOLS, SAVED_CALL_BARS, SAVED_QUOTES } = await import('./hist-plan.mjs');
+  const today = '2026-12-23', uni = Array.from({ length: 230 }, (_, i) => `S${i}`);
+  const hist = { day: Object.fromEntries(uni.slice(0, 186).map((s) => [s, [bar('2026-12-22')]])) };
+  const plan = planHistoricals(uni, hist, today, { fullCap: 30, pinned: { S200: '2026-11-02', S201: '2026-11-02', S202: '2026-12-01' } });
+  const repair = [{ st: '2026-11-01', syms: ['SPY'] }];
+  const saved = planCalls(plan, { universe: uni, today, repair }), typed = planCalls(plan, { universe: uni, today, repair, inline: true });
+  const of = (calls, kind) => calls.filter((c) => c.kind === kind);
+  for (const kind of ['hist-day-tail', 'hist-day-pick', 'hist-day-full', 'hist-month', 'quotes-bench']) {
+    const a = of(saved, kind), b = of(typed, kind);
+    eq(`${kind}: both modes ask for the same symbols`, a.flatMap((c) => c.symbols).sort(), b.flatMap((c) => c.symbols).sort());
+    ok(`${kind}: something is planned and files are numbered from 1`, a.length && a.every((c, i) => c.file === `${kind}-${i + 1}.json`));
+  }
+  eq('186 tails take 3 calls, not 62', [of(saved, 'hist-day-tail').length, of(typed, 'hist-day-tail').length], [3, 62]);
+  ok('typed batches stay at three names', typed.filter((c) => c.interval).every((c) => c.symbols.length <= 3));
+  ok('saved batches stay inside the measured size', saved.every((c) => c.interval
+    ? c.symbols.length <= SAVED_SYMBOLS && c.symbols.length * (c.interval === 'day' ? estBars(c.start_time, today) : 61) <= SAVED_CALL_BARS
+    : c.symbols.length <= SAVED_QUOTES));
+  const windows = (calls) => [...new Set(calls.flatMap((c) => c.symbols.map((x) => `${c.kind} ${x} ${c.start_time}`)))].sort();
+  eq('every symbol keeps its own start date', windows(saved), windows(typed));
+  const args = (row, inline) => JSON.parse(callText(row, inline).split(' ').slice(3).join(' '));
+  eq('a saved call asks for a file', args(saved[0])._save_result_to_file, true);
+  eq('a typed call does not', args(typed[0], true), { symbols: typed[0].symbols, interval: 'day', start_time: typed[0].start_time });
+}
+
+// The commands themselves, on a copy with synthetic positions and no snapshot or key.
+{
+  const { cpSync, mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os'), { join } = await import('node:path'), { fileURLToPath } = await import('node:url');
+  const { execFileSync } = await import('node:child_process'), { quoteList } = await import('./quote-list.mjs');
+  const top = mkdtempSync(join(tmpdir(), 'hist-plan-')), raw = join(top, 'producer', 'raw');
+  try {
+    for (const dir of ['producer', 'ui', 'data']) cpSync(fileURLToPath(new URL(`../${dir}`, import.meta.url)), join(top, dir),
+      { recursive: true, filter: (f) => !/\/raw(\/|$)|\.test\./.test(f) });
+    const env = { ...process.env, PF_PASSPHRASE: '' }, run = (f, ...args) => execFileSync(process.execPath, [join(top, 'producer', f), ...args], { env, encoding: 'utf8' });
+    mkdirSync(raw);
+    run('hist-plan.mjs');
+    ok('no private plan outside an authorized refresh', !existsSync(join(raw, 'hist-plan-private.json')));
+    writeFileSync(join(raw, 'refresh-start-private.json'), '{}');
+    writeFileSync(join(raw, 'positions.json'), JSON.stringify({ data: { positions: [{ symbol: 'DXCM', quantity: '12345.5' }] } }));
+    writeFileSync(join(raw, 'agentic-positions.json'), JSON.stringify({ data: { positions: [{ symbol: 'ZZZA', quantity: '777' }] } }));
+    const text = run('hist-plan.mjs'), files = JSON.parse(readFileSync(join(raw, 'hist-plan-private.json'))).files;
+    const printed = text.split('\n').filter((l) => /^(hist|quotes)-\S+\.json /.test(l)).map((l) => [l.split(' ')[0], { symbols: JSON.parse(l.split(' ').slice(3).join(' ')).symbols }]);
+    eq('the intake checks exactly the calls that were printed', Object.fromEntries(printed), files);
+    run('hist-plan.mjs', '--inline');
+    eq('printing the inline plan leaves that list alone', JSON.parse(readFileSync(join(raw, 'hist-plan-private.json'))).files, files);
+    const list = run('quote-list.mjs');
+    const asked = JSON.parse(list.split('\n')[0].replace('quotes.json  get_equity_quotes ', ''));
+    ok('the quote call covers both books', ['DXCM', 'ZZZA', 'SPY', 'VTI'].every((x) => asked.symbols.includes(x)) && asked._save_result_to_file === true);
+    ok('neither command prints a quantity', !/12345|777/.test(text + list));
+    ok('inline quotes carry no save option', !run('quote-list.mjs', '--inline').includes('_save_result_to_file'));
+  } finally { rmSync(top, { recursive: true, force: true }); }
+  const names = quoteList({ held: ['iren', 'SPY'], apex: ['GWW'], target: ['AVGO'], picks: ['MS'] });
+  eq('one entry per name, held names first', [names.slice(0, 5), new Set(names).size], [['IREN', 'SPY', 'GWW', 'AVGO', 'MS'], names.length]);
+  ok('markets, leaders and VTI are always quoted', ['QQQ', 'XLRE', 'NVDA', 'XOM', 'VTI'].every((x) => names.includes(x)));
+  ok('no weekly file adds nothing', !quoteList({ apex: null }).includes('GWW'));
+}
 
 // v204 — open Daily-Picks names (pinned) can never be starved by the YTD cap
 {

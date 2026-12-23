@@ -4,8 +4,9 @@ import { shadowSymbols, shadowNeeds, sessionsBetween } from './agentic-observato
 // Mirrors av-plan.mjs: a deterministic planner that reads what we already hold, decides what to
 // fetch, and PRINTS it. It calls no MCP tool and writes no raw file — the agent does that.
 //
-//   node producer/hist-plan.mjs          # human-readable batch lines (FETCH_ALL step 2b)
-//   node producer/hist-plan.mjs --json   # the same plan as JSON (tests / tooling)
+//   node producer/hist-plan.mjs            # exact calls for replies saved to files (FETCH_ALL step 2)
+//   node producer/hist-plan.mjs --inline   # small batches for a session without the save option
+//   node producer/hist-plan.mjs --json     # the same plan as JSON (tests / tooling)
 //
 // WHY THIS EXISTS. PRODUCER.md used to name the historicals symbols in prose — "top 15 holdings by
 // value + every market symbol" — which the agent had to compute by hand from positions.json every
@@ -42,7 +43,11 @@ import { shadowSymbols, shadowNeeds, sessionsBetween } from './agentic-observato
 // the cap). Over-fetching costs calls; under-fetching leaves the Analyze tab reading stale bars,
 // which is the failure this whole change exists to end.
 
+import { existsSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readSnapshot } from './fetchgate.mjs';
+import { HIST_PLAN } from './raw-intake.mjs';
 import { analyzeUniverse, heldFromRaw, heldFromSnapshot, apexSymbols, targetSymbols, tierOf } from './analyze-universe.mjs';
 import { gradingUniverse, gradingStarts } from './pickgrade.mjs';
 import { isHoliday } from './market.mjs';
@@ -50,7 +55,8 @@ import { isHoliday } from './market.mjs';
 // --- dials -------------------------------------------------------------------------------------
 export const HIST_TAIL_DAYS = 10;      // last bar this recent (cal days) ⇒ a tail fetch suffices
 export const HIST_TAIL_LOOKBACK = 12;  // …and the tail must reach back FURTHER than that, or it gaps
-export const HIST_TAIL_BATCH = 3;      // same hard ceiling for short and long history
+// Inline batches (`--inline`): a reply that must be typed back out stays at three names or fewer.
+export const HIST_TAIL_BATCH = 3;
 export const HIST_FULL_BATCH = 3;      // ~460 bars/call — the documented ≤3-symbol rule
 export const HIST_FULL_CAP = 30;       // YTD seeds per run; the bench fills in over ~7 FETCH_ALL days
 export const HIST_MONTH_BATCH = 3;
@@ -64,6 +70,13 @@ export const QUOTES_BATCH = 60;        // the every-run quotes call already carr
 export const HIST_CALL_BARS = 265;     // ≈46K characters: one whole-year series, or 3 names in spring
 export const HIST_FULL_CALLS = 12;     // YTD calls per run (was 10 = 30 names ÷ 3)
 export const HIST_HELD_GAP_MAX = 6;    // held names a LIGHT run is asked to seed (preflight)
+// Dec 23 2026 — A SAVED REPLY HAS NO INLINE LIMIT. With `_save_result_to_file` the reply goes to a file
+// and raw-intake.mjs places it, so nothing is typed. At three names a call the morning needed 60+ tail
+// calls, about 270K characters retyped. Sizes below stay inside what was measured that day in single
+// complete replies: 75 names of 8 bars, 12 names of 245 bars (516K characters) and 186 quotes.
+export const SAVED_SYMBOLS = 75;       // the historicals tool's own limit when an interval is given
+export const SAVED_CALL_BARS = 3000;
+export const SAVED_QUOTES = 180;
 
 const ymd = (d) => d.toISOString().slice(0, 10);
 const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -223,7 +236,7 @@ export function heldHistoryDirective(prior, today) {
   try { gaps = heldHistoryGaps(heldFromSnapshot(prior), prior && prior.hist, today); } catch { gaps = []; }
   if (!gaps.length) return '';
   return 'PREFLIGHT ALSO: held names with no usable daily history — fetch them on THIS run (FETCH_LIGHT included), ONE symbol per call: ' +
-    gaps.map((g, i) => `Robinhood · get_equity_historicals { symbols:["${g.sym}"], interval:"day", start_time:"${g.start}T00:00:00Z" } → Write the VERBATIM result to producer/raw/hist-day-held-${i + 1}.json`).join(' ; ') +
+    gaps.map((g, i) => `Robinhood · get_equity_historicals { symbols:["${g.sym}"], interval:"day", start_time:"${g.start}T00:00:00Z" } → save the whole reply as producer/raw/hist-day-held-${i + 1}.json`).join(' ; ') +
     '. Best-effort: a failure never stops the run.';
 }
 
@@ -248,7 +261,7 @@ export function spyHistoryDirective(prior, today) {
   if (!gaps.length) return '';
   const start = new Date(Date.parse(today + 'T12:00:00Z') - SPY_CHECK_DAYS * 864e5).toISOString().slice(0, 10);
   return `PREFLIGHT ALSO: SPY daily history is missing ${gaps.length} recent session(s) (${gaps.join(', ')}) — fetch on THIS run (FETCH_LIGHT included): ` +
-    `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z" } → Write the VERBATIM result to producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
+    `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z" } → save the whole reply as producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
 }
 
 // An otherwise current series can have a hole on an older recorded order day.
@@ -278,9 +291,37 @@ export function batches(rows, size) {
   return out;
 }
 
+/** Symbols one call may carry from `start` to `today`, for saved replies or typed (inline) ones. */
+export const perCall = (start, today, inline) => inline ? symbolsPerCall(start, today)
+  : symbolsPerCall(start, today, SAVED_SYMBOLS, SAVED_CALL_BARS);
+
+/** The finished plan as one row per call. Saved and inline runs differ only in batch size. Pure. */
+export function planCalls(plan, { universe, today, inline = false, repair = [] }) {
+  const tailStart = isoAgo(HIST_TAIL_LOOKBACK, today), fullStart = `${today.slice(0, 4)}-01-01T00:00:00Z`;
+  const monthStart = isoAgo(365 * 5, today);
+  // Pinned (open-pick) fetches group by start date so each call has one window.
+  const pinByStart = {}; for (const r of plan.pin) (pinByStart[r.start] = pinByStart[r.start] || []).push(r.sym);
+  const pins = Object.keys(pinByStart).sort().flatMap((st) => batches(pinByStart[st], perCall(st, today, inline)).map((syms) => ({ st, syms })));
+  const rows = (kind, interval, list) => list.map((b, i) => ({ kind, interval, start_time: b.st, file: `${kind}-${i + 1}.json`, symbols: b.syms }));
+  const from = (st, groups) => groups.map((syms) => ({ st, syms }));
+  return [
+    ...rows('hist-day-tail', 'day', from(tailStart, batches(plan.tail, inline ? HIST_TAIL_BATCH : perCall(tailStart, today)))),
+    ...rows('hist-day-pick', 'day', [...pins, ...repair].map((b) => ({ st: `${b.st}T00:00:00Z`, syms: b.syms }))),
+    ...rows('hist-day-full', 'day', from(fullStart, batches(plan.full, perCall(fullStart, today, inline)))),
+    ...rows('hist-month', 'month', from(monthStart, batches(plan.month, inline ? HIST_MONTH_BATCH : Math.floor(SAVED_CALL_BARS / 61)))),
+    ...batches(universe, inline ? QUOTES_BATCH : SAVED_QUOTES).map((symbols, i) => ({ kind: 'quotes-bench', file: `quotes-bench-${i + 1}.json`, symbols })),
+  ];
+}
+/** The exact tool call for one row, ready to send. */
+export function callText(row, inline = false) {
+  const { symbols, interval, start_time } = row;
+  return `${row.file}  ${interval ? 'get_equity_historicals' : 'get_equity_quotes'} ` +
+    JSON.stringify({ symbols, ...(interval ? { interval, start_time } : {}), ...(inline ? {} : { _save_result_to_file: true }) });
+}
+
 // --- CLI -----------------------------------------------------------------------------------------
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const asJson = process.argv.includes('--json');
+  const asJson = process.argv.includes('--json'), inline = process.argv.includes('--inline');
   const today = todayET();
 
   const snap = await readSnapshot();          // best-effort; null ⇒ everything is FULL
@@ -301,24 +342,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const base = analyzeUniverse({ positions, target });
   const pri = new Set([...positions, ...target].map((x) => String(x || '').toUpperCase()));
   const universe = [...new Set([...base.filter((x) => pri.has(x)), ...shadowSymbols(snap?.agentic?.correctness?.shadow), ...grading.map((x) => String(x).toUpperCase()), ...base.filter((x) => !pri.has(x))])];
-  const tailStart = isoAgo(HIST_TAIL_LOOKBACK, today);
-  const fullStart = `${today.slice(0, 4)}-01-01T00:00:00Z`;
-  const fullPer = symbolsPerCall(fullStart, today);
-  const fullCap = Math.min(HIST_FULL_CAP, fullPer * HIST_FULL_CALLS);
+  const fullStart = `${today.slice(0, 4)}-01-01`;
+  const fullCap = Math.min(HIST_FULL_CAP, perCall(fullStart, today, inline) * HIST_FULL_CALLS);
   const plan = planHistoricals(universe, (snap && snap.hist) || {}, today, { pinned, fullCap });
-
-  const monthStart = isoAgo(365 * 5, today);
-
-  const tailBatches = batches(plan.tail, HIST_TAIL_BATCH);
-  const fullBatches = batches(plan.full, fullPer);
-  const monthBatches = batches(plan.month, HIST_MONTH_BATCH);
-  const quoteBatches = batches(universe, QUOTES_BATCH);
-  // Pinned (open-pick) fetches group by start date so each call has one window; ≤3 per call like FULL.
-  const pinByStart = {}; for (const r of plan.pin) (pinByStart[r.start] = pinByStart[r.start] || []).push(r.sym);
-  const pinBatches = Object.keys(pinByStart).sort().flatMap((st) => batches(pinByStart[st], symbolsPerCall(st, today)).map((syms) => ({ st, syms })));
-  const repair = spyPurchaseRepair(snap,today,[...pinBatches,{st:fullStart.slice(0,10),syms:plan.full.map(r=>r.sym)}]);
-  pinBatches.push(...repair);
-  const calls = tailBatches.length + pinBatches.length + fullBatches.length + monthBatches.length + quoteBatches.length;
+  const repair = spyPurchaseRepair(snap, today, [...plan.pin.map((r) => ({ st: r.start, syms: [r.sym] })), { st: fullStart, syms: plan.full.map((r) => r.sym) }]);
+  const lines = planCalls(plan, { universe, today, inline, repair });
+  const calls = lines.length, count = (kind) => lines.filter((l) => l.kind === kind).length;
 
   const out = {
     asOf: today,
@@ -328,15 +357,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       fresh: plan.fresh.length, tail: plan.tail.length, pin: plan.pin.length + repair.length, full: plan.full.length,
       fullDeferred: plan.fullDeferred.length, month: plan.month.length, monthDeferred: plan.monthDeferred.length,
     },
-    calls,
-    lines: [
-      ...tailBatches.map((syms, i) => ({ kind: 'hist-day-tail', interval: 'day', start_time: tailStart, file: `hist-day-tail-${i + 1}.json`, symbols: syms })),
-      ...pinBatches.map((b, i) => ({ kind: 'hist-day-pick', interval: 'day', start_time: `${b.st}T00:00:00Z`, file: `hist-day-pick-${i + 1}.json`, symbols: b.syms })),
-      ...fullBatches.map((syms, i) => ({ kind: 'hist-day-full', interval: 'day', start_time: fullStart, file: `hist-day-full-${i + 1}.json`, symbols: syms })),
-      ...monthBatches.map((syms, i) => ({ kind: 'hist-month', interval: 'month', start_time: monthStart, file: `hist-month-${i + 1}.json`, symbols: syms })),
-      ...quoteBatches.map((syms, i) => ({ kind: 'quotes-bench', file: `quotes-bench-${i + 1}.json`, symbols: syms })),
-    ],
+    calls, lines,
   };
+  // raw-intake.mjs checks each saved reply against this list. Only inside an authorized refresh, and
+  // never from --inline, whose replies are typed and do not pass through the intake.
+  const raw = join(dirname(fileURLToPath(import.meta.url)), 'raw');
+  if (!inline && existsSync(join(raw, 'refresh-start-private.json'))) writeFileSync(join(raw, HIST_PLAN),
+    JSON.stringify({ schema: 1, files: Object.fromEntries(lines.map((l) => [l.file, { symbols: l.symbols }])) }), { mode: 0o600 });
 
   if (asJson) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }
 
@@ -344,10 +371,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!snap) console.log('  ⚠️  no readable snapshot (no data.json / no PF_PASSPHRASE / decrypt failed) —\n' +
     `      failing OPEN: every symbol is treated as unseeded, capped at ${fullCap} YTD fetches this run.`);
   console.log('');
-  for (const l of out.lines) {
-    if (l.kind === 'quotes-bench') console.log(`QUOTES bench          file=${l.file}  symbols=${l.symbols.join(',')}\n`);
-    else console.log(`HIST ${l.interval} ${l.kind.includes('tail') ? 'tail' : l.kind.includes('pick') ? 'pick' : l.kind.includes('full') ? 'full' : '5y  '}  start=${l.start_time}  file=${l.file}  symbols=${l.symbols.join(',')}\n`);
-  }
+  for (const l of lines) console.log(callText(l, inline) + '\n');
   if (plan.fullDeferred.length) {
     console.log(`  ⏳ ${plan.fullDeferred.length} symbol(s) queued for a later run (YTD cap ${fullCap}/run, priority order) — ` +
       `~${Math.ceil(plan.fullDeferred.length / fullCap)} more FETCH_ALL day(s) to finish seeding.`);
@@ -357,9 +381,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`\nSUMMARY bench=${universe.length} fresh=${plan.fresh.length} tail=${plan.tail.length} pick=${plan.pin.length + repair.length} ` +
     `full=${plan.full.length} full-deferred=${plan.fullDeferred.length} month=${plan.month.length} ` +
     `month-deferred=${plan.monthDeferred.length} · calls=${calls} ` +
-    `(tail ${tailBatches.length} + pick ${pinBatches.length} + full ${fullBatches.length} + month ${monthBatches.length} + quotes ${quoteBatches.length})`);
-  console.log('\nFetch each line with `Robinhood · get_equity_historicals { symbols:[…], interval, start_time }`\n' +
-    '(quotes lines use `get_equity_quotes { symbols:[…] }`) and `Write` the VERBATIM result to\n' +
-    'producer/raw/<file>. build-data.mjs merges every hist-day*/hist-month*/quotes* file by symbol —\n' +
-    'a tail is glued onto the series already held (histbars.mergeBars), never replacing it.');
+    `(tail ${count('hist-day-tail')} + pick ${count('hist-day-pick')} + full ${count('hist-day-full')} + month ${count('hist-month')} + quotes ${count('quotes-bench')})`);
+  console.log('\nSend every line above as one Robinhood call, all in ONE turn. ' + (inline
+    ? 'Then Write each whole reply to\nproducer/raw/<file>.'
+    : 'Then place the saved replies with\n`node producer/raw-intake.mjs` (PRODUCER.md step 1). No save option in the tool: rerun with --inline.') +
+    '\nbuild-data.mjs merges every hist-day*/hist-month*/quotes* file by symbol — a tail is glued onto the\n' +
+    'series already held (histbars.mergeBars), never replacing it.');
 }

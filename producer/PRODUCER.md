@@ -48,14 +48,26 @@ On success, handle protective alerts and private readback promptly before any sl
    remove or edit `refresh-start-private.json` yourself. This protects a shared checkout only.
    Separate runners still need the existing single-publisher coordination.
 
-   All input names below are relative to `producer/raw/`. Use **Write** for each broker
-   response. Preserve the entire original including its envelope and every page. If the
-   harness saves a large response, use that file's unchanged contents through authorized
-   access. Never retype, trim, copy with `cp` or `mv`, use shell variables to place results,
-   overwrite one page with another or access a denied file by another path. Keep originals
-   even when a planner requires a separate aggregate. Never substitute an aggregate for
-   verbatim Apex evidence. On a denial stop the denied path and record the reason privately.
-   No retry or bypass.
+   All input names below are relative to `producer/raw/`. **Never retype a saved reply.**
+   Set `_save_result_to_file: true` on every Robinhood read, send reads that do not depend
+   on each other in ONE turn, then place all their replies with one command:
+
+   ```sh
+   node producer/raw-intake.mjs <<'EOF'
+   quotes.json <saved path from the tool message>
+   main-all-orders.json <saved path> {"account_number":"PF_ACCOUNT"}
+   EOF
+   ```
+
+   A line is the raw file, the saved path and, where a file below records its request, the
+   exact arguments sent (`PF_ACCOUNT` stands for the main number). The script keeps the
+   reply's bytes and save time and refuses partial, mismatched or reused ones. Fetch a
+   refused reply again. Use **Write** for a short reply that stays inline, whole and unedited.
+   Never trim, use `cp` or `mv`, overwrite one page with another or substitute an aggregate for
+   verbatim Apex evidence. If the save option is missing or the script is denied, stop that
+   path, record the reason privately and use small inline replies with Write
+   (`hist-plan.mjs --inline`). Never open the session's own files under `/root/.claude`.
+   No retry or bypass of a denial.
 
 2. **Call the Robinhood MCP tools** by tool name on the attached connector. Use the existing
    `PF_ACCOUNT` for the self-directed account (main) and `get_accounts` to resolve the
@@ -74,7 +86,7 @@ On success, handle protective alerts and private readback promptly before any sl
    | `get_equity_positions` | Main and Agentic separately, account number only, every page | `positions.json`, `agentic-positions.json` |
    | `get_pnl_trade_history` | Each account separately, `span: "3month"`, every page including across year-end | `main-trades.json`, `agentic-trades.json` |
    | `get_equity_orders` | Main, `state_group: "open"`, every page, no date cutoff | `main-open-orders.json` |
-   | `get_equity_orders` | Main, `state: "filled"`, `created_at_gte` from the plan below, every page | `main-orders-incremental.json` |
+   | `get_equity_orders` | Main, `states: ["filled"]`, `created_at_gte` from the plan below, every page | `main-orders-incremental.json` |
    | `get_equity_orders` | Regular session with active Apex v2.9 selections only, main account number alone, every page, no date or state filters | `main-all-orders.json` with exact request and response |
    | `get_equity_quotes` | Complete quote list below, including all selected unheld names | `quotes.json` |
    | `get_index_quotes` | VIX, `instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"]` | `index-quotes.json` |
@@ -95,13 +107,11 @@ On success, handle protective alerts and private readback promptly before any sl
    simulated fill. `data/apex-targets.json` supplies only dated held plans and theme coverage.
    A list change never triggers a sale or cancellation.
 
-   **Quote list.** Union all positions from both books with `MARKET_SYMBOLS` in `markets.mjs`,
-   `LEADER_SYMBOLS` in `leaders.mjs`, all `agentic-target.json` tickers, VTI, the current and
-   still-graded Picks from `node producer/pickgrade.mjs --symbols` and all Apex selections.
+   **Quote list.** `node producer/quote-list.mjs` prints the whole call: both books, markets,
+   leaders, Agentic target, VTI, current and still-graded Picks and all Apex selections.
    Keep the regular trade price and source time together with the executable ask and its
    own source time. Preserve any missing, halted or stale state. Never substitute an
-   extended-hours print or fetch time. If the VIX identifier fails, resolve VIX through
-   Robinhood `get_indexes`.
+   extended-hours print or fetch time. If the VIX identifier fails, use `get_indexes`.
 
    **Orders and fills.** Run `node producer/main-order-plan.mjs` each time. Use its
    `createdAtGte` unchanged, including any expanded overlap after an outage. The incremental
@@ -115,44 +125,37 @@ On success, handle protective alerts and private readback promptly before any sl
    This unfiltered read supplements both open and incremental orders. It never replaces
    either file, broadens execution authority or enables a history sweep.
 
-   **Pagination.** For both equity position sets, all three main order streams and both trade histories,
-   keep page one under the name and shape above. Follow every cursor through the last
-   page. Replace the filename extension with `-page-002.json`, `-page-003.json` and so
-   on for subsequent pages of that same stream. For example, page two of open orders
-   goes to `main-open-orders-page-002.json`. Each continuation contains
-   `{"request":{...all original arguments...,"cursor":"<exact preceding cursor>"},"payload":<entire response>}`.
-   Include the exact account and unchanged filters on every continuation. Never trim
-   cursors, change the window, strip pagination or create a combined broker response.
+   **Pagination.** Both position sets, all three main order streams and both trade histories
+   can have more pages. The intake prints `NEXT PAGE` and keeps the cursor in
+   `next-page-private.json`. Follow every cursor through the last page. Page two of open
+   orders goes to `main-open-orders-page-002.json`, then `-page-003.json` and so on. Its line
+   records all original arguments, unchanged, plus the exact preceding cursor. Stored form:
+   `{"request":{...,"cursor":"<exact preceding cursor>"},"payload":<entire response>}`.
+   Never trim cursors, change the window or create a combined broker response.
    `broker-pages.mjs` checks the chain in memory and uses the oldest save time.
-   For positions, keep page one verbatim. For each continuation use only the same
-   account number and the exact preceding cursor, in the wrapper above. Use
-   `positions-page-002.json` and `agentic-positions-page-002.json` for page two.
-   A paged response must establish its account on the first page or from the
-   existing main account binding. Never supply missing identity from a later page.
-   Refresh the whole set in the final group, including all continuations.
-   **Stop before building** on any missing, conflicting, incomplete or unsupported
-   portfolio or position page. Order or trade history gaps instead block entries.
-   Report the failing call and filename and preserve earlier history.
+   A paged response must establish its account on the first page or from the existing main
+   account binding. Never supply missing identity from a later page. Refresh the whole set in
+   the final group, including all continuations. **Stop before building** on any missing,
+   conflicting, incomplete or unsupported portfolio or position page. Order or trade history
+   gaps instead block entries. Report the failing call and filename and preserve earlier history.
 
    Check older GTC orders, advanced and linked legs, all outstanding commitments,
    cancellations with fills, partial fills and executions separately. A creation-date
    window alone cannot rule out a later fill of an old order. A price touch, submission
    or position change cannot establish execution. Preserve both accounts' wash history.
 
-   **Preparation for both modes.** Use preliminary positions and quote reads to plan
-   holdings, history and options where needed. Refresh short-lived inputs together
-   before step 4. Planning reads never extend the evidence window. FETCH_LIGHT omits
-   full research work except where explicitly directed.
+   **Turns, in both modes.** Each is one turn of parallel reads and one intake command:
+   (1) accounts, then both portfolios and positions for planning. (2) Run every planner that
+   applies in one command, then send all of it: history, bench and preliminary quotes, trades,
+   realized P&L, earnings, option orders and positions, popular list, scan. (3) Holdings and
+   finalist fundamentals and option quotes. (4) `picks-build.mjs`, `options-plan.mjs` and their
+   calls. (5) The final reads. Planning reads never extend the evidence window. FETCH_LIGHT
+   omits full research work except where explicitly directed.
 
    **FETCH_ALL and printed repairs**
 
-   - On FETCH_ALL run `node producer/hist-plan.mjs` with both positions available. Fetch each printed
-     `get_equity_historicals` request with its `interval` and `start_time`. Use **at most
-     three symbols per historicals call** including tails. Write each complete reply
-     to its printed filename. Preserve all daily tail, full, pinned pick, SPY repair
-     and monthly batches. Fetch
-     every QUOTES bench batch with `get_equity_quotes` into `quotes-bench-<n>.json`.
-     Leave planner-deferred seeds for their next scheduled pass. Do not interpolate prices.
+   - On FETCH_ALL run `node producer/hist-plan.mjs` with both positions available. Send every call
+     exactly as printed. Leave deferred seeds for the next pass. Do not interpolate prices.
    - For preflight history repairs follow the exact single-symbol calls and filenames
      (`hist-day-held-<n>.json`, `hist-day-spy-1.json`) in either mode.
    - On FETCH_ALL call `get_realized_pnl` for the current calendar year through today.
@@ -161,9 +164,8 @@ On success, handle protective alerts and private readback promptly before any sl
      `realized-agentic.json`. Keep broker-reported figures separate from matched estimates.
 
 2c. **Holdings fundamentals** — FETCH_ALL only. After preliminary positions and quotes,
-run `node producer/refresh-check.mjs --full`. Fetch all printed top-14 holdings batches
-with `get_equity_fundamentals` (at most ten per call). Save whole replies to
-`holdings-fund-1.json`, `holdings-fund-2.json`, etc.
+run `node producer/refresh-check.mjs --full`. Fetch all printed top-14 holdings batches with
+`get_equity_fundamentals` (ten per call) into `holdings-fund-1.json`, `holdings-fund-2.json`, etc.
 
 2e. **Predict settled payouts** — retired. Preserve the encrypted archive. No mailbox access.
 
@@ -182,12 +184,11 @@ on FETCH_ALL and attempt one catch-up on FETCH_LIGHT whenever its Daily Picks li
 Skip a light rebuild only if that line is absent. Follow the active planner path completely,
 independent of Apex research.
 
-1. Run `node producer/picks-scan.mjs` and make its one read-only Robinhood `preview_scan`
-   call. Write the entire response to `scan.json`. Run `node producer/picks-select.mjs`.
-   A valid zero-match screen is allowed. An unreadable reply is a failure.
+1. Run `node producer/picks-scan.mjs` and make its one read-only `preview_scan` call into
+   `scan.json`. Run `node producer/picks-select.mjs`. A valid zero-match screen is allowed.
+   An unreadable reply is a failure.
 2. Fetch `get_equity_fundamentals` for all selected finalists (up to 12, at most ten per
-   call). Write each full reply verbatim to `picks-fund-1.json`, `picks-fund-2.json`
-   and so on. The builder joins them in memory.
+   call) into `picks-fund-1.json`, `picks-fund-2.json` and so on.
 3. **Only if `preview_scan` errors**, use `node producer/picks-local.mjs --plan`. Do every
    indicated batch. Use the printed RSI arguments with `get_equity_technical_indicators`,
    at most ten names per RSI, quote or fundamentals call, and SPY daily historicals for
@@ -196,23 +197,22 @@ independent of Apex research.
    Repeat the planner until complete, then run `node producer/picks-local.mjs` without
    `--plan` to generate the screen and finalist inputs.
 4. **Run `node producer/picks-build.mjs`** on the completed inputs before planning options.
-   Make its printed `get_equity_quotes` call for the new list and save the unmodified
-   response to `quotes-picks.json`. The normal publisher may repeat the local build.
-   Never skip this preparation to save calls or time. If a call fails or a reply spills
-   and cannot be used, name the exact call and continue the core refresh when safe.
+   Make its printed `get_equity_quotes` call for the new list into `quotes-picks.json`.
+   The normal publisher may repeat the local build. Never skip this preparation to save calls
+   or time. If a call or reply fails, name it and continue the core refresh when safe.
 5. On full runs include any missing quote and year-to-date daily coverage for candidates
    and unheld option-idea underlyings. Reuse current coverage and use distinct
    `quotes-picks-<n>.json` and `hist-day-picks-<n>.json` files for additional batches.
-   Observe the same historicals limit.
 
 3c. **Options page** — EVERY-RUN, main only. Keep all history and quotes private.
 
 1. Run `node producer/option-fetch-plan.mjs` first. For `OPTION_ORDERS FULL` call
    `get_option_orders` without a lower bound. For `OPTION_ORDERS SINCE <date>` pass
-   that `created_at_gte` unchanged. Follow every `next` cursor and save all responses.
-   Prepare `options-orders.json` with `{"data":{"orders":[...all orders...]}}`.
-   Include top-level `"fullHistory":true` **only** after every unfiltered page is
-   complete. Never mark partial history complete. Preserve prior records on gaps.
+   that `created_at_gte` unchanged. Place `options-orders.json` with its exact request. The
+   intake marks a complete unfiltered reply as full history. If it reports more pages, follow
+   every cursor and join them by hand as `{"data":{"orders":[...all orders...]}}`, with top-level
+   `"fullHistory":true` **only** after every unfiltered page is complete. Never mark partial
+   history complete. Preserve prior records on gaps.
 2. Call `get_option_positions` with `nonzero: true` for `options-positions.json`.
    Get `get_option_quotes` for every pending leg and open contract by instrument ID
    into `option-pos-quotes.json`. Settlement evidence requires complete main trade
