@@ -167,7 +167,7 @@ export function marketRegime(vix) {
 }
 
 export const CASH_IDLE_DEPLOY_DAYS = 5;   // idle days before deployment is forced (10 → 5, Mandate A: cash is drag)
-export const CASH_IDLE_TRANCHE_PCT = 34;  // % of idle cash per forced pass (~thirds)
+export const CASH_IDLE_TRANCHE_PCT = 34;  // the first day's share of idle cash. ONE slice a day, so the backlog is in after 3 trading days
 export const CASH_IDLE_SWEEP_FLOOR = 250; // …below this, stop tranching and deploy the remainder
 
 // ── Deposit tranching (Mandate A, 2026-09-08) ───────────────────────────────────────────────────
@@ -284,6 +284,16 @@ function entryBounds(entry) {
 function entryLow(entry) { return entryBounds(entry).lo; }
 
 export function planDeployment(input = {}) {
+  const plan = planOnce(input), { idleOverdue, idleDays, heldCash, freeCash } = plan.entryPolicy;
+  // Cash that is only on hold for a dated name is promised, not idle. Counting it as idle would keep the deadline
+  // "passed" for weeks, and with it the entry bands waived for every other buy.
+  if (!(idleOverdue && heldCash > 0 && freeCash < Math.max(1, (input.opts || {}).minBuy ?? MIN_BUY))) return plan;
+  const held = planOnce({ ...input, opts: { ...(input.opts || {}), cashIdleDays: null } });
+  held.entryPolicy.idleDays = idleDays;
+  return held;
+}
+
+function planOnce(input = {}) {
   const {
     target = {}, positions = [], cash = 0, quotes = {},
     earnings = {}, washMap = {}, policy = null, macro = null, crossActivity = {}, accountActivity = {},
@@ -749,13 +759,37 @@ export function planDeployment(input = {}) {
   //    with tickets written under the old two-leg model (see the header note).
   const proceeds = +([...exits, ...harvests, ...trims, ...ddRaises].reduce((s, x) => s + x.dollars, 0)).toFixed(2);
   const settledNow = Math.max(0, num(cash) || 0);
+  //    CASH ON HOLD (Jack, 2026-12-23). A name waiting on a known date (wash-sale, re-entry, earnings, a policy or
+  //    macro day) keeps its dollars. The ticket always said they "stay in CASH" until the hold clears, but nothing set
+  //    them aside: on 2026-12-23 every pass spent from one balance and left $231 of the $852 promised to UNP.
+  const onHold = deferred.filter((d) => d.sym !== parkVehicle && d.until && d.dollars > 0 && (!opts.asOf || String(d.until).slice(0, 10) > opts.asOf));
+  const holdNeed = +onHold.reduce((s, d) => s + d.dollars, 0).toFixed(2);
+  const heldCash = +Math.min(settledNow, holdNeed).toFixed(2);
+  const freeCash = +(settledNow - heldCash).toFixed(2);
+  const anyBuyToday = Object.keys(accountActivity || {}).some(boughtToday);
   //    FORCED TRANCHE (v102): when the idle-cash deadline has passed we deliberately deploy only a slice
-  //    of the settled cash per pass, so the backlog averages in over several sessions instead of landing
+  //    of the free cash, so the backlog averages in over several sessions instead of landing
   //    on one arbitrary day. Sale proceeds are NOT tranched — those are a rebalance already in motion.
-  //    Below the sweep floor tranching would never finish (thirds of a shrinking balance), so we sweep.
+  //    ONE SLICE A DAY (Jack, 2026-12-23: "One slice a day"). The executor runs HOURLY, so a slice per PASS put
+  //    $1,816 in over six passes on one day ($696, $459, $303, $200, $132, $25). A buy placed today means today's
+  //    slice has gone. Earlier slices are counted from the lots bought since the deadline passed, so the shares are
+  //    true thirds of the backlog: 34% of what is there, then half of the rest, then all of it. A stressed tape
+  //    halves the slice and doubles the days. At or under the sweep floor the day's slice is the whole balance.
   const tranchePct = +(((opts.cashIdleTranchePct ?? CASH_IDLE_TRANCHE_PCT) * (REGIME_TRANCHE_SCALE[regime] ?? 1)).toFixed(2));
   const sweepFloor = opts.cashIdleSweepFloor ?? CASH_IDLE_SWEEP_FLOOR;
-  const tranching = idleOverdue && settledNow > sweepFloor;
+  const slices = Math.max(1, Math.round(100 / tranchePct));
+  //    Held cash keeps the idle clock running, so a deposit that lands weeks later must not inherit old slices:
+  //    only the last few sessions count.
+  const sliceFrom = idleOverdue && opts.asOf ? addDays(opts.asOf, -Math.min(idleDays - Math.ceil(idleDeadline), slices * 2 + 1)) : null;
+  const sliceDays = new Set();
+  if (sliceFrom) for (const a of Object.values(accountActivity || {})) for (const b of (a && a.buys) || []) {
+    const day = String(b && b.date).slice(0, 10);
+    if (day >= sliceFrom && day < opts.asOf) sliceDays.add(day);
+  }
+  const slicesLeft = Math.max(1, slices - sliceDays.size);
+  const slicePct = Math.min(100, Math.max(tranchePct, +(100 / slicesLeft).toFixed(2)));
+  const idleWait = idleOverdue && anyBuyToday && freeCash >= minBuy;   // today's slice went — wait
+  const tranching = idleOverdue && !idleWait && freeCash > sweepFloor && slicePct < 100;
   //    DEPOSIT TRANCHE (Mandate A): the mirror of the forced tranche above, at the OTHER end of the
   //    clock. That one rations a backlog that has waited too long; this one rations cash that has only
   //    just arrived, so a lump deposit averages in over a few days instead of buying one arbitrary
@@ -775,19 +809,18 @@ export function planDeployment(input = {}) {
   //    waits for tomorrow. Resulting schedule on a lump: ~50% day 0, ~25% day 1, ~12.5% day 2, the
   //    remainder on day 3 — a real average-in, and the idle deadline still backstops the tail.
   //    Reuses the PDT guard's own `boughtToday(sym)` predicate so "today" can never mean two things.
-  const anyBuyToday = Object.keys(accountActivity || {}).some(boughtToday);
   //    Two separate questions. `freshByDate` decides whether fresh cash WAITS for tomorrow once today's
   //    tranche has gone; `depositFresh` decides whether a balance is big enough to SPLIT at all. They
   //    were briefly one flag, which let a $600 deposit go $300 + $300 in consecutive hours: the second
   //    pass saw $300, fell under the split floor, and deployed it whole — the floor's "don't manufacture
   //    dust" judgement was being read as "don't wait". A sub-floor remainder still waits for tomorrow.
   const freshByDate = !idleOverdue && idleDays != null && idleDays < depTrancheDays;
-  const depositFresh = freshByDate && settledNow >= depTrancheMin;
-  const depositWait = freshByDate && anyBuyToday && settledNow >= (opts.minBuy ?? MIN_BUY);   // today's tranche went — wait
+  const depositFresh = freshByDate && freeCash >= depTrancheMin;
+  const depositWait = freshByDate && anyBuyToday && freeCash >= (opts.minBuy ?? MIN_BUY);   // today's tranche went — wait
   const cashThisPass = tranching
-    ? +(settledNow * tranchePct / 100).toFixed(2)
-    : depositWait ? 0
-      : depositFresh ? +(settledNow * depTranchePct / 100).toFixed(2) : settledNow;
+    ? +(freeCash * slicePct / 100).toFixed(2)
+    : idleWait || depositWait ? 0
+      : depositFresh ? +(freeCash * depTranchePct / 100).toFixed(2) : freeCash;
   //    Parked dollars are a funding source too — that is the whole point of the waiting ground. They go
   //    into the pool here so a cleared name can actually draw on them; how much was drawn (and therefore
   //    must be SOLD out of the vehicle) falls out of `spent` below as the release leg.
@@ -898,7 +931,7 @@ export function planDeployment(input = {}) {
   const waitingInCash = parkWaits.reduce((s, d) => s + Math.max(0, d.dollars || 0), 0);
   //     Say it on the ticket: money sitting in cash for an unstated reason reads as the planner failing.
   if (parkNewOn && waitingInCash >= parkMin) {
-    warnings.push(`${money(waitingInCash)} of deferred weight (${parkWaits.map((d) => d.sym).join(', ')}) stays in CASH (the high-yield sweep) rather than ${parkVehicle} — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears`);
+    warnings.push(`the plan has ${money(waitingInCash)} for ${parkWaits.map((d) => d.sym).join(', ')}, which stays in CASH (the high-yield sweep) rather than ${parkVehicle} (owner decision 2026-12-11); each name is bought when its hold clears`);
   }
   if (parkNewOn && !parkLegs.release && parkableCash >= parkMin && parkableNeed >= parkMin) {
     const dollars = +Math.min(parkableCash, parkableNeed).toFixed(2);
@@ -958,9 +991,13 @@ export function planDeployment(input = {}) {
   // Judge "fully funded" against what was actually FUNDABLE, not against a pool that counted a release
   // which never fired — otherwise a plan that just held a buy back reports itself as fully deployed.
   const fundablePool = +(cashThisPass + proceeds + releaseD).toFixed(2);
-  if (candidates.length && fundablePool > 0 && spent < fundablePool - 1) warnings.push(`${money(cashLeft)} left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)`);
+  if (candidates.length && fundablePool > 0 && spent < fundablePool - 1) warnings.push(totalGap > spent + 1
+    ? `${money(cashLeft)} of this pass not spent: what is left for each name is under the ${money(minBuy)} minimum buy`
+    : `${money(cashLeft)} left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)`);
+  if (heldCash > 0) warnings.push(`${money(heldCash)} of cash is on hold for ${onHold.map((d) => `${d.sym} until ${String(d.until).slice(0, 10)}`).join(', ')}${heldCash < holdNeed - 1 ? ` (${money(holdNeed)} was planned, only ${money(heldCash)} is there)` : ''} — no other buy can use it`);
   if (zonesStale) warnings.push(`entry zones are ${zoneAgeDays}d old (target asOf ${target.asOf || '?'}) — the BELOW-entry check is advisory (a stale zone drifts out of range on its own), but the ABOVE-entry check still binds: an ageing thesis is not a reason to pay up`);
-  if (idleOverdue) warnings.push(`cash idle ${idleDays}d (≥${opts.cashIdleDeployDays ?? CASH_IDLE_DEPLOY_DAYS}d deadline) — entry bands waived and ${tranching ? `a ${tranchePct}% tranche (${money(cashThisPass)}) deployed this pass` : `the ${money(settledNow)} remainder swept in`}; waiting indefinitely is a decision too`);
+  if (idleWait) warnings.push(`today's slice of idle cash is already in — the other ${money(freeCash)} waits for the next trading day (one slice a day)`);
+  else if (idleOverdue && freeCash >= minBuy) warnings.push(`cash idle ${idleDays}d (≥${opts.cashIdleDeployDays ?? CASH_IDLE_DEPLOY_DAYS}d deadline) — entry bands waived and ${tranching ? `slice ${sliceDays.size + 1} of ${slices} (${money(cashThisPass)}) goes in today` : `the last ${money(freeCash)} goes in today`}; waiting indefinitely is a decision too`);
   if (depositWait) warnings.push(`fresh cash ${money(settledNow)} (arrived ${idleDays}d ago) — today's tranche has already been placed, so the rest waits for the next trading day (one tranche per day; the ${opts.cashIdleDeployDays ?? CASH_IDLE_DEPLOY_DAYS}d idle deadline still forces the remainder in)`);
   else if (depositFresh) warnings.push(`fresh cash ${money(settledNow)} arrived ${idleDays}d ago — deploying a ${depTranchePct}% tranche (${money(cashThisPass)}) today and the rest one tranche per day over the next ${Math.max(0, depTrancheDays - (idleDays || 0))}d, so a lump doesn't buy one arbitrary day's prices; the ${opts.cashIdleDeployDays ?? CASH_IDLE_DEPLOY_DAYS}d idle deadline still forces the remainder in`);
 
@@ -971,7 +1008,8 @@ export function planDeployment(input = {}) {
   // belowBandActive/aboveBandActive are the authoritative pair since the 2026-09-08 asymmetry.
   const entryPolicy = { tolerancePct: tolPct, premiumPct: premPct, zoneAgeDays, zonesStale,
     bandsActive: belowBandActive, belowBandActive, aboveBandActive,
-    idleDays: idleDays ?? null, idleOverdue, tranching, tranchePct: tranching ? tranchePct : null, cashThisPass,
+    idleDays: idleDays ?? null, idleOverdue, tranching, tranchePct: tranching ? slicePct : null, cashThisPass,
+    idleWait, slice: idleOverdue ? { day: Math.min(slices, sliceDays.size + 1), of: slices } : null, heldCash, freeCash,
     depositFresh, depositWait, depositTranchePct: depositFresh && !depositWait ? depTranchePct : null };
   const parking = { vehicle: parkVehicle, enabled: parkingOn, before: +parkedNow.toFixed(2), after: +parkedAfter.toFixed(2),
     parked: parkLegs.park, released: parkLegs.release,

@@ -784,9 +784,21 @@ Three linked rules the planner enforces, all added 2026-08-11 after a live re-ve
   the remainder in — **this can delay a buy and can never veto one.**
 - **Idle-cash deadline (backstop).** If cash still sits past `CASH_IDLE_DEPLOY_DAYS` (**5** since Mandate
   A — cash is drag on a book whose job is to beat a fully-invested benchmark; was 10, tracked by
-  `data.agentic.cashIdleSince`), the bands are waived and the balance deploys in ~thirds
-  (`CASH_IDLE_TRANCHE_PCT`), sweeping whole under `CASH_IDLE_SWEEP_FLOOR`. Waiting indefinitely is a
-  decision too, and cash drag is a loss that never shows up as one.
+  `data.agentic.cashIdleSince`), the bands are waived and the balance deploys in thirds, **one slice a
+  day**. Waiting indefinitely is a decision too, and cash drag is a loss that never shows up as one.
+- **One slice a day (Jack, 2026-12-23: "One slice a day").** The deadline used to take
+  `CASH_IDLE_TRANCHE_PCT` of what was left on every hourly pass. On Dec 23 that put $1,816.29 in over six
+  passes between 10:21 AM and 3:21 PM, the same flaw deposit tranching lost on 2026-09-08. Now a buy
+  placed today means today's slice has gone. Earlier slices are counted from the lots in
+  `accountActivity`, so the three days are true thirds: 34%, then half of the rest, then all of it. A
+  stressed tape takes six smaller slices. `CASH_IDLE_SWEEP_FLOOR` or less goes in at once. Sale
+  proceeds still move the same day.
+- **Cash on hold (Jack, 2026-12-23).** A deferral with a date (wash-sale, re-entry, earnings, policy or
+  macro day) keeps its dollars: `heldCash` is taken out before any buy is sized, and the ticket names the
+  name, the date and any shortfall. When the date passes the money is free again and goes to the largest
+  gaps first by share. Cash that is only on hold is not idle, so it neither starts the forced buying nor
+  waives the entry bands. Known limit: `cashIdleSince` counts all cash, so a deposit that lands while a
+  hold is running is treated as overdue and goes in over three days in thirds.
 
 ## Robinhood writes from this account
 The **executor** (above) is the only thing that places orders here: unattended within the **auto tier**
