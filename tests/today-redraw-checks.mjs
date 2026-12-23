@@ -64,7 +64,26 @@ async function readerStaysOpen(browser, setup) {
   await done();
 }
 
-export const todayRedrawChecks = {readerStaysOpen};
+async function listKeepsPlace(browser, setup) {
+  const {page,done} = await open(browser,setup,500,720);
+  const list = page.locator('.td-atlas .pa-list'), place = ()=>list.evaluate(e=>[e.scrollTop,Math.round(scrollY)]);
+  await page.locator('.td-atlas [data-atlas-view="list"]').click();
+  await list.evaluate(e=>{
+    scrollBy({top:e.getBoundingClientRect().top-150,behavior:'instant'});
+    e.scrollTop = e.scrollHeight;
+  });
+  await settle(page);
+  const before = await place();
+  assert.ok(before[0]>40,'the sample list scrolls');
+  for (let i=0; i<2; i++) await redraw(page);
+  assert.deepEqual(await place(),before,'the minute redraw keeps the place in the list and on the page');
+  await page.locator('.td-atlas [data-atlas-metric]:not([aria-pressed="true"])').first().click();
+  await settle(page);
+  assert.equal((await place())[0],0,'a new sort order starts at the top');
+  await done();
+}
+
+export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace};
 export async function checkTodayRedraw(browser, setup) {
   for (const check of Object.values(todayRedrawChecks)) await check(browser,setup);
 }
