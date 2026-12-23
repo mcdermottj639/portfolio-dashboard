@@ -3806,6 +3806,46 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy-6",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9411.08,
+      "equityAtDecision": 9154.7,
+      "spyAt": 733.05,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-3vl2oz: idle-cash deadline (9d) 34% tranche — added GWW $25.40 from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15 (~$852 held in cash).",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 25.4,
+          "shares": 0.017871,
+          "priceAt": 1421.2696,
+          "weightBefore": 5.56,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        }
+      ]
     }
   ]
 }

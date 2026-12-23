@@ -1,3 +1,11 @@
+## v338 · Agentic invests idle cash one slice a day (Dec 23, 2026)
+Jack, 3:27 PM: "Is agentic working right. Why so many today." The rule was meant to ease idle cash in over several sessions, but it took a third of the balance on every hourly pass: $696, $459, $303, $200, $132 and $25, all on Dec 23. He chose "One slice a day".
+- One slice a day, in true thirds, so a backlog is in after 3 trading days (6 in a stressed tape). A buy placed today means today's slice has gone.
+- Cash promised to a name with a dated hold is set aside before any buy is sized. The ticket used to say $852 was held for UNP while $231 was left.
+- Cash that is only on hold no longer counts as idle, so it can't keep the entry bands waived.
+- The app's rule text, the idle clock and the help page say the same.
+No change to which names are bought, target sizes, the $25 minimum, sells, stops, wash-sale rules or approvals. The Dec 23 buys stay as they are: all four names were in the new target and are still under their target size.
+
 ## Producer (no app bump) · First refresh: broker replies placed by script, not retyped (Dec 23, 2026)
 Jack, 2:31 PM: "Morning refresh Takes a while maybe 45 min". First runs landed 8:52 to 9:15 since Dec 11 and 8:45 to 8:53 before. The session was typing about 520,000 characters of broker replies back out.
 - `raw-intake.mjs` places saved replies with their own bytes and time. It refuses cut-off or errored replies, a reply from another tool, one that names the other account, reused or older ones, and planned history with missing names. It names planned files that never arrived.
@@ -14,6 +22,7 @@ Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. 
 - The scanner publishes the list with its own scan in one data PR. The integrity workflow still rebuilds the list from that scan. ChatGPT's delivery job checks it and is the backup.
 - The Apex card says when a list was picked and that a backup scan is coming after a failed one.
 - A list the publisher would refuse never uses up the week. The scanner freezes nothing, logs the reason, and the next list day tries again.
+- Published weights obey the 40% tech cap after rounding to a tenth of a percent. Before, a capped batch could print 40.1% and be refused. One tech weight can drop by 0.1 or 0.2 points. Nothing else moves.
 - `apex-publication.cjs` alarms only on the v2.9 list and the held-levels file. Issue #425 has reported the missing list since Dec 15, mixed with alarms from the retired v2.8 comparison. It waits for the first 9:30 AM open of a new week.
 - Study spec `eval-2`: only the freeze day changed. The three Monday cohorts stay in the record.
 - No change to scoring, gates, weights, stops, targets, orders, approvals or account access.

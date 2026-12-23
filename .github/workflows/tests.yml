@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: producer-tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -54,7 +55,26 @@ jobs:
       - name: Verify real service worker updates and offline recovery
         run: node tests/offline-browser.mjs
 
+      # A PR that changes only published data cannot alter the interface main already
+      # passed. It still gets every logic suite and the browser suite that reads the
+      # published file. Any other file, or a list that can't be read in full, runs all.
+      - name: Choose the browser checks
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+        run: |
+          full=true
+          if [ -n "$PR" ] && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[]|.filename,(.previous_filename//empty)' > /tmp/changed-files \
+              && [ "$(wc -l < /tmp/changed-files)" -eq "$CHANGED" ] \
+              && ! grep -qvE '^data/[a-z0-9-]+\.json$' /tmp/changed-files; then full=false; fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+
       - name: Check synthetic dashboard in Chromium
+        env:
+          FULL: ${{ steps.scope.outputs.full }}
         run: |
           node tests/preview.mjs > /tmp/portfolio-preview.log 2>&1 &
           preview_pid=$!
@@ -63,10 +83,11 @@ jobs:
             if curl -fsS http://127.0.0.1:8767/ >/dev/null; then break; fi
             sleep 1
           done
+          node tests/apex-paper-view-browser.mjs
+          if [ "$FULL" = false ]; then echo 'Data only: interface suites already passed on main.'; exit 0; fi
           node tests/brief-browser.mjs
           node tests/sd-plan-browser.mjs
           node tests/apex-browser.mjs
-          node tests/apex-paper-view-browser.mjs
           node tests/journey-browser.mjs
           node tests/holdings-duo-browser.mjs
           node tests/today-viewport-browser.mjs

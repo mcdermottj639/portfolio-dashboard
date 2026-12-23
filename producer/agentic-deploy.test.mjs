@@ -335,6 +335,67 @@ ok('…while a small balance is swept whole, not tranched forever',
   planDeployment({ target: { asOf: '2026-08-11', names: [{ ticker: 'V', weightPct: 100, entry: '364-372', stop: 328 }] },
     positions: [], cash: 200, quotes: { V: 400 }, opts: { asOf: '2026-08-11', cashIdleDays: 30 } }).entryPolicy.tranching === false);
 
+const near2 = (a, b) => Math.abs(a - b) < 0.1;
+// ONE SLICE A DAY (Jack, 2026-12-23). The forced path had the same flaw the deposit path lost on 2026-09-08: it
+// took a slice per PASS, and the executor passes every hour. Replays the real day: $2,047.27 idle 9 days, four new
+// names, UNP on a wash-sale hold to 2027-01-15. It bought $1,816.29 in six rounds and left $231 for UNP's $852.
+{
+  const names = [['GWW', 8.64, 1421], ['AVGO', 7.4, 395.5], ['VRSK', 6.99, 212.5], ['CTAS', 6.58, 225.6], ['UNP', 9.05, 281]];
+  const target = { asOf: '2026-12-23', driftTriggerPp: 5, names: names.map(([ticker, weightPct]) => ({ ticker, weightPct })) };
+  const quotes = Object.fromEntries(names.map(([sym, , px]) => [sym, px])), washMap = { UNP: { until: '2027-01-15' } };
+  const book = 9400, qty = {}, lots = {};
+  let cash = 2047.27;
+  const pass = (asOf, idleDays, extra = {}) => {
+    const accountActivity = Object.fromEntries(Object.entries(lots).map(([sym, buys]) => [sym, { lastBuyDate: buys.at(-1).date, buys }]));
+    const plan = planDeployment({ target, cash, quotes, washMap, accountActivity,
+      positions: Object.entries(qty).map(([symbol, quantity]) => ({ symbol, quantity, avgCost: quotes[symbol] })),
+      opts: { asOf, book, cashIdleDays: idleDays }, ...extra });
+    for (const b of plan.buys) { qty[b.sym] = (qty[b.sym] || 0) + b.dollars / quotes[b.sym]; (lots[b.sym] ||= []).push({ date: asOf, dollars: b.dollars, shares: b.dollars / quotes[b.sym] }); }
+    cash = +(cash - plan.spent).toFixed(2);
+    return plan;
+  };
+  const free = +(2047.27 - book * 0.0905).toFixed(2);   // UNP's $850.70 is on hold
+  const first = pass('2026-12-23', 9);
+  near('the first pass puts in one slice of the cash that is not on hold', first.spent, free * 0.34, 0.05);
+  near('…and sets the held name\'s money aside', first.entryPolicy.heldCash, book * 0.0905, 0.01);
+  ok('…the ticket says which slice this is', first.warnings.some((w) => /slice 1 of 3/.test(w)) && first.entryPolicy.slice.of === 3);
+  ok('…and names the hold and its date', first.warnings.some((w) => /on hold for UNP until 2027-01-15/.test(w)));
+  const rest = [1, 2, 3, 4, 5, 6].map(() => pass('2026-12-23', 9));
+  ok('six more hourly passes that day buy nothing', rest.every((x) => x.spent === 0 && x.buys.length === 0 && x.entryPolicy.idleWait === true));
+  ok('…and say why', rest[0].warnings.some((w) => /one slice a day/.test(w)));
+  const second = pass('2026-12-24', 10);
+  near('the next session puts in half of what is left', second.spent, free * 0.33, 0.1);
+  ok('…once', pass('2026-12-24', 10).spent === 0 && /slice 2 of 3/.test(second.warnings.join()));
+  const third = pass('2026-12-28', 14);
+  near('the third session puts in the rest, weekend and holiday included', third.spent, free * 0.33, 0.1);
+  near('UNP\'s cash is still there', cash, book * 0.0905, 0.05);
+  const after = pass('2026-12-29', 15);
+  ok('cash that is only on hold buys nothing and does not waive the entry bands', after.spent === 0 && after.entryPolicy.idleOverdue === false
+    && after.entryPolicy.aboveBandActive === true && after.entryPolicy.idleDays === 15);
+  const clear = planDeployment({ target, cash, quotes, positions: Object.entries(qty).map(([symbol, quantity]) => ({ symbol, quantity, avgCost: quotes[symbol] })),
+    opts: { asOf: '2027-01-15', book, cashIdleDays: null } });
+  ok('on Jan 15 the hold clears, the money is free, and UNP takes the largest share of it', clear.entryPolicy.heldCash === 0
+    && near2(clear.spent, 850.7) && clear.buys.every((b) => b.sym === 'UNP' || b.dollars < find(clear.buys, 'UNP').dollars));
+  // The day this was found: $230.98 left, UNP still on hold. The old code would have spent it the next morning.
+  const tomorrow = planDeployment({ target, cash: 230.98, quotes, washMap, positions: [], opts: { asOf: '2026-12-24', book, cashIdleDays: 10 } });
+  ok('Dec 24: the last $231 stays for UNP', tomorrow.spent === 0 && tomorrow.entryPolicy.heldCash === 230.98);
+  ok('…and the ticket admits it is short', tomorrow.warnings.some((w) => /was planned, only \$230\.98 is there/.test(w)));
+}
+{
+  const one = (cash, extra = {}, activity = {}) => planDeployment({ target: { asOf: '2026-08-11', names: [{ ticker: 'V', weightPct: 100 }] }, positions: [], cash,
+    quotes: { V: 400 }, accountActivity: activity, ...extra, opts: { asOf: '2026-08-12', cashIdleDays: 12, ...(extra.opts || {}) } });
+  const lots = (...dates) => ({ V: { lastBuyDate: dates.at(-1), buys: dates.map((date) => ({ date, dollars: 100, shares: 0.25 })) } });
+  near('a stressed tape halves the slice', one(3000, { vix: { v: 33 }, opts: { cashIdleDays: 25 } }).entryPolicy.cashThisPass, 510, 0.01);
+  ok('…and takes six sessions', one(3000, { vix: { v: 33 }, opts: { cashIdleDays: 25 } }).entryPolicy.slice.of === 6);
+  ok('a small balance goes in whole on a day with no buy', one(200).spent === 200);
+  ok('…but waits when today\'s slice has gone', one(200, {}, lots('2026-08-12')).spent === 0);
+  near('buys from before the deadline passed are not slices', one(900, {}, lots('2026-08-03')).entryPolicy.cashThisPass, 306, 0.01);
+  near('old slices do not speed up a deposit that lands weeks later', one(900, { opts: { asOf: '2026-09-10', cashIdleDays: 41 } }, lots('2026-08-12', '2026-08-13')).entryPolicy.cashThisPass, 306, 0.01);
+  const swap = planDeployment({ target: { asOf: '2026-08-12', driftTriggerPp: 5, names: [{ ticker: 'V', weightPct: 100 }] }, cash: 900, quotes: { V: 400, OLD: 50 },
+    positions: [{ symbol: 'OLD', quantity: 20, avgCost: 60 }], accountActivity: lots('2026-08-12'), opts: { asOf: '2026-08-12', cashIdleDays: 12 } });
+  ok('sale proceeds still move the same day', swap.proceeds === 1000 && swap.spent === 1000);
+}
+
 // (e) PARKING — a deferred name's dollars go to the VTI waiting ground instead of idling in cash.
 const parkArgs = {
   target: { asOf: '2026-08-11', driftTriggerPp: 5, names: [
