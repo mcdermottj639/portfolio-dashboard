@@ -83,7 +83,24 @@ async function listKeepsPlace(browser, setup) {
   await done();
 }
 
-export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace};
+async function pickerStaysOpen(browser, setup) {
+  const {page,done} = await open(browser,setup,500,720);
+  const picked = await page.locator('.td-atlas [data-atlas-pick]').evaluate(el=>{
+    window.__picker = el;
+    el.focus();
+    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    return el.value = [...el.options].find(o=>o.value).value;
+  });
+  const now = ()=>page.evaluate(()=>[window.__picker.isConnected,document.activeElement===window.__picker,window.__picker.value]);
+  await minute(page);
+  await settle(page);
+  assert.deepEqual(await now(),[true,true,picked],'the redraw waits for an open picker, which keeps its focus and choice');
+  await page.evaluate(()=>{const real=Date.now;Date.now=()=>real()+61000;});
+  await redraw(page); // The wait ends after a minute, so ages on Today stay current.
+  await done();
+}
+
+export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace, pickerStaysOpen};
 export async function checkTodayRedraw(browser, setup) {
   for (const check of Object.values(todayRedrawChecks)) await check(browser,setup);
 }

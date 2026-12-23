@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v339';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "db686aec9709cea8c023ec1c7d63fc98f9415a9d3198a07bf12ed8fd16df7082",
+  "build": "02d51f22ac0d34ffa6172eb01890ed55177c5eae7683e8f852f51c010bb6ee44",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -197,7 +197,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/experience.js?v=339",
-      "integrity": "sha256-AlxwdhvBosyR4NWAvC3giU5GiTj7A/vN/IENgGxgXgQ=",
+      "integrity": "sha256-T9WwFcVsDtpz6d8xzXOOfPxfKw1rElIjSwoF9o/UF1s=",
       "kind": "script"
     },
     {

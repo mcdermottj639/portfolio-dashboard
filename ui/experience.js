@@ -844,7 +844,11 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   if(window.__dataReady?.then)window.__dataReady.then(queueRefresh,queueRefresh);
   // Keep ET event countdowns and snapshot age current in a resident PWA.
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&routeKey==='today')queueRefresh();});
-  setInterval(()=>{if(!document.hidden&&routeKey==='today')queueRefresh();},60000);
+  // A redraw replaces the pickers on Today, which closes an open one and loses the choice. Wait for it, for a minute at most.
+  let picking=-Infinity;
+  for(const type of ['pointerdown','keydown'])$('page-ex-today').addEventListener(type,e=>{if(e.target.tagName==='SELECT')picking=Date.now();});
+  $('page-ex-today').addEventListener('focusout',()=>{picking=-Infinity;});
+  setInterval(()=>{if(!document.hidden&&routeKey==='today'&&Date.now()-picking>=60000)queueRefresh();},60000);
   window.__experienceRefresh=queueRefresh;
   window.PFExperience=Object.freeze({navigate,focusHolding,focusPlan,apexEntries,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
   navigate(routeKey,{keepScroll:true});
