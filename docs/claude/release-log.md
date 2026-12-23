@@ -5,6 +5,7 @@ Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. 
 - The scanner publishes the list with its own scan in one data PR. The integrity workflow still rebuilds the list from that scan. ChatGPT's delivery job checks it and is the backup.
 - The Apex card says when a list was picked and that a backup scan is coming after a failed one.
 - A list the publisher would refuse never uses up the week. The scanner freezes nothing, logs the reason, and the next list day tries again.
+- Published weights obey the 40% tech cap after rounding to a tenth of a percent. Before, a capped batch could print 40.1% and be refused. One tech weight can drop by 0.1 or 0.2 points. Nothing else moves.
 - `apex-publication.cjs` alarms only on the v2.9 list and the held-levels file. Issue #425 has reported the missing list since Dec 15, mixed with alarms from the retired v2.8 comparison. It waits for the first 9:30 AM open of a new week.
 - Study spec `eval-2`: only the freeze day changed. The three Monday cohorts stay in the record.
 - No change to scoring, gates, weights, stops, targets, orders, approvals or account access.

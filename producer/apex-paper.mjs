@@ -262,7 +262,7 @@ export function buildBatch(qualified, vols) {
   const norm = () => { const s = w.reduce((a, b) => a + b, 0); w = s ? w.map(x => x / s * C.PICK_BUDGET) : w; };
   norm(); w = w.map(x => clamp(x, C.W_MIN, C.W_MAX));
   w = w.map((x, i) => picks[i].setup === 'C' ? x * 0.5 : x);
-  const out = picks.map((q, i) => ({ sym: q.sym, theme: q.theme, weightPct: w[i] }));
+  const out = picks.map((q, i) => ({ sym: q.sym, theme: q.theme, weightPct: w[i], min: C.W_MIN * (q.setup === 'C' ? 5 : 10) }));
   // Tech batch rule: tech picks hold at most 40% of the batch's picked weight; scale tech down only.
   const tot = () => out.reduce((s, o) => s + o.weightPct, 0);
   const tech = () => out.filter(o => o.theme === 'tech').reduce((s, o) => s + o.weightPct, 0);
@@ -273,10 +273,21 @@ export function buildBatch(qualified, vols) {
       blocked.unshift({ sym: out[i].sym, reason: 'tech batch rule: tech may hold at most 40% of the batch' }); out.splice(i, 1);
     }
   }
-  const total = tot();
+  // The published tenths are the real weights, and rounding a batch capped at exactly 40% can land just over it.
+  // Give the fewest tech tenths back to cash, largest weight first (lower rank breaks a tie). A tech pick already at
+  // the minimum leaves the batch, as the rule above does. No other weight changes.
+  for (const o of out) o.tenths = Math.round(o.weightPct * 10);
+  const sum = list => list.reduce((s, o) => s + o.tenths, 0), techs = () => out.filter(o => o.theme === 'tech');
+  while (sum(techs()) * 10 > sum(out) * Math.round(C.TECH_BATCH_MAX * 10)) {
+    const trim = techs().filter(o => o.tenths > o.min).reduce((a, o) => (!a || o.tenths >= a.tenths ? o : a), null);
+    if (trim) { trim.tenths--; continue; }
+    const last = techs().at(-1);
+    blocked.unshift({ sym: last.sym, reason: 'tech batch rule: tech may hold at most 40% of the batch' }); out.splice(out.indexOf(last), 1);
+  }
+  const total = sum(out);
   return {
-    picks: out.map(o => ({ sym: o.sym, weightPct: r1(o.weightPct) })), blocked,
-    techBatchPct: total ? r1(tech() / total * 100) : null, cashPct: r1(Math.max(0, 100 - total)), sizedBy: haveVol ? '60-day realized volatility' : 'ATR stand-in',
+    picks: out.map(o => ({ sym: o.sym, weightPct: o.tenths / 10 })), blocked,
+    techBatchPct: total ? r1(sum(techs()) / total * 100) : null, cashPct: (1000 - total) / 10, sizedBy: haveVol ? '60-day realized volatility' : 'ATR stand-in',
   };
 }
 
