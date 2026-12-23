@@ -126,6 +126,7 @@ try {
  }
  // Analyze action hierarchy: phone/Folded and open Book must expose the complete
  // ticker, Analyze, Chart, Browse and pattern-scan actions.
+ await page.evaluate(()=>PFTheme.set('light'));await page.waitForTimeout(80);
  await page.evaluate(()=>PFExperience.navigate('analyze',{account:'main'}));
  await page.locator('#analyze-app .lab-az-find').waitFor({state:'visible'});
  const analyzeCard=page.locator('#analyze-app .lab-az-find');
