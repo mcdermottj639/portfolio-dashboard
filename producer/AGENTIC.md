@@ -789,16 +789,33 @@ Three linked rules the planner enforces, all added 2026-08-11 after a live re-ve
 - **One slice a day (Jack, 2026-12-23: "One slice a day").** The deadline used to take
   `CASH_IDLE_TRANCHE_PCT` of what was left on every hourly pass. On Dec 23 that put $1,816.29 in over six
   passes between 10:21 AM and 3:21 PM, the same flaw deposit tranching lost on 2026-09-08. Now a buy
-  placed today means today's slice has gone. Earlier slices are counted from the lots in
-  `accountActivity`, so the three days are true thirds: 34%, then half of the rest, then all of it. A
-  stressed tape takes six smaller slices. `CASH_IDLE_SWEEP_FLOOR` or less goes in at once. Sale
-  proceeds still move the same day.
+  placed today means no more cash goes in today, whether the cash is fresh, 3 or 4 days old, or past the
+  deadline. Earlier slices are counted from the lots in `accountActivity`, so the three days are true
+  thirds: 34%, then half of the rest, then all of it. A stressed tape takes six smaller slices.
+  `CASH_IDLE_SWEEP_FLOOR` or less goes in at once. Sale proceeds still move the same day.
+- **No outsized slice (2026-12-23).** A day's slice is never more than the larger of (a) one tranche of
+  today's free cash and (b) 1.1 times the biggest idle-cash day already in this run. A day's idle cash is
+  its `buys` less its `sells` in `accountActivity`, so nothing new is saved. Example: $1,500 lands on
+  slice day 3 of a $1,200 backlog. The days go $408, $396, $645, $709, $542, not one $1,896 buy.
 - **Cash on hold (Jack, 2026-12-23).** A deferral with a date (wash-sale, re-entry, earnings, policy or
   macro day) keeps its dollars: `heldCash` is taken out before any buy is sized, and the ticket names the
   name, the date and any shortfall. When the date passes the money is free again and goes to the largest
   gaps first by share. Cash that is only on hold is not idle, so it neither starts the forced buying nor
-  waives the entry bands. Known limit: `cashIdleSince` counts all cash, so a deposit that lands while a
-  hold is running is treated as overdue and goes in over three days in thirds.
+  waives the entry bands.
+- **Known limits.**
+  1. `cashIdleSince` counts all cash, so money that lands while a hold is running is overdue from its
+     first day. It goes in as slices, not by the 50% deposit rule, and the entry bands are waived for it.
+     All of it is in by the third buy day after it lands, sooner when buys in the last 7 days already
+     count as slices, and not always in even thirds.
+  2. A big day in the last 7 raises (b) for the days after it, for example an order placed by hand.
+     2026-12-23 ran under the old rule, so it is left out of the count (`OLD_RULE_DAY`).
+  3. A sale missing from `agentic-decisions.json` counts that day's buys as idle cash and raises (b) the
+     same way. Record every sell leg.
+  4. A VIX jump that moves the deadline ends the run early. The rest is then ordinary cash and can go in
+     whole the next day, only at prices inside the entry bands.
+  5. Cash 3 or 4 days old that was never sliced can go in whole in one pass, also only inside the bands.
+  6. The gate passes no earnings or policy dates (step 3b drops those names live), so in a live run only
+     wash-sale, re-entry and Fed/CPI dates hold cash.
 
 ## Robinhood writes from this account
 The **executor** (above) is the only thing that places orders here: unattended within the **auto tier**

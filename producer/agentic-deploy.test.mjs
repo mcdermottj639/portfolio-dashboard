@@ -1,6 +1,7 @@
 // Offline unit checks for agentic-deploy.mjs — no network, no I/O. Run: node producer/agentic-deploy.test.mjs
 import { planDeployment, PARK_DATED_REASONS, applyWashWaiver, WASH_WAIVED, marketRegime, EARNINGS_BLACKOUT_DAYS, AUTO_TURNOVER_CAP, MIN_HOLD_DAYS, REENTRY_COOLDOWN_DAYS, MIN_BUY,
   TLH_MIN_LOSS, TLH_MIN_LOSS_PCT, DEPOSIT_TRANCHE_DAYS, DEPOSIT_TRANCHE_PCT, DEPOSIT_TRANCHE_MIN } from './agentic-deploy.mjs';
+import { activityFromDecisions } from './agentic-ledger.mjs';
 
 let pass = 0, fail = 0;
 const ok = (label, cond) => { if (cond) pass++; else { fail++; console.error(`✗ ${label}`); } };
@@ -339,6 +340,7 @@ const near2 = (a, b) => Math.abs(a - b) < 0.1;
 // ONE SLICE A DAY (Jack, 2026-12-23). The forced path had the same flaw the deposit path lost on 2026-09-08: it
 // took a slice per PASS, and the executor passes every hour. Replays the real day: $2,047.27 idle 9 days, four new
 // names, UNP on a wash-sale hold to 2027-01-15. It bought $1,816.29 in six rounds and left $231 for UNP's $852.
+// Dated from Dec 24, the rule's first day: Dec 23 itself is not counted as a slice (OLD_RULE_DAY).
 {
   const names = [['GWW', 8.64, 1421], ['AVGO', 7.4, 395.5], ['VRSK', 6.99, 212.5], ['CTAS', 6.58, 225.6], ['UNP', 9.05, 281]];
   const target = { asOf: '2026-12-23', driftTriggerPp: 5, names: names.map(([ticker, weightPct]) => ({ ticker, weightPct })) };
@@ -355,23 +357,23 @@ const near2 = (a, b) => Math.abs(a - b) < 0.1;
     return plan;
   };
   const free = +(2047.27 - book * 0.0905).toFixed(2);   // UNP's $850.70 is on hold
-  const first = pass('2026-12-23', 9);
+  const first = pass('2026-12-24', 10);
   near('the first pass puts in one slice of the cash that is not on hold', first.spent, free * 0.34, 0.05);
   near('…and sets the held name\'s money aside', first.entryPolicy.heldCash, book * 0.0905, 0.01);
   ok('…the ticket says which slice this is', first.warnings.some((w) => /slice 1 of 3/.test(w)) && first.entryPolicy.slice.of === 3);
   ok('…and names the hold and its date', first.warnings.some((w) => /on hold for UNP until 2027-01-15/.test(w)));
-  const rest = [1, 2, 3, 4, 5, 6].map(() => pass('2026-12-23', 9));
+  const rest = [1, 2, 3, 4, 5, 6].map(() => pass('2026-12-24', 10));
   ok('six more hourly passes that day buy nothing', rest.every((x) => x.spent === 0 && x.buys.length === 0 && x.entryPolicy.idleWait === true));
   ok('…and say why', rest[0].warnings.some((w) => /one slice a day/.test(w)));
-  const second = pass('2026-12-24', 10);
-  near('the next session puts in half of what is left', second.spent, free * 0.33, 0.1);
-  ok('…once', pass('2026-12-24', 10).spent === 0 && /slice 2 of 3/.test(second.warnings.join()));
-  const third = pass('2026-12-28', 14);
-  near('the third session puts in the rest, weekend and holiday included', third.spent, free * 0.33, 0.1);
+  const second = pass('2026-12-28', 14);
+  near('the next session puts in half of what is left, weekend and holiday included', second.spent, free * 0.33, 0.1);
+  ok('…once', pass('2026-12-28', 14).spent === 0 && /slice 2 of 3/.test(second.warnings.join()));
+  const third = pass('2026-12-29', 15);
+  near('the third session puts in the rest', third.spent, free * 0.33, 0.1);
   near('UNP\'s cash is still there', cash, book * 0.0905, 0.05);
-  const after = pass('2026-12-29', 15);
+  const after = pass('2026-12-30', 16);
   ok('cash that is only on hold buys nothing and does not waive the entry bands', after.spent === 0 && after.entryPolicy.idleOverdue === false
-    && after.entryPolicy.aboveBandActive === true && after.entryPolicy.idleDays === 15);
+    && after.entryPolicy.aboveBandActive === true && after.entryPolicy.idleDays === 16);
   const clear = planDeployment({ target, cash, quotes, positions: Object.entries(qty).map(([symbol, quantity]) => ({ symbol, quantity, avgCost: quotes[symbol] })),
     opts: { asOf: '2027-01-15', book, cashIdleDays: null } });
   ok('on Jan 15 the hold clears, the money is free, and UNP takes the largest share of it', clear.entryPolicy.heldCash === 0
@@ -394,6 +396,75 @@ const near2 = (a, b) => Math.abs(a - b) < 0.1;
   const swap = planDeployment({ target: { asOf: '2026-08-12', driftTriggerPp: 5, names: [{ ticker: 'V', weightPct: 100 }] }, cash: 900, quotes: { V: 400, OLD: 50 },
     positions: [{ symbol: 'OLD', quantity: 20, avgCost: 60 }], accountActivity: lots('2026-08-12'), opts: { asOf: '2026-08-12', cashIdleDays: 12 } });
   ok('sale proceeds still move the same day', swap.proceeds === 1000 && swap.spent === 1000);
+}
+
+// NO OUTSIZED LAST SLICE (2026-12-23). The last slice was 100% of what was there, so a deposit that landed on slice day 3
+// rode along: $396 left over plus $1,500 new as one $1,896 buy. A day is now capped at the larger of one tranche of the
+// free cash and 1.1 times the biggest day in the run. Six passes a day; the fills go to a ledger and come back through
+// activityFromDecisions, the way the executor does it.
+{
+  const DAYS = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15', '2027-01-19'];
+  const play = ({ cash, hold = 0, land = {}, sell = {}, idle = 9, vix = () => 15, macro = null, days = 6 }) => {
+    const ledger = [], byDay = [], passes = [], free = [], plans = [];
+    DAYS.slice(0, days).forEach((asOf, i) => {
+      cash = +(cash + (land[i + 1] || 0)).toFixed(2); free.push(cash - hold);
+      let old = sell[i + 1] || 0, own = 0, n = 0;
+      for (let k = 0; k < 6; k++) {
+        const p = planDeployment({ target: { asOf, driftTriggerPp: 5, names: [{ ticker: 'BUY', weightPct: 60 }, ...(hold ? [{ ticker: 'HLD', weightPct: hold / 500 }] : [])] },
+          positions: old ? [{ symbol: 'OLD', quantity: old / 50, avgCost: 50 }] : [], cash, quotes: { BUY: 100, HLD: 50, OLD: 50 }, washMap: hold ? { HLD: { until: '2027-02-15' } } : {}, macro, vix: { v: vix(i + 1, k) },
+          accountActivity: activityFromDecisions(ledger, { asOf }), opts: { asOf, book: 50000, cashIdleDays: cash >= 200 ? idle + Math.round((Date.parse(asOf) - Date.parse(DAYS[0])) / 86400000) : 0 } });
+        if (!(p.turnover >= 25)) continue;
+        if (p.spent - p.proceeds > 1) { own += p.spent - p.proceeds; n++; plans[i] ??= p; }
+        cash = +(cash + p.proceeds - p.spent).toFixed(2); old = 0;
+        ledger.push({ date: asOf, trades: [...p.sells.map((x) => ({ sym: x.sym, side: 'SELL', dollars: x.dollars, priceAt: x.price })), ...p.buys.map((x) => ({ sym: x.sym, side: 'BUY', dollars: x.dollars, priceAt: x.price }))] });
+      }
+      byDay.push(own); passes.push(n);
+    });
+    return { byDay, passes, free, plans, cash };
+  };
+  const goes = (label, o, want, left = 0) => {
+    const r = play(o), hit = r.byDay.every((x, i) => Math.abs(x - want[i]) < 0.1);
+    ok(`${label}: ${want.map((x) => '$' + x).join(', ')}`, hit && Math.abs(r.cash - left) < 0.1 && r.passes.every((n) => n <= 1));
+    if (!hit) console.log('    got', r.byDay.map((x) => x.toFixed(2)).join(', '), 'passes', r.passes.join('/'));
+    return r;
+  };
+  goes('no new money, three slices as before', { cash: 1200 }, [408, 396, 396, 0, 0, 0]);
+  const f1 = goes('$1,500 on slice day 3 does not ride along with the last slice', { cash: 1200, land: { 3: 1500 } }, [408, 396, 644.64, 709.1, 542.26, 0]);
+  ok('…and the ticket does not call it the last slice', f1.plans[2].warnings.some((w) => /\$644\.64 goes in today, the rest over the next trading days/.test(w)));
+  goes('…the same with $900 on hold', { cash: 2100, hold: 900, land: { 3: 1500 } }, [408, 396, 644.64, 709.1, 542.26, 0], 900);
+  goes('$1,500 on slice day 2', { cash: 1200, land: { 2: 1500 } }, [408, 779.28, 857.21, 655.51, 0, 0]);
+  goes('$1,500 on day 4 with the hold still running', { cash: 2100, hold: 900, land: { 4: 1500 } }, [408, 396, 396, 510, 561, 429], 900);
+  goes('a stressed market keeps six slices', { cash: 3000, idle: 20, vix: () => 33, days: 7 }, [510, 498, 498, 497.95, 498.02, 498.03, 0]);
+  goes('…and caps new money there too', { cash: 3000, idle: 20, vix: () => 33, land: { 6: 1500 }, days: 9 }, [510, 498, 498, 497.95, 498.02, 561, 617.1, 678.81, 141.12]);
+  goes('a sale that pays for buys does not raise the cap', { cash: 1200, sell: { 1: 2000 }, land: { 3: 1500 } }, [408, 396, 644.64, 709.1, 542.26, 0]);
+  goes('a CPI pause moves the run by a day and nothing else', { cash: 1200, macro: { events: [{ date: '2027-01-06', kind: 'cpi', title: 'CPI' }] } }, [408, 0, 396, 396, 0, 0]);
+  // Made-up amounts in the shape of the real run: small buys, then a big day on Dec 23 under the old rule. New money must not ride on that day.
+  const dec = (asOf, cash, trades) => planDeployment({ target: { asOf, driftTriggerPp: 5, names: [{ ticker: 'BUY', weightPct: 60 }] }, positions: [], cash, quotes: { BUY: 100 },
+    accountActivity: activityFromDecisions(trades.map(([date, dollars]) => ({ date, trades: [{ sym: 'BUY', side: 'BUY', dollars, priceAt: 100 }] })), { asOf }), opts: { asOf, book: 50000, cashIdleDays: 14 } }).entryPolicy.cashThisPass;
+  const past = [['2026-12-17', 55], ['2026-12-18', 27], ['2026-12-23', 1800]];
+  near('$1,500 on Dec 24 starts with a third, whatever Dec 23 did', dec('2026-12-24', 1500, past), 510, 0.01);
+  near('…then half of the rest', dec('2026-12-28', 990, [...past, ['2026-12-24', 510]]), 495, 0.01);
+  near('…then the rest', dec('2026-12-29', 495, [...past, ['2026-12-24', 510], ['2026-12-28', 495]]), 495, 0.01);
+  near('$1,500 on Dec 28 starts with a third too', dec('2026-12-28', 1500, past), 510, 0.01);
+  const jump = play({ cash: 1200, idle: 5, vix: (day, k) => (k > 0 ? 23 : 15), days: 1 });
+  ok('a VIX jump that moves the deadline does not allow a second buy that day', jump.passes[0] === 1 && Math.abs(jump.byDay[0] - 408) < 0.1);
+  // ONE CASH BUY PASS A DAY for cash that is 3 or 4 days old too (neither fresh nor overdue).
+  const again = (activity) => planDeployment({ target: { asOf: '2027-01-05', names: [{ ticker: 'V', weightPct: 50 }, { ticker: 'W', weightPct: 50 }] }, positions: [], cash: 1000, quotes: { V: 400, W: 100 },
+    accountActivity: activity, opts: { asOf: '2027-01-05', book: 4000, cashIdleDays: 3 } });
+  ok('cash 3 days old waits once something was bought today', again({ V: { lastBuyDate: '2027-01-05' } }).spent === 0 && again({ V: { lastBuyDate: '2027-01-04' } }).spent === 1000);
+  // Any mix of deposits: one buy pass a day, never over the cap, and all of it in by the third buy day after the last lands.
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let bad = null;
+  for (let t = 0; t < 150 && !bad; t++) {
+    const land = {}, hold = rnd() < 0.5 ? 900 : 0, start = Math.round(300 + rnd() * 5000); let last = 1;
+    // Without a hold the clock resets once the cash is in, and the next deposit is a fresh one with its own rule.
+    for (let d = 2; d <= 8; d++) if (rnd() < 0.35 && (hold || d - last <= 1)) { land[d] = Math.round(200 + rnd() * 3500); last = d; }
+    const r = play({ cash: start + hold, hold, land, days: last + 3 });
+    r.byDay.forEach((x, i) => { const cap = r.free[i] <= 250 ? r.free[i] : Math.max(0.34 * r.free[i], 1.1 * Math.max(0, ...r.byDay.slice(0, i))); if (x > cap + 25 || r.passes[i] > 1) bad = { t, day: i + 1, x, cap }; });
+    if (Math.abs(r.cash - hold) > 25 || r.byDay.at(-1) > 1) bad ||= { t, left: r.cash, hold, start, land, byDay: r.byDay };
+  }
+  ok('150 random deposit plans: one buy pass a day, never over the cap, all in by the third buy day', !bad);
+  if (bad) console.log('   ', JSON.stringify(bad));
 }
 
 // (e) PARKING — a deferred name's dollars go to the VTI waiting ground instead of idling in cash.

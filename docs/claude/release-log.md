@@ -1,3 +1,13 @@
+## Agentic planner · No outsized last slice (Dec 23, 2026, no app change)
+Follow-up to v338, found in its review before any trade. A deposit that landed on slice day 3 would have gone in whole with the last slice: $396 left over plus $1,500 new as one $1,896 buy.
+- A day's slice is never more than the larger of one tranche of today's free cash and 1.1 times the biggest idle-cash day already in the run. It can only make a v338 slice smaller.
+- Dec 23 itself is not counted as a slice, because it ran under the old rule. Without this, $1,500 that lands on Dec 24 would have gone in whole.
+- One cash buy pass a day now also covers cash 3 or 4 days old.
+- `activityFromDecisions` carries `sells` with their dollars, so a buy that a sale paid for does not raise the cap. Nothing new is saved.
+- `producer/AGENTIC.md` lists the known limits as the code has them.
+Files: `producer/agentic-deploy.mjs`, `producer/agentic-ledger.mjs`, their tests, `producer/AGENTIC.md`. No version bump: the app page did not change.
+Not verified: a live run with a real deposit.
+
 ## v339 · Refresh times on cards, a wider Find, and a test copy that answers (Dec 23, 2026)
 ChatGPT's #452, #453 and #454 plus the sample data from #463, checked and repaired by Claude in one release. v336 was reserved for #452 and is skipped.
 - Cards say when their data was refreshed and when the next refresh is due: "Refreshed 1:42 PM ET Dec 23 · Next 2:35 PM ET Dec 23". Older stamps show the date. The late warning starts at 9:20 AM ET, after the usual first build, so mornings no longer open with a false alarm.
