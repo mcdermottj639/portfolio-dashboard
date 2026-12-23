@@ -77,6 +77,7 @@ eq('…and the lots are sorted oldest-first', lots.SPY.buys.map((b) => b.date), 
 ok('…carrying the leg dollars too', lots.SPY.buys[0].dollars === 500 && lots.SPY.buys[1].dollars === 200.73);
 ok('a leg with no usable price yields shares:null (size unknown, never zero)', lots.MA.buys.length === 1 && lots.MA.buys[0].shares === null);
 ok('SELL/TRIM/EXIT legs never enter buys', !lots.GE.buys && lots.GE.lastSellDate === '2026-09-08');
+eq('…they go in `sells` with their dollars, so a buy a sale paid for is not read as idle cash (2026-12-23)', lots.GE.sells, [{ date: '2026-09-08', dollars: 400 }]);
 ok('lots outside the window are excluded', lots.SPY.buys.length === 2);
 ok('…while the legacy keys are unchanged', lots.SPY.lastBuyDate === '2026-09-08' && !lots.SPY.lastSellDate
   && act.GE.lastBuyDate === '2026-08-12' && act.GE.lastSellDate === '2026-08-10');

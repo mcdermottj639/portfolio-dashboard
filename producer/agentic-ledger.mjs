@@ -417,7 +417,8 @@ export function snapshotHoldingsSanity({ positions = [], activity = {}, parked =
 // the older ones. `shares` is dollars ÷ the leg's recorded `priceAt`; a leg with no usable price yields
 // `shares: null`, which the planner reads as "size unknown" and fails SAFE by locking the whole
 // position — an unknown lot must never be treated as a zero-share one. SELL/TRIM/EXIT legs never enter
-// `buys` (they release shares; they don't lock any).
+// `buys` (they release shares; they don't lock any). They go in `sells: [{date, dollars}]` (2026-12-23), so the
+// planner can tell how much of a day's buying was idle cash and how much a sale paid for.
 export function activityFromDecisions(decisions = [], { asOf, sinceDays = 30 } = {}) {
   const map = {};
   for (const d of decisions) {
@@ -431,8 +432,11 @@ export function activityFromDecisions(decisions = [], { asOf, sinceDays = 30 } =
       const m = map[sym] || (map[sym] = {});
       const key = side === 'BUY' ? 'lastBuyDate' : 'lastSellDate'; // SELL/TRIM/EXIT all count as sells
       if (!m[key] || d.date > m[key]) m[key] = d.date;
-      if (side !== 'BUY') continue;
       const dollars = Number(t.dollars), px = Number(t.priceAt);
+      if (side !== 'BUY') {
+        (m.sells || (m.sells = [])).push({ date: String(d.date).slice(0, 10), dollars: Number.isFinite(dollars) ? +dollars.toFixed(2) : null });
+        continue;
+      }
       (m.buys || (m.buys = [])).push({
         date: String(d.date).slice(0, 10),
         dollars: Number.isFinite(dollars) ? +dollars.toFixed(2) : null,
