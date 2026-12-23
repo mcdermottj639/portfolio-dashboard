@@ -4,14 +4,14 @@
 import {readFileSync} from 'node:fs';
 import Apex from '../ui/apex.js';
 
-function thisMonday() {
+function thisWeek() {
   const date=Apex.researchStatus({rulesVersion:'v2.9'}).dueDate;
-  // 05:00 UTC is Monday in New York throughout the year. During the first
-  // daylight-saving hour use the current instant instead of a future stamp.
+  // 05:00 UTC is already the week's first day in New York all year. During the
+  // first daylight-saving hour use the current instant instead of a future stamp.
   return new Date(Math.min(Date.now(),Date.parse(date+'T05:00:00Z'))).toISOString();
 }
 
-export function liveFixture({asOf = thisMonday(), sym = 'MSFT',
+export function liveFixture({asOf = thisWeek(), sym = 'MSFT',
   limit = 420, stop = 380, tp1 = 500} = {}) {
   return {
     schema:1,kind:'apex-live',rulesVersion:'v2.9',sourceVersion:'v2.9-paper-1',asOf,

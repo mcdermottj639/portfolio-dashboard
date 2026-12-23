@@ -98,7 +98,7 @@ On success, handle protective alerts and private readback promptly before any sl
    `data/apex-live-v29.json` byte for byte. For active regular-session selections use
    preflight's deployment result and the code's comparison of `apex-served-private.json`.
    Never create, edit or backdate that file. Require the deployed v2.9 workflow and this
-   Eastern week's complete, valid, frozen Monday selection. Use `node producer/apex-quotes.cjs`
+   Eastern week's complete, valid, frozen weekly selection. Use `node producer/apex-quotes.cjs`
    and the preflight list. Cover every picked, non-withdrawn name, including unheld,
    out-of-range and unverified instruments. Save earnings early as
    `{"request":{...exact arguments...},"payload":<entire response>}`. Withhold entries and

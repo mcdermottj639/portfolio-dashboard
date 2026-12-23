@@ -48,7 +48,7 @@ proves a fill, changes the order book or tells the broker to cancel.
 | Underweight target | Same entry gates as a build; combined additions cannot exceed cruise room or the smaller of target weight and the 20% name cap |
 | Held name absent from targets | Review / no add. Omission is not an exit instruction |
 | Held name fails entry R/R | No add; independently evaluate its held exit plan |
-| Missing/stale entry research | No new entry; retain independent protective rules. The weekly v2.9 selection expires at Monday midnight Eastern, including holiday Mondays |
+| Missing/stale entry research | No new entry; retain independent protective rules. The weekly v2.9 selection expires at Wednesday midnight Eastern, including holidays ([the week](APEX-LIVE.md)) |
 | Genuine hard stop, held research stop/target or maintenance trigger | One sell proposal per symbol, no opposing buy; quantity capped at the holding. Full exits supersede smaller optional sells |
 | Mechanical +25%/+50% profit milestone | Review only until execution-backed milestone state is available. Position quantity alone cannot establish whether a trim already filled |
 | Owner-managed core | No automated sell, trim or add proposal |
@@ -67,7 +67,7 @@ their current state.
 
 ## Research provenance
 
-`data/apex-live-v29.json` supplies the frozen Monday timestamp, entry targets
+`data/apex-live-v29.json` supplies the frozen weekly timestamp, entry targets
 and reviewed research terms. Trading eligibility, exact breakout triggers and
 fresh account approvals require separate private evidence. Preserve review age
 and the first recommendation across unchanged carryovers in private records.
@@ -146,7 +146,7 @@ accounts, or overwrite the encrypted production snapshot.
 
 ## Weekly publication recovery
 
-Recover the v2.9 selection only through [the original Monday procedure](APEX-LIVE.md).
+Recover the v2.9 selection only through [the weekly procedure](APEX-LIVE.md).
 For the separate legacy comparison and held plans, follow the steps below.
 
 Use the [private delivery procedure](APEX-DELIVERY.md) for a missing legacy copy. The account refresh can request recovery after its own publication. Only the authenticated scan owner or a reader with the original evidence can supply the source.
@@ -158,7 +158,7 @@ site, exits nonzero on discrepancies and never changes data. The existing hourly
 watchdog uses the same check. A passing result cannot verify broker execution,
 market inputs or calculations.
 
-1. Recover the original dated scan from the Monday owner. Check the actual
+1. Recover the original dated scan from its owner. Check the actual
    run log and publishing step before enabling another writer. Preserve the
    source, receipt timestamp and rules version in private storage. Record each
    setup, quote time, bar dates, formula, support or trigger, ATR, stop, target,

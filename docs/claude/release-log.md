@@ -1,9 +1,22 @@
-## v335 candidate — Covered calls and holding at expiry (Dec 23, 2026)
+## v337 · Apex weekly picks move to Wednesday (Dec 23, 2026, afternoon ET)
+Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. Why didn't that work", then chose "Wednesday + backup day". The Dec 14 scan returned 97 of about 1,540 names and the Dec 21 scan hit the usage limit, so the app had no list after Dec 13.
+- One list a week. Wednesday's 7:52 AM scan makes it. Thursday or Friday makes it only when the week has none. It lasts through Tuesday night. Lists before Dec 23 keep their Monday weeks.
+- `week()` and `listDay()` in `ui/apex-live.js` are the only copy of the rule. The app, scanner, publisher, legacy export, monitors, card clocks and price watcher call them.
+- The scanner publishes the list with its own scan in one data PR. The integrity workflow still rebuilds the list from that scan. ChatGPT's delivery job checks it and is the backup.
+- The Apex card says when a list was picked and that a backup scan is coming after a failed one.
+- A list the publisher would refuse never uses up the week. The scanner freezes nothing, logs the reason, and the next list day tries again.
+- `apex-publication.cjs` alarms only on the v2.9 list and the held-levels file. Issue #425 has reported the missing list since Dec 15, mixed with alarms from the retired v2.8 comparison. It waits for the first 9:30 AM open of a new week.
+- Study spec `eval-2`: only the freeze day changed. The three Monday cohorts stay in the record.
+- No change to scoring, gates, weights, stops, targets, orders, approvals or account access.
+The number v336 belongs to the unmerged light design candidate (#452), so live goes from v335 to v337.
+The separate Cloudflare price watcher needs `producer/price-alerts/dist/worker.mjs` redeployed to watch a Wednesday or Thursday list. Hourly checks do not depend on it. CLAUDE.md still says Monday in lines 71, 79, 84, 102, 248, 249 and 251, and eval-1 in 252.
+
+## v335 — Covered calls and holding at expiry (Dec 23, 2026)
 Trade Ideas separates credit, stock basis, opportunity cost and modeled expiry outcomes. Compare another strike or expiry locally.
 Remove default confidence, wrong-side POP and delta-as-assignment. Count ET calendar dates for display, leaving roll decisions on their existing input.
 Require 60 distinct readings for descriptive IV rank. Partial orders and older snapshots with missing inputs withhold unsupported results.
 Synthetic regression and offline replay fixtures only. No changes to account access, order routing, schedules, collateral eligibility or source collection.
-Preserves the v334 matched-date balance reader. Before release run the full gates, obtain independent financial review and owner approval. No live verification yet.
+Preserves the v334 matched-date balance reader. Reviewed twice, approved by Jack and merged Dec 23 (dd2e1a5). Served as v335 the same afternoon.
 
 ## v334 · Read account balances together on the same date (Dec 17, 2026, 11 AM ET)
 Jack approved #448. Tap the Today chart to see matched balances below the line. Step through recorded dates with the buttons or keyboard. Solo views retain account scope.

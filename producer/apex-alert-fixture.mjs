@@ -1,4 +1,4 @@
-// Synthetic Monday selection for offline alert tests. No account or network.
+// Synthetic weekly selection for offline alert tests. No account or network.
 export function selection(asOf='2026-12-07T13:00:00Z',limit=100){
   const row={sym:'Y',name:'Example',picked:true,setup:'B',sector:'Healthcare',theme:'health',
     composite:8,entry:limit,limit,trigger:limit,stop:limit*.9,tp1:limit*1.2,atr:limit*.05,

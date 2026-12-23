@@ -113,7 +113,7 @@ test('an open page loses its buy and review prompt at five minutes or the bell',
   }
 });
 
-test('Monday rollover retires entries while preserving independent exits and earlier open buys',t=>{
+test('weekly rollover retires entries while preserving independent exits and earlier open buys',t=>{
   const monday=Date.parse('2026-12-14T05:00:00Z');
   t.mock.method(Date,'now',()=>monday);
   const f=fixture();

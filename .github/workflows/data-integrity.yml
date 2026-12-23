@@ -35,7 +35,7 @@ jobs:
         run: python3 scripts/validate-data.py
       # Only a changed weekly decision needs a current clock. An expired
       # selection must never prevent normal snapshots or protective updates.
-      - name: Verify the frozen v2.9 selection against the original Monday publication
+      - name: Verify the frozen v2.9 selection against the original weekly publication
         if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}

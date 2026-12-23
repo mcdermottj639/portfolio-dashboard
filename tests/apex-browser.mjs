@@ -337,7 +337,7 @@ try {
   await noBuy('rollback cannot revive a withdrawal');
   assert.deepEqual(await page.evaluate(()=>__APEX_TGT.targets),{});
 
-  // Independent Monday scenario. A frozen selection cannot be replaced on
+  // Independent weekly scenario. A frozen selection cannot be replaced on
   // the open page, so start with fresh state before testing an overlapping name.
   manifest=null;
   await page.reload();

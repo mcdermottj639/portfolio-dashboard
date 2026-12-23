@@ -789,7 +789,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
       document.querySelectorAll('#app>.ws-block,#agentic-app>.ws-block').forEach(n=>{ if(!ws||n.parentElement.id!==(acct==='agentic'?'agentic-app':'app'))n.remove(); });
       researchEntry(ws,acct);
       // A restored Apex page may never visit Today. Reuse the single public
-      // ledger request so skipped Mondays are explained on direct loads too.
+      // ledger request so skipped weekly scans are explained on direct loads too.
       if(ws && acct==='main' && ['accounts','plan','acctresearch'].includes(routeKey) &&
           window.__APEX_PAPER===undefined && !window.__APEX_PAPER_REQ)window.__apexPaperLoad?.();
       const week=$('plan-week');

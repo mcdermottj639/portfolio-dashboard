@@ -3,7 +3,7 @@
 //
 // A name bought from the frozen v2.9 weekly selection has research levels (entry limit, stop,
 // target) in data/apex-live-v29.json, but the held-plan file (data/apex-targets.json heldLevels)
-// is only rewritten by the Monday research. Until then the app had no stop or target for it, and
+// is only rewritten by the weekly research. Until then the app had no stop or target for it, and
 // the next week's selection replaces the file entirely. This records the selection levels a held
 // name was bought on, once, inside the encrypted book, and carries them forward unchanged.
 //
