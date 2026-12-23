@@ -119,6 +119,26 @@ t('batch: 4 slots, 2 per sector, tech at most 40% of the batch, never others sca
   assert.equal(allTech.picks.length, 0, 'an all-tech batch cannot satisfy the 40% rule and is not forced');
   assert.equal(buildBatch([]).picks.length, 0);
 });
+t('batch: the published tenths obey the 40% tech cap, trimming only tech and only as far as needed', () => {
+  const sizes = [[12.93, 20.78, 11.76, 14.53], [16.95, 19.05, 10.05, 16.39], [18.48, 19.05, 10.98, 15.1], [15.3, 9.6, 10.9, 16], [20, 9, 20, 9]];
+  for (const size of sizes) {
+    const rows = size.map((v, i) => Q('S' + i, { sector: 'sector' + i, ...(i % 2 ? {} : { theme: 'tech', sector: 'Technology' }) }));
+    const b = buildBatch(rows, Object.fromEntries(rows.map((q, i) => [q.sym, 60 / size[i]])));
+    const tenths = b.picks.map(p => Math.round(p.weightPct * 10)), all = tenths.reduce((a, x) => a + x, 0);
+    const tech = b.picks.reduce((a, p, i) => a + (rows.find(q => q.sym === p.sym).theme === 'tech' ? tenths[i] : 0), 0);
+    assert.ok(tech * 10 <= all * 4, size + ' publishes ' + tech / all);
+    assert.ok(tech === 0 || (tech + 3) * 10 > (all + 3) * 4, 'no more than a rounding trim');
+    assert.ok(tenths.every(x => x >= C.W_MIN * 10)); assert.equal(Math.round(b.cashPct * 10) + all, 1000); assert.ok(b.techBatchPct <= 40);
+  }
+  // Dec 16 2026, the real four: 23.1 of 57.6 was published, which is 40.10%.
+  const real = [['BOX', 12.93], ['NDAQ', 20.78], ['CHYM', 11.76], ['RRC', 14.53]].map(([sym, v], i) => Q(sym, { atr: 60 / v, ...(i % 2 ? {} : { theme: 'tech', sector: 'Technology' }) }));
+  assert.deepEqual(buildBatch(real).picks, [{ sym: 'BOX', weightPct: 12 }, { sym: 'NDAQ', weightPct: 20 }, { sym: 'CHYM', weightPct: 11 }, { sym: 'RRC', weightPct: 14.5 }]);
+  // A half-size reversal is trimmed too, never dropped for a tenth.
+  const half = buildBatch([Q('R', { setup: 'C', theme: 'tech', sector: 'Technology', atr: 20 }), Q('B', { atr: 13.6 })]);
+  assert.ok(half.picks.length === 2 || half.blocked.some(x => /tech batch rule/.test(x.reason)));
+  const plain = [12.74, 12.74, 17.74, 16.78].map((v, i) => Q('S' + i, { atr: 60 / v, sector: 'sector' + i }));
+  assert.deepEqual(buildBatch(plain).picks.map(p => p.weightPct), [12.7, 12.7, 17.7, 16.8], 'a batch without tech is only rounded');
+});
 const plan = JSON.parse(fs.readFileSync(new URL('./apex-paper-scan.json', import.meta.url)));
 const mk = (extra = {}) => build({
   batches: plan.batches.map(({label}) => ({ label, payload: payload([row('AAA'), row('BBB', { sector: 'Healthcare' }), row('ZZZ', { RSI: 20 }), row('NEAR', { revG: 0.06 })]) })),
