@@ -4,7 +4,6 @@
   const zone = 'America/New_York';
   const Live = typeof module === 'object' && module.exports ? require('./apex-live.js') : root.ApexLive;
   const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
-  const dayName = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'short'});
   const heldDate = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
   const calendar = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit',
     day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
@@ -12,10 +11,64 @@
     const p = Object.fromEntries(calendar.formatToParts(ms).map(x => [x.type, x.value]));
     return {day:p.year+'-'+p.month+'-'+p.day, minute:Number(p.hour)*60+Number(p.minute)};
   }
+  // Hourly snapshots start at 8:35 ET, ending one run after the session.
+  // Use calendar days, not elapsed hours, across weekends and DST changes.
+  const graceMinutes=15, firstRun=8*60+35;
+  // The first build of the day reads every input and lands later than the rest:
+  // 8:41 to 9:15 on the nine sessions of Dec 7-23 2026, six of them after 8:50.
+  // Fifteen minutes would call it stale on most mornings.
+  const firstGrace=45;
+  const monthDay = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  function hourlyWindow(today, sessionClose) {
+    const cursor=new Date(today.day+'T12:00:00Z');
+    let previous=null, current=null, next=null;
+    for (let offset=-7; offset<=7; offset++) {
+      const day=new Date(cursor.getTime()+offset*86400000).toISOString().slice(0,10);
+      const close=sessionClose(day);
+      if (close===undefined && offset>=0) break;
+      if (close==null) continue;
+      for (let minute=firstRun; minute<=close+35; minute+=60) {
+        if (offset>0 || (offset===0 && minute>today.minute)) {
+          next={day,minute};
+          return {previous,current,next};
+        }
+        previous=current;
+        current={day,minute};
+      }
+    }
+    return {previous,current,next};
+  }
+  function timeOf(minute) {
+    const hour=Math.floor(minute/60);
+    return (hour%12||12)+':'+String(minute%60).padStart(2,'0')+(hour<12?' AM':' PM');
+  }
+  function when(slot, today) {
+    if (!slot || slot.minute===null) return 'unknown';
+    const year=slot.day.slice(0,4);
+    const date=monthDay.format(Date.parse(slot.day+'T12:00Z'))+(year===today.day.slice(0,4)?'':' '+year);
+    return timeOf(slot.minute)+' ET '+date;
+  }
+  function hourlyLabel(stamp, window) {
+    const {previous,current,next,today}=window;
+    const seen=stamp?.seen;
+    const missed=slot=>!!(slot && seen && (seen.day<slot.day ||
+      (seen.day===slot.day && seen.minute!==null && seen.minute<slot.minute)));
+    // A later slot must never give an already overdue source another grace period.
+    const late=missed(current);
+    const waiting=late && !missed(previous) && current.day===today.day &&
+      today.minute-current.minute<(current.minute===firstRun?firstGrace:graceMinutes);
+    const stale=late && !waiting;
+    const prefix=stale?'Stale · ':waiting?timeOf(current.minute)+' due · ':'';
+    // Wrap between timestamps first so the Next label stays with its time.
+    const group=text=>text.replaceAll(' ','\u00a0');
+    const short=prefix+group('Refreshed '+when(seen,today));
+    return {text:short+' · '+group('Next '+when(next,today)),short,stale};
+  }
   // Compare ET calendar slots. A Friday close stays current until a scheduled run.
   function due(now, cadence, sessionClose) {
     if (cadence === 'event' || cadence === 'fortnight') return null;
     const today = local(now);
+    if (cadence==='hourly') return {today,...hourlyWindow(today,sessionClose)};
     const cursor = new Date(today.day+'T12:00:00Z');
     for (let i=0; i<8; i++, cursor.setUTCDate(cursor.getUTCDate()-1)) {
       const day = cursor.toISOString().slice(0,10), weekday = cursor.getUTCDay();
@@ -29,12 +82,8 @@
       } else {
         const close = sessionClose(day);
         if (close == null) continue;
-        // The first :35 run of a trading day captures the daily inputs.
-        // The hourly inputs then refresh during trading and once after close.
-        if (available < 35) continue;
-        if (cadence === 'daily' || available < 575) return {day,minute:0};
-        const minute = Math.min(close+35, Math.floor((available-35)/60)*60+35);
-        return {day,minute};
+        // Daily inputs arrive with the first build, so they are due when it is overdue.
+        if (available >= firstRun+firstGrace) return {day,minute:0};
       }
     }
     return null;
@@ -49,11 +98,12 @@
   }
   function label(value, cadence, now, deadline) {
     const stamp = sourceStamp(value,now);
+    if (cadence==='hourly') return hourlyLabel(stamp,deadline);
     if (!stamp) return {text:'Updated: unknown', stale:false};
     const {ms,dateOnly,seen} = stamp;
     const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
       !!deadline && (seen.day<deadline.day || (seen.day===deadline.day && seen.minute!==null && seen.minute<deadline.minute));
-    let text = dateOnly ? 'Updated: unknown' : 'Updated '+clock.format(ms)+' '+dayName.format(ms);
+    let text = dateOnly ? 'Updated: unknown' : 'Updated '+when(seen,local(now));
     if (cadence === 'held') {
       const date = heldDate.format(Date.parse(seen.day+'T12:00Z'));
       text = 'Updated '+date+(dateOnly ? '' : ' · '+clock.format(ms)+' ET');
@@ -109,12 +159,16 @@
   function refresh() {
     if (document.hidden) return;
     const d=root.__DATA||{}, t=root.__APEX_TGT, p=root.__APEX_PAPER, now=Date.now();
+    const sample=!!root.__pfSample?.(d); // the made-up preview file: its dates only say when it was built
     const seen=new Set(), deadlines=new Map(), labels=new Map();
     function read(value, cadence='hourly') {
       if (!root.ApexEntry) return {text:'Updated: unknown',stale:false};
       if (!deadlines.has(cadence)) deadlines.set(cadence,due(now,cadence,root.ApexEntry.sessionClose));
       const key=cadence+'|'+value;
-      if (!labels.has(key)) labels.set(key,label(value,cadence,now,deadlines.get(cadence)));
+      if (!labels.has(key)) {
+        const v=label(value,cadence,now,deadlines.get(cadence));
+        labels.set(key,sample && v.stale ? {text:v.text.replace(' · stale',''), stale:false} : v);
+      }
       return labels.get(key);
     }
     function oldest(values) {
@@ -155,9 +209,13 @@
           return read(d[account]?.positionsCarried ? null : d[account]?.asOf);
         }
         case 'score': {
-          const feeds=[read(p?.asOf,'paper'),read(d.generatedAt)];
-          return feeds.find(v=>v.stale) || feeds.find(v=>v.text==='Updated: unknown') ||
-            (Date.parse(p.asOf)<Date.parse(d.generatedAt)?feeds[0]:feeds[1]);
+          const paper=read(p?.asOf,'paper'), snapshot=read(d.generatedAt);
+          if (paper.stale) return paper;
+          if (snapshot.stale) return snapshot;
+          const paperStamp=sourceStamp(p?.asOf,now), capture=sourceStamp(d.generatedAt,now);
+          if (!paperStamp || paperStamp.dateOnly) return paper;
+          if (!capture || capture.dateOnly) return snapshot;
+          return paperStamp.ms<capture.ms?paper:snapshot;
         }
         default: return read(d.generatedAt);
       }
@@ -166,7 +224,10 @@
       if (seen.has(el)) continue;
       seen.add(el);
       const v=source(key,el);
-      if (el.dataset.cardUpdated!==v.text) el.dataset.cardUpdated=v.text;
+      // A clock inside a card (its header, or one account row) shares the space with
+      // a picker or a total. The card's own stamp already carries the next run.
+      const text=(key==='explicit' || el.dataset.briefAccount) && v.short || v.text;
+      if (el.dataset.cardUpdated!==text) el.dataset.cardUpdated=text;
       if (el.hasAttribute('data-card-stale')!==v.stale) el.toggleAttribute('data-card-stale',v.stale);
     }
   }

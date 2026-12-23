@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {runTodayChecks} from './today-browser.mjs';
+import {runSampleChecks} from './sample-checks.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const {chromium}=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const source=fs.readFileSync(path.join(root,'producer/privacy-audit.mjs'),'utf8');
@@ -89,5 +90,6 @@ try {
   await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent==='Unavailable');
   assert.ok((await page.locator('#page-ex-today').innerText()).includes('Account totals are incomplete'));
   assert.deepEqual(errors,[]);
+  if(!process.env.PF_PREVIEW_URL)await runSampleChecks(browser,{base:'http://127.0.0.1:8767',stub});
   console.log('PASS: combined initial load, both account plans, account links/switcher, options, 320–1440px layout, updates, privacy, Midnight and missing-account state');
 } finally {await browser.close();}

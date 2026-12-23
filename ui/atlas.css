@@ -35,7 +35,8 @@ html[data-theme="gold"] .pf-atlas {
   border-radius:10px; background:transparent; cursor:pointer; touch-action:manipulation;
 }
 .pf-atlas button:focus-visible, .pf-atlas select:focus-visible { outline:3px solid var(--pa-active); outline-offset:-3px; }
-.pf-atlas .pa-head select { border:1px solid var(--pa-border); background:var(--pa-bg); text-align:left; }
+.pf-atlas .pa-head > div { min-width:0; }
+.pf-atlas .pa-head select { flex:none; border:1px solid var(--pa-border); background:var(--pa-bg); text-align:left; }
 .pf-atlas .pa-tools { padding:9px 14px 11px; flex-wrap:wrap; }
 .pf-atlas .pa-group { gap:0; border-radius:13px; background:var(--pa-soft); padding:2px; }
 .pf-atlas .pa-group button { min-width:44px; color:var(--pa-dim); }
