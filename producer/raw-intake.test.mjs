@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIST_PLAN, SAVED_ROOT, intake } from './raw-intake.mjs';
+import { HIST_PLAN, SAVED_ROOT, intake, kindOf } from './raw-intake.mjs';
 import { readBrokerEvidence, readPositionEvidence } from './broker-pages.mjs';
 import { accountInputs } from './refresh-accounts.mjs';
 import { loadInputs } from './refresh-inputs.mjs';
@@ -53,10 +53,20 @@ test('a saved reply lands byte for byte with the time it was saved', t => {
   assert.equal(read('quotes.json'), body);
   const stat = statSync(join(raw, 'quotes.json'));
   assert.equal(stat.mode & 0o777, 0o600);
-  // Never newer than the reply, and within one millisecond of it.
-  assert.ok(stat.mtimeMs <= statSync(path).mtimeMs && statSync(path).mtimeMs - stat.mtimeMs < 1);
+  // Never newer than the reply, and within about a millisecond of it.
+  assert.ok(stat.mtimeMs < statSync(path).mtimeMs && statSync(path).mtimeMs - stat.mtimeMs < 1.01);
   assert.deepEqual(run('quotes.json ' + path).placed, [{ file: 'quotes.json', repeated: true, gaps: [] }]);
   assert.ok(!readdirSync(raw).some(f => f.endsWith('.tmp')));
+});
+
+test('the save time survives file system rounding at any millisecond', t => {
+  const { raw, save, run } = fixture(t);
+  for (let i = 0; i < 300; i++) {
+    const path = save(quotes('SPY'), 300e3 - i * 7 - (i % 5) / 9);
+    assert.equal(run('quotes.json ' + path).placed.length, 1, 'reply ' + i);
+    assert.equal(run('quotes.json ' + path).placed[0].repeated, true, 'repeat ' + i);
+    assert.ok(statSync(join(raw, 'quotes.json')).mtimeMs < statSync(path).mtimeMs, 'time ' + i);
+  }
 });
 
 test('no authorized refresh, no intake', t => {
@@ -85,14 +95,19 @@ test('one bad reply does not hold back the others', t => {
   assert.deepEqual([result.placed.map(p => p.file), result.refused.map(r => r.file)], [['scan.json'], ['quotes.json']]);
   assert.equal(read('scan.json'), '{"data":{"result":{"results":[]}}}');
   refused(run('scan.json ' + save({ data: { error: 'SECRET' } }, 1000)), /not a readable scan/);
+  // The optional popularity rank is useful from its first page. It never asks for a second.
+  assert.deepEqual(run('popular.json ' + save({ data: { items: [{ symbol: 'AAA' }], next: 'c' } })), { placed: [{ file: 'popular.json', gaps: [], count: undefined }], refused: [], pages: [] });
 });
 
 test('only exact regular files from the saved folder are read', t => {
   const { raw, root, dir, save, run } = fixture(t), good = save(quotes('SPY')), outside = join(raw, '..', 'outside.txt');
   writeFileSync(outside, JSON.stringify(quotes('SPY')));
+  mkdirSync(join(dir, 'deep'));
+  const misplaced = [join(root, 'top.txt'), join(dir, 'deep', 'nested.txt')];
+  for (const path of misplaced) writeFileSync(path, JSON.stringify(quotes('SPY')));
   symlinkSync(outside, join(dir, 'link.txt'));
   symlinkSync(dir, join(root, 'linked'));
-  for (const path of [outside, root + '/../outside.txt', dir + '/../../outside.txt', dir + '/*', dir, 'toolu_1.txt',
+  for (const path of [...misplaced, outside, root + '/../outside.txt', dir + '/../../outside.txt', dir + '/*', dir, 'toolu_1.txt',
     '/root/.claude/projects/p/s/tool-results/x.txt', join(dir, 'link.txt'), join(root, 'linked', 'toolu_1.txt'), join(dir, 'absent.txt')])
     refused(run('quotes.json ' + path), /exact saved path|regular file|cannot be read/);
   assert.equal(SAVED_ROOT, '/tmp/claude-tool-results');
@@ -149,7 +164,11 @@ test('both books pass the existing account gate and can never be one book twice'
   assert.equal(put('agentic-portfolio.json', { data: { cash: '20', buying_power: '20' } }).placed.length, 1);
   refused(put('portfolio.json', { data: { buying_power: '1' } }, null, 1000), /does not match/);
   const main = save(positions(['AAA', '1'], ['BBB', '2']));
-  assert.equal(run('positions.json ' + main).placed.length, 1);
+  // These replies name no account. A stated one is checked, then left out of the verbatim file.
+  refused(run('positions.json ' + main + ' ' + JSON.stringify({ account_number: AGENTIC })), /another account/);
+  refused(run('agentic-positions.json ' + main + ' {"account_number":"PF_ACCOUNT"}'), /PF_ACCOUNT/);
+  assert.equal(run('positions.json ' + main + ' {"account_number":"PF_ACCOUNT"}').placed.length, 1);
+  assert.equal(readFileSync(join(raw, 'positions.json'), 'utf8'), readFileSync(main, 'utf8'));
   refused(run('agentic-positions.json ' + main), /already used/);
   refused(put('agentic-positions.json', positions(['BBB', '2'], ['AAA', '1'])), /same positions/);
   assert.equal(put('agentic-positions.json', positions(['CCC', '3'])).placed.length, 1);
@@ -235,6 +254,19 @@ test('earnings and option orders record what was asked', t => {
   assert.equal(read('options-orders.json'), reply, 'a dated window never claims full history');
   put('options-orders.json', reply, { account_number: MAIN }, 10e3);
   assert.deepEqual(JSON.parse(read('options-orders.json')), { fullHistory: true, ...JSON.parse(reply) });
+});
+
+test('the runbook and the intake name the same broker files', () => {
+  const doc = readFileSync(new URL('./PRODUCER.md', import.meta.url), 'utf8');
+  const named = [...doc.matchAll(/`([a-z][a-z-]*(?:-(?:<n>|N|\d+))?\.json)`/g)].map(m => m[1].replace(/<n>|N/, '1'));
+  // Written by code or by hand from several replies. None of these is one saved broker reply.
+  const other = new Set(['option-quotes.json', 'apex-checks.json', 'score-close-private.json', 'refresh-start-private.json', 'refresh-plan-private.json',
+    'refresh-observed-private.json', 'next-page-private.json', 'apex-served-private.json', 'apex-review-private.json', 'apex-readback-private.json',
+    'agentic-target.json', 'agentic-triggers.json', 'alerts.json', 'data.json', 'main-orders.json']);
+  const broker = [...new Set(named)].filter(f => !other.has(f));
+  assert.ok(broker.length > 30, String(broker.length));
+  for (const f of broker) assert.ok(kindOf(f), f);
+  for (const f of other) assert.throws(() => kindOf(f), /unknown raw file name/, f);
 });
 
 test('the command reports files and fixed reasons only', t => {

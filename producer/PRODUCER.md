@@ -49,8 +49,8 @@ On success, handle protective alerts and private readback promptly before any sl
    Separate runners still need the existing single-publisher coordination.
 
    All input names below are relative to `producer/raw/`. **Never retype a saved reply.**
-   Set `_save_result_to_file: true` on every Robinhood read, send reads that do not depend
-   on each other in ONE turn, then place all their replies with one command:
+   Set `_save_result_to_file: true` on every read that fills a raw file, send reads that do
+   not depend on each other in ONE turn, then place all their replies with one command:
 
    ```sh
    node producer/raw-intake.mjs <<'EOF'
@@ -145,19 +145,19 @@ On success, handle protective alerts and private readback promptly before any sl
    or position change cannot establish execution. Preserve both accounts' wash history.
 
    **Turns, in both modes.** Each is one turn of parallel reads and one intake command:
-   (1) accounts, then both portfolios and positions for planning. (2) Run every planner that
-   applies in one command, then send all of it: history, bench and preliminary quotes, trades,
-   realized P&L, earnings, option orders and positions, popular list, scan. (3) Holdings and
-   finalist fundamentals and option quotes. (4) `picks-build.mjs`, `options-plan.mjs` and their
-   calls. (5) The final reads. Planning reads never extend the evidence window. FETCH_LIGHT
-   omits full research work except where explicitly directed.
+   (1) accounts, then both portfolios and positions for planning. (2) Run the planners that
+   apply in one command (`hist-plan`, `quote-list`, `main-order-plan`, `option-fetch-plan`,
+   `picks-scan`), then send it all: history, bench and preliminary quotes, trades, realized
+   P&L, earnings, option orders and positions, popular list, scan. (3) Holdings and finalist
+   fundamentals. (4) `picks-build`, `options-plan` and their calls. (5) The final reads.
+   Planning reads never extend the evidence window. FETCH_LIGHT omits full research work
+   except where explicitly directed.
 
    **FETCH_ALL and printed repairs**
 
    - On FETCH_ALL run `node producer/hist-plan.mjs` with both positions available. Send every call
      exactly as printed. Leave deferred seeds for the next pass. Do not interpolate prices.
-   - For preflight history repairs follow the exact single-symbol calls and filenames
-     (`hist-day-held-<n>.json`, `hist-day-spy-1.json`) in either mode.
+   - In either mode follow preflight's exact repair calls (`hist-day-held-<n>.json`, `hist-day-spy-1.json`).
    - On FETCH_ALL call `get_realized_pnl` for the current calendar year through today.
      Use separate `asset_classes` arrays of one class per request. Save main equity to
      `realized-main.json`, main option to `realized-main-opt.json` and Agentic equity to
@@ -213,11 +213,11 @@ independent of Apex research.
    every cursor and join them by hand as `{"data":{"orders":[...all orders...]}}`, with top-level
    `"fullHistory":true` **only** after every unfiltered page is complete. Never mark partial
    history complete. Preserve prior records on gaps.
-2. Call `get_option_positions` with `nonzero: true` for `options-positions.json`.
-   Get `get_option_quotes` for every pending leg and open contract by instrument ID
-   into `option-pos-quotes.json`. Settlement evidence requires complete main trade
-   history including all pages. Preserve existing broker-confirmed records. Never infer expiration, assignment, exercise
-   or profit from a disappeared position.
+2. Call `get_option_positions` with `nonzero: true` for `options-positions.json`. With both
+   option files placed, `options-plan.mjs` prints the one `get_option_quotes` call for every
+   pending leg and open contract, into `option-pos-quotes.json`. Settlement evidence requires
+   complete main trade history including all pages. Preserve existing broker-confirmed records.
+   Never infer expiration, assignment, exercise or profit from a disappeared position.
 3. Run `node producer/options-plan.mjs` after current planning inputs and any requested
    Picks rebuild. For every planned single-leg idea use `get_option_instruments` with
    chain symbol, expiration dates and type, resolve nearest target delta (nearest
