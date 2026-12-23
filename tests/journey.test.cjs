@@ -47,6 +47,12 @@ test('freshness header shows the full date and time with AM/PM and ET (Jack, Nov
  assert.ok(html.includes('class="pf-fresh-actions"'),'phone controls use compact layout');
  assert.ok(html.includes('.pf-find-word')&&html.includes('.pf-refresh-word'),'controls retain icon-only mode');
 });
+test('Find exposes page destinations before lazy card titles exist',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('data-find-page="')&&html.includes('window.__pfGoPage=goPage'));
+ assert.ok(html.includes('Find a page, card, metric or ticker…'));
+ assert.ok(html.includes('Page destinations are indexed separately'));
+});
 test('source integration is display-only and preserves confirmation entry points',()=>{
  const j=fs.readFileSync('ui/journey.js','utf8');assert.doesNotMatch(j,/place_equity_order|review_equity_order|fetch\([^)]*,\s*\{[^}]*method\s*:/);
  const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('Apex.render'));assert.ok(html.includes('function azConfirmGo'));

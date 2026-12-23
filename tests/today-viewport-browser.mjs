@@ -52,8 +52,9 @@ try {
     await stamp.waitFor({state:'visible'});
     const value=await stamp.getAttribute('data-card-updated');
     const instant=new Date(sample.generatedAt), tz={timeZone:'America/New_York'};
-    const expected='Updated '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' '+instant.toLocaleDateString('en-US',{...tz,weekday:'short'});
-    assert.ok(value===expected || value===expected+' · stale','the card uses the source time in ET');
+    const expected='Refreshed '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' ET '+instant.toLocaleDateString('en-US',{...tz,month:'short',day:'numeric'});
+    const plain=value.replaceAll('\u00a0',' ');
+    assert.ok(plain.includes(expected) && plain.includes(' · Next '),'the card uses the source time in ET and shows its next refresh');
     assert.equal(await stamp.evaluate(e=>getComputedStyle(e,'::before').content),JSON.stringify(value));
    }
    const clipped=await page.locator('#ex-combined-equity,#ex-combined-move,.td-account-value,.td-account-head .td-link').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id));
@@ -123,6 +124,64 @@ try {
   await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
   assert.equal(await page.locator('#ex-combined-equity').innerText(),initial);
  }
+ // A longer refresh clock must not squeeze the map's account picker or push the
+ // balance change off its heading. Header clocks therefore leave out the next run.
+ for(const [width,height,mode] of [[320,690,'standard'],[390,844,'standard'],[466,677,'folded'],[960,676,'standard']]) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);await page.waitForTimeout(250);
+  const picker=page.locator('#page-ex-today .pf-atlas .pa-head select');
+  assert.ok(await picker.evaluate(el=>{const s=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');
+   c.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
+   return el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=c.measureText(el.selectedOptions[0].textContent).width+12;}),`map account picker shows its whole label at ${width} ${mode}`);
+  const heading=page.locator('#page-ex-today .eqv-heading').first();
+  if(width>=360)assert.ok(await heading.evaluate(el=>{const [a,b]=[el.firstElementChild,el.lastElementChild].map(n=>n.getBoundingClientRect());return b.left>=a.right-1&&b.top<a.bottom;}),`balance change stays beside its title at ${width} ${mode}`);
+ }
+ // Analyze search card, empty and with a result. Every action stays whole and inside the card. Before the
+ // first result the ticker field leads on phones and in open Book. With a result, and always on Folded, the
+ // search is one row, so the answer starts higher.
+ await page.evaluate(()=>PFTheme.set('light'));await page.waitForTimeout(80);
+ await page.evaluate(()=>PFExperience.navigate('analyze',{account:'main'}));
+ const analyzeCard=page.locator('#analyze-app .lab-az-find');
+ await analyzeCard.waitFor({state:'visible'});
+ const analyzeInput=analyzeCard.locator('#az-ticker');
+ const analyzeButtons=analyzeCard.locator('.az-search>.az-btn');
+ const analyzeBrowse=analyzeCard.locator('.az-browse-btn');
+ const analyzeScan=analyzeCard.locator('.az-pattern-btn');
+ const foldAll=analyzeCard.locator('.pf-foldbar-inline');
+ const views=[[320,690,'standard'],[390,844,'standard'],[430,932,'standard'],[466,677,'folded'],[678,453,'folded'],[960,676,'book'],[960,676,'standard'],[1280,800,'standard']];
+ for(const state of ['empty','result']) {
+  if(state==='result'){await page.evaluate(()=>runAnalysis('NVDA'));await foldAll.waitFor({state:'visible'});}
+  for(const [width,height,mode] of views) {
+   const at=`${state} ${width} ${mode}`;
+   await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+   await page.waitForSelector(`html[data-duo-mode="${mode}"]`);
+   if(mode!=='standard')await page.waitForSelector(`html[data-duo-layout="${mode}"][data-duo-split="on"]`);
+   await page.waitForTimeout(250);await analyzeCard.scrollIntoViewIfNeeded();
+   const controls=[analyzeInput,analyzeButtons.nth(0),analyzeButtons.nth(1),analyzeBrowse,analyzeScan,...(state==='result'?[foldAll]:[])];
+   const inner=await analyzeCard.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return [r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)];});
+   const boxes=[];
+   for(const control of controls) {
+    assert.equal(await control.isVisible(),true,`Analyze control is visible: ${at}`);
+    const box=await control.boundingBox();boxes.push(box);
+    assert.ok(box.x>=inner[0]-2&&box.x+box.width<=inner[1]+2,`Analyze control stays inside the card: ${at}`);
+   }
+   assert.equal((await analyzeScan.textContent()).trim().replace(/^📡\s*/u,''),'Scan my holdings & picks for patterns');
+   assert.ok(await analyzeScan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),`pattern scan label is whole: ${at}`);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Analyze has no overflow: ${at}`);
+   const [input,primary,chart,browse,,fold]=boxes;
+   assert.ok(Math.abs(primary.y-chart.y)<=1&&primary.height>=42&&chart.height>=42,`Analyze and Chart align: ${at}`);
+   if(state==='empty'&&(width<=460||mode==='book')) {
+    assert.ok(input.y+input.height<=primary.y+1,`ticker field leads its actions: ${at}`);
+    assert.ok(Math.abs(primary.width-chart.width)<=2&&primary.height>=44,`Analyze and Chart are equal 44px targets: ${at}`);
+   } else if(width>360)assert.ok(Math.abs(input.y-primary.y)<=2,`one search row: ${at}`);
+   // Collapse all joins the ticker row. It never drops onto a row of its own.
+   if(fold)assert.ok(Math.abs(fold.y-input.y)<=2&&browse.y-(primary.y+primary.height)<=20,`Collapse all sits beside the ticker field: ${at}`);
+   if(width===320||width===466||mode==='book')await analyzeCard.screenshot({path:`${out}/analyze-${state}-${width}x${height}-${mode}-${engine}.png`});
+  }
+ }
+ // Dedicated workspace/nav suites cover Analyze refresh and deep-link re-entry
+ // for both accounts; this changed journey verifies Back after the new layout.
+ await page.evaluate(()=>PFDuo.setMode('standard'));await page.setViewportSize({width:390,height:844});
+ await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
  assert.doesNotMatch(await page.locator('.td-hero').innerText(),/\$\d/);
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>!document.body.classList.contains('pf-private'));
@@ -165,6 +224,56 @@ try {
    const card=page.locator('[data-ll="tracks"][data-card-updated="'+expected+'"]');
    await card.waitFor({state:'visible'});assert.equal(await card.evaluate(el=>el.hasAttribute('data-card-stale')),stale);
  }
+ // The option feed can lag the dashboard. Its own timestamp drives the clock.
+ sample.options.asOf='2026-12-17T08:52:00-05:00';
+ sample.generatedAt='2026-12-17T09:41:00-05:00';
+ await page.clock.setFixedTime(new Date(sample.generatedAt));
+ await page.reload();await page.waitForFunction(()=>window.__SNAP && window.PFExperience);
+ await page.evaluate(()=>PFExperience.navigate('options',{account:'main'}));
+ const ideas=page.locator('#options-app .card:has(#opt-idea-grid)');
+ const idea=ideas.locator('#opt-idea-grid .card').first();
+ await ideas.waitFor({state:'visible'});
+ await page.locator('#opt-idea-dir').selectOption('Income');
+ await idea.waitFor({state:'visible'});
+ const assertClock=async(text,stale)=>{
+   await page.waitForFunction(({text,stale})=>{
+     const el=document.querySelector('#opt-idea-grid')?.closest('.card');
+     const stamp=el?.dataset.cardUpdated;
+     return stamp?.replaceAll('\u00a0',' ')===text && el.querySelector('#opt-idea-grid .card')?.dataset.cardUpdated===stamp &&
+       el.hasAttribute('data-card-stale')===stale;
+   },{text,stale},{timeout:6000});
+   assert.equal(await ideas.evaluate(el=>getComputedStyle(el,'::before').content.replaceAll('\u00a0',' ')),JSON.stringify(text));
+   assert.equal(await idea.evaluate(el=>getComputedStyle(el,'::before').display==='none'),!stale);
+ };
+ const dueText='9:35 AM due · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17';
+ await assertClock(dueText,false);
+ for(const [width,height,mode='standard'] of [[320,690],[390,844],[466,677],[678,453],[768,840],
+   [951,669],[951,669,'book'],[960,676],[960,676,'book'],[1280,800]]) {
+   await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+   // Options stays full width even when the Book preference is selected.
+   await page.waitForSelector('html[data-duo-mode="'+mode+'"]');
+   for(const theme of ['light','dark']) {
+     await page.evaluate(t=>PFTheme.set(t),theme);
+     await ideas.evaluate(el=>{el.style.scrollMarginTop='112px';el.scrollIntoView({block:'start',behavior:'instant'});});
+     await assertClock(dueText,false);
+     assert.ok(await ideas.evaluate(el=>{
+       const style=getComputedStyle(el,'::before'), box=el.getBoundingClientRect();
+       const clockHeight=el.querySelector('.card-title').getBoundingClientRect().top-box.top-parseFloat(getComputedStyle(el).paddingTop);
+       return clockHeight>0 && clockHeight<=2*parseFloat(style.lineHeight)+3 &&
+         box.left>=0 && box.right<=innerWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+     }),engine+' '+width+' '+mode+' option clock fits in two lines');
+     if(theme==='light' && [320,466,960].includes(width)) {
+       await ideas.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+       await page.screenshot({path:out+'/clock-'+engine+'-'+width+'-'+mode+'.png'});
+     }
+   }
+ }
+ // Advance without reloading. The same view must clear as soon as the source catches up.
+ await page.clock.setFixedTime(new Date('2026-12-17T09:50:00-05:00'));
+ await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+ await assertClock('Stale · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17',true);
+ await page.evaluate(()=>{window.__DATA.options.asOf=window.__DATA.generatedAt;window.dispatchEvent(new Event('pageshow'));});
+ await assertClock('Refreshed 9:41 AM ET Dec 17 · Next 10:35 AM ET Dec 17',false);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);

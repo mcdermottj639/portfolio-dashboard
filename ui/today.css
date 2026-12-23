@@ -648,6 +648,8 @@ html[data-theme="gold"] #page-ex-today .td-shell .td-tile.td-neutral { --td-tile
   list-style: none;
   cursor: pointer;
 }
+/* The refresh stamp takes its own line, so the row title keeps the full width. */
+#page-ex-today .td-shell .td-disclosure > summary[data-card-updated] { flex-wrap: wrap; row-gap: 2px; }
 #page-ex-today .td-shell .td-disclosure > summary::-webkit-details-marker { display: none; }
 #page-ex-today .td-shell .td-disclosure > summary:focus-visible { outline-offset: -4px; }
 #page-ex-today .td-shell .td-disclosure > summary::after {

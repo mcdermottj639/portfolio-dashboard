@@ -20,9 +20,9 @@ const RAIL={performance:'Performance',heatmap:'Heatmap',risk:'Risk',income:'Inco
 const OLD_TAPS={main:{today:0,plan:1,accounts:1,holdings:2,performance:2,heatmap:2,risk:2,income:2,technicals:2,fundamentals:2,flow:2,markets:2,screens:2,analyze:2,smartmoney:1,predictions:2,options:2,decisions:2,log:2,activity:1,apexpaper:2},
   agentic:{plan:2,accounts:2,holdings:3,performance:3,heatmap:3,risk:3,income:3,technicals:3,fundamentals:3,flow:3,decisions:3,log:3,activity:2}};
 // Smallest v236 nav / sub-nav chip boxes per viewport (width, height), measured on the v236 shell.
-const OLD_MIN={'320x568':{item:[59,50],chip:44},'390x844':{item:[73,50],chip:44},'466x677':{item:[88,50],chip:44},'960x676':{item:[64,58],chip:42},'677x466':{item:[62,52],chip:42},'1280x800':{item:[159,48],chip:42}};
+const OLD_MIN={'320x568':{item:[59,50],chip:44},'320x690':{item:[59,50],chip:44},'390x844':{item:[73,50],chip:44},'466x677':{item:[88,50],chip:44},'960x676':{item:[64,58],chip:42},'677x466':{item:[62,52],chip:42},'1280x800':{item:[159,48],chip:42}};
 const GAP_MAX=40;
-const VIEWPORTS=[['320x568',320,568,{}],['390x844',390,844,{}],['466x677',466,677,{right:84}],['960x676',960,676,{right:100}],['677x466',677,466,{left:85}],['1280x800',1280,800,{}]];
+const VIEWPORTS=[['320x568',320,568,{}],['320x690',320,690,{}],['390x844',390,844,{}],['466x677',466,677,{right:84}],['960x676',960,676,{right:100}],['677x466',677,466,{left:85}],['1280x800',1280,800,{}]];
 
 export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
   const errors=[];
@@ -100,6 +100,40 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     assert.deepEqual(await p.locator('.ex-main [data-ex-area]').evaluateAll(n=>n.map(e=>e.dataset.exArea)),['today','apex','agentic','research','more']);
     assert.deepEqual(await p.locator('.ex-main [data-ex-area] span').allInnerTexts(),['Today','Apex','Agentic','Research','More']);
     assert.equal(await p.locator('.ex-main [data-ex-area] svg').count(),5,'each item keeps an icon');
+    await ctx.close();
+  }
+  {
+    // Fresh install: lazy pages have no remembered card titles yet. The page itself must still be
+    // findable, and the complete Find → Analyze → Back journey must not require discovering Research.
+    const {ctx,p}=await open({viewport:{width:320,height:690}});
+    assert.equal(await p.evaluate(()=>localStorage.getItem('pf_card_titles')),null,'fresh install starts without remembered lazy-card titles');
+    await p.evaluate(()=>__pfFind());
+    await p.locator('#pf-find-i').fill('Analyze');
+    const pageHit=p.locator('[data-find-page="analyze"]');
+    assert.equal(await pageHit.count(),1,'fresh Find offers one Analyze page destination');
+    assert.equal(await pageHit.first().isVisible(),true,'Analyze page destination is visible at 320x690');
+    assert.equal(await p.locator('.find-empty').count(),0,'fresh Find no longer reports zero matches for Analyze');
+    fs.mkdirSync('tmp/journey-evidence',{recursive:true});
+    await p.screenshot({path:'tmp/journey-evidence/find-analyze-320x690.png'});
+    await pageHit.click();await settle(p);
+    assert.deepEqual([(await st(p)).route,...(await areas(p))],['analyze','research'],'Find opens the existing Analyze route');
+    assert.equal(await p.locator(chip('analyze')).getAttribute('aria-current'),'page','Analyze chip is selected');
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Analyze has no horizontal overflow at 320x690');
+    await p.locator('#pj-back').click();await settle(p);
+    assert.deepEqual([(await st(p)).route,...(await areas(p))],['today','today'],'Back returns to Today after a Find page jump');
+    // Every page on the navigation bar is found by the name shown there, in its own account, before it was ever opened.
+    // "plan" and "accounts" are older names people still type.
+    for(const [q,name,route,acct,where] of [['Screens','Screens','screens','main','research'],['activity','Activity','activity','main','more'],
+      ['agentic actions','Agentic actions','plan','agentic','agentic'],['plan','Apex actions','plan','main','apex'],['accounts','Apex','accounts','main','apex']]){
+      await p.evaluate(()=>__pfFind());await p.locator('#pf-find-i').fill(q);
+      const hit=p.locator('[data-find-page]').first();
+      assert.equal((await hit.locator('.fr-t').innerText()).trim(),name,'Find names the page as the navigation does: '+q);
+      await hit.click();await settle(p);
+      const got=await st(p);assert.deepEqual([got.route,got.account,...(await areas(p))],[route,acct,where],'Find opens '+name);
+      await p.locator('#pj-back').click();await settle(p);assert.equal((await st(p)).route,'today','Back after '+name);
+    }
+    await p.evaluate(()=>__pfFind());await p.locator('#pf-find-i').fill('a');
+    assert.equal(await p.locator('[data-find-page]').count(),0,'one letter does not fill the list with pages');
     await ctx.close();
   }
 
