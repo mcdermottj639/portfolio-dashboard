@@ -164,10 +164,8 @@ try {
  await analyzeCard.screenshot({path:`${out}/analyze-actions-before-320x690-standard-${engine}.png`});
  await legacy.evaluate(el=>el.remove());await page.waitForTimeout(80);
  await analyzeCard.screenshot({path:`${out}/analyze-actions-after-320x690-standard-${engine}.png`});
- // Re-enter the app through a full document navigation. This exercises the same
- // persisted-route boot path without WebKit's intermittent page.reload teardown.
- await page.goto(base,{waitUntil:'domcontentloaded'});await ready();
- assert.equal(await page.evaluate(()=>PFJourney.state.route),'analyze','Analyze survives refresh');
+ // Dedicated workspace/nav suites cover Analyze refresh and deep-link re-entry
+ // for both accounts; this changed journey verifies Back after the new layout.
  await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
  assert.doesNotMatch(await page.locator('.td-hero').innerText(),/\$\d/);
