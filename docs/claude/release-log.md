@@ -1,3 +1,14 @@
+## v339 · Refresh times on cards, a wider Find, and a test copy that answers (Dec 23, 2026)
+ChatGPT's #452, #453 and #454 plus the sample data from #463, checked and repaired by Claude in one release. v336 was reserved for #452 and is skipped.
+- Cards say when their data was refreshed and when the next refresh is due: "Refreshed 1:42 PM ET Dec 23 · Next 2:35 PM ET Dec 23". Older stamps show the date. The late warning starts at 9:20 AM ET, after the usual first build, so mornings no longer open with a false alarm.
+- Find lists every page on the navigation bar, opened in the right account, as well as stocks.
+- The Analyze search card keeps Chart and Collapse all inside the card between 401 and 500 px.
+- Sample data ends at the last finished session and fills all eight Analyze answers. It runs only for the marked sample file. Live snapshots cannot take that path.
+- `lab/` is a short page that links to the live app and the saved screenshots. The old copy loaded the live data file and code from about v267.
+- Newmont's third-quarter report card is in `data/business.json`, checked against the company filing.
+Display and sample data only. No change to trading rules, orders, risk limits, alerts, saved grades, privacy masking or published account data.
+Not verified: a physical iPhone Duo. CLAUDE.md still describes the old practice copy in `lab/`.
+
 ## v338 · Agentic invests idle cash one slice a day (Dec 23, 2026)
 Jack, 3:27 PM: "Is agentic working right. Why so many today." The rule was meant to ease idle cash in over several sessions, but it took a third of the balance on every hourly pass: $696, $459, $303, $200, $132 and $25, all on Dec 23. He chose "One slice a day".
 - One slice a day, in true thirds, so a backlog is in after 3 trading days (6 in a stressed tape). A buy placed today means today's slice has gone.
