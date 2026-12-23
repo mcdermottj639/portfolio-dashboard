@@ -8,7 +8,7 @@ refresh and protective notifications running independently. No second research w
 ## Before the normal encrypted build
 
 1. Compare the current `data/apex-live-v29.json` bytes on main and Pages.
-   Only active picks from that frozen Monday selection can enter the private
+   Only active picks from that frozen weekly selection can enter the private
    review. Withhold entries when copies disagree, the scan is stale or validation
    fails. Keep `data/apex-targets.json` for dated held plans and theme coverage.
    Preserve existing exits, owner-managed names, urgent protection and history.
@@ -49,7 +49,7 @@ refresh and protective notifications running independently. No second research w
 | buyingPower | Robinhood buying power covers the whole proposed book plus every resting buy |
 | earnings | The saved calendar request covers the name and shows no unreported date inside the earnings guard |
 | wash | Both trade files were read and the 31-day cross-account ledger has no loss in the name |
-| thesis | The frozen Monday pick is not withdrawn (owner, December 10: "Pass unless withdrawn") |
+| thesis | The frozen weekly pick is not withdrawn (owner, December 10: "Pass unless withdrawn") |
 | tradable | Robinhood reports the name active, tradeable for an individual account, with no halt |
 | exits | No risk-guard sale is open and the book is not above the leverage cap |
 

@@ -7,6 +7,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {isDeepStrictEqual} from 'node:util';
 import Apex from '../ui/apex.js';
+import ApexLive from '../ui/apex-live.js';
 import Alternatives from '../ui/apex-alternatives.js';
 
 const checkout = fileURLToPath(new URL('../', import.meta.url));
@@ -67,11 +68,7 @@ function eastern(ms) {
   const p=Object.fromEntries(fmt.formatToParts(ms).map(x=>[x.type,x.value]));
   return p.year+'-'+p.month+'-'+p.day;
 }
-function monday(ms) {
-  const t=new Date(eastern(ms)+'T12:00Z');
-  t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);
-  return t.toISOString().slice(0,10);
-}
+const week=ms=>ApexLive.week(eastern(ms));
 function instant(s) {
   check(typeof s==='string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(s));
   const t=Date.parse(s);
@@ -135,8 +132,8 @@ function validate(s,now) {
   scrub(s);
   const at=instant(s.asOf), day=eastern(at);
   // The paper consumer uses the literal date prefix. Do not silently shift
-  // a later live recovery into Monday’s cohort or reuse last week before 09:30.
-  check(s.asOf.slice(0,10)===day && monday(at)===monday(now) && Apex.researchStatus(s,now).ready);
+  // a later live recovery into the weekly cohort or reuse last week before 09:30.
+  check(s.asOf.slice(0,10)===day && week(at)===week(now) && Apex.researchStatus(s,now).ready);
   check(s.rulesVersion==='v2.8.5' && s.core==='IREN' && s.coreOwner===true);
   check(s.themeMapVersion===Apex.THEME_MAP_VERSION && object(s.themeMap));
   for(const [k,v] of Object.entries(s.themeMap))check(ticker(k)&&text(v));
@@ -255,7 +252,7 @@ export function deliver(source,main,output,now=Date.now()){
     validate(candidate,now);
     const older=instant(prior.asOf);
     if(isDeepStrictEqual(candidate,prior))return 'IDENTICAL';
-    if(older>=instant(candidate.asOf)||monday(older)===monday(now))return 'CONFLICT';
+    if(older>=instant(candidate.asOf)||week(older)===week(now))return 'CONFLICT';
     stage(output,bytes);
     return 'READY_REVIEW';
   }catch{return 'REJECTED';}

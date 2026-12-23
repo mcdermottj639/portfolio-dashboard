@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import monitor from './apex-publication.cjs';
+import {selection} from './apex-alert-fixture.mjs';
 const bytes = obj => Buffer.from(JSON.stringify(obj));
 const now = Date.parse('2026-12-07T15:30Z');
 const current = {asOf:'2026-12-07T07:13:00-05:00',rulesVersion:'test',targets:{},top5:[]};
@@ -28,4 +29,14 @@ test('one bot issue per incident, unchanged warnings stay quiet and only full re
   const ctx={github:{rest:{issues},paginate:async()=>rows},context:{repo:{}},core:{info(){},setFailed(){}}};
   for(const errors of [['a'],['a'],['b'],[]]) await monitor.reconcile(ctx,errors);
   assert.deepEqual(calls,['open','edit','closed']);
+});
+test('the weekly alarm waits for the first open, then a missing list fails until a backup scan lands',()=>{
+  const old=selection('2026-12-23T12:57:00Z'), next=selection('2026-12-31T12:57:00Z');
+  const look=(doc,at)=>monitor.inspectLive({main:bytes(doc),served:bytes(doc),now:Date.parse(at)});
+  assert.deepEqual(look(old,'2026-12-30T04:00:00Z'),[]);
+  assert.deepEqual(look(old,'2026-12-30T14:29:00Z'),[],'Wednesday before 09:30 Eastern');
+  assert.match(look(old,'2026-12-30T14:30:00Z').join(),/weekly file is missing, stale/);
+  assert.match(look(old,'2026-12-31T13:00:00Z').join(),/weekly file is missing, stale/);
+  assert.deepEqual(look(next,'2026-12-31T13:30:00Z'),[]);
+  assert.match(monitor.inspectLive({main:bytes(next),served:null,now:Date.parse('2026-12-31T13:30:00Z')}).join(),/could not/);
 });

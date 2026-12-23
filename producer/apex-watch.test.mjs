@@ -134,7 +134,7 @@ test('closed, holiday, unsupported calendar and short closing sweep never dispat
     assert.equal(await poll({...x.args,clock:()=>Date.parse(date),feed:()=>assert.fail()}),'closed');
   }
   await assert.rejects(poll({...x.args,clock:()=>Date.parse('2031-01-02T15:00Z')}));
-  Object.assign(x.scan,selection('2026-12-21T13:00:00Z'));
+  Object.assign(x.scan,selection('2026-12-23T13:00:00Z'));
   x.reply.scan=x.scan.asOf;
   x.reply.checkedAt='2026-12-24T18:00:00Z';
   x.args.clock=()=>Date.parse(x.reply.checkedAt);

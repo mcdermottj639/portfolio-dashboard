@@ -77,23 +77,25 @@ export function apexRecoveryDirective(mode, now, readPublicTargets) {
   if (mode !== 'FETCH_ALL' && mode !== 'FETCH_LIGHT') return null;
   if (!isWeekday(now) || isHoliday(now)) return null;
   const today = etDate(now);
-  const monday = new Date(today + 'T12:00:00Z').getUTCDay() === 1;
   const minute = etMinutes(now);
   const starts = [8 * 60 + 15, 12 * 60 + 15, closeMinutes(now) + 15];
   if (!starts.some(start => minute >= start && minute < start + 60)) return null;
 
   // Load the optional UI helper only here so a broken UI bundle cannot block the producer.
-  let researchStatus;
-  try { ({ researchStatus } = createRequire(import.meta.url)('../ui/apex.js')); }
-  catch { return null; }
-  if (typeof researchStatus !== 'function') return null;
+  let researchStatus, week;
+  try {
+    const load = createRequire(import.meta.url);
+    ({ researchStatus } = load('../ui/apex.js'));
+    ({ week } = load('../ui/apex-live.js'));
+  } catch { return null; }
+  if (typeof researchStatus !== 'function' || typeof week !== 'function') return null;
   try {
     const t = readPublicTargets();
     const status = researchStatus(t, now.getTime());
-    // The UI permits last week until the Monday open. Seek today's original earlier
+    // The UI permits last week until the first open of a new one. Seek today's original earlier
     // without advancing the clock (which could mistakenly admit future timestamps).
     if (status.ready && t.rulesVersion && Array.isArray(t.top5) &&
-        (!monday || etDate(new Date(status.asOf)) === today)) return null;
+        (week(today) !== today || etDate(new Date(status.asOf)) === today)) return null;
   } catch { /* missing or unreadable public export. Never interpolate file contents or errors. */ }
   return APEX_RECOVERY;
 }

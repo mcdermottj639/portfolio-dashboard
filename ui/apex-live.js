@@ -1,6 +1,6 @@
 /* Shared by the publisher, dashboard and alert worker. The weekly file contains
    research only. The account, quotes, orders, fills and execution gates stay
-   independent. Rebuild on refresh so a cached Monday cannot enter another week. */
+   independent. Rebuild on refresh so a cached list cannot enter another week. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -36,17 +36,32 @@
         !validDay(s.slice(0, 10))) return NaN;
     return Date.parse(s);
   }
-  function monday(asOf) {
+  // One list a week. From December 23, 2026 (owner) an Apex week runs Wednesday
+  // through Tuesday. Wednesday's scan makes the list. Thursday or Friday can
+  // make it only while that week has none. Earlier lists keep their Monday weeks.
+  // Every reader and publisher uses these two functions. Dates are Eastern.
+  const WEDNESDAYS_FROM = '2026-12-23';
+  function week(date) {
+    requireThat(validDay(date), 'Invalid date.');
+    const d = new Date(date), first = date < WEDNESDAYS_FROM ? 1 : 3;
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() - first + 7) % 7);
+    return d.toISOString().slice(0, 10);
+  }
+  function listDay(date) {
+    requireThat(validDay(date), 'Invalid date.');
+    const dow = new Date(date).getUTCDay();
+    return date < WEDNESDAYS_FROM ? dow === 1 : dow >= 3 && dow <= 5;
+  }
+  function listed(asOf) {
     const ms = stamp(asOf);
-    requireThat(Number.isFinite(ms) && new Date(day(ms)).getUTCDay() === 1,
-      'A dated Monday v2.9 selection is required.');
+    requireThat(Number.isFinite(ms) && listDay(day(ms)), 'A dated weekly v2.9 selection is required.');
     return ms;
   }
   function current(asOf, now) {
-    const ms = monday(asOf);
+    const ms = listed(asOf);
     requireThat(Number.isFinite(now), 'Invalid clock.');
     requireThat(ms <= now, 'The v2.9 selection is dated in the future.', 'future');
-    requireThat(Date.parse(day(now)) - Date.parse(day(ms)) < 7 * 86400000,
+    requireThat(week(day(now)) === week(day(ms)),
       'Awaiting this week’s frozen v2.9 selection.', 'stale');
   }
 
@@ -61,7 +76,7 @@
       'targets','top5','checks','withdrawn']) && m.schema === 1 && m.kind === 'apex-live' &&
       m.rulesVersion === VERSION && m.sourceVersion === SOURCE, 'Missing or invalid v2.9 live selection.');
     requireThat(only(m.checks, []), 'Broker checks must stay in the private account snapshot.');
-    monday(m.asOf);
+    listed(m.asOf);
     requireThat(count(m.universeCount) && m.universeCount > 0 && count(m.gatedCount) &&
       m.gatedCount <= m.universeCount && record(m.targets) && Array.isArray(m.top5) &&
       m.top5.length <= Math.min(4, m.gatedCount) && Object.keys(m.targets).length === m.top5.length,
@@ -74,7 +89,7 @@
         ['A','B','C'].includes(r.setup) && str(r.sector) && str(r.theme) &&
         Number.isFinite(r.composite) && r.composite >= 0 && r.composite <= 10 &&
         (r.earningsDate === null || validDay(r.earningsDate)) && typeof r.name === 'string' && typeof r.why === 'string',
-        'Invalid or duplicate Monday selection.');
+        'Invalid or duplicate weekly selection.');
       names.add(r.sym);
       requireThat(positive(r.atr) && str(r.stopBasis) && !ownerStop.test(r.stopBasis) &&
         positive(r.stop) && positive(r.limit) && positive(r.tp1) && r.entry === r.limit &&
@@ -90,35 +105,35 @@
       total += w;
       if (capped(r.theme) || capped(r.sector)) tech += w;
     }
-    requireThat(tech <= total * 0.4 + 1e-9, 'Monday weights exceed the 40% tech batch cap.');
+    requireThat(tech <= total * 0.4 + 1e-9, 'Weekly weights exceed the 40% tech batch cap.');
     requireThat(Array.isArray(m.withdrawn) && new Set(m.withdrawn).size === m.withdrawn.length &&
       m.withdrawn.every(s => names.has(s)), 'Invalid withdrawal list.');
   }
 
-  // Run on the original complete Monday publication only. In particular a
+  // Run on the week's original complete publication only. In particular a
   // later scan can still say indicative=false while retaining an older cohort.
   function freeze(p) {
     requireThat(p?.schema === 1 && p.paper === true && p.rulesVersion === SOURCE &&
       p.status === 'ok' && p.lastSuccessAsOf === p.asOf && p.batch?.asOf === p.asOf &&
-      p.batch.indicative === false, 'Require the original complete Monday v2.9 scan.');
-    const date = day(monday(p.asOf)), u = p.universe, ranks = p.ranked?.qualified;
+      p.batch.indicative === false, 'Require the original complete weekly v2.9 scan.');
+    const start = week(day(listed(p.asOf))), u = p.universe, ranks = p.ranked?.qualified;
     requireThat(u?.complete === true && count(u.scanned) && u.scanned > 0 &&
       u.scanned === u.eligible && u.unique === u.scanned && count(u.duplicatesRemoved) &&
       Array.isArray(u.batches) && u.batches.length > 0 &&
       u.batches.every(b => count(b?.rows) && b.rows === b.total) &&
       u.batches.reduce((n, b) => n + b.rows, 0) === u.scanned + u.duplicatesRemoved &&
       Array.isArray(ranks) && ranks.length === p.funnel?.qualified &&
-      ranks.length + p.funnel.rejected === u.scanned, 'Incomplete Monday scanner coverage.');
+      ranks.length + p.funnel.rejected === u.scanned, 'Incomplete weekly scanner coverage.');
     const cohorts = (Array.isArray(p.cohorts) ? p.cohorts : [])
-      .filter(c => Number.isFinite(stamp(c?.asOf)) && day(stamp(c.asOf)) === date);
+      .filter(c => Number.isFinite(stamp(c?.asOf)) && week(day(stamp(c.asOf))) === start);
     const c = cohorts[0], batch = p.batch.picks;
     requireThat(cohorts.length === 1 && c.asOf === p.asOf && c.rulesVersion === SOURCE &&
       c.universeCount === u.scanned && c.qualifiedCount === ranks.length &&
       Array.isArray(c.picks) && Array.isArray(batch) && c.picks.length === batch.length,
-      'The frozen cohort does not match this scan.');
+      'The week’s only frozen cohort does not match this scan.');
     const byName = new Map(ranks.map(r => [r?.sym, r]));
     requireThat(byName.size === ranks.length && ranks.every(r => symbol(r?.sym)) &&
-      ranks.filter(r => r.status === 'buy').length === batch.length, 'Ambiguous Monday rankings.');
+      ranks.filter(r => r.status === 'buy').length === batch.length, 'Ambiguous weekly rankings.');
     const targets = {};
     const top5 = batch.map((b, i) => {
       const q = byName.get(b?.sym), pick = c.picks[i];
@@ -128,7 +143,7 @@
         pick?.sym === q.sym && pick.w === b.weightPct && pick.setup === q.setup &&
         pick.theme === q.theme && pick.stop === q.stop && pick.tp1 === q.tp1 &&
         pick.entryRule === (limit ? 'next session open' : 'trigger $' + q.entry),
-        'Monday ranks, weights or levels do not match the frozen picks.');
+        'Weekly ranks, weights or levels do not match the frozen picks.');
       targets[q.sym] = pick.w;
       // The breakout field in this scan is the padded limit. It cannot prove
       // the original trigger, even when the simulated position has filled.
@@ -193,7 +208,7 @@
     const out = { asOf:null, rulesVersion:VERSION, core:CORE, coreOwner:true, themeCap:true, themeMap,
       heldAsOf:Number.isFinite(stamp(legacy?.asOf)) ? legacy.asOf : null,
       heldLevels:heldPlans(legacy), targets:{}, top5:[], liveStatus:'missing',
-      liveReason:'Waiting for the frozen v2.9 Monday selection.' };
+      liveReason:'Waiting for this week’s frozen v2.9 selection.' };
     for (const plan of out.heldLevels) {
       if (plan.theme && themeMap[plan.sym] !== 'tech')
         themeMap[plan.sym] = capped(plan.theme) ? 'tech' : plan.theme;
@@ -229,7 +244,7 @@
       const tradable = check?.tradable ?? null;
       const trigger = r.trigger ?? check?.trigger ?? null;
       const watchReason = themeMap[r.sym] === 'tech' && tech > total * 0.4 + 1e-9 ?
-        'Tech exceeds 40% of the remaining Monday selections.' :
+        'Tech exceeds 40% of the remaining weekly selections.' :
         tradable === false ? 'Robinhood reports this name is unavailable.' :
         tradable !== true ? 'Awaiting verified Robinhood tradability for this selection.' :
         trigger == null ? 'Awaiting the original breakout trigger.' : '';
@@ -237,9 +252,9 @@
         tradableAt:check?.tradableAt ?? null,
         watchOnly:!!watchReason, watchReason });
     }
-    out.liveReason = out.top5.length ? 'Frozen Monday v2.9 selection. Live account checks still apply.' :
+    out.liveReason = out.top5.length ? 'Frozen weekly v2.9 selection. Live account checks still apply.' :
       'No active names in this week’s v2.9 selection.';
     return out;
   }
-  return Object.freeze({ freeze, validate, validateChecks, build });
+  return Object.freeze({ freeze, validate, validateChecks, build, week, listDay });
 });

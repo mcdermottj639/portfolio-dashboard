@@ -12,8 +12,8 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
     p.setDefaultTimeout(8000);
     p.on('pageerror',e=>errors.push(e.message));
     const stale={asOf:'2020-01-06T07:13:00-05:00',targets:{},top5:[],heldLevels:[{sym:'NVDA',stop:101.12,tp1:245.34,stopBasis:'held support'}]};
-    const monday='2026-12-14';
-    const afterOpen=monday+'T10:00:00-05:00';
+    const listDay='2026-12-30';
+    const afterOpen=listDay+'T10:00:00-05:00';
     let scan=stale;
     const privateValue=/123\.47|269\.83/;
     await p.addInitScript(stub);
@@ -73,13 +73,13 @@ export async function runReferenceChecks({browser,base,sample,stub}) {
     };
     const saved=()=>p.evaluate(inspectRecord);
 
-    // The v2.9 ticket uses this Monday on both sides of the legacy 09:30 cutoff.
-    for(const instant of [monday+'T08:00:00-05:00',afterOpen]){
+    // The v2.9 ticket uses this Wednesday on both sides of the legacy 09:30 cutoff.
+    for(const instant of [listDay+'T08:00:00-05:00',afterOpen]){
       await p.goto('about:blank');
       await p.clock.setFixedTime(new Date(instant));
       await p.goto(base+'#apex-ticket');
       await p.waitForFunction(()=>window.__PF_APEX_REVIEW?.cfg?.researchStatus?.state==='stale');
-      assert.equal(await p.evaluate(()=>window.__PF_APEX_REVIEW.cfg.researchStatus.dueDate),monday);
+      assert.equal(await p.evaluate(()=>window.__PF_APEX_REVIEW.cfg.researchStatus.dueDate),listDay);
       await add.waitFor();
     }
     await paused();

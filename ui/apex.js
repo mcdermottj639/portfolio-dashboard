@@ -10,10 +10,9 @@
    Loaded by index.html before the main inline script; require()-able from Node
    tests. Keep this file free of DOM access outside render(). */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Apex = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./apex-live.js'));
+  else root.Apex = factory(root.ApexLive);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (ApexLive) {
   'use strict';
 
   const C = {
@@ -1098,8 +1097,8 @@
 
   // The ticket keeps research watches and broker records visible separately
   // from entries eligible for review. Held exits stay visible even on stale weeks.
-  // The publication job follows calendar Mondays even on market holidays.
-  // Allow the first copy until 09:30 Eastern. Never use the device's local week
+  // ApexLive.week owns the calendar, including weeks that begin on a holiday.
+  // Allow the legacy copy until 09:30 Eastern. Never use the device's local week
   // or the account refresh as evidence that a new research file arrived.
   const eastern = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York',
     year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
@@ -1110,10 +1109,9 @@
   function researchStatus(t, now = Date.now()) {
     const local = easternParts(now);
     const live = t?.rulesVersion === 'v2.9';
-    const day = new Date(local.day + 'T00:00Z');
-    const sinceMonday = (day.getUTCDay() + 6) % 7;
-    day.setUTCDate(day.getUTCDate() - (!live && sinceMonday === 0 && local.minutes < 570 ? 7 : sinceMonday));
-    const dueDate = day.toISOString().slice(0,10);
+    let dueDate = ApexLive.week(local.day);
+    if (!live && dueDate === local.day && local.minutes < 570)
+      dueDate = ApexLive.week(new Date(Date.parse(local.day) - 86400000).toISOString().slice(0,10));
     const asOf = typeof t?.asOf === 'string' ? t.asOf : null;
     const result = (state, reason) => ({ state, ready:state === 'current', dueDate, asOf, reason });
     if (t == null) return result('missing', 'Weekly research unavailable.');
@@ -1159,7 +1157,7 @@
     if (v.earningsHold) return status('review','Earnings hold · '+v.earningsHold);
     if (!cfg.researchReady || !level?.picked) return status('review','Verify this week’s selection.');
     if (level.tradable===false) return status('review','Robinhood reports this name is unavailable in Apex.');
-    if (level.watchReason==='Tech exceeds 40% of the remaining Monday selections.')
+    if (level.watchReason==='Tech exceeds 40% of the remaining weekly selections.')
       return status('review',level.watchReason);
     const breakout = r.orderType !== 'limit';
     // rules() also emits review rows for the entry gate itself. Exclude

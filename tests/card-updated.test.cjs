@@ -14,6 +14,16 @@ test('each feed uses its ET run and source precision',()=>{
     assert.equal(result(value,'daily',monday).text,'Updated: unknown');
   assert.equal(result('2026-12-11','daily',monday).stale,true);
 });
+test('weekly cards follow the Wednesday Apex week, and a backup list on Thursday is not stale',()=>{
+  const before='2026-12-30T12:51:00Z', after='2026-12-30T12:52:00Z';
+  for(const list of ['2026-12-23T12:57:00Z','2026-12-24T12:57:00Z']){
+    assert.equal(result(list,'weekly',before).stale,false);
+    assert.equal(result(list,'weekly',after).stale,true);
+  }
+  assert.equal(result('2026-12-22T12:57:00Z','weekly','2026-12-24T12:00:00Z').stale,true);
+  assert.equal(result('2026-12-23T13:50:00Z','business','2026-12-30T13:44:00Z').stale,false);
+  assert.equal(result('2026-12-23T13:50:00Z','business','2026-12-30T13:45:00Z').stale,true);
+});
 test('no hourly run is due on a holiday or over a weekend after an early close',()=>{
   const close='2026-12-24T18:39:00Z';
   assert.equal(result(close,'hourly','2026-12-27T23:59:00Z').stale,false);

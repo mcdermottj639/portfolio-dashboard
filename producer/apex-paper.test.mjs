@@ -1,7 +1,7 @@
 // Apex v2.9 paper engine tests. Synthetic rows only; no network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate as simulateRaw } from './apex-paper.mjs';
+import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate as simulateRaw, weekStatus } from './apex-paper.mjs';
 const simulate = (co, sc, paths, days, options = { asOf: '2026-11-25T16:00:00-05:00' }) => simulateRaw(co, sc, paths, days, options);
 
 let n = 0; const t = (name, fn) => { fn(); n++; };
@@ -142,7 +142,7 @@ t('build: a short batch is published as partial and keeps the previous success t
   assert.equal(d.status, 'partial'); assert.equal(d.universe.complete, false); assert.equal(d.lastSuccessAsOf, '2026-11-17T09:22:00-05:00');
   assert.match(d.statusNote, /1 of 1/);
 });
-t('cohort: frozen once on a complete Monday run; never on a partial run; old picks only gain fills', () => {
+t('cohort: frozen once a week by a complete run on a list day; never on a partial run; old picks only gain fills', () => {
   const mon = { today: '2026-11-23', asOf: '2026-11-23T07:55:00-05:00', cohort: true };
   const d1 = mk(mon); assert.equal(d1.cohorts.length, 1); assert.equal(d1.batch.indicative, false);
   assert.ok(d1.cohorts[0].picks.every(p => p.status === 'pending' && p.entryPx === null));
@@ -213,8 +213,36 @@ t('a Monday that freezes no cohort is recorded as skipped, with the reason', () 
   const f = markFailed(mk(), '2026-11-30T07:58:00-05:00', 'scanner refused'); assert.equal(f.skipped[0].date, '2026-11-30'); assert.match(f.skipped[0].reason, /run failed: scanner refused/);
   assert.equal(markFailed(mk(), '2026-12-01T07:58:00-05:00', 'x').skipped.length, 0, 'a failed Tuesday is not a skipped Monday');
 });
-t('evaluation spec eval-1 is locked and every arm is measured the same way', () => {
-  assert.equal(EVAL.version, 'eval-1'); assert.deepEqual(EVAL.horizons, [5, 30, 60, 90]); assert.equal(EVAL.primaryHorizon, 30);
+t('weekly list: Wednesday makes it, Thursday or Friday only when the week has none, never Monday or Tuesday', () => {
+  const on = (day, extra = {}) => mk({ today: day, asOf: day + 'T07:57:00-05:00', cohort: true, ...extra });
+  const wed = on('2026-12-23');
+  assert.equal(wed.cohorts.length, 1); assert.equal(wed.batch.indicative, false); assert.deepEqual(wed.skipped, []);
+  for (const later of ['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29']) {
+    const d = on(later, { prior: wed });
+    assert.deepEqual(d.cohorts.map(c => c.asOf), [wed.asOf], later + ' keeps the week\'s list');
+    assert.equal(d.shadow.cohorts.length, 1); assert.equal(d.batch.indicative, true); assert.deepEqual(d.skipped, [], later + ' is not a miss');
+  }
+  assert.equal(on('2026-12-30', { prior: wed }).cohorts.length, 2, 'the next Wednesday starts a new week');
+  // Wednesday fails, Thursday recovers, Friday changes nothing.
+  const partial = build({ batches: [{ label: 'tech-a', payload: payload([row('AAA')], 300) }], bench, today: '2026-12-23', asOf: '2026-12-23T07:57:00-05:00', cohort: true });
+  assert.equal(partial.cohorts.length, 0); assert.deepEqual(partial.skipped.map(x => x.date), ['2026-12-23']);
+  const thu = on('2026-12-24', { prior: partial });
+  assert.deepEqual(thu.cohorts.map(c => c.asOf), ['2026-12-24T07:57:00-05:00']); assert.equal(thu.batch.indicative, false);
+  assert.deepEqual(thu.skipped.map(x => x.date), ['2026-12-23'], 'the miss stays on record');
+  assert.equal(on('2026-12-25', { prior: thu }).cohorts.length, 1);
+  assert.equal(on('2026-12-28').cohorts.length, 0, 'a Monday scan is research only'); assert.deepEqual(on('2026-12-28').skipped, []);
+  assert.equal(markFailed(partial, '2026-12-24T07:58:00-05:00', 'x').skipped.length, 2);
+  assert.equal(markFailed(thu, '2026-12-25T07:58:00-05:00', 'x').skipped.length, 1, 'a failed scan after the list is made is not a missed week');
+  assert.equal(markFailed(partial, '2026-12-28T07:58:00-05:00', 'x').skipped.length, 1);
+});
+t('--week tells the scheduled job whether this run makes the list', () => {
+  const at = (day, prior) => weekStatus(prior, day + 'T07:52:00-05:00'), wed = { cohorts: [{ asOf: '2026-12-23T07:57:00-05:00' }] };
+  assert.deepEqual(at('2026-12-24', { cohorts: [{ asOf: '2026-12-07T07:55:19-05:00' }] }), { week: '2026-12-23', listDay: true, listAsOf: null, makeList: true });
+  assert.deepEqual(at('2026-12-24', wed), { week: '2026-12-23', listDay: true, listAsOf: wed.cohorts[0].asOf, makeList: false });
+  assert.equal(at('2026-12-28', null).makeList, false); assert.equal(at('2026-12-30', wed).makeList, true); assert.equal(weekStatus(null, 'junk'), null);
+});
+t('evaluation spec eval-2 keeps every eval-1 measure and every arm is measured the same way', () => {
+  assert.equal(EVAL.version, 'eval-2'); assert.equal(EVAL.entry, 'next session open after the weekly cohort date'); assert.deepEqual(EVAL.horizons, [5, 30, 60, 90]); assert.equal(EVAL.primaryHorizon, 30);
   assert.equal(EVAL.costPctRoundTrip, 0.20); assert.equal(EVAL.costPctRoundTrip, SHADOW.COST_PP); assert.equal(EVAL.minCohorts, 12); assert.equal(EVAL.noFillDays, 10);
   assert.deepEqual(EVAL.arms.map(a => a.key), ['live', 'paper', 'rejectedLive', 'rejectedPaper']);
   assert.ok(Object.isFrozen(EVAL) && Object.isFrozen(EVAL.arms));
@@ -228,7 +256,7 @@ t('evaluation spec eval-1 is locked and every arm is measured the same way', () 
   assert.equal(e.arms.rejectedPaper.horizons[5].n, 1, 'a name under two paper gates counts once in its arm');
   assert.equal(e.arms.live.descriptive, true); assert.equal(e.simulated.arms.live.states.incomplete, 1); assert.match(e.simulatedNote, /incomplete/);
   assert.deepEqual(evaluate(null, null, null, null).arms.live, { label: 'Live v2.8 picks', cohorts: 0, entered: 0, horizons: {}, descriptive: true });
-  assert.ok(mk().evaluation && mk().evaluation.version === 'eval-1', 'every published file carries the evaluation block');
+  assert.ok(mk().evaluation && mk().evaluation.version === 'eval-2', 'every published file carries the evaluation block');
 });
 t('sim-1: daily paths merge without overwriting a stored day, and only the newest 26 cohorts are kept', () => {
   assert.equal(SIM.version, 'sim-1'); assert.equal(SIM.holdDays, 30); assert.equal(SIM.costPctRoundTrip, EVAL.costPctRoundTrip); assert.ok(Object.isFrozen(SIM));

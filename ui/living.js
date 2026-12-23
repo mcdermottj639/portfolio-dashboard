@@ -235,7 +235,7 @@
     if (!r || (!r.ledgerPresent && !r.present)) return study('<p class="ll-empty">The paper file has no rejected-names ledger yet.</p>');
     var rej = r.ledger.filter(function (x) { return x.gate.group !== 'live-pick'; });
     var gradedDays = new Set(rej.filter(fiveDayMark).map(function (x) { return x.cohortDay; }).filter(Boolean));
-    // Only count a v2.9 mark for an entered member of its own Monday cohort.
+    // Only count a v2.9 mark for an entered member of its own weekly cohort.
     var marks = Array.isArray(P.marks) ? P.marks : [];
     (Array.isArray(P.cohorts) ? P.cohorts : []).forEach(function (co) {
       if (!co || !fmtDay(co.asOf) || !Array.isArray(co.picks)) return;
@@ -259,7 +259,7 @@
     var msg;
     if (weeks || bars.some(function (b) { return b.n > 0; })) msg = 'Average points vs SPY at 5 trading days';
     else if (h5) msg = Date.parse(h5 + 'T23:00:00-05:00') < Date.now() ? 'No marks recorded yet. First results were due about ' + fmtDay(h5) + '.' : 'Too early: first results after 5 trading days (about ' + fmtDay(h5) + ').';
-    else msg = 'Too early: no Monday cohort is recorded yet.';
+    else msg = 'Too early: no weekly cohort is recorded yet.';
     var h = '<p class="ll-sub">' + esc(msg) + '</p>' + bars.map(function (b) {
       var width = scale ? Math.abs(b.value) / scale * 50 : 0;
       var value = b.value !== null ? pts(b.value) : b.n === 0 ? 'Awaiting marks' : '—';
@@ -286,7 +286,7 @@
       var pending = waiting.length ? '<details class="ll-waiting"><summary>' + waiting.length + ' still waiting</summary>' + waiting.join('') + '</details>' : '';
       return '<details class="ll-grp"' + (i === 0 ? ' open' : '') + '><summary><span>' + esc(g.g.short) + '</span><span class="ll-muted">' + counted(g.rows.length, 'name') + '</span><span class="r">' + esc(right) + '</span></summary><p class="ll-sub">' + esc(g.g.label) + '</p>' + graded.join('') + pending + '</details>';
     }).join('');
-    h += '<details class="ll-note"><summary>How this is measured</summary><p>These are simulated results from the next session’s open. Each bar shows its group’s published average points above or below SPY after five trading days, before costs. The tag counts Mondays with a grade in any displayed group and graded v2.9 picks. Legacy-rule rejects are historical. Rule summaries marked net include the file’s slippage adjustment.</p></details>';
+    h += '<details class="ll-note"><summary>How this is measured</summary><p>These are simulated results from the next session’s open. Each bar shows its group’s published average points above or below SPY after five trading days, before costs. The tag counts weeks with a grade in any displayed group and graded v2.9 picks. Legacy-rule rejects are historical. Rule summaries marked net include the file’s slippage adjustment.</p></details>';
     return study(h, counted(weeks, 'week') + ' · ' + counted(bars[0].n, 'pick'));
   }
   function researchHtml(c, entries) {
@@ -319,7 +319,7 @@
 
   /* ---------- 4 · weekend wrap ---------- */
   function mondayOf(ymd) { var d = new Date(ymd + 'T12:00:00Z'), k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10); }
-  function nextMonday(ymd) { var d = new Date(ymd + 'T12:00:00Z'); do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() !== 1); return d.toISOString().slice(0, 10); }
+  function nextList(ymd) { var d = new Date(window.ApexLive.week(ymd) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); }
   function isWeekend() { var w = new Date().toLocaleDateString('en-US', { timeZone: ET, weekday: 'short' }); return w === 'Sat' || w === 'Sun'; }
   function tile(label, val, sub, cls) { return '<div class="ll-tile"><small>' + esc(label) + '</small><b class="ll-num ' + (cls || '') + '">' + esc(val) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; }
   function wrapCards(c) {
@@ -350,13 +350,13 @@
       if (w.total !== null) cards.push({ title: w.total ? w.total + (w.total === 1 ? ' order waits' : ' orders wait') + ' on you.' : 'Nothing waits on you.', text: 'Rows still on the ticket, from the same lists as Waiting on you.',
         tiles: tile('Apex orders', String(w.apex), 'on the ticket') + tile('Review-only', String(w.review), 'no orders') + tile('Agentic', w.agentic ? 'Open' : 'None', w.agentic || 'no ticket waiting'), next: 'Orders are placed only from the ticket and Confirm.' });
     } catch (_) {}
-    /* E · what Monday's research run will refresh, by the dates the files state */
+    /* E · what the next weekly research run will refresh, by the dates the files state */
     try {
-      var Tg = c.T, mon = nextMonday(etDay()), tl = [], earn = [];
+      var Tg = c.T, list = nextList(etDay()), tl = [], earn = [];
       if (Tg && Tg.asOf) tl.push(tile('Apex v2.9 selections', fmtDay(Tg.asOf) || '—', fmtStamp(Tg.asOf)));
       if (P && P.asOf) tl.push(tile('Apex Simulation', fmtDay(P.asOf) || '—', (P.nextRun ? 'next run stated ' + fmtDay(P.nextRun) : 'no next run stated')));
       var ea = c.S.earn || {}; holdings(c).forEach(function (h) { var e = ea[h.sym]; if (e && num(e.daysAway) !== null && e.daysAway >= 0 && e.daysAway <= 10) earn.push(h.sym + ' ' + e.daysAway + 'd'); });
-      if (tl.length) cards.push({ title: 'Monday refreshes the research.', text: 'The weekly Apex scan runs ' + (fmtDay(mon) || 'Monday') + '. Last files, by their own dates.', tiles: tl.join('') + (earn.length ? tile('Earnings ahead', earn.slice(0, 3).join(' · '), 'held names, 10 days') : ''), next: 'Paper file marked PAPER; it feeds no live rule.' });
+      if (tl.length) cards.push({ title: 'Wednesday makes the next Apex list.', text: 'The weekly scan runs ' + (fmtDay(list) || 'Wednesday') + '. Last files, by their own dates.', tiles: tl.join('') + (earn.length ? tile('Earnings ahead', earn.slice(0, 3).join(' · '), 'held names, 10 days') : ''), next: 'Paper file marked PAPER; it feeds no live rule.' });
     } catch (_) {}
     return cards;
   }

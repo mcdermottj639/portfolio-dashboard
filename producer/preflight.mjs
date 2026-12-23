@@ -50,9 +50,9 @@ async function decide(mode, code, msg) {
       'Save each continuation with request and payload in the matching -page-002.json, then 003, etc. ' +
       'Code joins the pages. Preserve cursors and flag incomplete fetches.');
     names = liveQuoteSymbols(now.getTime());
-    const action = names === null ? 'No verified current Monday file. Withhold entries and report the gap.'
+    const action = names === null ? 'No verified current weekly file. Withhold entries and report the gap.'
       : names.length ? 'Add ' + names.join(', ') + ' to this run’s quote list, even if unheld or awaiting checks. ' + apexEvidenceDirective(names, regularSession)
-      : 'Verified empty Monday selection. No new entries.';
+      : 'Verified empty weekly selection. No new entries.';
     also('apex', 'PREFLIGHT ALSO: Apex v2.9 only (data/apex-live-v29.json). ' + action +
       ' Preserve held protection independently. No orders, simulation substitutes or legacy entries. An entry gap alone must not stop normal publication.');
   }

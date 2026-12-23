@@ -28,7 +28,7 @@ check existing access. It cannot attach a connector or guarantee a task ran.
    changes orders, adjusts levels, overwrites a newer report, edits schedules
    or widens its own authority. An already authorized scan owner can make a
    genuinely new run under the existing rules if original evidence is lost.
-   Keep its real time. A later scan cannot restore Monday's frozen comparison.
+   Keep its real time. A later scan cannot restore an earlier week's frozen comparison.
 3. Verify the source version, complete rankings and independent exclusions,
    theme and cluster checks, eligibility, held coverage and original inputs.
    Confirm allowed market sources and redistribution rights. Missing growth is

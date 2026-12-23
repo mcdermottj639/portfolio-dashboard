@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const zone = 'America/New_York';
+  const Live = typeof module === 'object' && module.exports ? require('./apex-live.js') : root.ApexLive;
   const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
   const dayName = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'short'});
   const heldDate = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
@@ -20,8 +21,9 @@
       const day = cursor.toISOString().slice(0,10), weekday = cursor.getUTCDay();
       const available = i ? 1440 : today.minute;
       if (cadence === 'business' || cadence === 'weekly') {
+        // Both follow the first day of the Apex week.
         const minute = cadence === 'business' ? 525 : 472;
-        if (weekday === 1 && available >= minute) return {day,minute};
+        if (Live.week(day) === day && available >= minute) return {day,minute};
       } else if (cadence === 'paper' || cadence === 'held') {
         if (weekday && weekday < 6 && available >= 472) return {day,minute:472};
       } else {

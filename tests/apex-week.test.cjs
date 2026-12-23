@@ -10,7 +10,7 @@ const paper = {schema:1,paper:true,rulesVersion:'v2.9-paper-1',status:'ok',asOf:
 const missing = Live.build({},null,now);
 const fixtures = import('./apex-live-fixture.mjs');
 
-test('failed Monday, expired list and later successful research stay distinct', async () => {
+test('failed weekly scan, expired list and later successful research stay distinct', async () => {
   const {liveFixture} = await fixtures;
   const weekly = Live.build({},liveFixture({sym:'OLD',asOf:'2026-12-07T07:52:00-05:00'}),now);
   const view = describe(weekly,paper,now);
@@ -49,7 +49,7 @@ test('invalid, future and malformed evidence does not authorize names or explain
     assert.equal(describe(missing,p,now).state,'missing');
   assert.doesNotMatch(describe(missing,{...paper,batch:{...paper.batch,picks:[{sym:'<bad>'}]}},now).research,/bad/);
 });
-test('turnover is Monday midnight New York time even when cached or before 9:30', async () => {
+test('turnover is midnight New York time even when cached or before 9:30', async () => {
   const {liveFixture} = await fixtures;
   const weekly = Live.build({},liveFixture({asOf:mon}),now);
   assert.equal(describe(weekly,paper,Date.parse('2026-12-21T04:59:59Z')).state,'current');
@@ -70,4 +70,31 @@ test('a fresh weekly list cannot make older daily research current', async () =>
   const fri = '2026-12-18T07:52:00-05:00';
   const friday = {...paper,asOf:fri,lastSuccessAsOf:fri,batch:{...paper.batch,asOf:fri}};
   assert.match(describe(missing,friday,Date.parse('2026-12-20T12:00:00-05:00')).research,/Dec 18.*RANK/);
+});
+test('Wednesday, its backup days and the next week read plainly', async () => {
+  const {liveFixture} = await fixtures;
+  const at = stamp => Date.parse(stamp), none = when => Live.build({},null,when);
+  const failed = day => ({date:day,asOf:day+'T07:57:00-05:00'});
+  const book = (asOf,skipped=[]) => ({...paper,asOf,lastSuccessAsOf:asOf,skipped,batch:{...paper.batch,asOf}});
+  const wed = at('2026-12-23T14:00:00-05:00'), thu = at('2026-12-24T09:00:00-05:00'), fri = at('2026-12-25T09:00:00-05:00');
+  // A good Wednesday scan that made no list still leaves the backup days open.
+  let v = describe(none(wed),book('2026-12-23T07:57:48-05:00'),wed);
+  assert.equal(v.date,'Dec 23');
+  assert.match(v.detail,/Dec 23 week has no list yet.*next good scan this week/);
+  v = describe(none(wed),book('2026-12-23T07:57:00-05:00',[failed('2026-12-23')]),wed);
+  assert.equal(v.state,'skipped');
+  assert.match(v.detail,/Dec 23 scan was incomplete.*next good scan this week/);
+  v = describe(none(fri),book('2026-12-25T07:57:00-05:00',[failed('2026-12-23'),failed('2026-12-24'),failed('2026-12-25')]),fri);
+  assert.match(v.detail,/Dec 23, Dec 24 and Dec 25 scans were incomplete.*Next weekly scan Dec 30/);
+  const live = liveFixture({sym:'WEEK',asOf:'2026-12-24T07:57:00-05:00'});
+  for (const when of [thu,at('2026-12-29T23:59:00-05:00')]) {
+    v = describe(Live.build({},live,when),book('2026-12-24T07:57:00-05:00',[failed('2026-12-23')]),when);
+    assert.equal(v.title,'Weekly picks · WEEK');
+    assert.match(v.detail,/^Picked Dec 24\./);
+    assert.equal(v.date,'Dec 23');
+  }
+  const next = at('2026-12-30T00:00:00-05:00');
+  v = describe(Live.build({},live,next),null,next);
+  assert.equal(v.state,'stale');
+  assert.match(v.detail,/Dec 24 list expired.*Dec 30 week has no list yet/);
 });

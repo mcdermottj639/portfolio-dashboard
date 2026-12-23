@@ -10,8 +10,8 @@ const VP=[[320,568,{}],[390,844,{}],[466,677,{right:84}],[677,466,{left:85}],[96
 const SECTORS=['Technology','Healthcare','Energy','Industrials','Financial Services','Consumer Cyclical'];
 const row=(sym,i,extra={})=>({sym,name:sym+' Holdings Corporation',sector:SECTORS[i%SECTORS.length],theme:SECTORS[i%SECTORS.length],setup:'ABC'[i%3],setupLabel:['breakout','pullback','reversal'][i%3],rank:i+1,
   composite:9-i*0.11,momentum:9.1,fundamental:7.4,rrScore:6,rr:2.05,last:1234.56+i,entry:1240.1+i,entryType:i%2?'limit':'buy-stop-limit',stop:1150.25+i,stopBasis:'50-day average',tp1:1420.75+i,tp1Basis:'3-month high',
-  atr:31.2,rsi:58.3,rs3:14.2,rs6:41.8,relVol:1.31,revGrowthPct:27.5,pe:33.4,peType:'trailing',marketCapB:48.2,earningsDate:'2027-02-11',status:'buy',statusReason:'paper buy candidate for the next Monday batch (paper only; not an order)',
-  fails:[],unlock:'joins the Monday paper batch if it still ranks',halfSize:false,why:'momentum 9.1, growth 28%, R/R 2.05',...extra});
+  atr:31.2,rsi:58.3,rs3:14.2,rs6:41.8,relVol:1.31,revGrowthPct:27.5,pe:33.4,peType:'trailing',marketCapB:48.2,earningsDate:'2027-02-11',status:'buy',statusReason:'paper buy candidate for the next weekly batch (paper only; not an order)',
+  fails:[],unlock:'joins the weekly paper batch if it still ranks',halfSize:false,why:'momentum 9.1, growth 28%, R/R 2.05',...extra});
 export function paperFixture(now=Date.now(),extra={}){
   const iso=ms=>new Date(ms).toISOString();
   return {schema:1,paper:true,rulesVersion:'v2.9-paper-1',asOf:iso(now-36e5),status:'ok',statusNote:null,lastSuccessAsOf:iso(now-36e5),nextRun:iso(now+20*36e5),quoteBasis:'Synthetic quotes for the layout test',
@@ -22,11 +22,11 @@ export function paperFixture(now=Date.now(),extra={}){
     ranked:{qualified:[row('QAAA',0),row('QBBB',1,{halfSize:true}),row('QCCC',2,{status:'blocked',statusReason:'sector limit (2 per sector)'}),row('QDDD',3,{status:'watch',statusReason:'earnings in 4 trading days',pe:null,revGrowthPct:null,earningsDate:null})],
       near:Array.from({length:20},(_,i)=>row('N'+String(i).padStart(3,'A'),i,{status:'close',statusReason:'one check short',fails:['Reward/risk 1.38 under 1.5 at entry'],unlock:'entry at or below $1,198.40 lifts reward/risk to 1.5'})),
       emerging:Array.from({length:10},(_,i)=>row('E'+String(i).padStart(3,'B'),i,{status:'watch',statusReason:'setup forming',fails:['Not at the 20-day yet','Relative volume under 1'],unlock:'a close above the 20-day on rising volume'}))},
-    batch:{asOf:iso(now-36e5),indicative:true,note:'Indicative only: what the Monday paper batch would hold if it were picked from today’s list.',picks:[{sym:'QAAA',weightPct:15.5},{sym:'QBBB',weightPct:null},{sym:'QDDD',weightPct:16.2}],blocked:[{sym:'QCCC',reason:'sector limit (2 per sector)'}],techBatchPct:33.3,cashPct:40},
+    batch:{asOf:iso(now-36e5),indicative:true,note:'Indicative only: what the weekly paper batch would hold if it were picked from today’s list.',picks:[{sym:'QAAA',weightPct:15.5},{sym:'QBBB',weightPct:null},{sym:'QDDD',weightPct:16.2}],blocked:[{sym:'QCCC',reason:'sector limit (2 per sector)'}],techBatchPct:33.3,cashPct:40},
     sectors:{universe:{Technology:257,Healthcare:215,Energy:100,Industrials:210,'Financial Services':230,'Consumer Cyclical':180,'Communication Services':65},qualified:{Technology:1,Healthcare:1,Energy:1,Industrials:1},near:{Technology:8,Healthcare:6,Energy:6}},
     concentration:{techBatchPct:33.3,v28TechOutsideCorePct:76.3,note:'Tech share of this paper batch vs the 40% batch rule.'},
     v28:{asOf:iso(now-26*36e5),rulesVersion:'v2.8',universe:80,passed:17,actionable:['MSFT'],targets:{MSFT:20}},
-    cohorts:[],marks:[],metrics:{},cohortNote:'No paper cohort yet. The first one is frozen on the next Monday run.',
+    cohorts:[],marks:[],metrics:{},cohortNote:'No paper cohort yet. The first one is frozen on the next weekly run.',
     backtest:{status:'pending',asOf:null,note:'Synthetic backtest note.',rows:[]},
     notes:['PAPER ONLY. No ticket, alert, order or live rule reads this file.','Synthetic fixture for the layout test.'],sources:['Synthetic scanner batches'],...extra};
 }
@@ -93,7 +93,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
     assert.match(t,/complete · 1,553 unique/);
     assert.equal(await p.locator('#apexpaper-app [data-apx-rej]').count(),8,'eight rejection bars');
     assert.match(t,/A breakout 414/);assert.match(t,/None 713/);
-    assert.match(t,/LEGACY/);assert.match(t,/PAPER/);assert.match(t,/sized Monday/);assert.match(t,/rule: at most 40%/);assert.match(t,/No paper cohort yet/);
+    assert.match(t,/LEGACY/);assert.match(t,/PAPER/);assert.match(t,/sized with the weekly list/);assert.match(t,/rule: at most 40%/);assert.match(t,/No paper cohort yet/);
     assert.match(t,/Hypothetical and in-sample on today’s names \(survivorship bias\)\. Not proven out-of-sample\./);
     assert.equal(hits.length,1,'the file is fetched once');
     // refresh keeps the route; Back returns to the plan
@@ -127,7 +127,7 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
   }
 
   // Simulation can stay open without an account review as the daily file
-  // ages and then the published Monday list expires. No new ledger request.
+  // ages and then the published weekly list expires. No new ledger request.
   {
     const {ctx,p,hits}=await open({hash:'#view=apexpaper'});
     const now=Date.parse('2026-12-16T18:00:00Z');

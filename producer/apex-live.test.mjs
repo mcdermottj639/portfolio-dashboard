@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from './apex-paper.mjs';
-import { project, publish, verifyChange } from './apex-live.mjs';
+import { originalScan, project, publish, transition, verifyChange } from './apex-live.mjs';
 import { apexSymbols } from './analyze-universe.mjs';
 import { liveQuoteSymbols } from './apex-quotes.cjs';
 import monitor from './apex-publication.cjs';
@@ -73,7 +73,7 @@ test('publication advances once, preserves same-week withdrawals and bytes, and 
   writeFileSync(out,'{broken'); assert.throws(run); assert.equal(readFileSync(out,'utf8'),'{broken');
 });
 
-test('CI recovers a rolled Monday revision, rejects substitution, withdrawal reversal and public proof',()=>{
+test('CI recovers a rolled weekly revision, rejects substitution, withdrawal reversal and public proof',()=>{
   const monday=scan(), next=project(monday,nowMs), rolled={...monday,asOf:'2026-12-08T08:00:00-05:00'};
   const verify=change=>verifyChange({next,papers:[monday,rolled],nowMs,...change});
   verify({}); assert.throws(()=>verify({papers:[rolled]}));
@@ -125,4 +125,35 @@ test('breadth guard uses earlier cohorts only, strict half-median boundary',()=>
   assert.ok(project(p,nowMs));
   prior[1].universeCount++;
   assert.throws(()=>project(p,nowMs),/below half/);
+});
+
+test('a Thursday backup list follows the old Monday list, and only one list can exist in a week',t=>{
+  const at=Date.parse('2026-12-24T13:30:00Z'), wed='2026-12-23T07:57:00-05:00', thu='2026-12-24T07:57:00-05:00';
+  const {source,out}=dir(t), old=project(scan(),nowMs);
+  put(out,old); put(source,scan(thu,'BBB'));
+  assert.equal(publish({source,out,nowMs:at}),'written');
+  assert.deepEqual([get(out).asOf,Object.keys(get(out).targets)],[thu,['BBB']]);
+  assert.equal(transition(old,get(out)),'advance');
+  // Later scans in the same week are research only and cannot replace it.
+  put(source,scan('2026-12-25T07:57:00-05:00','CCC'));
+  assert.throws(()=>publish({source,out,nowMs:Date.parse('2026-12-25T13:30:00Z')}));
+  assert.throws(()=>transition(project(scan(wed),Date.parse('2026-12-23T16:00:00Z')),get(out)),/already frozen for this week/);
+  assert.throws(()=>project(scan('2026-12-28T07:57:00-05:00'),Date.parse('2026-12-28T16:00:00Z')));
+  assert.ok(project(scan(thu),Date.parse('2026-12-30T04:59:00Z')));
+  assert.throws(()=>project(scan(thu),Date.parse('2026-12-30T05:00:00Z')));
+});
+
+test('the publisher finds the week\'s own original scan and CI accepts it after the daily file rolls',()=>{
+  const at=Date.parse('2026-12-24T18:00:00Z'), thu=scan('2026-12-24T07:57:00-05:00'), old=scan();
+  const failed={...old,status:'failed',asOf:'2026-12-23T07:57:00-05:00'};
+  const rolled={...thu,asOf:'2026-12-25T07:57:00-05:00',batch:{...thu.batch,indicative:true}};
+  assert.equal(originalScan([rolled,old,failed,thu],at),thu);
+  // A same-day rerun keeps the first cohort, so it is not an original.
+  const rerun={...thu,asOf:'2026-12-24T09:00:00-05:00'};
+  assert.equal(originalScan([rerun,thu],at),thu);
+  assert.throws(()=>originalScan([old,failed,rolled],at),/unavailable/);
+  const next=project(thu,at);
+  verifyChange({prior:project(old,nowMs),next,papers:[old,failed,thu,rolled],nowMs:at});
+  assert.throws(()=>verifyChange({prior:project(old,nowMs),next,papers:[old,failed,rolled],nowMs:at}),/unavailable/);
+  assert.throws(()=>verifyChange({next,papers:[scan('2026-12-23T07:57:00-05:00'),thu],nowMs:at}),/different cohort/);
 });

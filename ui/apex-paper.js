@@ -129,8 +129,8 @@
     // Older scans combine isolated price tests that may never qualify together.
     // Keep the recorded failures and levels visible without rewriting the source.
     const hint = str(r.unlock);
-    const unlock = hint === 'joins the Monday paper batch if it still ranks'
-      ? 'Monday’s scan selects it and the weekly list is published. Apex Actions still checks eligibility.'
+    const unlock = /^joins the (Monday|weekly) paper batch if it still ranks$/.test(hint || '')
+      ? 'The weekly scan selects it and the list is published. Apex Actions still checks eligibility.'
       : /with target and stop held/i.test(hint)
       ? 'All tests must pass in the same scan. Recalculate entry, stop and target together.'
       : hint;
@@ -143,7 +143,7 @@
       tp1: num(r.tp1), tp1Basis: str(r.tp1Basis), atr: num(r.atr), rsi: num(r.rsi), rs3: num(r.rs3), rs6: num(r.rs6), relVol: num(r.relVol),
       revGrowthPct: num(r.revGrowthPct), pe: num(r.pe), peType: str(r.peType), marketCapB: num(r.marketCapB), earningsDate: str(r.earningsDate),
       status: st, statusLabel: st ? STATUS_LABEL[st] : 'Status not recorded',
-      statusReason: str(r.statusReason) === 'paper buy candidate for the next Monday batch (paper only; not an order)'
+      statusReason: /^paper buy candidate for the next (Monday|weekly) batch \(paper only; not an order\)$/.test(str(r.statusReason) || '')
         ? 'paper buy candidate in this daily simulation only.' : str(r.statusReason),
       fails: arr(r.fails).map(str).filter(Boolean), unlock, halfSize: r.halfSize === true, why: str(r.why)
     };
@@ -359,7 +359,7 @@
     if (r.why) lines.push('<p class="apx-muted"><b>Thesis:</b> ' + esc(r.why) + '</p>');
     const basis = [r.entryType ? 'Entry: ' + r.entryType : null, r.tp1Basis ? 'Target: ' + r.tp1Basis : null, r.stopBasis ? 'Stop: ' + r.stopBasis : null].filter(Boolean).join(' · ');
     const tags = (r.setup ? '<span class="apx-chip apx-setup"><b>' + esc(r.setup) + '</b><i> ' + esc(r.setupLabel || '') + '</i></span>' : chip('no setup', 'mute')) +
-      (why.kind === 'pick' ? chip('Paper weight ' + (why.weightPct === null ? 'sized Monday' : fmtW(why.weightPct)), 'good') : '');
+      (why.kind === 'pick' ? chip('Paper weight ' + (why.weightPct === null ? 'sized with the weekly list' : fmtW(why.weightPct)), 'good') : '');
     return '<div class="apx-name"><b>' + esc(r.name || r.sym) + '</b><span>' + esc([r.sector || NO_SECTOR, r.theme && r.theme !== r.sector ? r.theme : null].filter(Boolean).join(' · ')) + '</span><span class="apx-tags">' + tags + '</span></div>' +
       levels + '<p class="apx-muted apx-basis">' + esc(basis ? basis + ' · ' : '') + 'research snapshot · live prices may differ</p>' + facts + lines.join('');
   }
@@ -425,7 +425,7 @@
     else {
       const segs = d.picks.map((p, i) => p.weightPct === null || p.weightPct <= 0 ? '' : '<i class="apx-seg-w apx-c' + (i % PALETTE) + '" style="width:' + ((p.weightPct / d.scale) * 100).toFixed(2) + '%" title="' + esc(p.sym + ' ' + fmtW(p.weightPct)) + '"></i>').join('') +
         (d.cashPct !== null && d.cashPct > 0 ? '<i class="apx-seg-w apx-cash" style="width:' + ((d.cashPct / d.scale) * 100).toFixed(2) + '%" title="Cash ' + esc(fmtW(d.cashPct)) + '"></i>' : '');
-      const legend = d.picks.map((p, i) => '<span class="apx-pick"><i class="apx-dot apx-c' + (i % PALETTE) + '"></i><b>' + esc(p.sym) + '</b>' + esc(p.weightPct === null ? 'sized Monday' : fmtW(p.weightPct)) + (p.sector ? '<small>' + esc(p.sector) + '</small>' : '') + '</span>').join('') +
+      const legend = d.picks.map((p, i) => '<span class="apx-pick"><i class="apx-dot apx-c' + (i % PALETTE) + '"></i><b>' + esc(p.sym) + '</b>' + esc(p.weightPct === null ? 'sized with the weekly list' : fmtW(p.weightPct)) + (p.sector ? '<small>' + esc(p.sector) + '</small>' : '') + '</span>').join('') +
         '<span class="apx-pick apx-pick-cash"><i class="apx-dot apx-cash"></i><b>Cash</b>' + esc(fmtW(d.cashPct)) + '</span>';
       alloc = '<div class="apx-alloc"><div class="apx-alloc-h"><span>Paper picks <em>' + esc(d.selected === null ? DASH : String(d.selected)) + '</em></span><span>Cash <em>' + esc(fmtW(d.cashPct)) + '</em></span>' + (b.indicative ? chip('Indicative', 'warn') : '') + '</div>' +
         (d.picks.length ? '<div class="apx-stack" role="img" aria-label="Paper weights and cash">' + segs + '</div>' : '') +
@@ -437,7 +437,7 @@
     const tech = b.present ? '<div class="apx-tech"><span>Tech share of batch</span><b class="' + (b.overCap ? 'apx-dn' : '') + '">' + esc(fmtPct(techPct, 0)) + '</b><span>rule: at most ' + TECH_CAP_PCT + '%</span></div>' + meter : '';
     const batchAsOf = !m.status.retained && b.asOfText && b.asOfText !== m.status.asOfText ? '<p class="apx-muted">Batch as of ' + esc(b.asOfText) + '</p>' : '';
     return '<section class="card apx-card apx-decision" data-apx-sec="decision"><h2>Daily simulation <span>paper only · no order is placed</span></h2>' +
-      retainedHtml(m.status) + '<p class="apx-muted">These rankings cannot add entries during the week. Apex Actions checks the published Monday list.</p>' + tiles +
+      retainedHtml(m.status) + '<p class="apx-muted">These rankings cannot add entries during the week. Apex Actions checks the published weekly list.</p>' + tiles +
       '<div class="apx-dgrid"><div>' + alloc + '</div><div>' + blocked + tech + batchAsOf + '</div></div>' +
       (b.note ? fold('batch-note', 'Batch note', '<p>' + esc(legacyText(b.note)) + '</p>') : '') + '</section>';
   }
@@ -516,10 +516,10 @@
       (m.metrics.length ? fold('metrics', 'Metrics <span>' + m.metrics.length + '</span>', '<div class="apx-kv">' + m.metrics.map((x) => kv(x.key, x.value)).join('') + '</div>') : '') + btHtml + '</section>';
   }
 
-  /* ── v257: measured results (eval-1 raw, sim-1 simulated), the rejected-names ledger and weekly cohort history ──
+  /* ── v257: measured results (eval-2 raw, sim-1 simulated), the rejected-names ledger and weekly cohort history ──
      Reads doc.evaluation, doc.shadow and doc.skipped exactly as the paper engine publishes them (producer/apex-paper.mjs,
      spec producer/APEX-PAPER-EVAL.md). Nothing is estimated here: a missing number is "—", an arm with no graded mark says
-     so, and every result carries "descriptive" until 12 Monday cohorts exist. Raw per-name results and the simulated
+     so, and every result carries "descriptive" until 12 weekly cohorts exist. Raw per-name results and the simulated
      portfolio are kept in separate tables. */
   const EVAL_HORIZONS = [5, 30, 60, 90], PRIMARY_H = 30, MIN_COHORTS = 12, OPEN_LEDGER = 12;
   const ARMS = [['live', 'Legacy v2.8 picks'], ['paper', 'v2.9 paper picks'], ['rejectedLive', 'Rejected by v2.8'], ['rejectedPaper', 'Rejected by one paper test']];
@@ -618,7 +618,7 @@
       return { day, paper: p ? p.picks.length : null, paperEntered: p ? p.picks.filter((x) => x.status === 'entered').length : null, paperMarks: p ? p.marks : 0,
         livePicks: cnt('live-pick'), liveRej: cnt('live-rej'), paperRej: cnt('paper-rej'), liveStatus: s ? s.liveStatus : null, liveNote: s ? s.liveNote : null, skipped: k ? k.reason || 'reason not recorded' : null };
     });
-    // A skipped Monday has no entry from which to project the first mark.
+    // A skipped week has no entry from which to project the first mark.
     const firstDay = [...pcohorts, ...scohorts].filter(c => c.day && c.picks.length).map(c => c.day).sort()[0];
     const graded = arms.some((a) => a.horizons.some((x) => x.n));
     const entry = firstDay ? addSessions(firstDay, 1) : null;
@@ -659,8 +659,8 @@
     const prog = weeks === null ? '' : chip('v2.9 raw · ' + fmtInt(weeks) + ' of ' + MIN_COHORTS + ' weeks', weeks >= MIN_COHORTS ? 'info' : 'warn');
     let fresh;
     if (!r.present) fresh = '<p class="apx-empty" data-apx-res="waiting">This file was written before results were measured. The next weekday paper run (7:52 AM ET) adds them.</p>';
-    else if (!r.graded) fresh = '<p class="apx-empty" data-apx-res="ungraded">No graded marks yet.' + (r.firstMarks ? ' First 5-day marks about ' + esc(fmtDay(r.firstMarks.h5)) + ', first 30-day marks about ' + esc(fmtDay(r.firstMarks.h30)) + ' (market holidays skipped).' : ' Waiting for a Monday simulation with picks.') + '</p>';
-    else fresh = '<p class="apx-muted" data-apx-res="graded">Descriptive only until ' + MIN_COHORTS + ' Monday cohorts per arm. No live rule changes on this evidence.</p>';
+    else if (!r.graded) fresh = '<p class="apx-empty" data-apx-res="ungraded">No graded marks yet.' + (r.firstMarks ? ' First 5-day marks about ' + esc(fmtDay(r.firstMarks.h5)) + ', first 30-day marks about ' + esc(fmtDay(r.firstMarks.h30)) + ' (market holidays skipped).' : ' Waiting for a weekly simulation with picks.') + '</p>';
+    else fresh = '<p class="apx-muted" data-apx-res="graded">Descriptive only until ' + MIN_COHORTS + ' weekly cohorts per arm. No live rule changes on this evidence.</p>';
     const head = '<thead><tr><th>Arm</th><th>Weeks</th><th>Graded</th><th>Hit</th><th>Net alpha</th></tr></thead>';
     const row = (a, x) => '<tr data-apx-arm="' + esc(a.key) + '"><th>' + esc(a.label) + '</th><td data-label="Weeks">' + esc(fmtInt(a.cohorts)) + '</td><td data-label="Graded">' + esc(fmtInt(x.n)) + '</td><td data-label="Hit">' + esc(hitTxt(x.hit)) + '</td>' + alphaCell(x.avgAlphaNet, 'Net alpha') + '</tr>';
     const table = (h) => '<table class="apx-table apx-arms">' + head + '<tbody>' + r.arms.map((a) => row(a, a.horizons.find((x) => x.h === h))).join('') + '</tbody></table>';
@@ -697,7 +697,7 @@
 
   function rejectedHtml(r) {
     const head = cardHead('Rejected names', r.ledgerPresent ? esc(r.ledger.length + ' tracked on paper') : '');
-    if (!r.ledgerPresent) return '<section class="card apx-card apx-ledger" data-sec="apx-rejected" data-apx-sec="rejected">' + head + '<p class="apx-empty" data-apx-ledger="waiting">The rejected-names ledger starts with the next weekday paper run; the first week is frozen on a Monday.</p></section>';
+    if (!r.ledgerPresent) return '<section class="card apx-card apx-ledger" data-sec="apx-rejected" data-apx-sec="rejected">' + head + '<p class="apx-empty" data-apx-ledger="waiting">The rejected-names ledger starts with the next weekday paper run; the first week is frozen with the weekly list.</p></section>';
     const counts = Object.fromEntries(GROUPS.map(([k]) => [k, k === 'all' ? r.ledger.length : r.ledger.filter((x) => x.gate.group === k).length]));
     const filters = '<form class="apx-lfilters" data-apx-rejf onsubmit="return false"><div class="apx-segs" role="radiogroup" aria-label="Show">' + GROUPS.map(([k, l], i) => '<label class="apx-chip apx-segopt"><input type="radio" name="grp" value="' + k + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(l) + ' <i>' + counts[k] + '</i></span></label>').join('') + '</div>' +
       '<label class="apx-sel apx-lsel">Rule<select name="gate"><option value="">Any rule</option>' + r.byGate.map((g) => '<option value="' + esc(g.gate.key) + '">' + esc(g.gate.short + ' · ' + g.names) + '</option>').join('') + '</select></label></form>';
@@ -717,7 +717,7 @@
 
   function historyHtml(r) {
     const head = cardHead('Weekly cohorts', esc(r.history.length ? r.history.length + ' week' + (r.history.length === 1 ? '' : 's') : 'none yet'));
-    if (!r.history.length) return '<section class="card apx-card apx-hist" data-sec="apx-history" data-apx-sec="history">' + head + '<p class="apx-empty">No Monday recorded yet. Each Monday run freezes a cohort or logs why it could not.</p></section>';
+    if (!r.history.length) return '<section class="card apx-card apx-hist" data-sec="apx-history" data-apx-sec="history">' + head + '<p class="apx-empty">No week recorded yet. Each weekly run freezes a cohort or logs why it could not.</p></section>';
     const row = (h) => {
       const ls = LIVE_STATUS[h.liveStatus];
       const cells = h.skipped && h.paper === null ? '<td colspan="3" data-label="Status">' + chip('Skipped', 'bad') + ' ' + esc(h.skipped) + '</td>'
