@@ -9802,7 +9802,7 @@ load();
    next row and the pattern scan gets its own. Once there is a result the field holds only a ticker, so the search goes back to
    one row and the answer moves up. Folded (466px) always fits one row, so nothing drops below its short lower half. */
 @media (max-width:460px){
-  #page-analyze .lab-az-find>.az-pattern-btn{flex:1 1 100%}
+  #page-analyze .lab-az-find>.az-pattern-btn{flex:1 1 100%;min-width:0;white-space:normal}
   #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search{flex-wrap:wrap;gap:8px}
   #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>input{flex:1 1 100%}
   #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>.az-btn{flex:1 1 calc(50% - 5px);min-width:0;min-height:44px}
@@ -9817,7 +9817,7 @@ load();
 html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search{flex:1 1 100%;flex-wrap:wrap;gap:8px}
 html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>input{flex:1 1 100%}
 html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>.az-btn{flex:1 1 calc(50% - 5px);min-width:0;min-height:44px}
-html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-pattern-btn{flex:1 1 100%;min-height:44px}
+html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-pattern-btn{flex:1 1 100%;min-width:0;white-space:normal;min-height:44px}
 #lab-ribbon-wrap{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:6px;align-items:center;pointer-events:none;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em}
 #lab-ribbon-wrap a{pointer-events:auto;padding:5px 8px;border-radius:999px;background:#fff;color:#b45309;border:1px solid #b45309;text-decoration:none}
 /* lab7 Today: slim hero (one line + one row per account) and the Scoreboard as a tile strip on the first screen. Layout only. */

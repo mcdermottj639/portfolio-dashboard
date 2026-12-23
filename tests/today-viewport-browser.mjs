@@ -162,7 +162,8 @@ try {
    for(const control of controls) {
     assert.equal(await control.isVisible(),true,`Analyze control is visible: ${at}`);
     const box=await control.boundingBox();boxes.push(box);
-    assert.ok(box.x>=inner[0]-2&&box.x+box.width<=inner[1]+2,`Analyze control stays inside the card: ${at}`);
+    const name=await control.evaluate(el=>el.id||el.className);
+    assert.ok(box.x>=inner[0]-2&&box.x+box.width<=inner[1]+2,`Analyze control stays inside the card: ${at} · ${name} ${Math.round(box.x)} to ${Math.round(box.x+box.width)}, card ${Math.round(inner[0])} to ${Math.round(inner[1])}`);
    }
    assert.equal((await analyzeScan.textContent()).trim().replace(/^📡\s*/u,''),'Scan my holdings & picks for patterns');
    assert.ok(await analyzeScan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),`pattern scan label is whole: ${at}`);
