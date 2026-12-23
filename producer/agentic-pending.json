@@ -1,5 +1,5 @@
 {
-  "id": "2026-12-23-supe78",
+  "id": "2026-12-23-vcmmrv",
   "created": "2026-12-23",
   "targetId": "c89ea37c2dea09ae38cc",
   "modelVersion": "mandate-a-ai-evidence-v1",
@@ -16,47 +16,51 @@
   "universeVersion": "f7e7b537f95cfdcdb9d3",
   "status": "done",
   "autoEligible": true,
-  "turnover": 200.12,
-  "book": 9401.17,
-  "planHash": "s[]b[AVGO:50,CTAS:44,GWW:59,VRSK:47]t[]",
+  "turnover": 132.08,
+  "book": 9407.88,
+  "planHash": "s[]b[AVGO:33,CTAS:29,GWW:39,VRSK:31]t[]",
   "legs": {
     "sells": [],
     "buysNow": [
       {
         "sym": "GWW",
         "kind": "buy",
-        "dollars": 58.59,
-        "shares": 0.0414,
-        "price": 1415.46,
+        "dollars": 38.65,
+        "shares": 0.027205,
+        "price": 1420.687,
         "pl": null,
-        "note": "4.5% → 8.64% target"
+        "note": "5.1% → 8.64% target",
+        "filled": true
       },
       {
         "sym": "AVGO",
         "kind": "buy",
-        "dollars": 49.96,
-        "shares": 0.1263,
-        "price": 395.575,
+        "dollars": 33.01,
+        "shares": 0.083383,
+        "price": 395.88,
         "pl": null,
-        "note": "3.9% → 7.4% target"
+        "note": "4.4% → 7.4% target",
+        "filled": true
       },
       {
         "sym": "VRSK",
         "kind": "buy",
-        "dollars": 47.1,
-        "shares": 0.2213,
-        "price": 212.82,
+        "dollars": 31.09,
+        "shares": 0.146237,
+        "price": 212.5992,
         "pl": null,
-        "note": "3.7% → 6.99% target"
+        "note": "4.2% → 6.99% target",
+        "filled": true
       },
       {
         "sym": "CTAS",
         "kind": "buy",
-        "dollars": 44.47,
-        "shares": 0.1971,
-        "price": 225.64,
+        "dollars": 29.33,
+        "shares": 0.130031,
+        "price": 225.56,
         "pl": null,
-        "note": "3.5% → 6.58% target"
+        "note": "3.9% → 6.58% target",
+        "filled": true
       }
     ],
     "buysT1": []
@@ -77,9 +81,9 @@
   ],
   "blockedSells": [],
   "warnings": [
-    "$850.81 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
-    "1 name(s) deferred (UNP) — ~$850.81 of intended weight held pending earnings/re-verify/wash-sale",
-    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($200.12) deployed this pass; waiting indefinitely is a decision too"
+    "$851.41 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "1 name(s) deferred (UNP) — ~$851.41 of intended weight held pending earnings/re-verify/wash-sale",
+    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($132.08) deployed this pass; waiting indefinitely is a decision too"
   ],
   "history": [
     {
@@ -102,43 +106,5 @@
   "confirmedAt": "2026-12-23",
   "buys-placedAt": "2026-12-23",
   "doneAt": "2026-12-23",
-  "completedAt": "2026-12-23T18:21:37.761Z",
-  "fills": [
-    {
-      "sym": "GWW",
-      "side": "buy",
-      "orderId": "6b2c112e-dd93-4173-bfe5-58bd0db17760",
-      "dollars": 58.59,
-      "shares": 0.041419,
-      "price": 1414.54,
-      "at": "2026-12-23T18:21:35.124Z"
-    },
-    {
-      "sym": "AVGO",
-      "side": "buy",
-      "orderId": "6b2c112f-eedb-4dec-9d46-634127666f60",
-      "dollars": 49.96,
-      "shares": 0.126242,
-      "price": 395.745,
-      "at": "2026-12-23T18:21:35.915Z"
-    },
-    {
-      "sym": "VRSK",
-      "side": "buy",
-      "orderId": "6b2c1130-aef0-4b8d-919d-096605861543",
-      "dollars": 47.1,
-      "shares": 0.22148,
-      "price": 212.66,
-      "at": "2026-12-23T18:21:36.769Z"
-    },
-    {
-      "sym": "CTAS",
-      "side": "buy",
-      "orderId": "6b2c1131-1cfb-4509-a785-bc76c072600e",
-      "dollars": 44.47,
-      "shares": 0.197075,
-      "price": 225.6495,
-      "at": "2026-12-23T18:21:37.761Z"
-    }
-  ]
+  "completedAt": "2026-12-23T19:21:25.595Z"
 }
