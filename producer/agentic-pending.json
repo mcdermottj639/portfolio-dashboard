@@ -1,5 +1,5 @@
 {
-  "id": "2026-12-23-vcmmrv",
+  "id": "2026-12-23-3vl2oz",
   "created": "2026-12-23",
   "targetId": "c89ea37c2dea09ae38cc",
   "modelVersion": "mandate-a-ai-evidence-v1",
@@ -16,50 +16,20 @@
   "universeVersion": "f7e7b537f95cfdcdb9d3",
   "status": "done",
   "autoEligible": true,
-  "turnover": 132.08,
-  "book": 9407.88,
-  "planHash": "s[]b[AVGO:33,CTAS:29,GWW:39,VRSK:31]t[]",
+  "turnover": 25.4,
+  "book": 9411.41,
+  "planHash": "s[]b[GWW:25]t[]",
   "legs": {
     "sells": [],
     "buysNow": [
       {
         "sym": "GWW",
         "kind": "buy",
-        "dollars": 38.65,
-        "shares": 0.027205,
-        "price": 1420.687,
+        "dollars": 25.4,
+        "shares": 0.017871,
+        "price": 1421.2696,
         "pl": null,
-        "note": "5.1% → 8.64% target",
-        "filled": true
-      },
-      {
-        "sym": "AVGO",
-        "kind": "buy",
-        "dollars": 33.01,
-        "shares": 0.083383,
-        "price": 395.88,
-        "pl": null,
-        "note": "4.4% → 7.4% target",
-        "filled": true
-      },
-      {
-        "sym": "VRSK",
-        "kind": "buy",
-        "dollars": 31.09,
-        "shares": 0.146237,
-        "price": 212.5992,
-        "pl": null,
-        "note": "4.2% → 6.99% target",
-        "filled": true
-      },
-      {
-        "sym": "CTAS",
-        "kind": "buy",
-        "dollars": 29.33,
-        "shares": 0.130031,
-        "price": 225.56,
-        "pl": null,
-        "note": "3.9% → 6.58% target",
+        "note": "5.6% → 8.64% target",
         "filled": true
       }
     ],
@@ -81,9 +51,10 @@
   ],
   "blockedSells": [],
   "warnings": [
-    "$851.41 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
-    "1 name(s) deferred (UNP) — ~$851.41 of intended weight held pending earnings/re-verify/wash-sale",
-    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($132.08) deployed this pass; waiting indefinitely is a decision too"
+    "$851.73 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "1 name(s) deferred (UNP) — ~$851.73 of intended weight held pending earnings/re-verify/wash-sale",
+    "$61.77 left uninvested (eligible buys fully funded to target; rest waits for deferred names to clear)",
+    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($87.17) deployed this pass; waiting indefinitely is a decision too"
   ],
   "history": [
     {
@@ -106,5 +77,5 @@
   "confirmedAt": "2026-12-23",
   "buys-placedAt": "2026-12-23",
   "doneAt": "2026-12-23",
-  "completedAt": "2026-12-23T19:21:25.595Z"
+  "completedAt": "2026-12-23T20:21:25.472Z"
 }
