@@ -1,5 +1,7 @@
 // Generates a small, valid SAMPLE data.json so the PWA renders before the real
 // producer ever runs. Deterministic (no randomness). The real snapshot replaces this.
+// Prices run through the latest finished NYSE session, and nothing else about the build time is used:
+// builds with the same latest session are byte-identical. PF_SAMPLE_AT=<ISO time> builds as of then.
 // Run: node producer/make-sample-data.mjs   (writes ../data.json)
 import { writeFileSync } from 'node:fs';
 import { makeDecision, gradeDecisions } from './agentic-ledger.mjs';
@@ -15,8 +17,21 @@ import { updatePerf, tradeResult, scoreboard } from './smartmoney-perf.mjs';
 import { buildPicks } from './picks.mjs';
 import { gradeAll, gradingUniverse } from './pickgrade.mjs';
 import { analyzeLeg, buildIdeas } from './options.mjs';
+import { DAILY_BARS, closeInstant, dailyBars, lastFinishedSession, monthlyBars, sessionsThrough } from './sample-parts.mjs';
+import { sampleEquity, samplePaper, sampleResearch } from './sample-research.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/* The snapshot is taken at the last session's close. The clock stays on that moment until the file is written, so the
+   real scoring and grading modules called below cannot pick up the time of the build. */
+const SESSION = lastFinishedSession(new Date(process.env.PF_SAMPLE_AT || Date.now()));
+const STAMP = closeInstant(SESSION);
+const RealDate = Date;
+globalThis.Date = class extends RealDate {
+  constructor(...args) { super(...(args.length ? args : [STAMP])); }
+  static now() { return STAMP; }
+};
+const DAYS = sessionsThrough(SESSION, DAILY_BARS);
 
 // --- a tiny sample book (4 positions) ---
 // Smart Money sample (v174): [name, side, daysAgo, shares, price] → the insiderTrades row shape.
@@ -45,6 +60,12 @@ if (process.env.PF_SAMPLE_CONCENTRATED) {
   POS.find((p) => p.symbol === 'AAPL').quantity = '10';
 }
 const BENCH = [ { symbol: 'SPY', px: 612.4 }, { symbol: 'QQQ', px: 548.9 } ];
+/* Two invented tickers, held by neither account. DEMO has every input. STALE keeps a live quote, but its bars stop
+   45 sessions early, so the old-history warnings can be seen on purpose. */
+const EXTRA = [
+  { symbol: 'DEMO',  px: 123.45, prev: 122.3, days: DAYS },
+  { symbol: 'STALE', px: 77.77,  prev: 77.1,  days: sessionsThrough(DAYS[DAYS.length - 46], DAILY_BARS) },
+];
 
 const equityVal = POS.reduce((s, p) => s + p.px * (+p.quantity), 0);
 /* Mirror the real payload contract: total_value = equity_value + options_value + cash. `equity_value`
@@ -62,38 +83,10 @@ const MARGIN_HOT = process.env.PF_SAMPLE_MARGIN === 'hot';
 const cash = MARGIN_HOT ? -21194.24 : (process.env.PF_SAMPLE_MARGIN ? -11282.65 : 1200.0);
 const totalVal = equityVal + cash;
 
-// --- build a deterministic ~120-bar daily series from Jan 1, trending to current px ---
-function series(symbol, endPx, drift) {
-  const out = [];
-  const days = 120;
-  const start = endPx / (1 + drift);          // so YTD return ≈ drift
-  for (let i = 0; i < days; i++) {
-    const t = i / (days - 1);
-    // smooth trend + gentle wave, fully deterministic
-    const wave = Math.sin(t * Math.PI * 3) * endPx * 0.02;
-    const c = start + (endPx - start) * t + wave;
-    const d = new Date(Date.UTC(2026, 0, 2 + i));
-    out.push({ begins_at: d.toISOString(), close_price: c.toFixed(2), interpolated: false });
-  }
-  return { symbol, bars: out };
-}
-
 // Deterministic pseudo-price for a symbol so the sample Markets tab is fully populated.
 function mktPx(sym) {
   let h = 0; for (let i = 0; i < sym.length; i++) h = (h * 31 + sym.charCodeAt(i)) >>> 0;
   return 40 + (h % 600); // stable 40–640 range
-}
-// ~60 monthly bars (5 years), trending up to endPx, fully deterministic.
-function monthSeries(symbol, endPx, drift) {
-  const out = [], months = 60, start = endPx / (1 + drift);
-  for (let i = 0; i < months; i++) {
-    const t = i / (months - 1);
-    const wave = Math.sin(t * Math.PI * 4) * endPx * 0.03;
-    const c = start + (endPx - start) * t + wave;
-    const d = new Date(Date.UTC(2021, 5 + i, 1));
-    out.push({ begins_at: d.toISOString(), close_price: c.toFixed(2), interpolated: false });
-  }
-  return { symbol, bars: out };
 }
 
 const recorded = {};   // exact-key calls: portfolio, positions, (AV in the real producer)
@@ -122,26 +115,25 @@ recorded[makeKey(RH + 'get_equity_positions', { account_number: 'ACCT' })] = {
 
 // per-symbol quotes
 for (const p of POS) quotes[p.symbol] = { last_trade_price: String(p.px), adjusted_previous_close: String(p.prev) };
+for (const x of EXTRA) quotes[x.symbol] = { last_trade_price: String(x.px), adjusted_previous_close: String(x.prev) };
 for (const b of BENCH) quotes[b.symbol] = { last_trade_price: String(b.px), adjusted_previous_close: String((b.px * 0.997).toFixed(2)) };
 
-// per-symbol daily historicals (positions + benchmarks)
-const drift = { NVDA: 0.42, MSFT: 0.18, AAPL: -0.05, GLD: 0.21, SPY: 0.11, QQQ: 0.14 };
-for (const s of [...POS.map((p) => p.symbol), 'SPY', 'QQQ']) {
-  const endPx = s === 'SPY' ? 612.4 : s === 'QQQ' ? 548.9 : POS.find((p) => p.symbol === s).px;
-  hist.day[s] = series(s, endPx, drift[s] ?? 0.1).bars;
+// Daily bars for every position, benchmark, invented ticker and Markets symbol, each ending on its own quote.
+// `drift` is the move over the window. Month bars are for the longer views, and STALE has none.
+const drift = { NVDA: 0.42, MSFT: 0.18, AAPL: 0.12, GLD: 0.21, IREN: 0.35, DEMO: 0.3, SPY: 0.11, QQQ: 0.14 };
+const wobble = { NVDA: 0.017, IREN: 0.035, STALE: 0.014 };
+function addBars(s, days = DAYS) {
+  const q = quotes[s];
+  hist.day[s] = dailyBars(s, { days, end: +q.last_trade_price, prev: +q.adjusted_previous_close,
+    drift: drift[s] ?? 0.12, vol: wobble[s] ?? 0.011 });
+  if (days === DAYS) hist.month[s] = monthlyBars(hist.day[s], (drift[s] ?? 0.12) + 0.6);
 }
-// Monthly (5Y) history for holdings too — powers the Analyze tab's Multi-Timeframe card's
-// true monthly row (the producer fetches monthly bars for top holdings, not just markets).
-for (const p of POS) hist.month[p.symbol] = monthSeries(p.symbol, p.px, (drift[p.symbol] ?? 0.1) + 0.6).bars;
-
-// Markets-tab symbols (indexes + risk gauges + sectors): quotes + day + month history,
-// so the Markets tab renders fully in preview just like the real producer output.
-for (const s of MARKET_SYMBOLS) {
-  const endPx = quotes[s] ? parseFloat(quotes[s].last_trade_price) : mktPx(s);
-  if (!quotes[s]) quotes[s] = { last_trade_price: String(endPx), adjusted_previous_close: (endPx * 0.997).toFixed(2) };
-  const d = drift[s] ?? 0.12;
-  if (!hist.day[s]) hist.day[s] = series(s, endPx, d).bars;
-  hist.month[s] = monthSeries(s, endPx, d + 0.6).bars; // 5Y drift larger than YTD
+for (const p of POS) addBars(p.symbol);
+for (const x of EXTRA) addBars(x.symbol, x.days);
+for (const s of ['SPY', 'QQQ', ...MARKET_SYMBOLS]) {
+  if (hist.day[s]) continue;
+  if (!quotes[s]) { const px = mktPx(s); quotes[s] = { last_trade_price: String(px), adjusted_previous_close: (px * 0.997).toFixed(2) }; }
+  addBars(s);
 }
 
 // Mega-cap leaders bench (Plan-page Ideal Portfolio) — give each a sample quote so the preview can
@@ -158,15 +150,16 @@ const avStruct = (obj) => ({ structuredContent: obj });
 // macro: the live free-tier connector returns CSV (header `timestamp,value`, newest first)
 // for these economic indicators — mirror that here so preview exercises the parseCSV path.
 // (VIX/INDEX_DATA is premium-only on the free key, so it's intentionally absent → tile "—".)
+const monthAgo = (n) => new Date(Date.UTC(+SESSION.slice(0, 4), +SESSION.slice(5, 7) - 1 - n, 1)).toISOString().slice(0, 10);
 const csv = (rows) => 'timestamp,value\n' + rows.map((r) => `${r.t},${r.v}`).join('\n');
 recorded[avKey('TREASURY_YIELD', { interval: 'monthly', maturity: '10year' })] =
-  avText(csv([{ t: '2026-06-01', v: '4.32' }, { t: '2026-05-01', v: '4.48' }]));
+  avText(csv([{ t: monthAgo(1), v: '4.32' }, { t: monthAgo(2), v: '4.48' }]));
 recorded[avKey('TREASURY_YIELD', { interval: 'monthly', maturity: '2year' })] =
-  avText(csv([{ t: '2026-06-01', v: '3.95' }, { t: '2026-05-01', v: '4.05' }]));
+  avText(csv([{ t: monthAgo(1), v: '3.95' }, { t: monthAgo(2), v: '4.05' }]));
 recorded[avKey('FEDERAL_FUNDS_RATE', { interval: 'monthly' })] =
-  avText(csv([{ t: '2026-06-01', v: '4.33' }, { t: '2026-05-01', v: '4.33' }]));
+  avText(csv([{ t: monthAgo(1), v: '4.33' }, { t: monthAgo(2), v: '4.33' }]));
 recorded[avKey('CPI', { interval: 'monthly' })] =
-  avText(csv(Array.from({ length: 14 }, (_, i) => ({ t: `2026-${String(6 - i).padStart(2, '0')}-01`, v: (315.4 - i * 0.6).toFixed(1) }))));
+  avText(csv(Array.from({ length: 14 }, (_, i) => ({ t: monthAgo(i + 1), v: (315.4 - i * 0.6).toFixed(1) }))));
 // VIX: build-data.mjs synthesizes this INDEX_DATA shape from the free Robinhood index
 // quote (AV's INDEX_DATA is premium). Mirror that here so the sample macro card shows it.
 recorded[avKey('INDEX_DATA', { symbol: 'VIX', interval: 'daily' })] = { structuredContent: { data: [{ close: '16.4' }] } };
@@ -176,10 +169,14 @@ recorded[avKey('EARNINGS_CALENDAR', { horizon: '3month' })] =
   avText(`symbol,name,reportDate,fiscalDateEnding,estimate,currency\nNVDA,NVIDIA Corp,${earnDate},2026-07-31,1.05,USD`);
 // company overview per sample holding → object with Symbol + fundamentals fields
 const OV = {
-  NVDA: { Sector: 'TECHNOLOGY', Industry: 'Semiconductors', PERatio: '52.1', ForwardPE: '38.4', PEGRatio: '1.3', Beta: '1.72', DividendYield: '0.0003', EPS: '3.10', QuarterlyRevenueGrowthYOY: '0.69', AnalystTargetPrice: '185', ProfitMargin: '0.55' },
-  MSFT: { Sector: 'TECHNOLOGY', Industry: 'Software', PERatio: '36.8', ForwardPE: '31.2', PEGRatio: '2.1', Beta: '0.91', DividendYield: '0.0072', EPS: '13.05', QuarterlyRevenueGrowthYOY: '0.16', AnalystTargetPrice: '540', ProfitMargin: '0.36' },
-  AAPL: { Sector: 'TECHNOLOGY', Industry: 'Consumer Electronics', PERatio: '31.0', ForwardPE: '28.5', PEGRatio: '2.6', Beta: '1.25', DividendYield: '0.0044', EPS: '6.95', QuarterlyRevenueGrowthYOY: '0.05', AnalystTargetPrice: '310', ProfitMargin: '0.25' },
-  GLD:  { Sector: 'N/A', Industry: 'Exchange Traded Fund', PERatio: 'None', ForwardPE: 'None', PEGRatio: 'None', Beta: '0.12', DividendYield: '0.0', EPS: 'None', QuarterlyRevenueGrowthYOY: 'None', AnalystTargetPrice: 'None', ProfitMargin: 'None' },
+  NVDA: { Sector: 'TECHNOLOGY', Industry: 'Semiconductors', PERatio: '52.1', ForwardPE: '38.4', PEGRatio: '1.3', Beta: '1.72', DividendYield: '0.0003', EPS: '3.10', QuarterlyRevenueGrowthYOY: '0.69', AnalystTargetPrice: '185', ProfitMargin: '0.55', OperatingMarginTTM: '0.6', ReturnOnEquityTTM: '0.9', QuarterlyEarningsGrowthYOY: '0.75' },
+  MSFT: { Sector: 'TECHNOLOGY', Industry: 'Software', PERatio: '36.8', ForwardPE: '31.2', PEGRatio: '2.1', Beta: '0.91', DividendYield: '0.0072', EPS: '13.05', QuarterlyRevenueGrowthYOY: '0.16', AnalystTargetPrice: '540', ProfitMargin: '0.36', OperatingMarginTTM: '0.45', ReturnOnEquityTTM: '0.33', QuarterlyEarningsGrowthYOY: '0.18' },
+  AAPL: { Sector: 'TECHNOLOGY', Industry: 'Consumer Electronics', PERatio: '31.0', ForwardPE: '28.5', PEGRatio: '2.6', Beta: '1.25', DividendYield: '0.0044', EPS: '6.95', QuarterlyRevenueGrowthYOY: '0.05', AnalystTargetPrice: '310', ProfitMargin: '0.25', OperatingMarginTTM: '0.3', ReturnOnEquityTTM: '1.2', QuarterlyEarningsGrowthYOY: '0.07' },
+  // A real gold fund has no margins, sales or P/E, and the app then answers "Not applicable" three times. These are
+  // invented company numbers, only here so the sample GLD can show all eight answers.
+  GLD:  { Sector: 'N/A', Industry: 'Exchange Traded Fund', PERatio: '15.0', ForwardPE: '14.0', PEGRatio: '1.5', Beta: '0.12', DividendYield: '0.0', EPS: '16.85', QuarterlyRevenueGrowthYOY: '0.08', AnalystTargetPrice: '275', ProfitMargin: '0.22', OperatingMarginTTM: '0.25', ReturnOnEquityTTM: '0.16', QuarterlyEarningsGrowthYOY: '0.09' },
+  DEMO: { Sector: 'INDUSTRIALS', Industry: 'Invented company', PERatio: '20.0', ForwardPE: '18.0', PEGRatio: '0.9', Beta: '1.10', DividendYield: '0.01', EPS: '6.17', QuarterlyRevenueGrowthYOY: '0.12', AnalystTargetPrice: '140', ProfitMargin: '0.12', OperatingMarginTTM: '0.15', ReturnOnEquityTTM: '0.18', QuarterlyEarningsGrowthYOY: '0.14' },
+  STALE:{ Sector: 'INDUSTRIALS', Industry: 'Invented company', PERatio: '17.0', ForwardPE: '16.0', PEGRatio: '1.8', Beta: '0.90', DividendYield: '0.02', EPS: '4.57', QuarterlyRevenueGrowthYOY: '0.03', AnalystTargetPrice: '85', ProfitMargin: '0.08', OperatingMarginTTM: '0.11', ReturnOnEquityTTM: '0.10', QuarterlyEarningsGrowthYOY: '0.02' },
   // The agentic book's names — real runs record these too (load() covers ••••3900's holdings since
   // v98), so without them the Accounts page's agentic Allocation/Fundamentals/Income cards render
   // mostly "Uncategorized" in preview and can't show whether those paths actually work.
@@ -188,9 +185,13 @@ const OV = {
   SPY:  { Sector: 'N/A', Industry: 'Exchange Traded Fund', PERatio: 'None', ForwardPE: 'None', PEGRatio: 'None', Beta: '1.00', DividendYield: '0.0118', DividendPerShare: '7.20', ExDividendDate: '2026-09-19', EPS: 'None', QuarterlyRevenueGrowthYOY: 'None', AnalystTargetPrice: 'None', ProfitMargin: 'None' },
 };
 // Margin holdings ∪ the agentic book, so both sides of the Accounts tab have overviews in preview.
-const OV_SYMS = [...new Set([...POS.map((p) => p.symbol), 'V', 'GOOGL', 'SPY'])];
+const OV_SYMS = [...new Set([...POS.map((p) => p.symbol), 'V', 'GOOGL', 'SPY', ...EXTRA.map((x) => x.symbol)])];
+const yearRange = (sym) => { // from the sample's own bars, so the 52-week range always contains the price
+  const bars = hist.day[sym];
+  return bars ? { '52WeekHigh': Math.max(...bars.map((b) => +b.high_price)).toFixed(2), '52WeekLow': Math.min(...bars.map((b) => +b.low_price)).toFixed(2) } : {};
+};
 for (const sym of OV_SYMS) recorded[avKey('COMPANY_OVERVIEW', { symbol: sym.replace(/\./g, '-') })] =
-  avStruct(Object.assign({ Symbol: sym, Name: sym }, OV[sym] || {}));
+  avStruct(Object.assign({ Symbol: sym, Name: sym }, yearRange(sym), OV[sym] || {}));
 
 // --- sample Daily Picks (exercises the same scoring engine the producer uses) ---
 const pickFinalists = [
@@ -213,32 +214,36 @@ const picks = buildPicks(pickFinalists, pickFund, pickOv);
 /* ── Track Record fixture (2026-09-09) ────────────────────────────────────────────────────────────
    Without this the card sat in its empty state in preview, which is exactly how the grading bug
    survived: the one surface that would have shown "42 open, 0% hit rate" was never rendered locally.
-   The archived scans + their bars are dated relative to TODAY (the rest of the fixture's bars are a
-   fixed Jan–May stub, and a track record must reach the present or every episode is unmeasurable by
-   construction), and the grades are produced by running the REAL gradeAll — so the fixture cannot
-   drift from the shipped shape. It deliberately covers all five outcomes, including the UNMEASURED
+   The archived scans + their bars are dated back from the sample's own session (a track record must
+   reach the snapshot or every episode is unmeasurable by construction), and the grades are produced
+   by running the REAL gradeAll — so the fixture cannot drift from the shipped shape. It deliberately covers all five outcomes, including the UNMEASURED
    one, since that state is the whole point of the fix. */
 {
-  const dISO = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-  // A deterministic close path from `entry` to `end` over `n` days back from today.
-  const trackBars = (entry, end, n, stopAt) => Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    let c = entry + (end - entry) * t;
-    if (stopAt != null && i === Math.floor(n * 0.35)) c = stopAt;   // one dip that trips the stop
-    return { begins_at: dISO(n - i) + 'T13:30:00Z', close_price: c.toFixed(2), interpolated: false };
-  });
+  // The session on, or last before, the date `n` calendar days back.
+  const dISO = (n) => { const d = new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); return DAYS.filter((x) => x <= d).pop(); };
+  // Flat at `entry` until the scan `n` days back, then a deterministic path to `end`.
+  const trackBars = (entry, end, n, stopAt) => {
+    const from = DAYS.indexOf(dISO(n)), span = DAYS.length - 1 - from;
+    return DAYS.map((day, i) => {
+      let c = entry + (end - entry) * Math.max(0, i - from) / span;
+      if (stopAt != null && i === from + Math.floor(span * 0.35)) c = stopAt;   // one dip that trips the stop
+      return { begins_at: day + 'T13:30:00Z', close_price: c.toFixed(2), interpolated: false };
+    });
+  };
   const trk = (ticker, entryRef, signal) => ({
     ticker, basePrice: entryRef, entry: '$' + (entryRef * 0.98).toFixed(2) + ' – $' + entryRef.toFixed(2),
     entryRef, tp1: +(entryRef * 1.134).toFixed(2), tp2: +(entryRef * 1.237).toFixed(2),
     sl: +(entryRef * 0.938).toFixed(2), composite: 6.9, signal,
   });
   // WINNER runs to TP2 · BANKER touches TP1 · BROKEN dips through its stop · RUNNER is still going ·
-  // GHOST's prices stop three days after the scan, so it CANNOT be graded (the bug's signature).
+  // GHOST's prices stop three sessions after the scan, so it CANNOT be graded (the bug's signature). Its short,
+  // old series is deliberate.
   hist.day.WINNER = trackBars(100, 130, 30);
   hist.day.BANKER = trackBars(50, 58, 25);
   hist.day.BROKEN = trackBars(80, 84, 28, 74);
   hist.day.RUNNER = trackBars(200, 206, 12);
-  hist.day.GHOST  = trackBars(40, 41, 3).map((b, i) => ({ ...b, begins_at: dISO(20 - i) + 'T13:30:00Z' }));
+  hist.day.GHOST  = DAYS.filter((d) => d >= dISO(20)).slice(0, 4).map((d, i) => (
+    { begins_at: d + 'T13:30:00Z', close_price: (40 + i / 3).toFixed(2), interpolated: false }));
   for (const s of ['WINNER', 'BANKER', 'BROKEN', 'RUNNER', 'GHOST']) {
     const bs = hist.day[s]; quotes[s] = { last_trade_price: bs[bs.length - 1].close_price,
       adjusted_previous_close: bs[Math.max(0, bs.length - 2)].close_price };
@@ -269,8 +274,11 @@ picks.markets = {
    shares are spoken for the moment the order is live — so the fixture keeps the pledge internally
    consistent: 2 open contracts + 1 pending = 300 of the 350 shares, leaving 50 free. `premium` is
    the whole order's credit ($3.40/sh × 100 × 1). */
+// Expirations are Fridays counted from the snapshot, so no sample contract is already past its date.
+const fridayAfter = (n) => { const t = new Date(SESSION + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n + (12 - t.getUTCDay() - n % 7) % 7); return t.toISOString().slice(0, 10); };
+const openCallExp = fridayAfter(17);
 const optPending = [ analyzeLeg(
-  { chain_symbol:'IREN', side:'sell', option_type:'call', strike_price:'52', expiration_date:'2026-09-18' },
+  { chain_symbol:'IREN', side:'sell', option_type:'call', strike_price:'52', expiration_date:fridayAfter(24) },
   42.85, 350, { quantity:1, premium:340, direction:'credit', chain_symbol:'IREN', costBasis:46.94 }) ];
 optPending[0].state='queued';
 Object.assign(optPending[0], { mark:3.45, bid:3.40, ask:3.50, delta:0.35, theta:-0.114, vega:0.082, gamma:0.0125, iv:102, ivRank:68, openInterest:10412, assignProb:35, itm:false, costBasis:46.94, limitPrice:3.40, live:true });
@@ -282,7 +290,7 @@ const sampleIdeas = buildIdeas(picks.candidates, [
   { symbol:'GRAB', underlying:'GRAB', shares:124, px:4.50 },
 ], { NFLX:'77.33', PEP:'142.5', KLAC:'261.1', GRAB:'4.50' }, {
   // sample live quotes so preview shows the LIVE path (real producer fills these from RH)
-  NFLX:{ strike:81, expiration:'2026-07-17', mark:3.45, bid:3.40, ask:3.50, breakeven:84.45, iv:1.02, delta:0.35, theta:-0.118, vega:0.090, gamma:0.011, openInterest:10412, volume:2969, popLong:0.20 },
+  NFLX:{ strike:81, expiration:fridayAfter(38), mark:3.45, bid:3.40, ask:3.50, breakeven:84.45, iv:1.02, delta:0.35, theta:-0.118, vega:0.090, gamma:0.011, openInterest:10412, volume:2969, popLong:0.20 },
 });
 // sample IV ranks so preview shows the cheap/rich badge
 const sampleIvRank = { NFLX:62, IREN:68, PEP:24, KLAC:55, GRAB:71 };
@@ -296,12 +304,12 @@ sampleIdeas.ideas.forEach((i) => { if (sampleIvRank[i.underlying] != null) i.ivR
    position's credit in dollars ($2.92/sh × 100 × 2 = $584) and `perShare` is per share. Confusing
    the two by 100× is precisely the bug that reported an $87,600 credit on an $876 trade. */
 const optPositions = [{
-  underlying: 'IREN', type: 'call', side: 'short', contracts: 2, strike: 50, expiration: '2026-09-11',
-  dte: 22, premium: 584, perShare: 2.92, covered: true, itm: false, moneyness: 'OTM -14.3%',
+  underlying: 'IREN', type: 'call', side: 'short', contracts: 2, strike: 50, expiration: openCallExp,
+  dte: Math.round((Date.parse(openCallExp) - Date.parse(SESSION)) / 864e5), premium: 584, perShare: 2.92, covered: true, itm: false, moneyness: 'OTM -14.3%',
   breakeven: 52.92, maxProfit: 1196, underlyingPx: 42.85, costBasis: 46.94,
   mark: 1.99, bid: 1.81, ask: 2.17, delta: 0.32, theta: -0.088, vega: 0.038, gamma: 0.0327,
   iv: 102, openInterest: 966, pnl: 186, assignProb: 32, live: true, ivRank: 41,
-  summary: 'Covered call — income trade. Keep the $584 premium; 200 sh capped at $50 until 2026-09-11.',
+  summary: 'Covered call — income trade. Keep the $584 premium; 200 sh capped at $50 until ' + openCallExp + '.',
   rollAlert: null,
 }];
 const options = {
@@ -327,14 +335,24 @@ const news = {
 };
 
 const now = new Date(); // sample stamp only
+const RECORDED = 130;    // sessions of recorded account history, enough for a 90-session score window
+const closeOn = (sym, day) => +hist.day[sym].filter((b) => b.begins_at.slice(0, 10) <= day).pop().close_price;
 // v277: quotes carry the run stamp the real producer writes (build-data `_fetchedAt`), so the preview's
 // Daily Picks prices read as live; an unstamped quote would show its scan price instead.
 for (const q of Object.values(quotes)) if (q && typeof q === 'object') q._fetchedAt = now.toISOString();
 const data = {
   schemaVersion: 1,
   generatedAt: now.toISOString(),
-  generatedAtLabel: 'SAMPLE DATA · ' + now.toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+  generatedAtLabel: 'SAMPLE DATA · ' + new Date(SESSION + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) + ' close',
   sample: true,
+  // Read only by the sample display code (index.html __pfSample). A copy whose generatedAt was edited no longer
+  // matches sampleStamp, so the usual age warnings apply to it again.
+  sampleStamp: now.toISOString(),
+  sampleDay: SESSION,
+  sampleFeeds: {
+    research: sampleResearch(SESSION),
+    paper: samplePaper({ days: DAYS, spy: hist.day.SPY.map((b) => +b.close_price), asOf: now.toISOString() }),
+  },
   // v121: the regime input for deployment pacing. PF_SAMPLE_VIX=33 (or 25) exercises the stressed /
   // elevated banner + the stretched idle-cash deadline; default is a calm tape, which renders nothing.
   vix: { v: +(process.env.PF_SAMPLE_VIX || 15.9), asOf: now.toISOString().slice(0, 10) },
@@ -376,7 +394,7 @@ const data = {
       MSFT: { sym: 'MSFT', flow: { score: 6.2 }, revision: { score: 6.6, delta: 0.04 }, insider: { score: 4.1, cluster: 'sell', buyers: 0, sellers: 4 }, surprise: { score: 7.0 } },
       GLD:  { sym: 'GLD',  flow: null, revision: null, insider: null, surprise: null },
       V:    { sym: 'V',    flow: { score: 6.9 }, revision: { score: 6.8, delta: 0.06 }, insider: { score: 5.2, cluster: null, buyers: 2, sellers: 2 }, surprise: { score: 7.4 } },
-      GOOGL:{ sym: 'GOOGL',flow: { score: 7.5 }, revision: { score: 7.3, delta: 0.14 }, insider: { score: 6.0, cluster: 'buy', buyers: 3, sellers: 1 }, surprise: { score: 8.1 }, insiderTrades: sampleInsiders([['SAMPLE INSIDER CEO', 'buy', 4, 8000, 251.3], ['SAMPLE INSIDER CTO', 'buy', 6, 3000, 248.9], ['SAMPLE INSIDER DIRECTOR B', 'buy', 8, 2000, 247.1]]) },
+      GOOGL:{ sym: 'GOOGL',flow: { score: 7.5 }, revision: { score: 7.3, delta: 0.14 }, insider: { score: 6.0, cluster: 'buy', buyers: 3, sellers: 1 }, surprise: { score: 8.1 }, insiderTrades: sampleInsiders([['SAMPLE INSIDER CEO', 'buy', 4, 8000, 354.1], ['SAMPLE INSIDER CTO', 'buy', 6, 3000, 351.6], ['SAMPLE INSIDER DIRECTOR B', 'buy', 8, 2000, 349.8]]) },
       LLY:  { sym: 'LLY',  flow: { score: 7.2 }, revision: { score: 7.0, delta: 0.11 }, insider: { score: 6.5, cluster: 'buy', buyers: 4, sellers: 1 }, surprise: { score: 7.8 }, award: { score: 4.0 } },
     },
     // Smart Money tab (v174): congressional ledger rows in the real normalizeDisclosure shape, and
@@ -404,23 +422,16 @@ const data = {
   /* The self-directed account's REAL recorded equity history — the same shape build-data.mjs writes
      from get_portfolio.total_value, so the Accounts tab's YTD tile and the "This account since …"
      stat render in preview instead of falling back to the modelled figure (which is what they did
-     before this account had a series at all). Anchored to the SPY bar dates for the same reason the
-     agentic one is: a now-relative history would sit past the last bar and every benchmark
-     comparison would show "—", masking whether the code path works. Carries a mid-series deposit so
-     the deposit-adjusted math is exercised, and an `optionsValue` on each point so the flow
-     inference's options term is visible in the fixture. */
+     before this account had a series at all). One point per SPY bar date, about six months, so every
+     benchmark comparison and score window has its closes. Carries a deposit so the deposit-adjusted
+     math is exercised, and an `optionsValue` on each point so the flow inference's options term is
+     visible in the fixture. */
   main: (() => {
     const spy = hist.day.SPY || [];
-    const dates = spy.slice(-15).map((b) => String(b.begins_at || b.t).slice(0, 10));
-    const DEPOSIT = 2000, AT = 6;
-    const start = +(totalVal - DEPOSIT - 640).toFixed(2);   // ends on today's equity, ~$640 earned
-    const out = []; let cumFlow = 0;
-    dates.forEach((t, n) => {
-      if (n === AT) cumFlow += DEPOSIT;
-      const grown = start * (1 + 0.0052 * n) + (n % 2 ? 22 : -14);
-      out.push({ t, equity: +(grown + cumFlow).toFixed(2), cumFlow, optionsValue: -597 });
-    });
-    out[out.length - 1].equity = +totalVal.toFixed(2);      // end exactly on the live figure
+    const held = DAYS.slice(-RECORDED);
+    const out = sampleEquity('SAMPLE MAIN', held, { end: totalVal, prev: totalVal - POS.reduce((s, p) => s + (p.px - p.prev) * (+p.quantity), 0),
+      drift: 0.09, deposit: 2000, depositAt: held.length - 9 }).map((p) => ({ ...p, optionsValue: -597 }));
+    const dates = held.slice(-15);
     /* The self-directed Rebalance Log (Plan tab). Built by running the REAL derivation over a
        synthetic get_equity_orders payload — same reasoning as the agentic ledger fixture above: a
        hand-written `decisions` block would drift from the shipped shape the first time the record
@@ -433,9 +444,9 @@ const data = {
       const o = (symbol, side, qty, px, i) => ({ symbol, side, state: 'filled', placed_agent: 'user',
         cumulative_quantity: String(qty), average_price: String(px), last_transaction_at: at(i) });
       return { data: { orders: [
-        o('NVDA', 'buy', 12, 152.4, 1), o('MSFT', 'buy', 4, 471.0, 1),        // deploy
-        o('IREN', 'sell', 40, 49.1, 6),                                        // raise cash
-        o('AAPL', 'buy', 10, 283.5, 11), o('GLD', 'sell', 6, 244.0, 11),       // rebalance
+        o('NVDA', 'buy', 12, closeOn('NVDA', dates[1]), 1), o('MSFT', 'buy', 4, closeOn('MSFT', dates[1]), 1),     // deploy
+        o('IREN', 'sell', 40, closeOn('IREN', dates[6]), 6),                                                       // raise cash
+        o('AAPL', 'buy', 10, closeOn('AAPL', dates[11]), 11), o('GLD', 'sell', 6, closeOn('GLD', dates[11]), 11),  // rebalance
         // Excluded by design, so preview proves the filters bite: a DRIP fill and a cancelled order.
         { symbol: 'SPY', side: 'buy', state: 'filled', placed_agent: 'drip', cumulative_quantity: '0.1', average_price: '700', last_transaction_at: at(11) },
         { symbol: 'MSFT', side: 'sell', state: 'cancelled', placed_agent: 'user', cumulative_quantity: '0', average_price: null, last_transaction_at: at(11) },
@@ -476,7 +487,7 @@ const data = {
       { ticker: 'NVDA',  weightPct: 22, sector: 'Technology', entry: '150 – 160', stop: 138, target: 205, drivers: ['momentum', 'growth'], thesis: 'AI capex cycle leader; sized under the cluster cap.' },
       { ticker: 'V',     weightPct: 18, sector: 'Financial Services', thesis: 'Toll booth on card volume; steady compounder.' },
       { ticker: 'GOOGL', weightPct: 18, sector: 'Communication Services', thesis: 'Search cash flows fund the cloud/AI build.' },
-      { ticker: 'LLY',   weightPct: 12, sector: 'Healthcare', entry: '$610 – $630', stop: 585, target: 690, thesis: 'Incretin franchise still supply-constrained.' },
+      { ticker: 'LLY',   weightPct: 12, sector: 'Healthcare', entry: '$830 – $850', stop: 790, target: 930, thesis: 'Incretin franchise still supply-constrained.' },
     ],
       // v124: the defensive read finalize-target.mjs now emits. Deliberately SHORT of the 15% floor —
       // this fixture holds no qualifying defensive name (LLY's range disqualifies it, exactly as in the
@@ -511,13 +522,14 @@ const data = {
         { ticker: 'GOOGL', drivers: ['quality', 'valuation'] },
         { ticker: 'LLY', drivers: ['growth'] },
       ]};
+      const buy = (sym, dollars, price) => ({ sym, dollars, shares: +(dollars / price).toFixed(3), price });
       const decs = [
-        makeDecision({ date: d(38), book: 9000, spyAt: 690, target: tgt, rationale: 'initial deploy into the verified target',
-          buys: [{ sym: 'SPY', dollars: 900, shares: 1.2, price: 700 }, { sym: 'NVDA', dollars: 700, shares: 3.4, price: 205 }] }),
-        makeDecision({ date: d(24), book: 9600, spyAt: 715, target: tgt, rationale: 'deposit deployed',
-          buys: [{ sym: 'GOOGL', dollars: 600, shares: 1.8, price: 330 }, { sym: 'NVDA', dollars: 400, shares: 1.9, price: 210 }] }),
-        makeDecision({ date: d(11), book: 10050, spyAt: 733, target: tgt, rationale: 'drift top-up',
-          buys: [{ sym: 'LLY', dollars: 500, shares: 0.8, price: 620 }, { sym: 'GOOGL', dollars: 300, shares: 0.9, price: 335 }] }),
+        makeDecision({ date: d(38), book: 9000, spyAt: closeOn('SPY', d(38)), target: tgt, rationale: 'initial deploy into the verified target',
+          buys: [buy('SPY', 900, closeOn('SPY', d(38))), buy('NVDA', 700, closeOn('NVDA', d(38)))] }),
+        makeDecision({ date: d(24), book: 9600, spyAt: closeOn('SPY', d(24)), target: tgt, rationale: 'deposit deployed',
+          buys: [buy('GOOGL', 600, 341), buy('NVDA', 400, closeOn('NVDA', d(24)))] }),
+        makeDecision({ date: d(11), book: 10050, spyAt: closeOn('SPY', d(11)), target: tgt, rationale: 'drift top-up',
+          buys: [buy('LLY', 500, 826), buy('GOOGL', 300, 348)] }),
       ];
       return gradeDecisions(decs, quotes, now.toISOString().slice(0, 10));
     })(),
@@ -577,29 +589,14 @@ const data = {
           until: (() => { const d = new Date(now); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })(),
           heldDays: 0, note: 'bought earlier today — selling now would be a day trade (PDT)' },
       ] },
-    // Sample real equity history (~2 trading weeks) so the consumer's REAL agentic line, the
-    // "Agentic since" stat and the Account Performance card all render. Includes a mid-series
-    // $250 DEPOSIT (annotated via the running cumFlow, exactly as build-data.mjs infers it) so the
-    // deposit-adjusted math is actually exercised in local preview: raw equity jumps, but the
-    // time-weighted return must not — and the Value-mode chart shows the contribution step.
-    equityHistory: (() => {
-      // Anchor the points to the LAST 15 SPY bar dates rather than to `now`. The fixture's daily
-      // bars are a fixed historical stub, so a now-relative history would sit entirely after the
-      // last bar — SPY-since would find no starting bar and every benchmark comparison would show
-      // "—" in preview (masking whether that code path works at all).
-      const spy = hist.day.SPY || [];
-      const dates = spy.slice(-15).map((b) => String(b.begins_at || b.t).slice(0, 10));
-      const DEPOSIT = 250, AT = 8;                          // a $250 deposit lands at point 8
-      const start = +(equity - DEPOSIT - 51.8).toFixed(2);  // ends on today's equity, ~$51.80 earned
-      const out = []; let cumFlow = 0;
-      dates.forEach((t, n) => {
-        if (n === AT) cumFlow += DEPOSIT;
-        const grown = start * (1 + 0.0037 * n) + (n % 2 ? 1.5 : -1);
-        out.push({ t, equity: +(grown + cumFlow).toFixed(2), cumFlow });
-      });
-      out[out.length - 1].equity = equity;                  // end exactly on the live figure
-      return out;
-    })(),
+    // Sample real equity history so the consumer's REAL agentic line, the "Agentic since" stat and the
+    // Account Performance card all render. Includes a $250 DEPOSIT (annotated via the running cumFlow,
+    // exactly as build-data.mjs infers it) so the deposit-adjusted math is actually exercised in local
+    // preview: raw equity jumps, but the time-weighted return must not — and the Value-mode chart shows
+    // the contribution step. One point per SPY bar date, so every benchmark comparison has its closes.
+    equityHistory: sampleEquity('SAMPLE AGENTIC', DAYS.slice(-RECORDED), { end: equity,
+      prev: equity - pos.reduce((s, p) => s + p.qty * (p.px - (+quotes[p.symbol]?.adjusted_previous_close || p.px)), 0),
+      drift: 0.08, deposit: 250, depositAt: RECORDED - 7 }),
     };
   })(),
 };
@@ -609,13 +606,15 @@ const data = {
 {
   const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
   const syms = ['SPY', 'NVDA', 'GOOGL', 'MSFT', 'LLY', 'XOM', 'AMAT'];
-  const p0 = { SPY: 600, NVDA: 160, GOOGL: 240, MSFT: 500, LLY: 780, XOM: 115, AMAT: 190 };
-  const p1 = { SPY: 612, NVDA: 171, GOOGL: 262, MSFT: 489, LLY: 830, XOM: 109, AMAT: 186 };
+  const moved = { SPY: 0.02, NVDA: 0.069, GOOGL: 0.092, MSFT: -0.022, LLY: 0.064, XOM: -0.052, AMAT: -0.021 };
+  const p1 = Object.fromEntries(syms.map((s) => [s, quotes[s] ? +quotes[s].last_trade_price : 186]));
+  const p0 = Object.fromEntries(syms.map((s) => [s, +(p1[s] / (1 + moved[s])).toFixed(2)]));
   let perf = updatePerf(null, data.flow, p0, { asOf: day(12) });
   perf = updatePerf(perf, data.flow, Object.fromEntries(syms.map((s) => [s, p1[s]])), { asOf: day(0) });
   data.flow.perf = { ...perf, trades: perf.trades.map((t) => ({ ...t, res: tradeResult(t) })) };
   data.flow.scoreboard = scoreboard(perf, { minScored: 2 });
 }
+globalThis.Date = RealDate;
 await emit(data);
 console.log('  sample:', Object.keys(recorded).length, 'recorded (incl. AV macro/fundamentals/earnings) ·',
   Object.keys(quotes).length, 'quotes ·', Object.keys(hist.day).length, 'daily ·', Object.keys(hist.month).length, 'monthly histories ·',

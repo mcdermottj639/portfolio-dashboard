@@ -159,12 +159,16 @@
   function refresh() {
     if (document.hidden) return;
     const d=root.__DATA||{}, t=root.__APEX_TGT, p=root.__APEX_PAPER, now=Date.now();
+    const sample=!!root.__pfSample?.(d); // the made-up preview file: its dates only say when it was built
     const seen=new Set(), deadlines=new Map(), labels=new Map();
     function read(value, cadence='hourly') {
       if (!root.ApexEntry) return {text:'Updated: unknown',stale:false};
       if (!deadlines.has(cadence)) deadlines.set(cadence,due(now,cadence,root.ApexEntry.sessionClose));
       const key=cadence+'|'+value;
-      if (!labels.has(key)) labels.set(key,label(value,cadence,now,deadlines.get(cadence)));
+      if (!labels.has(key)) {
+        const v=label(value,cadence,now,deadlines.get(cadence));
+        labels.set(key,sample && v.stale ? {text:v.text.replace(' · stale',''), stale:false} : v);
+      }
       return labels.get(key);
     }
     function oldest(values) {

@@ -34,12 +34,17 @@
       .then(function(j){ if(!j||!j.states)throw new Error('shape'); EV=j; EV_STATE='ok'; redraw(); try{ paperLanding(); }catch(e){} })
       .catch(function(){ EV_STATE='missing'; redraw(); }); }catch(e){ EV_STATE='missing'; }
   }
+  // The made-up sample carries its own record, for test copies without the data folder. A live snapshot has none.
+  function sampleRecord(){ var d=window.__DATA, s=window.__pfSample&&window.__pfSample(d)&&d.sampleFeeds?d.sampleFeeds.research:null;
+    if(EV_STATE==='missing'&&s){ EV=s; EV_STATE='ok'; } else if(EV&&EV.sample&&!s){ EV=null; EV_STATE='missing'; } }
   function redraw(){ try{ var el=document.getElementById('az-result'); if(el&&el.querySelector('.azl-wrap')&&el.__azlA)build(el.__azlA,el,true); }catch(e){} }
 
   /* ── inputs the page does not already compute ─────────────────────────────────────────── */
   function monthly(sym){ try{ var m=(G('azSeriesMonthly')||function(){return [];})(sym)||[]; return m; }catch(e){ return []; } }
   function daily(sym){ try{ return (G('azSeries')||function(){return [];})(sym)||[]; }catch(e){ return []; } }
-  function ageDays(t){ if(!t)return null; var d=new Date(String(t).slice(0,10)+'T12:00:00Z'), g=new Date((window.__DATA&&window.__DATA.generatedAt)||Date.now()); return isNaN(d)?null:Math.round((g-d)/864e5); }
+  function ageDays(t){ if(!t)return null; var d=new Date(String(t).slice(0,10)+'T12:00:00Z'), g=new Date((window.__DATA&&window.__DATA.generatedAt)||Date.now());
+    if(window.__pfSample&&window.__pfSample(window.__DATA)&&window.__DATA.sampleDay)g=new Date(window.__DATA.sampleDay+'T12:00:00Z'); // sample file only
+    return isNaN(d)?null:Math.round((g-d)/864e5); }
   // return over the last k months (monthly bars) or k*21 sessions (daily bars); null when history is short or stale
   function ret(sym,months,skip){ skip=skip||0;
     var d=daily(sym).filter(function(b){return b&&b.c>0;}), need=months*21+skip*21;
@@ -60,7 +65,7 @@
 
   /* ── the eight answers ────────────────────────────────────────────────────────────────── */
   function answers(a,x,ctx){
-    var ov={}; try{ ov=G('azOverview')(a.sym)||{}; }catch(e){}
+    sampleRecord(); var ov={}; try{ ov=G('azOverview')(a.sym)||{}; }catch(e){}
     var isFund=/ETF|FUND/i.test(String(ov.AssetType||''));
     var out=[], row=function(l,v,n){ return '<div class="azl-kv"><span>'+l+'</span><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div>'; };
     var untested='<p class="azl-note">Rule of thumb on today’s numbers. Not tested: past fundamentals as they were known at the time are not in the data.</p>';
@@ -205,7 +210,7 @@
           '<p class="azl-note"><b>Limits:</b> '+esc((EV.limits||[]).join('; '))+'.</p>'; }
       if(a.edge&&!a.edge.thin&&a.edge.alpha20!=null)body+=row('In this snapshot',sg(a.edge.fwd20,2)+'% over 20 sessions, '+sg(a.edge.alpha20,2)+' pp vs SPY',Number(a.edge.n).toLocaleString('en-US')+' overlapping reads on '+a.edge.syms+' names; SPY is an easier bar than the same stocks');
       else if(a.edge&&a.edge.thin)body+=row('In this snapshot','too few reads to measure',a.edge.n+' reads');
-      out.push({key:'edge',name:'Historical edge',status:st,tone:tone,line:line,proof:EV_STATE==='ok'?'Measured on real prices':'No record',body:body,slots:[/Historical Edge/]}); })();
+      out.push({key:'edge',name:'Historical edge',status:st,tone:tone,line:line,proof:EV_STATE==='ok'?(EV.sample?'Made-up sample':'Measured on real prices'):'No record',body:body,slots:[/Historical Edge/]}); })();
 
     // disagreements between answers (shown, never averaged away)
     var by={}; out.forEach(function(o){ by[o.key]=o; }); var dis=[];

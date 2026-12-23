@@ -1,5 +1,5 @@
 // Isolated, synthetic UI preview. Never overwrite, decrypt, or serve committed data.json.
-import {archive,legacyFixture,liveFixture} from './apex-live-fixture.mjs';
+import {legacyFixture,liveFixture} from './apex-live-fixture.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -12,6 +12,7 @@ generator=generator.replace(/from '(\.\/[^']+)'/g,(_,p)=>'from '+JSON.stringify(
 generator=generator.replace('await emit(data);','writeFileSync('+JSON.stringify(sample)+',JSON.stringify(data));');
 const generated=resolve(scratch,'generate.mjs');await writeFile(generated,generator);
 await import(pathToFileURL(generated).href);
+const {paper,research}=JSON.parse(await readFile(sample,'utf8')).sampleFeeds;
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png'};
 createServer(async(req,res)=>{
   try{
@@ -19,7 +20,8 @@ createServer(async(req,res)=>{
     let file=url.pathname==='/data.json'?sample:resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
     if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
     if(url.pathname==='/sw.js'){res.writeHead(404).end();return;} // no PWA caching of test data
-    let body=url.pathname==='/data/apex-paper-v29.json'?JSON.stringify(archive):
+    let body=url.pathname==='/data/apex-paper-v29.json'?JSON.stringify(paper):
+      url.pathname==='/data/analyze-evidence.json'?JSON.stringify(research):
       url.pathname==='/data/apex-live-v29.json'?JSON.stringify(liveFixture()):
       url.pathname==='/data/apex-targets.json'?JSON.stringify(legacyFixture()):await readFile(file);
     if(file.endsWith('index.html'))body=Buffer.from(body.toString().replace('<body>','<body><div style="padding:8px;color:#e3c074;background:#000">LOCAL PREVIEW — SYNTHETIC SAMPLE DATA</div>'));
