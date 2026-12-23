@@ -5,11 +5,15 @@ const {sessionClose}=require('../ui/apex-entry.js');
 function result(value,cadence,now){
   const at=Date.parse(now);
   const v=label(value,cadence,at,due(at,cadence,sessionClose));
-  return {...v,text:v.text.replaceAll('\u00a0',' ')};
+  return {text:v.text.replaceAll('\u00a0',' '),stale:v.stale};
+}
+function header(value,now){
+  const at=Date.parse(now);
+  return label(value,'hourly',at,due(at,'hourly',sessionClose)).short.replaceAll('\u00a0',' ');
 }
 test('each feed uses its ET run and source precision',()=>{
   const monday='2026-12-14T14:40:00Z';
-  assert.deepEqual(result('2026-12-14T13:32:00Z','paper',monday),{text:'Updated 8:32 AM Mon',stale:false});
+  assert.deepEqual(result('2026-12-14T13:32:00Z','paper',monday),{text:'Updated 8:32 AM ET Dec 14',stale:false});
   assert.equal(result('2026-12-14T13:32:00Z','business',monday).stale,true);
   for(const value of [null,'bad','2026-12-14T08:32','2026-12-14'])
     assert.equal(result(value,'daily',monday).text,'Updated: unknown');
@@ -63,7 +67,8 @@ test('session boundaries use ET, not the device clock or a fixed offset',()=>{
   const last='2026-12-24T13:36:00-05:00';
   assert.match(result(last,'hourly','2026-12-28T08:34:59-05:00').text,/Next 8:35 AM ET Dec 28/);
   assert.match(result(last,'hourly','2026-12-28T08:35:00-05:00').text,/^8:35 AM due/);
-  assert.equal(result(last,'hourly','2026-12-28T08:50:00-05:00').stale,true);
+  assert.equal(result(last,'hourly','2026-12-28T09:19:59-05:00').stale,false);
+  assert.equal(result(last,'hourly','2026-12-28T09:20:00-05:00').stale,true);
   const fri='2026-03-06T21:42:00Z';
   assert.match(result(fri,'hourly','2026-03-09T12:40:00Z').text,/^8:35 AM due · Refreshed 4:42 PM ET Mar 6 · Next 9:35 AM ET Mar 9/);
   assert.match(result('2026-12-24T17:39Z','hourly','2026-12-24T18:37Z').text,/^1:35 PM due .*Next 8:35 AM ET Dec 28/);
@@ -73,4 +78,26 @@ test('session boundaries use ET, not the device clock or a fixed offset',()=>{
     assert.equal(v.text,'Refreshed unknown · Next 10:35 AM ET Dec 17');
   }
   assert.match(result('2029-01-04T14:40Z','hourly','2029-01-04T14:41Z').text,/Next unknown/);
+});
+test('the first build of the day gets 45 minutes, for hourly and daily feeds alike',()=>{
+  // Dec 23 2026 published at 9:08. The evening before must not read as stale until 9:20.
+  const eve='2026-12-22T16:41:00-05:00';
+  assert.deepEqual(result(eve,'hourly','2026-12-23T07:30:00-05:00'),
+    {text:'Refreshed 4:41 PM ET Dec 22 · Next 8:35 AM ET Dec 23',stale:false});
+  assert.deepEqual(result(eve,'hourly','2026-12-23T09:08:00-05:00'),
+    {text:'8:35 AM due · Refreshed 4:41 PM ET Dec 22 · Next 9:35 AM ET Dec 23',stale:false});
+  assert.equal(result(eve,'hourly','2026-12-23T09:20:00-05:00').stale,true);
+  // A run missed the afternoon before is overdue already, so no new grace.
+  assert.equal(result('2026-12-22T14:41:00-05:00','hourly','2026-12-23T08:40:00-05:00').stale,true);
+  for (const [now,stale] of [['00:36',false],['07:30',false],['09:19',false],['09:20',true]])
+    assert.deepEqual(result('2026-12-22T09:08:00-05:00','daily','2026-12-23T'+now+':00-05:00'),
+      {text:'Updated 9:08 AM ET Dec 22'+(stale?' · stale':''),stale},now);
+  assert.equal(result('2026-12-21','daily','2026-12-23T07:30:00-05:00').stale,true);
+});
+test('a clock inside a card header drops the next run but keeps every warning',()=>{
+  const day='2026-12-17T';
+  assert.equal(header(day+'08:52:00-05:00',day+'09:34:00-05:00'),'Refreshed 8:52 AM ET Dec 17');
+  assert.equal(header(day+'08:52:00-05:00',day+'09:41:00-05:00'),'9:35 AM due · Refreshed 8:52 AM ET Dec 17');
+  assert.equal(header(day+'08:52:00-05:00',day+'09:50:00-05:00'),'Stale · Refreshed 8:52 AM ET Dec 17');
+  assert.equal(header(null,day+'09:50:00-05:00'),'Refreshed unknown');
 });

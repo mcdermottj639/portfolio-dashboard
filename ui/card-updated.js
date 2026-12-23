@@ -4,7 +4,6 @@
   const zone = 'America/New_York';
   const Live = typeof module === 'object' && module.exports ? require('./apex-live.js') : root.ApexLive;
   const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
-  const dayName = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'short'});
   const heldDate = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
   const calendar = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit',
     day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
@@ -15,6 +14,10 @@
   // Hourly snapshots start at 8:35 ET, ending one run after the session.
   // Use calendar days, not elapsed hours, across weekends and DST changes.
   const graceMinutes=15, firstRun=8*60+35;
+  // The first build of the day reads every input and lands later than the rest:
+  // 8:41 to 9:15 on the nine sessions of Dec 7-23 2026, six of them after 8:50.
+  // Fifteen minutes would call it stale on most mornings.
+  const firstGrace=45;
   const monthDay = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   function hourlyWindow(today, sessionClose) {
     const cursor=new Date(today.day+'T12:00:00Z');
@@ -53,12 +56,13 @@
     // A later slot must never give an already overdue source another grace period.
     const late=missed(current);
     const waiting=late && !missed(previous) && current.day===today.day &&
-      today.minute-current.minute<graceMinutes;
+      today.minute-current.minute<(current.minute===firstRun?firstGrace:graceMinutes);
     const stale=late && !waiting;
     const prefix=stale?'Stale · ':waiting?timeOf(current.minute)+' due · ':'';
     // Wrap between timestamps first so the Next label stays with its time.
     const group=text=>text.replaceAll(' ','\u00a0');
-    return {text:prefix+group('Refreshed '+when(seen,today))+' · '+group('Next '+when(next,today)),stale};
+    const short=prefix+group('Refreshed '+when(seen,today));
+    return {text:short+' · '+group('Next '+when(next,today)),short,stale};
   }
   // Compare ET calendar slots. A Friday close stays current until a scheduled run.
   function due(now, cadence, sessionClose) {
@@ -78,7 +82,8 @@
       } else {
         const close = sessionClose(day);
         if (close == null) continue;
-        if (available >= 35) return {day,minute:0};
+        // Daily inputs arrive with the first build, so they are due when it is overdue.
+        if (available >= firstRun+firstGrace) return {day,minute:0};
       }
     }
     return null;
@@ -98,7 +103,7 @@
     const {ms,dateOnly,seen} = stamp;
     const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
       !!deadline && (seen.day<deadline.day || (seen.day===deadline.day && seen.minute!==null && seen.minute<deadline.minute));
-    let text = dateOnly ? 'Updated: unknown' : 'Updated '+clock.format(ms)+' '+dayName.format(ms);
+    let text = dateOnly ? 'Updated: unknown' : 'Updated '+when(seen,local(now));
     if (cadence === 'held') {
       const date = heldDate.format(Date.parse(seen.day+'T12:00Z'));
       text = 'Updated '+date+(dateOnly ? '' : ' · '+clock.format(ms)+' ET');
@@ -215,7 +220,10 @@
       if (seen.has(el)) continue;
       seen.add(el);
       const v=source(key,el);
-      if (el.dataset.cardUpdated!==v.text) el.dataset.cardUpdated=v.text;
+      // A clock inside a card (its header, or one account row) shares the space with
+      // a picker or a total. The card's own stamp already carries the next run.
+      const text=(key==='explicit' || el.dataset.briefAccount) && v.short || v.text;
+      if (el.dataset.cardUpdated!==text) el.dataset.cardUpdated=text;
       if (el.hasAttribute('data-card-stale')!==v.stale) el.toggleAttribute('data-card-stale',v.stale);
     }
   }

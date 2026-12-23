@@ -6702,9 +6702,22 @@ window.switchTab=switchTab;
     })();
   }
   window.__pfGoCard=function(t,tab){ go(t,tab); };
-  function goPage(tab){
+  /* Page results use the names on the navigation bar, so every page on it can be found before it was ever opened. Older names
+     still work: "plan" finds Actions, "accounts" finds Apex and Agentic. Classic view lists its own tabs. */
+  function pageList(){
+    if(!window.PFExperience)return PAGES.map(function(p){ return {t:p[2],r:p[1],k:p[1]}; }).concat([{t:'Screens',r:'screens',k:''}]);
+    var out=[{t:'Today',r:'today',k:'daily brief'}];
+    [['Apex','main'],['Agentic','agentic']].forEach(function(a){
+      out.push({t:a[0],r:'accounts',a:a[1],k:'overview accounts portfolio'},{t:a[0]+' positions',r:'holdings',a:a[1],k:'holdings'},
+               {t:a[0]+' research',r:'acctresearch',a:a[1],k:''},{t:a[0]+' actions',r:'plan',a:a[1],k:'plan picks orders'}); });
+    return out.concat([{t:'Markets',r:'markets',k:''},{t:'Screens',r:'screens',k:''},{t:'Analyze',r:'analyze',k:''},{t:'Options',r:'options',k:''},
+                       {t:'Decision evidence',r:'decisions',k:''},{t:'Activity',r:'activity',k:''}]);
+  }
+  /* Match from the start of a word, from two letters, so page rows never crowd out a ticker search. */
+  function pageHits(q){ return q.length<2?[]:pageList().filter(function(p){ return (' '+p.t+' '+p.k).toLowerCase().indexOf(' '+q)>=0; }); }
+  function goPage(route,acct){
     closeFind();
-    if(tab&&window.switchTab)try{ window.switchTab(tab); }catch(e){}
+    try{ if(window.PFExperience)window.PFExperience.navigate(route,acct?{account:acct}:{}); else window.switchTab(route); }catch(e){}
   }
   window.__pfGoPage=goPage;
 
@@ -6791,9 +6804,7 @@ window.switchTab=switchTab;
        CALLED that before every card that merely mentions it. Body text is only searched on
        rendered cards; a remembered title has no body to search, and pretending otherwise would
        rank loaded and unloaded tabs inconsistently. */
-    var pages=q ? PAGES.filter(function(p){ return p[1].toLowerCase().indexOf(q)>=0 || p[2].toLowerCase().indexOf(q)>=0; })
-                         .map(function(p){ return {page:true,title:p[2],tab:p[1],tabLabel:p[2]}; }) : [];
-    var hits=pages.concat(q ? idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)>=0; })
+    var hits=pageHits(q).map(function(p){ return {page:p}; }).concat(q ? idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)>=0; })
                               .concat(idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)<0 && x.text.indexOf(q)>=0; }))
                            : idx);
     hits=hits.slice(0,40);
@@ -6803,9 +6814,10 @@ window.switchTab=switchTab;
       return;
     }
     list.innerHTML=hits.map(function(x){
-      if(x.page)return '<button class="find-r" type="button" role="option" data-find-page="'+x.tab+'" aria-label="Open '+esc(x.title)+' page" onclick="__pfGoPage(\''+x.tab+'\')">'
+      if(x.page)return '<button class="find-r" type="button" role="option" data-find-page="'+x.page.r+'"'+(x.page.a?' data-find-account="'+x.page.a+'"':'')
+        +' aria-label="Open the '+esc(x.page.t)+' page" onclick="__pfGoPage(\''+x.page.r+'\',\''+(x.page.a||'')+'\')">'
         +'<span class="fr-tab">Page</span>'
-        +'<span><span class="fr-t">'+esc(x.title)+'</span><span class="fr-h">Open '+esc(x.title)+'</span></span></button>';
+        +'<span><span class="fr-t">'+esc(x.page.t)+'</span><span class="fr-h">Open this page</span></span></button>';
       var sub=!x.live ? 'on '+x.tabLabel+' · not loaded yet'
             : x.off  ? 'on '+x.tabLabel+' · other account'
             : 'on '+x.tabLabel;
@@ -9756,29 +9768,37 @@ load();
 .pj-analyzing #pj-context>.pj-source[open]{flex:1 1 100%}
 .pj-analyzing #pj-context>.pj-notice>span{order:3;font-size:11px;color:var(--ex-muted)}
 @media (max-width:739px){
-  /* Phone and Folded: keep every Analyze action readable. The prior 44% pattern
-     button clipped its label, and the ticker field shared one cramped row with
-     both submit buttons. Preserve every action, but give the primary search a
-     clear input row and full-size decision controls. */
+  /* Phone and Folded: every Analyze action stays whole and inside the card. min-width:0 lets the ticker field give way, so
+     Chart and Collapse all no longer slide past the card edge between 401 and 500px. */
   .card.lab-az-find{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 8px;overflow-x:auto;padding:12px;scrollbar-width:none;flex-flow:row wrap}
-  .card.lab-az-find>.az-search{flex:1 1 100%}
+  .card.lab-az-find>.az-search{flex:1 1 100%;min-width:0}
   .card.lab-az-find>[data-az-chips-for]{display:none}
   .card.lab-az-find>.az-chips{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .card.lab-az-find>.az-chips>.az-chip{flex:none;min-height:32px;display:inline-flex;align-items:center}
-  .card.lab-az-find>.az-pattern-btn{margin-top:0!important;flex:1 1 100%;max-width:none;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+  .card.lab-az-find>.az-pattern-btn{position:relative;margin-top:0!important;flex:none;min-height:32px;white-space:nowrap}
+  .card.lab-az-find>.az-pattern-btn::after{content:"";position:absolute;inset:-6px 0}
   #lab-ribbon-wrap{bottom:calc(74px + env(safe-area-inset-bottom))!important}
 }
-@media (max-width:520px){
-  .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
-  .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+/* Nothing analyzed yet, under 461px or on the half-width page of open Book: the ticker field leads, Analyze and Chart share the
+   next row and the pattern scan gets its own. Once there is a result the field holds only a ticker, so the search goes back to
+   one row and the answer moves up. Folded (466px) always fits one row, so nothing drops below its short lower half. */
+@media (max-width:460px){
+  #page-analyze .lab-az-find>.az-pattern-btn{flex:1 1 100%}
+  #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search{flex-wrap:wrap;gap:8px}
+  #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>input{flex:1 1 100%}
+  #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>.az-btn{flex:1 1 calc(50% - 5px);min-width:0;min-height:44px}
+  #page-analyze .lab-az-find:has(+#az-result:empty)>.az-pattern-btn{min-height:44px}
 }
-/* Open Book gives Analyze roughly half the viewport. Use the same explicit
-   hierarchy there even though the outer viewport is wider than a phone. */
-html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 100%}
-html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
-html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
-html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-pattern-btn{flex:1 1 100%;max-width:none;min-height:44px;white-space:normal;line-height:1.25}
+@media (max-width:360px){
+  /* The smallest phones cannot hold four controls in a row: Collapse all joins the ticker field, not a row of its own. */
+  #page-analyze .lab-az-find>.az-search>input{min-width:calc(100% - 64px)}
+  #page-analyze .lab-az-find>.az-search>.pf-foldbar-inline{order:1}
+  #page-analyze .lab-az-find>.az-search>.az-btn{order:2;flex:1 1 calc(50% - 5px);min-width:0}
+}
+html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search{flex:1 1 100%;flex-wrap:wrap;gap:8px}
+html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>input{flex:1 1 100%}
+html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-search>.az-btn{flex:1 1 calc(50% - 5px);min-width:0;min-height:44px}
+html[data-duo-split="on"][data-duo-layout="book"] #page-analyze .lab-az-find:has(+#az-result:empty)>.az-pattern-btn{flex:1 1 100%;min-height:44px}
 #lab-ribbon-wrap{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:6px;align-items:center;pointer-events:none;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em}
 #lab-ribbon-wrap a{pointer-events:auto;padding:5px 8px;border-radius:999px;background:#fff;color:#b45309;border:1px solid #b45309;text-decoration:none}
 /* lab7 Today: slim hero (one line + one row per account) and the Scoreboard as a tile strip on the first screen. Layout only. */

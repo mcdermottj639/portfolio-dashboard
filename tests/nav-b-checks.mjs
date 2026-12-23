@@ -121,6 +121,19 @@ export async function runNavChecks({browser,base,sample,stub,writes=[],tapOut}){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Analyze has no horizontal overflow at 320x690');
     await p.locator('#pj-back').click();await settle(p);
     assert.deepEqual([(await st(p)).route,...(await areas(p))],['today','today'],'Back returns to Today after a Find page jump');
+    // Every page on the navigation bar is found by the name shown there, in its own account, before it was ever opened.
+    // "plan" and "accounts" are older names people still type.
+    for(const [q,name,route,acct,where] of [['Screens','Screens','screens','main','research'],['activity','Activity','activity','main','more'],
+      ['agentic actions','Agentic actions','plan','agentic','agentic'],['plan','Apex actions','plan','main','apex'],['accounts','Apex','accounts','main','apex']]){
+      await p.evaluate(()=>__pfFind());await p.locator('#pf-find-i').fill(q);
+      const hit=p.locator('[data-find-page]').first();
+      assert.equal((await hit.locator('.fr-t').innerText()).trim(),name,'Find names the page as the navigation does: '+q);
+      await hit.click();await settle(p);
+      const got=await st(p);assert.deepEqual([got.route,got.account,...(await areas(p))],[route,acct,where],'Find opens '+name);
+      await p.locator('#pj-back').click();await settle(p);assert.equal((await st(p)).route,'today','Back after '+name);
+    }
+    await p.evaluate(()=>__pfFind());await p.locator('#pf-find-i').fill('a');
+    assert.equal(await p.locator('[data-find-page]').count(),0,'one letter does not fill the list with pages');
     await ctx.close();
   }
 
