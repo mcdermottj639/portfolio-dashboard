@@ -1,5 +1,5 @@
 {
-  "id": "2026-12-23-ajnwst",
+  "id": "2026-12-23-supe78",
   "created": "2026-12-23",
   "targetId": "c89ea37c2dea09ae38cc",
   "modelVersion": "mandate-a-ai-evidence-v1",
@@ -16,47 +16,47 @@
   "universeVersion": "f7e7b537f95cfdcdb9d3",
   "status": "done",
   "autoEligible": true,
-  "turnover": 303.21,
-  "book": 9386.34,
-  "planHash": "s[]b[AVGO:76,CTAS:67,GWW:89,VRSK:71]t[]",
+  "turnover": 200.12,
+  "book": 9401.17,
+  "planHash": "s[]b[AVGO:50,CTAS:44,GWW:59,VRSK:47]t[]",
   "legs": {
     "sells": [],
     "buysNow": [
       {
         "sym": "GWW",
         "kind": "buy",
-        "dollars": 88.64,
-        "shares": 0.0625,
-        "price": 1418.395,
+        "dollars": 58.59,
+        "shares": 0.0414,
+        "price": 1415.46,
         "pl": null,
-        "note": "3.6% → 8.64% target"
+        "note": "4.5% → 8.64% target"
       },
       {
         "sym": "AVGO",
         "kind": "buy",
-        "dollars": 75.77,
-        "shares": 0.1917,
-        "price": 395.34,
+        "dollars": 49.96,
+        "shares": 0.1263,
+        "price": 395.575,
         "pl": null,
-        "note": "3.1% → 7.4% target"
+        "note": "3.9% → 7.4% target"
       },
       {
         "sym": "VRSK",
         "kind": "buy",
-        "dollars": 71.46,
-        "shares": 0.3362,
-        "price": 212.56,
+        "dollars": 47.1,
+        "shares": 0.2213,
+        "price": 212.82,
         "pl": null,
-        "note": "2.9% → 6.99% target"
+        "note": "3.7% → 6.99% target"
       },
       {
         "sym": "CTAS",
         "kind": "buy",
-        "dollars": 67.34,
-        "shares": 0.2982,
-        "price": 225.81,
+        "dollars": 44.47,
+        "shares": 0.1971,
+        "price": 225.64,
         "pl": null,
-        "note": "2.7% → 6.58% target"
+        "note": "3.5% → 6.58% target"
       }
     ],
     "buysT1": []
@@ -77,9 +77,9 @@
   ],
   "blockedSells": [],
   "warnings": [
-    "$849.46 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
-    "1 name(s) deferred (UNP) — ~$849.46 of intended weight held pending earnings/re-verify/wash-sale",
-    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($303.21) deployed this pass; waiting indefinitely is a decision too"
+    "$850.81 of deferred weight (UNP) stays in CASH (the high-yield sweep) rather than VTI — nothing new is parked (owner decision 2026-12-11); each name is bought when its hold clears",
+    "1 name(s) deferred (UNP) — ~$850.81 of intended weight held pending earnings/re-verify/wash-sale",
+    "cash idle 9d (≥5d deadline) — entry bands waived and a 34% tranche ($200.12) deployed this pass; waiting indefinitely is a decision too"
   ],
   "history": [
     {
@@ -102,43 +102,43 @@
   "confirmedAt": "2026-12-23",
   "buys-placedAt": "2026-12-23",
   "doneAt": "2026-12-23",
-  "completedAt": "2026-12-23T17:21:45.382Z",
+  "completedAt": "2026-12-23T18:21:37.761Z",
   "fills": [
     {
       "sym": "GWW",
       "side": "buy",
-      "orderId": "6b2c0326-cd36-4e38-a200-e90a678c484a",
-      "dollars": 88.64,
-      "shares": 0.06261,
-      "price": 1415.7413,
-      "at": "2026-12-23T17:21:42.841Z"
+      "orderId": "6b2c112e-dd93-4173-bfe5-58bd0db17760",
+      "dollars": 58.59,
+      "shares": 0.041419,
+      "price": 1414.54,
+      "at": "2026-12-23T18:21:35.124Z"
     },
     {
       "sym": "AVGO",
       "side": "buy",
-      "orderId": "6b2c0327-fb65-4fed-81bd-f68c38b65a6d",
-      "dollars": 75.77,
-      "shares": 0.191682,
-      "price": 395.29,
-      "at": "2026-12-23T17:21:43.710Z"
+      "orderId": "6b2c112f-eedb-4dec-9d46-634127666f60",
+      "dollars": 49.96,
+      "shares": 0.126242,
+      "price": 395.745,
+      "at": "2026-12-23T18:21:35.915Z"
     },
     {
       "sym": "VRSK",
       "side": "buy",
-      "orderId": "6b2c0328-78b7-4afd-8660-6a822d07dc09",
-      "dollars": 71.46,
-      "shares": 0.335699,
-      "price": 212.869,
-      "at": "2026-12-23T17:21:44.541Z"
+      "orderId": "6b2c1130-aef0-4b8d-919d-096605861543",
+      "dollars": 47.1,
+      "shares": 0.22148,
+      "price": 212.66,
+      "at": "2026-12-23T18:21:36.769Z"
     },
     {
       "sym": "CTAS",
       "side": "buy",
-      "orderId": "6b2c0329-162a-411b-9f42-1f7fc93e907d",
-      "dollars": 67.34,
-      "shares": 0.298063,
-      "price": 225.925,
-      "at": "2026-12-23T17:21:45.382Z"
+      "orderId": "6b2c1131-1cfb-4509-a785-bc76c072600e",
+      "dollars": 44.47,
+      "shares": 0.197075,
+      "price": 225.6495,
+      "at": "2026-12-23T18:21:37.761Z"
     }
   ]
 }
