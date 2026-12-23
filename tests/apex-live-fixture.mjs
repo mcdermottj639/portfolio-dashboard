@@ -11,8 +11,9 @@ function thisWeek() {
   return new Date(Math.min(Date.now(),Date.parse(date+'T05:00:00Z'))).toISOString();
 }
 
+// The default levels sit around the sample prices in producer/make-sample-data.mjs (MSFT 498.20, AAPL 296.00).
 export function liveFixture({asOf = thisWeek(), sym = 'MSFT',
-  limit = 420, stop = 380, tp1 = 500} = {}) {
+  limit = 490, stop = 465, tp1 = 560} = {}) {
   return {
     schema:1,kind:'apex-live',rulesVersion:'v2.9',sourceVersion:'v2.9-paper-1',asOf,
     universeCount:2,gatedCount:1,targets:{[sym]:20},
@@ -23,7 +24,7 @@ export function liveFixture({asOf = thisWeek(), sym = 'MSFT',
   };
 }
 
-export function legacyFixture(heldLevels=[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}]) {
+export function legacyFixture(heldLevels=[{sym:'AAPL',stop:272,tp1:330,why:'Synthetic held-name evidence'}]) {
   return {asOf:new Date().toISOString(),rulesVersion:'v2.8',targets:{OLD:20},
     top5:[{sym:'OLD',limit:100,trigger:100,stop:90,tp1:120,orderType:'limit',tradable:true,picked:true}],
     heldLevels};
@@ -33,9 +34,12 @@ export function legacyFixture(heldLevels=[{sym:'AAPL',stop:170,tp1:230,why:'Synt
 // passes the current committed document explicitly for its data-driven checks.
 export const archive=JSON.parse(readFileSync(new URL('./fixtures/apex-paper-v29-2026-11-30.json',import.meta.url),'utf8'));
 
-export async function mockApexFeeds(page, heldLevels, simulation=archive) {
+// The browser suites keep these pinned rows. AAPL is past its target on purpose, so the exit and review states stay covered.
+const pinnedHeld=[{sym:'AAPL',stop:170,tp1:230,why:'Synthetic held-name evidence'}];
+const pinnedEntry={limit:420,stop:380,tp1:500};
+export async function mockApexFeeds(page, heldLevels=pinnedHeld, simulation=archive) {
   await page.route(/\/data\/apex-paper-v29\.json(?:\?.*)?$/,r=>r.fulfill({json:simulation}));
-  const live=liveFixture(), legacy=legacyFixture(heldLevels);
+  const live=liveFixture(pinnedEntry), legacy=legacyFixture(heldLevels);
   await page.route(/\/data\/apex-live-v29\.json(?:\?.*)?$/,r=>r.fulfill({json:live}));
   await page.route(/\/data\/apex-targets\.json(?:\?.*)?$/,r=>r.fulfill({json:legacy}));
 }

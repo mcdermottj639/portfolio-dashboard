@@ -928,6 +928,11 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
   }
   var EMPTY={recorded:{},quotes:{},hist:{}};
+  /* The made-up preview file only (producer/make-sample-data.mjs): it alone carries both fields, and live snapshots are
+     encrypted, so they never reach openSample. A sample whose generatedAt was edited counts as an ordinary snapshot. */
+  window.__pfSample=function(d){ return !!d && d.sample===true && !!d.sampleStamp && d.sampleStamp===d.generatedAt; };
+  // An untouched sample opens as just refreshed, however old the copy is. Its prices keep their own dates.
+  function openSample(raw){ return window.__pfSample(raw) ? JSON.parse(JSON.stringify(raw).split(raw.generatedAt).join(new Date().toISOString())) : raw; }
   function loadData(){
     // v171: one automatic retry — a single dropped download on a phone should not strand the app.
     // A 503 JSON body from the service worker (no saved copy) is surfaced as-is via raw.error.
@@ -939,7 +944,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         // whether the server has a NEWER data.json than the one we rendered from.
         try{ window.__PF_SNAP_FP = raw&&raw.ct ? String(raw.ct).slice(0,64) : JSON.stringify((raw&&raw.generatedAt)||null); }catch(e){}
         if(raw&&raw.error&&!raw.enc) return Object.assign({error:String(raw.error)},EMPTY);
-        if(!raw||!raw.enc) return raw;                       // plaintext (dev / sample)
+        if(!raw||!raw.enc) return openSample(raw);           // plaintext (dev / sample)
         // A malformed envelope (truncated/corrupt download) must NOT present as a wrong
         // passphrase — AES-GCM can't tell them apart, but un-decodable base64 fields can only
         // mean corruption. Bail with an honest message instead of blaming the passphrase.
@@ -1326,6 +1331,7 @@ function clusterSums(enriched,totalVal){
    argument (splicing it into `bars` would both double-count it and let an intraday print trip a
    stop that never closed through). */
 function _snapETDate(){
+  if(window.__pfSample?.(window.__DATA)&&window.__DATA.sampleDay)return window.__DATA.sampleDay;  // sample file only: ages its bars from its own last session
   const g=(window.__DATA&&window.__DATA.generatedAt)||null;
   const d=g?new Date(g):new Date();
   if(isNaN(d))return null;
@@ -2321,10 +2327,16 @@ function apexPaperPaint(){
     document.querySelectorAll('[data-apx-pointer]').forEach(n=>{ n.textContent=!AP?'View not loaded →':loading?'Loading… →':AP.pointer(doc,Date.now(),err); });
   }catch(e){ const el=document.getElementById('apexpaper-app'); if(el)el.innerHTML='<div class="tech-empty">Apex Simulation couldn\'t render: '+String(e&&e.message||e).replace(/</g,'&lt;')+'</div>'; }
 }
+// The made-up sample carries its own simulation, for test copies without the data folder. A live snapshot has none.
+function apexPaperSample(){
+  const d=window.__DATA;
+  if(window.__APEX_PAPER!==null||!window.__pfSample?.(d)||!d.sampleFeeds?.paper)return;
+  window.__APEX_PAPER=d.sampleFeeds.paper; window.__APEX_PAPER_ERR=null; apexPaperPaint(); try{ window.__experienceRefresh?.(); }catch(_){}
+}
 function apexPaperLoad(){
   if(window.__APEX_PAPER!==undefined||window.__APEX_PAPER_REQ){ apexPaperPaint(); return; }
   window.__APEX_PAPER_REQ=1; apexPaperPaint();
-  const done=(doc,err)=>{ if(window.__APEX_PAPER!==undefined)return; window.__APEX_PAPER=doc; window.__APEX_PAPER_ERR=err||null; apexPaperPaint(); try{ window.__experienceRefresh?.(); }catch(_){} };  /* v264: Today's Scoreboard reads the same file */
+  const done=(doc,err)=>{ if(window.__APEX_PAPER!==undefined)return; window.__APEX_PAPER=doc; window.__APEX_PAPER_ERR=err||null; apexPaperPaint(); try{ window.__experienceRefresh?.(); }catch(_){} apexPaperSample(); };  /* v264: Today's Scoreboard reads the same file */
   let ctl=null; try{ ctl=new AbortController(); }catch(_){}
   const timer=setTimeout(()=>{ try{ ctl&&ctl.abort(); }catch(_){} done(null,'The file did not load within 15 seconds.'); },15000);
   fetch('data/apex-paper-v29.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
@@ -2335,7 +2347,7 @@ function apexPaperLoad(){
     .finally(()=>clearTimeout(timer));
 }
 // A direct link can finish loading public prices before account unlock.
-window.__dataReady?.then(()=>{ if(window.__APEX_PAPER)apexPaperPaint(); });
+window.__dataReady?.then(()=>{ if(window.__APEX_PAPER)apexPaperPaint(); else apexPaperSample(); });
 window.__apexPaperPaint=apexPaperPaint; window.__apexPaperLoad=apexPaperLoad;
 /* v186 — Apex leverage loop (ui/apex.js). Reads the same snapshot the plan reads: equity =
    account value (st.totalVal), debt = negative cash, positions = enriched. Pure rules live in the

@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v337';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "33baf0d9b31f855f49eef793f05cd3fab251d1ecc7c3f734cd29da32ffca05b4",
+  "build": "ab0fff1530c91f10c012396c15c1164413e140cc7ea0be071f8f3a5f4f86314b",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-B983IuS+fpNGYLsqi23D7UFcpGGTD1+2CXibzuCPCDk=",
+      "integrity": "sha256-nRZLhMrEEu7iUgkmk+Q1Rt4MunjHlwMLNFo7EGHtuSY=",
       "kind": "html"
     },
     {
@@ -42,7 +42,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/analyze-answers.js?v=337",
-      "integrity": "sha256-eal+awnR1iKgtGB2k+HpP8j1juPWP3MNIc6frLpAblo=",
+      "integrity": "sha256-iwK4iat/s1DXw3ze2qACOPy7PKTCtDw6gjJRn7Tt70w=",
       "kind": "script"
     },
     {
@@ -147,7 +147,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/card-updated.js?v=337",
-      "integrity": "sha256-sB/OMB4lUoIwUD8PXOYRM/69d7DwNbtYFVUeVNIAj6g=",
+      "integrity": "sha256-bFyStJKslugizazuLlsX0cWJ9JBxtUyFYREtg8Kb/M0=",
       "kind": "script"
     },
     {
