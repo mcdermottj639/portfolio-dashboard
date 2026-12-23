@@ -54,14 +54,26 @@ for (const f of readdirSync(RAW).filter((x) => /^quotes.*\.json$/.test(x))) {
    covered call. If the two disagreed, the agent would price a contract the build then discards (or
    worse, the build would emit an idea with no live quote). */
 let openLegs = [];
+// The account's own contracts, exactly as options-build.mjs prices them: open positions and every
+// leg of a working order. Saved replies never pass through the session, so code lists the IDs.
+const own = new Set();
+let unnamed = 0;
+const note = (id) => { if (typeof id === 'string' && id) own.add(id); else unnamed++; };
 for (const f of ['options-positions.json', 'options-orders.json']) {
   if (!existsSync(join(RAW, f))) continue;
   const d = unwrap(readJSON(join(RAW, f)));
-  if (f === 'options-positions.json') openLegs.push(...(d.data?.positions ?? d.positions ?? []));
+  if (f === 'options-positions.json') {
+    const rows = d.data?.positions ?? d.positions ?? [];
+    openLegs.push(...rows);
+    for (const p of rows) if (Math.abs(parseFloat(p.quantity) || 0) > 0) note(p.option_id);
+  }
   else for (const o of (d.data?.orders ?? d.orders ?? [])) {
     if (!['queued', 'confirmed', 'partially_filled', 'unconfirmed'].includes(o.state)) continue;
-    for (const l of (o.legs || [])) openLegs.push({ chain_symbol: o.chain_symbol, quantity: o.quantity,
-      option_type: l.option_type, direction: l.side === 'sell' ? 'credit' : 'debit' });
+    for (const l of (o.legs || [])) {
+      openLegs.push({ chain_symbol: o.chain_symbol, quantity: o.quantity,
+        option_type: l.option_type, direction: l.side === 'sell' ? 'credit' : 'debit' });
+      note(l.option_id);
+    }
   }
 }
 const lockedBySym = sharesLockedByShortCalls(openLegs);
@@ -81,4 +93,6 @@ for (const t of targets) {
   console.log(`  ${t.underlying}  ${t.type}  exp ${t.expiration}  ~Δ${t.targetDelta} (≈strike $${t.targetStrike})  (${t.strategy})`);
 }
 if (!planned.length) console.log('  (no targets — need eligible Daily Picks or 100+ free shares)');
+if (own.size) console.log(`\nOWN CONTRACTS (required, one call): get_option_quotes ${JSON.stringify({ instrument_ids: [...own], _save_result_to_file: true })} → producer/raw/option-pos-quotes.json`);
+if (unnamed) console.log(`OWN CONTRACTS: ${unnamed} without an instrument ID. Report the gap.`);
 if (targets.length) console.log('\nFor each: get_option_instruments → contract nearest the target delta (or strike) → get_option_quotes → append the normalized object (incl. optionId = the resolved instrument UUID, + theta/vega/gamma).');

@@ -36,6 +36,11 @@ function context(name, first) {
   function request(x, cursor) {
     check(object(x) && typeof x.account_number === 'string');
     identity(x, false);
+    // The tool now takes states: ["filled"]. Saved requests used state: "filled".
+    if (name === FILLED && x.state == null && same(x.states, ['filled'])) {
+      const { states, ...rest } = x;
+      x = { ...rest, state: states[0] };
+    }
     check(same(x, { account_number: account, ...filters, ...(cursor == null ? {} : { cursor }) }));
   }
   if (name === ALL) request(first.request, null);

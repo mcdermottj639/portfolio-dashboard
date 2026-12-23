@@ -44,6 +44,7 @@ async function decide(mode, code, msg) {
   if (mode !== 'SKIP') {
     also('core', 'PREFLIGHT ALSO: Robinhood and SEC only. Complete both accounts and every required order page. ' +
       'Attempt option order history and live single-leg quotes. Report partial coverage or the exact failed call privately. ' +
+      'Never retype a saved reply: set _save_result_to_file: true on reads that fill a raw file, send independent reads in ONE turn, then place them all with node producer/raw-intake.mjs. Write only a short reply that stays inline (PRODUCER.md step 1). ' +
       'Finish slow inputs before the short-lived broker reads. A failed portfolio or positions call for either account stops the build.');
     also('trade-history', 'PREFLIGHT ALSO: get_pnl_trade_history span 3month for BOTH taxable accounts (PRODUCER.md step 2). ' +
       'Keep page one verbatim in main-trades.json and agentic-trades.json respectively. Follow every next_cursor. ' +

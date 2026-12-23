@@ -114,6 +114,14 @@ test('incremental window and all filled orders preserved without a history sweep
   assert.equal(result.windowFrom, null);
   write(2, { request: { ...request, created_at_gte: '2026-12-01' }, payload: { data: { orders: [b] } } });
   assert.equal(get().json, null);
+  // The broker tool now takes a list. The same exact filter in either form is one complete stream.
+  const { state, ...rest } = request;
+  write(2, { request: { ...rest, states: ['filled'] }, payload: { data: { orders: [b] } } });
+  assert.deepEqual(get().json, { ...base, payload: { data: { orders: [a, b] } } });
+  for (const bad of [{ ...rest, states: ['filled', 'cancelled'] }, { ...rest, states: 'filled' }, { ...rest, states: [] }, { ...request, states: ['filled'] }, rest]) {
+    write(2, { request: bad, payload: { data: { orders: [b] } } });
+    assert.equal(get().json, null);
+  }
 });
 
 for (const [name, number] of [[TRADES, MAIN], [AG_TRADES, AGENTIC]]) {

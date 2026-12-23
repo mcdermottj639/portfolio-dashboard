@@ -14,9 +14,10 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
    private plan and **every** printed extra. Verify the current checkout before
    spending calls. The exclusive local marker only protects this checkout.
    Independent trigger sources must serialize before starting a collection.
-2. Use only Robinhood and SEC filings. Save each broker result with Write in
-   ignored `producer/raw/`, preserving the original even on file spill. Never
-   retype or trim evidence. Use at most three names per historicals call.
+2. Use only Robinhood and SEC filings. Set `_save_result_to_file: true` on reads that
+   fill a raw file, send independent reads in one turn and place the replies in ignored
+   `producer/raw/` with `node producer/raw-intake.mjs`. Never retype or trim evidence.
+   Step 1 of the reference has the exact form, short inline replies and the fallback.
    Finish required historicals, fundamentals, Daily Picks, options preparation,
    both three-month trade histories and the 14-day calendar first. Follow the
    conditional one-time score repair in the reference. Keep every page.

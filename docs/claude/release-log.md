@@ -6,6 +6,15 @@ Jack, 3:27 PM: "Is agentic working right. Why so many today." The rule was meant
 - The app's rule text, the idle clock and the help page say the same.
 No change to which names are bought, target sizes, the $25 minimum, sells, stops, wash-sale rules or approvals. The Dec 23 buys stay as they are: all four names were in the new target and are still under their target size.
 
+## Producer (no app bump) · First refresh: broker replies placed by script, not retyped (Dec 23, 2026)
+Jack, 2:31 PM: "Morning refresh Takes a while maybe 45 min". First runs landed 8:52 to 9:15 since Dec 11 and 8:45 to 8:53 before. The session was typing about 520,000 characters of broker replies back out.
+- `raw-intake.mjs` places saved replies with their own bytes and time. It refuses cut-off or errored replies, a reply from another tool, one that names the other account, reused or older ones, and planned history with missing names. It names planned files that never arrived.
+- Not caught there: portfolio and position replies name no account. The build's own guard stops swapped positions. Swapped portfolio replies would pass, as they did before this change.
+- `hist-plan.mjs` prints 75-name calls (3 instead of 62). `--inline` keeps the old batches of 3 as the fallback, also when replies are saved in another folder. `quote-list.mjs` and `options-plan.mjs` print the remaining calls.
+- The filled-orders request uses `states`, which is what the tool accepts.
+- No change to account, order, freshness, encryption or publication rules. One publish per run, as before. An independent review found 13 points; the 12 in this repo were fixed before merge.
+Not verified until a scheduled run uses it: the real minutes, and that the run can save and read those files without a permission card. The job's own text still has older saving rules and needs its matching edit.
+
 ## v337 · Apex weekly picks move to Wednesday (Dec 23, 2026, afternoon ET)
 Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. Why didn't that work", then chose "Wednesday + backup day". The Dec 14 scan returned 97 of about 1,540 names and the Dec 21 scan hit the usage limit, so the app had no list after Dec 13.
 - One list a week. Wednesday's 7:52 AM scan makes it. Thursday or Friday makes it only when the week has none. It lasts through Tuesday night. Lists before Dec 23 keep their Monday weeks.

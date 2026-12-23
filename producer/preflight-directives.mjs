@@ -10,11 +10,11 @@
 import { createRequire } from 'node:module';
 import { closeMinutes, etDate, etMinutes, isHoliday, isWeekday } from './market.mjs';
 
-export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and Write the reply as-is to producer/raw/scan.json (about 6 KB). ' +
+export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and save the whole reply as producer/raw/scan.json. ' +
   '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund-1.json, -2.json, etc. (whole responses). ' +
-  'Then `node producer/picks-build.mjs`; it prints ONE get_equity_quotes call for the new candidates: make it and Write the reply as-is to producer/raw/quotes-picks.json (without it the Screens page shows those names at their scan price, not live). Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each full batch as printed, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
+  'Then `node producer/picks-build.mjs`; it prints ONE get_equity_quotes call for the new candidates: make it and save the whole reply as producer/raw/quotes-picks.json (without it the Screens page shows those names at their scan price, not live). Only if preview_scan errors: `node producer/picks-local.mjs --plan`, save each full batch as printed, repeat until nothing is missing, then `node producer/picks-local.mjs` and picks-build.';
 export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks on THIS run before short-lived evidence. ' +
-  PICKS_STEPS + ' Then options-plan. Do not skip it to save time or calls. Name the failed call on error or spill. ' +
+  PICKS_STEPS + ' Then options-plan. Do not skip it to save time or calls. Name the failed call on error. ' +
   'PUBLISHING COMES FIRST: with both accounts verified and no denial, run run.mjs with what you have if an extra fails. ' +
   'Report incomplete inputs separately from publication.';
 
@@ -34,7 +34,7 @@ export const PICKS_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_ALL): rebuild Daily Picks 
 export const PICKS_CATCHUP_DIRECTIVE = 'PREFLIGHT ALSO (FETCH_LIGHT, Daily Picks catch-up): the published Daily Picks are older than today. ' +
   'THIS DIRECTIVE REPLACES the prompt line that says a FETCH_LIGHT run skips the picks rebuild: on THIS run the rebuild is required work (about 4 small broker calls), not an optional extra. ' +
   'Rebuild them ONCE before the short-lived broker reads and run.mjs. ' + PICKS_STEPS + ' ' +
-  'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or a result spills, and then say which call. ' +
+  'Do not skip it to save time or calls. ONE attempt only: drop it only if a call errors or its reply is refused, and then say which call. ' +
   'PUBLISHING COMES FIRST: with both accounts verified and no denial, run.mjs always runs even if catch-up fails. Name the outcome in the report.';
 
 // Pure decision. Returns { directive: string|null, note: string|null }.

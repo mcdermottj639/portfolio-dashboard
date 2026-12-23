@@ -42,6 +42,7 @@ test('light option planning quotes exactly the carried single legs without enabl
   write('quotes.json', { results: [{ symbol: 'HHH', last_trade_price: '100' }] });
   const plan = run('options-plan');
   assert.doesNotMatch(plan.stdout + plan.stderr, /private-test-value|synthetic-only/);
+  assert.doesNotMatch(plan.stdout, /OWN CONTRACTS/); // nothing open, nothing to price
   const legs = [...plan.stdout.matchAll(/^  (\w+)  (call|put)  exp /gm)].map(([, symbol, type]) => [symbol, type]);
   assert.deepEqual(legs, [['AAA', 'call'], ['BBB', 'call'], ['CCC', 'call'],
     ['HHH', 'call'], ['DDD', 'put'], ['EEE', 'put']]);
@@ -99,4 +100,20 @@ test('ambiguous contracts stay estimates and never enter the watchlist', t => {
   const plan = run('options-plan');
   assert.match(plan.stdout, /contracts to price \(2\)/);
   assert.doesNotMatch(plan.stdout, /^  (AAA|DDD)  /m);
+});
+
+test('the plan prints one quote call for every open contract and working leg', t => {
+  const { write, run } = fixture(t);
+  const leg = (option_id, side = 'sell') => ({ option_id, side, option_type: 'call' });
+  write('options-positions.json', { data: { positions: [{ option_id: 'open-1', quantity: '2.0000', chain_symbol: 'HHH', option_type: 'call' },
+    { option_id: 'closed', quantity: '0.0000', chain_symbol: 'HHH' }, { option_id: 'open-2', quantity: '-1', chain_symbol: 'JJJ', option_type: 'put' }] } });
+  write('options-orders.json', { data: { orders: [{ id: 'a', state: 'confirmed', quantity: '1', chain_symbol: 'HHH', legs: [leg('work-1'), leg('open-1', 'buy')] },
+    { id: 'b', state: 'partially_filled', quantity: '1', chain_symbol: 'HHH', legs: [leg('work-2')] },
+    { id: 'c', state: 'filled', quantity: '1', chain_symbol: 'HHH', legs: [leg('done')] }] } });
+  const { stdout } = run('options-plan');
+  const [, args] = /^OWN CONTRACTS \(required, one call\): get_option_quotes (\{.*\}) → producer\/raw\/option-pos-quotes\.json$/m.exec(stdout);
+  assert.deepEqual(JSON.parse(args), { instrument_ids: ['open-1', 'open-2', 'work-1', 'work-2'], _save_result_to_file: true });
+  assert.doesNotMatch(stdout, /without an instrument ID/);
+  write('options-positions.json', { data: { positions: [{ quantity: '2', chain_symbol: 'HHH' }] } });
+  assert.match(run('options-plan').stdout, /OWN CONTRACTS: 1 without an instrument ID/);
 });

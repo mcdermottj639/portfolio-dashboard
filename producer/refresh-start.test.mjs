@@ -74,6 +74,7 @@ test('preflight keeps the first line, modes, safe public recovery and core work 
     assert.match(r.stdout, /Preserve held protection independently\./);
     assert.match(r.stdout, /Robinhood and SEC only/);
     assert.match(r.stdout, /option order history and live single-leg quotes/);
+    assert.match(r.stdout, /Never retype a saved reply: .*raw-intake\.mjs\. Write only a short reply that stays inline/);
     const tradeLines = r.stdout.split('\n').filter(line => line.startsWith('PREFLIGHT ALSO: get_pnl_trade_history'));
     assert.equal(tradeLines.length, 1);
     assert.match(tradeLines[0], /span 3month.*main-trades\.json.*agentic-trades\.json.*next_cursor.*-page-002\.json.*incomplete/);
