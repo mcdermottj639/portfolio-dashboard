@@ -96,6 +96,16 @@
  "ACN": {
   "quarters": [
    {
+    "periodEnd": "2026-11-30",
+    "periodStart": "2026-09-01",
+    "revenue": 19436395000,
+    "netIncome": 2439118000,
+    "form": "10-Q",
+    "filingDate": "2026-12-17",
+    "fetchedAt": "2026-12-18",
+    "source": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000057/acn-20261130.htm"
+   },
+   {
     "periodEnd": "2026-08-31",
     "revenue": 18679110000,
     "netIncome": 1991267000,
@@ -653,6 +663,16 @@
  },
  "CTAS": {
   "quarters": [
+   {
+    "periodEnd": "2026-11-30",
+    "periodStart": "2026-09-01",
+    "revenue": 3066067000,
+    "netIncome": 549476000,
+    "form": "8-K",
+    "filingDate": "2026-12-17",
+    "fetchedAt": "2026-12-18",
+    "source": "https://www.sec.gov/Archives/edgar/data/723254/000072325426000052/ex992026-11x30.htm"
+   },
    {
     "periodEnd": "2026-08-31",
     "revenue": 3013981000,
@@ -1699,6 +1719,16 @@
  },
  "MU": {
   "quarters": [
+   {
+    "periodEnd": "2026-12-03",
+    "periodStart": "2026-09-04",
+    "revenue": 63613000000,
+    "netIncome": 47211000000,
+    "form": "8-K",
+    "filingDate": "2026-12-17",
+    "fetchedAt": "2026-12-18",
+    "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"
+   },
    {
     "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm",
     "filingDate": "2026-09-30",
