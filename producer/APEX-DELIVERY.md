@@ -28,7 +28,7 @@ check existing access. It cannot attach a connector or guarantee a task ran.
    changes orders, adjusts levels, overwrites a newer report, edits schedules
    or widens its own authority. An already authorized scan owner can make a
    genuinely new run under the existing rules if original evidence is lost.
-   Keep its real time. A later scan cannot restore Monday's frozen comparison.
+   Keep its real time. A later scan cannot restore an earlier week's frozen comparison.
 3. Verify the source version, complete rankings and independent exclusions,
    theme and cluster checks, eligibility, held coverage and original inputs.
    Confirm allowed market sources and redistribution rights. Missing growth is
@@ -104,7 +104,8 @@ Never trim evidence or weaken the checks for a single run.
   successful exact-head checks. Recheck source, main, diff and head before
   merging. Never force, bypass checks, or publish directly to main.
 - Verify Pages deployment and the bytes served against current main. Recheck
-  freshness with `node producer/apex-publication.cjs`. Report website delivery
+  freshness with `node producer/apex-publication.cjs`, which alarms on the v2.9
+  list and the held levels and only prints legacy gaps. Report website delivery
   and paper inclusion separately. If paper inclusion is pending, apply
   [the recovery rules](APEX-DECISIONS.md#weekly-publication-recovery) under
   its existing owner. A missing comparison never justifies another live PR.

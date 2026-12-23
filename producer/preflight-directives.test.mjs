@@ -81,6 +81,13 @@ test('Apex seeks this Monday before the dashboard rollover, then respects valid 
   }
 });
 
+test('from December 23 the first morning of the Apex week is Wednesday', () => {
+  const list = { ...publicScan, asOf: '2026-12-23T07:13:00-05:00' };
+  assert.ok(recover('2026-12-30T08:35:00-05:00', list), 'last week is not this Wednesday');
+  assert.equal(recover('2026-12-28T08:35:00-05:00', list), null, 'Monday still belongs to the Wednesday week');
+  assert.equal(recover('2026-12-30T08:35:00-05:00', { ...list, asOf: '2026-12-30T07:13:00-05:00' }), null);
+});
+
 test('Apex checks only scheduled trading windows, including summer time and early close', () => {
   for (const when of [
     '2026-12-07T08:15:00-05:00', '2026-12-07T09:14:59-05:00',

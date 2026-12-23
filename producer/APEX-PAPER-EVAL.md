@@ -1,13 +1,19 @@
-# Apex v2.9 paper — evaluation spec `eval-1` (locked 2026-11-19)
+# Apex v2.9 paper — evaluation spec `eval-2` (locked 2026-12-23)
 
 PAPER ONLY. This spec measures; it changes no live rule, threshold, ticket or schedule.
 Code: `EVAL` and `evaluate()` in `producer/apex-paper.mjs` (pinned by `producer/apex-paper.test.mjs`).
-Any change to the numbers below is a new version (`eval-2`), never an edit of `eval-1`.
+Any change to the numbers below is a new version (`eval-3`), never an edit of `eval-2`.
+
+`eval-2` (owner, December 23, 2026) changes one thing from `eval-1`: cohorts freeze on the weekly list day,
+Wednesday, or Thursday/Friday when Wednesday's scan failed, instead of Monday. Entry is still the first session
+open after the cohort date, and every horizon, cost, benchmark, arm and minimum is unchanged. The three `eval-1`
+cohorts (November 23, November 30, December 7) keep their dates and marks and count toward the twelve.
+There is no evidence yet that one weekday picks better than another.
 
 ## Arms (every arm graded the same way)
 | Arm | Ledger gate(s) | What it is |
 |---|---|---|
-| `live` | `live-pick` | Names the live v2.8 scan targeted that Monday (control arm, graded on paper) |
+| `live` | `live-pick` | Names the live v2.8 scan targeted on the cohort date (control arm, graded on paper). That scan was retired on December 7, 2026, so later cohorts show it as missing |
 | `paper` | cohort picks | v2.9 paper selections |
 | `rejectedLive` | `live-tech-cap`, `live-rr` | Names a live rule blocked |
 | `rejectedPaper` | `paper-*` | Names one paper test short |
@@ -15,8 +21,8 @@ Any change to the numbers below is a new version (`eval-2`), never an edit of `e
 Owner-managed core (IREN) never enters any arm.
 
 ## Fixed rules
-- Cohort: frozen on the Monday 7:52 AM ET run. Entry: first session OPEN after the cohort date.
-- Late live names: if the live targets file for that Monday arrives after 7:52 (8:30 AM / 12:30 PM copy),
+- Cohort: frozen once a week by the 7:52 AM ET run that makes the list ([the week](APEX-LIVE.md)). Entry: first session OPEN after the cohort date.
+- Late live names: if the live targets file for that date arrives after 7:52 (8:30 AM / 12:30 PM copy),
   the next run before that open adds them (`liveStatus: added-late`), entering at the same open.
   After that open they are never added (no look-ahead); the cohort shows `liveStatus: missing` instead.
 - No fill within 10 trading days: the name is dropped, not graded.
@@ -25,7 +31,7 @@ Owner-managed core (IREN) never enters any arm.
 - Costs: 0.20 pt round trip (`avgAlphaNet`). Margin interest not modelled.
 - Weighting: equal weight per name; a name in two gates of one arm counts once.
 - Statistics per arm and horizon: n, hit rate (alpha > 0), mean alpha, median alpha, mean net alpha.
-- Results are descriptive until 12 Monday cohorts per arm. Skipped Mondays (partial coverage, failed run)
+- Results are descriptive until 12 weekly cohorts per arm. List days that failed (partial coverage, failed run)
   are listed in `skipped` with the reason and are not back-filled.
 
 ## Raw vs simulated

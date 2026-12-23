@@ -1,6 +1,6 @@
 // Apex v2.9 PAPER research engine (rules "v2.9-paper-1"). Pure functions + a CLI.
 //
-// This scanner supplies the original Monday selection to the separate, reviewed
+// This scanner supplies the week's original selection to the separate, reviewed
 // apex-live.mjs publisher. Daily rankings, synthetic fills, paths and returns
 // stay in data/apex-paper-v29.json for research and independent measurement.
 //
@@ -13,6 +13,7 @@
 // Thresholds are the approved v2.9-paper-1 starting points. Never loosen one without
 // bumping RULES_VERSION.
 
+import ApexLive from '../ui/apex-live.js';
 import { coverageProblem } from './apex-scan-proof.mjs';
 import { strictSession, CALENDAR_COVERAGE, etDate } from './market.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,6 +32,18 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lin = (v, lo, hi) => clamp((v - lo) / (hi - lo) * 10, 0, 10);
 const r2 = v => v == null ? null : Math.round(v * 100) / 100;
 const r1 = v => v == null ? null : Math.round(v * 10) / 10;
+
+// ui/apex-live.js owns the weekly calendar: one list a week, on its list days only.
+const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s));
+const dayOf = c => String((c && c.asOf) || '').slice(0, 10);
+const inWeek = (cohorts, date) => (Array.isArray(cohorts) ? cohorts : []).some(c => isDate(dayOf(c)) && ApexLive.week(dayOf(c)) === ApexLive.week(date));
+/** Should this run make the week's list? True on a list day while the week has none. */
+export function weekStatus(prior, asOf) {
+  if (!Number.isFinite(Date.parse(asOf))) return null;
+  const today = etDate(new Date(asOf));
+  const held = ((prior && prior.cohorts) || []).filter(c => inWeek([c], today)).map(c => c.asOf);
+  return { week: ApexLive.week(today), listDay: ApexLive.listDay(today), listAsOf: held[0] || null, makeList: ApexLive.listDay(today) && !held.length };
+}
 
 /** Accepts a bare preview_scan payload, its JSON string, or an MCP envelope ([{type,text}] / {content}). */
 export function unwrap(raw) {
@@ -233,7 +246,7 @@ const REJ_LABEL = {
   'growth-not-improving': 'Reversal: growth not improving', 'not-tradable': 'Not buyable on Robinhood', 'no-levels': 'No ATR: no stop/target',
 };
 
-/** Indicative Monday batch from the qualified list: top by score, max 2 a sector, max 2 reversals, tech <= 40% of the batch. */
+/** Indicative weekly batch from the qualified list: top by score, max 2 a sector, max 2 reversals, tech <= 40% of the batch. */
 export function buildBatch(qualified, vols) {
   const picks = [], blocked = []; const bySector = {}; let nC = 0;
   for (const q of qualified) {
@@ -243,7 +256,7 @@ export function buildBatch(qualified, vols) {
     bySector[q.sector] = (bySector[q.sector] || 0) + 1; if (q.setup === 'C') nC++;
     picks.push(q);
   }
-  // Size by score / volatility (ATR as % of price stands in for 60-day realized vol until Monday's run).
+  // Size by score / volatility (ATR as % of price stands in for 60-day realized vol until the list is made).
   const haveVol = !!vols && picks.every(q => vols[q.sym] > 0);
   let w = picks.map(q => q.composite / (haveVol ? vols[q.sym] : Math.max(0.5, (q.atr / q.last) * 100)));
   const norm = () => { const s = w.reduce((a, b) => a + b, 0); w = s ? w.map(x => x / s * C.PICK_BUDGET) : w; };
@@ -285,7 +298,7 @@ export function metricsOf(marks) {
 
 /**
  * REJECTED-NAMES LEDGER (owner, 2026-11-18: "Start paper review"). Paper only, read by nothing live.
- * Each Monday, with the pick cohort, freeze the names a single rule turned away so they can be graded
+ * Once a week, with the pick cohort, freeze the names a single rule turned away so they can be graded
  * the same way as the picks. It answers "are the rules filtering out names that go on to beat SPY?"
  * one filter at a time. Two sources:
  *   live v2.8 scan (data/apex-targets.json, only when it is dated the same day): names blocked by the
@@ -313,7 +326,7 @@ export function nextOpenMs(cohortAsOf) {
   return Date.parse(d.toISOString().slice(0, 10) + 'T09:30:00' + off);
 }
 /**
- * Late live names (owner, 2026-11-18: "Do not silently omit rejected live Apex candidates"). The Monday paper run
+ * Late live names (owner, 2026-11-18: "Do not silently omit rejected live Apex candidates"). The weekly paper run
  * (7:52 AM ET) usually runs before the live targets copy (8:30 AM / 12:30 PM ET). Every ledger name enters at the
  * next session's open, so live names added by any run before that open are graded exactly like names frozen at
  * 7:52: no look-ahead. After that open a cohort with no live names is marked missing, never left silent.
@@ -359,16 +372,17 @@ export function shadowMetrics(cohorts, marks) {
 }
 
 /**
- * EVALUATION SPEC eval-1 — LOCKED (owner, 2026-11-18: "Use fixed evaluation criteria. Do not loosen live rules
+ * EVALUATION SPEC eval-2 — LOCKED (owner, 2026-11-18: "Use fixed evaluation criteria. Do not loosen live rules
  * based on preliminary results."). Full text: producer/APEX-PAPER-EVAL.md. Changing any value here is a visible
  * spec change (tests pin it) and needs Jack's approval; it never changes a live rule.
- * Every arm is measured the same way: entry at the next session's open after the Monday cohort date, marks at
+ * eval-2 (owner, 2026-12-23) moves only the freeze day from Monday to the weekly list day. The measures are eval-1's.
+ * Every arm is measured the same way: entry at the next session's open after the weekly cohort date, marks at
  * 5/30/60/90 trading days, alpha = stock return minus SPY over the same dates, equal weight per name, a flat
  * 0.20-point round-trip cost. These are RAW per-name results. Simulated portfolio results (weights, stops,
  * drawdown, exposure, financing) need a daily price path per entered name and are reported separately.
  */
 export const EVAL = Object.freeze({
-  version: 'eval-1', horizons: [5, 30, 60, 90], primaryHorizon: 30, entry: 'next session open after the Monday cohort date',
+  version: 'eval-2', horizons: [5, 30, 60, 90], primaryHorizon: 30, entry: 'next session open after the weekly cohort date',
   noFillDays: 10, benchmark: 'SPY over the same dates', costPctRoundTrip: 0.20, minCohorts: 12, weighting: 'equal weight per name',
   arms: Object.freeze([
     { key: 'live', label: 'Live v2.8 picks', gates: ['live-pick'] },
@@ -378,7 +392,7 @@ export const EVAL = Object.freeze({
   ]),
 });
 const median = a => { const b = [...a].sort((x, y) => x - y); const k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
-/** Raw per-arm record from stored marks only (eval-1). Simulated portfolio results stay null until daily paths exist. */
+/** Raw per-arm record from stored marks only (eval-2). Simulated portfolio results stay null until daily paths exist. */
 export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = null, options = {}) {
   const rows = []; // {arm-gate, cohort, sym}
   for (const c of cohorts || []) for (const p of (c && c.picks) || []) if (p && p.status === 'entered') rows.push({ gate: 'paper-pick', asOf: c.asOf, sym: p.sym, marks });
@@ -398,7 +412,7 @@ export function evaluate(cohorts, marks, shadowCohorts, shadowMarks, paths = nul
   const simulated = simulate(cohorts, shadowCohorts, paths, SIM.holdDays, options);
   return { version: EVAL.version, spec: 'producer/APEX-PAPER-EVAL.md', arms, simulated,
     simulatedNote: simulated ? simulated.note : 'Simulated portfolio results (weights, stops, drawdown, exposure, financing) are not measured yet: they need a daily price path per entered name.',
-    note: `Raw per-name results vs SPY, equal weight, ${EVAL.costPctRoundTrip} points round-trip cost. Descriptive only until ${EVAL.minCohorts} Monday cohorts per arm; no live rule changes on this evidence.` };
+    note: `Raw per-name results vs SPY, equal weight, ${EVAL.costPctRoundTrip} points round-trip cost. Descriptive only until ${EVAL.minCohorts} weekly cohorts per arm; no live rule changes on this evidence.` };
 }
 
 /**
@@ -658,7 +672,20 @@ export function simulate(cohorts, shadowCohorts, paths, holdDays = SIM.holdDays,
     note: `Simulated from stored daily prices (${SIM_VALIDATION}): hold ${holdDays} trading days or until the frozen stop (paper picks; live picks carry no stored stop), ${SIM.costPctRoundTrip} points round trip per position, margin interest not modelled. Only complete portfolio-and-benchmark observations enter averages; pending, incomplete and excluded cohorts are counted separately. Descriptive only until ${EVAL.minCohorts} completed cohorts per arm.` };
 }
 
-export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null }) {
+/** Why the publisher would refuse this run's list, or null when it would accept it. */
+export function listProblem(doc) {
+  if (doc.batch.picks.length && doc.batch.sizedBy !== '60-day realized volatility') return '60-day volatility was missing for a pick';
+  try { ApexLive.freeze(doc); return null; } catch (e) { return e.message.replace(/\.$/, ''); }
+}
+/** A week is used up only by a list the publisher accepts. A refused list is logged, and the next list day tries again. */
+export function build(options) {
+  const doc = assemble(options);
+  const made = doc.batch.indicative === false && doc.cohorts.some(c => c.asOf === doc.asOf) && !(options.prior?.cohorts || []).some(c => c.asOf === doc.asOf);
+  const refused = made && listProblem(doc);
+  return refused ? assemble({ ...options, refused }) : doc;
+}
+
+function assemble({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null, refused = null }) {
   const m = mergeBatches(batches);
   const problem = m.complete
     ? coverageProblem(m.batches, m.rows.length, prior?.cohorts, asOf) : null;
@@ -679,17 +706,18 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   const strip = ({ failKeys, noData, trend, ...r }) => r;
   qualified.forEach((q, i) => {
     q.rank = i + 1;
-    if (pickSet.has(q.sym)) { q.status = 'buy'; q.statusReason = 'paper buy candidate for the next Monday batch (paper only; not an order)'; }
+    if (pickSet.has(q.sym)) { q.status = 'buy'; q.statusReason = 'paper buy candidate for the next weekly batch (paper only; not an order)'; }
     else if (blk[q.sym]) { q.status = 'blocked'; q.statusReason = `valid candidate, blocked by a batch limit: ${blk[q.sym]}`; }
     else { q.status = 'watch'; q.statusReason = `valid candidate; ranks below the ${C.PICKS_MAX}-slot paper batch`; }
-    q.unlock = q.status === 'buy' ? 'joins the Monday paper batch if it still ranks' : q.status === 'blocked' ? 'a slot inside the limit in a later Monday batch' : `a top-${C.PICKS_MAX} score on a Monday`;
+    q.unlock = q.status === 'buy' ? 'joins the weekly paper batch if it still ranks' : q.status === 'blocked' ? 'a slot inside the limit in a later weekly batch' : `a top-${C.PICKS_MAX} score on a list day`;
   });
   near.forEach((q, i) => { q.rank = i + 1; q.status = 'watch'; q.statusReason = `one test short: ${q.fails[0]}`; });
   emerging.forEach((q, i) => { q.rank = i + 1; q.status = 'watch'; q.statusReason = `two tests short: ${q.fails.join('; ')}`; });
   const count = (list) => list.reduce((o, s) => { const k = s.sector || 'Unclassified'; o[k] = (o[k] || 0) + 1; return o; }, {});
   const status = m.complete && bench && bench.last ? 'ok' : 'partial';
-  // Cohort log. A cohort is frozen only on a complete Monday run, once per date; old cohorts are never edited
-  // except to record a pending pick's paper fill.
+  // Cohort log. A cohort is frozen only by a complete run on a list day, once per Apex week; old cohorts are
+  // never edited except to record a pending pick's paper fill.
+  const lockable = !!cohort && !!today && ApexLive.listDay(today);
   const cohorts = ((prior && prior.cohorts) || []).map(c => ({ ...c, picks: (c.picks || []).map(p => {
     const f = fills && fills[c.asOf] && fills[c.asOf][p.sym];
     return f && p.status === 'pending' ? { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status } : p;
@@ -699,7 +727,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     const f = shadowFills && shadowFills[c.asOf] && shadowFills[c.asOf][p.sym];
     return f && p.status === 'pending' ? { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status } : p;
   }) }));
-  if (cohort && status === 'ok' && today && !shadowCohorts.some(c => String(c.asOf).slice(0, 10) === today)) {
+  if (lockable && !refused && status === 'ok' && !inWeek(shadowCohorts, today)) {
     const sp = shadowPicks(near, v28, today);
     const c = { asOf, rulesVersion: RULES_VERSION, liveRulesVersion: sp.liveFresh ? (v28.rulesVersion || null) : null, liveIncluded: sp.liveFresh, liveStatus: sp.liveFresh ? 'included' : 'pending', spyAt: bench.last, picks: sp.picks };
     shadowCohorts.push(sp.liveFresh ? c : settleLive(c, v28, asOf));
@@ -707,17 +735,17 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   for (let i = 0; i < shadowCohorts.length; i++) shadowCohorts[i] = settleLive(shadowCohorts[i], v28, asOf);
   const shadowMarksAll = mergeMarks(pShadow.marks, shadowMarks);
   let frozen = false;
-  if (cohort && status === 'ok' && today && !cohorts.some(c => String(c.asOf).slice(0, 10) === today)) {
+  if (lockable && !refused && status === 'ok' && !inWeek(cohorts, today)) {
     const bySym = Object.fromEntries(qualified.map(q => [q.sym, q]));
     cohorts.push({
       asOf, rulesVersion: RULES_VERSION, spyAt: bench.last, universeCount: scored.length, qualifiedCount: qualified.length, techBatchPct: batch.techBatchPct, sizedBy: batch.sizedBy,
       picks: batch.picks.map(p => ({ sym: p.sym, w: p.weightPct, setup: bySym[p.sym].setup, theme: bySym[p.sym].theme, entryRule: bySym[p.sym].entryType === 'limit' ? 'next session open' : `trigger $${bySym[p.sym].entry}`, stop: bySym[p.sym].stop ?? null, tp1: bySym[p.sym].tp1 ?? null, entryPx: null, entryDate: null, status: 'pending' })),
     });
     frozen = true;
-  } else if (cohort && today && cohorts.some(c => String(c.asOf).slice(0, 10) === today)) frozen = true;
-  // A Monday that could not freeze a cohort is recorded, never skipped silently.
+  } else if (cohort && today && cohorts.some(c => dayOf(c) === today)) frozen = true;
+  // A list day that leaves the week without a list is recorded, never skipped silently.
   let skipped = Array.isArray(prior && prior.skipped) ? prior.skipped.slice() : [];
-  if (cohort && !frozen && today && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: status === 'ok' ? 'no complete run' : problem || 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
+  if (lockable && !inWeek(cohorts, today) && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: refused ? 'list refused: ' + refused : status === 'ok' ? 'no complete run' : problem || 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
   const marks = mergeMarks(prior && prior.marks, newMarks);
   // Fresh prices can extend only existing frozen evidence. Unknown keys must not
   // consume the retention window and evict historical paths, even if their rows are valid.
@@ -754,7 +782,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     ranked: { qualified: qualified.map(strip), near: near.slice(0, C.LIST_MAX).map(strip), emerging: emerging.slice(0, C.LIST_MAX).map(strip) },
     batch: {
       asOf, indicative: !frozen, ...batch,
-      note: frozen ? 'This Monday\'s paper batch, frozen as a cohort. Paper only: plain-limit picks enter at the next session\'s open.' : 'Indicative only: what the Monday paper batch would hold if it were picked from today\'s list. The real paper cohort is frozen each Monday and sized with 60-day realized volatility; today\'s weights use ATR as a stand-in.',
+      note: frozen ? 'This week\'s paper batch, frozen as a cohort. Paper only: plain-limit picks enter at the next session\'s open.' : 'Indicative only: what the weekly paper batch would hold if it were picked from today\'s list. The real paper cohort is frozen once a week, on Wednesday or the next good scan by Friday, and sized with 60-day realized volatility; today\'s weights use ATR as a stand-in.',
     },
     sectors: { universe: count(scored), qualified: count(qualified), near: count(near) },
     concentration: {
@@ -766,14 +794,14 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     shadow: {
       cohorts: shadowCohorts, marks: shadowMarksAll, metrics: shadowMetrics(shadowCohorts, shadowMarksAll),
       live: shadowCohorts.length ? (({ liveStatus, liveNote, asOf: a }) => ({ asOf: a, status: liveStatus || (shadowCohorts[shadowCohorts.length - 1].liveIncluded ? 'included' : 'pending'), note: liveNote || null }))(shadowCohorts[shadowCohorts.length - 1]) : null,
-      note: 'Rejected-names ledger, PAPER ONLY. Each Monday it freezes the legacy v2.8 picks as a control arm and the names a single rule turned away (legacy v2.8: 40% tech cap, reward/risk under 1.5; paper v2.9: the top ' + SHADOW.PER_GATE + ' by score per failed test) and grades them against SPY from the next session\'s open. avgAlphaNet takes 0.20 points off for slippage; margin interest is not modelled. Descriptive only until 12 Monday cohorts; no rule changes on this evidence alone.',
+      note: 'Rejected-names ledger, PAPER ONLY. Once a week it freezes the legacy v2.8 picks as a control arm and the names a single rule turned away (legacy v2.8: 40% tech cap, reward/risk under 1.5; paper v2.9: the top ' + SHADOW.PER_GATE + ' by score per failed test) and grades them against SPY from the next session\'s open. avgAlphaNet takes 0.20 points off for slippage; margin interest is not modelled. Descriptive only until 12 weekly cohorts; no rule changes on this evidence alone.',
     },
-    cohortNote: cohorts.length ? `${cohorts.length} Monday cohort(s) logged; descriptive only until 12 exist. Review, not verdict.` : 'No paper cohort yet. The first one is frozen on the next Monday run; results stay descriptive until 12 Monday cohorts exist.',
+    cohortNote: cohorts.length ? `${cohorts.length} weekly cohort(s) logged; descriptive only until 12 exist. Review, not verdict.` : 'No paper cohort yet. The first one is frozen on the next weekly run; results stay descriptive until 12 weekly cohorts exist.',
     backtest: backtest || (prior && prior.backtest) || null,
     paths,
     evaluation: evaluate(cohorts, marks, shadowCohorts, shadowMarksAll, paths, { asOf }),
     notes: [
-      'Returns and fills here are simulated. Only the original Monday selection can supply the separate v2.9 live research file. Entries require fresh private checks and manual review.',
+      'Returns and fills here are simulated. Only the week\'s original selection can supply the separate v2.9 live research file. Entries require fresh private checks and manual review.',
       'Thresholds are the approved v2.9-paper-1 starting points under test; none was loosened to produce picks.',
       'Scores come from Robinhood scanner columns for every stock in the universe: price, 20/50/70/100/200-day averages, 3- and 6-month closes and ranges, RSI-14, ATR-14, latest-quarter revenue growth (year over year), trailing P/E, next earnings date.',
       'Revenue growth is the latest reported quarter vs the same quarter a year earlier. A stock with no figure fails closed.',
@@ -791,9 +819,9 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
 export function markFailed(prior, asOf, reason, nextRun) {
   const base = prior && typeof prior === 'object' ? prior : { schema: 1, paper: true, rulesVersion: RULES_VERSION, ranked: { qualified: [], near: [], emerging: [] }, cohorts: [], marks: [], metrics: {}, notes: [], sources: [] };
   const lastSuccessAsOf = base.status === 'ok' ? base.asOf : (base.lastSuccessAsOf || null);
-  const day = String(asOf || '').slice(0, 10); const dow = new Date(day + 'T12:00:00Z').getUTCDay();
+  const day = String(asOf || '').slice(0, 10);
   let skipped = Array.isArray(base.skipped) ? base.skipped.slice() : [];
-  if (dow === 1 && !(base.cohorts || []).some(c => String(c.asOf).slice(0, 10) === day) && !skipped.some(x => x.date === day)) skipped = [...skipped, { date: day, asOf, reason: 'run failed: ' + String(reason || 'run failed').slice(0, 200) }].slice(-52);
+  if (isDate(day) && ApexLive.listDay(day) && !inWeek(base.cohorts, day) && !skipped.some(x => x.date === day)) skipped = [...skipped, { date: day, asOf, reason: 'run failed: ' + String(reason || 'run failed').slice(0, 200) }].slice(-52);
   return { ...base, status: 'failed', asOf, statusNote: String(reason || 'run failed').slice(0, 300), lastSuccessAsOf, nextRun: nextRun || base.nextRun || null, skipped };
 }
 
@@ -838,6 +866,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify({ label: 'bench', filters: [{ expression: 'symbol', predicate: 'PREDICATE_ANY_OF', values: spec.bench }], columns: spec.columns }));
     process.exit(0);
   }
+  if (process.argv.includes('--week')) {
+    // {week, listDay, listAsOf, makeList}. makeList true: this run sizes and freezes the week's list (--cohort --vols).
+    const s = weekStatus(priorOrExit(), arg('asof')); if (!s) { console.error('--week needs --asof'); process.exit(2); }
+    console.log(JSON.stringify(s)); process.exit(0);
+  }
   if (arg('fail')) {
     if (!arg('asof')) { console.error('--fail needs --asof'); process.exit(2); }
     const doc = markFailed(priorOrExit(), arg('asof'), arg('fail'), arg('next'));
@@ -850,6 +883,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const v28 = rd(path.join(root, 'data/apex-targets.json')); const prior = priorOrExit();
   const asOf = arg('asof');
+  // Every date in the file is Eastern. A UTC stamp near midnight would land in the wrong Apex week.
+  if (!Number.isFinite(Date.parse(asOf)) || asOf.slice(0, 10) !== etDate(new Date(asOf))) { console.error('--asof must be an Eastern time with its offset, for example 2026-12-24T07:52:00-05:00'); process.exit(2); }
   let doc;
   try {
   let newPaths = null;
@@ -875,5 +910,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (doc.universe.scanned === 0) { console.error('APEX_PAPER_UNREADABLE: no scanner rows parsed; the previous file is left in place'); process.exit(3); }
   fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n');
-  console.log(JSON.stringify({ status: doc.status, eligible: doc.universe.eligible, scanned: doc.universe.scanned, dup: doc.universe.duplicatesRemoved, setups: doc.funnel.setupMatches, qualified: doc.ranked.qualified.map(q => `${q.sym}:${q.setup}:${q.composite}`), near: doc.funnel.near, emerging: doc.funnel.emerging, batch: doc.batch.picks, blocked: doc.batch.blocked.length, shadowCohorts: doc.shadow.cohorts.length, shadowPending: doc.shadow.cohorts.flatMap(c => c.picks).filter(p => p.status === 'pending').length, statusNote: doc.statusNote }));
+  const miss = doc.skipped.find(x => x.asOf === asOf);
+  const list = doc.cohorts.some(c => c.asOf === asOf) ? 'made' : process.argv.includes('--cohort') && miss ? 'not made: ' + miss.reason : null;
+  console.log(JSON.stringify({ status: doc.status, list, eligible: doc.universe.eligible, scanned: doc.universe.scanned, dup: doc.universe.duplicatesRemoved, setups: doc.funnel.setupMatches, qualified: doc.ranked.qualified.map(q => `${q.sym}:${q.setup}:${q.composite}`), near: doc.funnel.near, emerging: doc.funnel.emerging, batch: doc.batch.picks, blocked: doc.batch.blocked.length, shadowCohorts: doc.shadow.cohorts.length, shadowPending: doc.shadow.cohorts.flatMap(c => c.picks).filter(p => p.status === 'pending').length, statusNote: doc.statusNote }));
 }

@@ -29,7 +29,7 @@ test('same adapter loads in a browser or worker without CommonJS', () => {
   assert.equal(context.ApexLive.validate(manifest(),now),true);
 });
 
-test('freezes Monday picks, never simulation fills, statuses, history or apparent broker fields', () => {
+test('freezes weekly picks, never simulation fills, statuses, history or apparent broker fields', () => {
   const p = scan(), m = live.freeze(p);
   Object.assign(p.cohorts[0].picks[0], { status:'entered', entryPx:150, entryDate:'2026-12-08' });
   Object.assign(p.ranked.qualified[0], { tradable:true, tradableAt:asOf, maxPx:300 });
@@ -48,7 +48,7 @@ test('freezes Monday picks, never simulation fills, statuses, history or apparen
   assert.ok(r.watchReason);
 });
 
-test('rejects daily and same-Monday reranks, partial scans and contradictory cohort evidence', () => {
+test('rejects daily and same-week reranks, partial scans and contradictory cohort evidence', () => {
   for (const change of [
     p => p.status='partial', p => p.paper=false, p => p.rulesVersion='v2.8',
     p => p.lastSuccessAsOf=null, p => p.universe.complete=false, p => p.universe.unique--,
@@ -65,7 +65,7 @@ test('rejects daily and same-Monday reranks, partial scans and contradictory coh
   }
 });
 
-test('verified empty Monday is distinguishable from missing, invalid, future and expired', () => {
+test('verified empty week is distinguishable from missing, invalid, future and expired', () => {
   const p = scan();
   p.batch.picks=[]; p.cohorts[0].picks=[]; p.ranked.qualified[0].status='blocked';
   const empty = live.build(null,live.freeze(p),now);
@@ -85,6 +85,44 @@ test('verified empty Monday is distinguishable from missing, invalid, future and
     assert.throws(() => live.validate(doc,clock));
   }
   assert.equal(live.validate(m,Date.parse('2026-12-14T04:59:59Z')),true);
+});
+
+// Move the whole synthetic scan to another day.
+function scanOn(when) {
+  return JSON.parse(JSON.stringify(scan()).replaceAll(asOf, when));
+}
+const wednesday='2026-12-23T07:57:00-05:00', thursday='2026-12-24T07:57:00-05:00';
+
+test('one Eastern week, Wednesday through Tuesday from December 23, with the earlier Mondays intact', () => {
+  assert.deepEqual(['2026-12-07','2026-12-13','2026-12-14','2026-12-22'].map(live.week),['2026-12-07','2026-12-07','2026-12-14','2026-12-21']);
+  let day='2026-12-23', start=day;
+  for (let i=0;i<800;i++) {
+    const dow=new Date(day).getUTCDay();
+    if (dow===3) start=day;
+    assert.equal(live.week(day),start,day);
+    assert.equal(live.listDay(day),dow>=3&&dow<=5,day);
+    day=new Date(Date.parse(day)+86400000).toISOString().slice(0,10);
+  }
+  for (const bad of [undefined,'','2026-02-30','2026-12-23T08:00:00Z']) assert.throws(()=>live.week(bad));
+});
+
+test('Wednesday makes the list, Thursday or Friday can back it up, Monday and Tuesday cannot', () => {
+  for (const when of [wednesday,thursday,'2026-12-25T07:57:00-05:00']) {
+    const m=live.freeze(scanOn(when));
+    assert.equal(live.validate(m,Date.parse(when)),true);
+    assert.equal(live.validate(m,Date.parse('2026-12-30T04:59:59Z')),true,'good through Tuesday night');
+    assert.equal(live.build({},m,Date.parse('2026-12-30T05:00:00Z')).liveStatus,'stale');
+  }
+  for (const when of ['2026-12-26T12:57:00Z','2026-12-28T07:57:00-05:00','2026-12-29T07:57:00-05:00'])
+    assert.throws(()=>live.freeze(scanOn(when)),/weekly v2.9 selection/);
+});
+
+test('a backup scan can never replace a list the week already has', () => {
+  const p=scanOn(thursday);
+  p.cohorts.unshift({...p.cohorts[0],asOf:wednesday});
+  assert.throws(()=>live.freeze(p),/only frozen cohort/);
+  p.cohorts[0].asOf='2026-12-07T07:55:19-05:00';
+  assert.equal(live.freeze(p).asOf,thursday,'an earlier week does not block it');
 });
 
 test('only explicit legacy held plans survive, independently of research freshness', () => {

@@ -1,6 +1,6 @@
 # Wider Apex research pool
 
-The existing Monday scan owner supplies the optional `alternatives` field on
+The existing weekly scan owner supplies the optional `alternatives` field on
 the original weekly research export. Installing the dashboard does not connect
 that external writer. Until it publishes evidence, alternatives remain unknown.
 

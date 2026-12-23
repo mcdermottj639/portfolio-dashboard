@@ -225,9 +225,10 @@ FAILURE RULE: if you stop before committing a target for any reason other than N
 ## Apex v2.9 research and simulation
 
 The existing weekday v2.9 task (7:52 AM ET) runs the Robinhood scanner and
-maintains `data/apex-paper-v29.json`. The existing delivery job follows [weekly publication](APEX-LIVE.md)
-to freeze `data/apex-live-v29.json` from the original complete Monday run in
-a separate reviewed data PR. Verify delivery on main and Pages. Subsequent simulations stay separate.
+maintains `data/apex-paper-v29.json`. Wednesday's run, or the next complete one on
+Thursday or Friday, also freezes `data/apex-live-v29.json` in the same data PR
+([weekly publication](APEX-LIVE.md)). The delivery job verifies it on main and Pages
+and publishes it only if it is missing. Subsequent simulations stay separate.
 The broker refresh owns encrypted checks. The legacy task maintains held
 protection and comparison evidence. The research job has no order authority.
 

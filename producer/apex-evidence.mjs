@@ -240,7 +240,7 @@ export function rows({ev,scan,cfg,st,out,sizes,pending,conflict,data,paused,now}
       buyingPower:resting!==null && ev.buyingPower!==null && ev.buyingPower>=cost+resting,
       earnings:ev.earnings[s]===true,
       wash:ev.trades===true && Array.isArray(losses) && !losses.some(l=>l?.sym===s),
-      // Owner, December 10 2026: a frozen Monday pick passes unless withdrawn.
+      // Owner, December 10 2026: a frozen weekly pick passes unless withdrawn.
       thesis:!paused.has(s) && !(Array.isArray(scan.withdrawn) && scan.withdrawn.includes(s)),
       tradable:ev.tradable[s]===true,
       exits:exitsClear});

@@ -4,7 +4,7 @@
 
 The dashboard button alone cannot run a background job. The optional Worker
 runs on Cloudflare, including when the dashboard and PC are closed. It uses
-zero AI calls per poll. It reads only the frozen Monday Apex v2.9 selection
+zero AI calls per poll. It reads only the frozen weekly Apex v2.9 selection
 from `data/apex-live-v29.json`. Missing, mismatched or stale selections stop
 new observations. It never needs a
 Robinhood login, portfolio passphrase, Claude session or order permission.
@@ -62,7 +62,7 @@ feed. It does not write to any broker, dashboard data, trade model or research.
 3. Open **Apex → Price alerts → Refresh** on the paired phone. The authenticated
    status reports `strategy` as `v2.9` once upgraded. During regular hours verify
    a recent check, healthy coverage, `checkedStrategy` equal to `v2.9`,
-   `lastScan` matching the Monday timestamp and `watched` matching eligible
+   `lastScan` matching the weekly list's timestamp and `watched` matching eligible
    symbols. An older recorded check cannot establish v2.9 coverage. Earlier
    observations remain in the inbox with their source unverified.
 4. Use the single-sender handover below before enabling automatic pushes.

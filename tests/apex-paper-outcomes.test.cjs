@@ -21,7 +21,7 @@ function daily() {
 const results = (paper, live) => ({ evaluation: { simulated: { holdDays: 30, arms: { paper, live } } } });
 const stop = sym => ({ sym, state: 'complete', reason: 'stop_observed' });
 
-test('skipped Mondays supply neither an estimated first mark nor a zero return', () => {
+test('skipped weeks supply neither an estimated first mark nor a zero return', () => {
   const doc = {
     skipped: [{ asOf: monday, reason: 'Incomplete coverage' }],
     evaluation: { arms: { paper: { cohorts: 0, horizons: { 30: { n: 0, hit: 0, avgAlphaNet: 0 } } } } }
@@ -32,7 +32,7 @@ test('skipped Mondays supply neither an estimated first mark nor a zero return',
   assert.equal(raw.hit, null);
   assert.equal(raw.avgAlphaNet, null);
   assert.equal(r.firstMarks, null);
-  assert.match(A.html(doc, now), /Waiting for a Monday simulation with picks/);
+  assert.match(A.html(doc, now), /Waiting for a weekly simulation with picks/);
 });
 
 test('partial evidence is separate from completed portfolio performance and raw stock marks', () => {
@@ -84,7 +84,7 @@ test('displaying the daily simulation leaves the published selection and ranking
   assert.equal(row.composite, 8.5);
   assert.deepEqual(A.decision(m).picks.map(p => p.sym), ['AAA']);
   const html = A.html(doc, now);
-  assert.match(html, /Daily simulation[\s\S]*published Monday list/);
+  assert.match(html, /Daily simulation[\s\S]*published weekly list/);
   assert.doesNotMatch(html, /data-apx-sensitivity/);
   assert.equal(JSON.stringify(doc), before);
 });
