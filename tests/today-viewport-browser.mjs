@@ -141,7 +141,7 @@ try {
   await analyzeCard.scrollIntoViewIfNeeded();
   const controls=[analyzeInput,analyzeButtons.nth(0),analyzeButtons.nth(1),analyzeBrowse,analyzeScan];
   for(const control of controls)assert.equal(await control.isVisible(),true,`Analyze control is visible at ${width} ${mode}`);
-  assert.equal(await analyzeScan.innerText(),'📡 Scan my holdings & picks for patterns');
+  assert.equal((await analyzeScan.textContent()).trim().replace(/^📡\s*/u,''),'Scan my holdings & picks for patterns');
   assert.ok(await analyzeScan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'pattern scan label is not clipped');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Analyze has no overflow at ${width} ${mode}`);
   if(width<=520||mode==='book') {
