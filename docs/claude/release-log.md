@@ -12,7 +12,7 @@ Jack, 2:31 PM: "Morning refresh Takes a while maybe 45 min". First runs landed 8
 - Not caught there: portfolio and position replies name no account. The build's own guard stops swapped positions. Swapped portfolio replies would pass, as they did before this change.
 - `hist-plan.mjs` prints 75-name calls (3 instead of 62). `--inline` keeps the old batches of 3 as the fallback, also when replies are saved in another folder. `quote-list.mjs` and `options-plan.mjs` print the remaining calls.
 - The filled-orders request uses `states`, which is what the tool accepts.
-- No change to account, order, freshness, encryption or publication rules. One publish per run, as before. An independent review found 13 points, fixed before merge.
+- No change to account, order, freshness, encryption or publication rules. One publish per run, as before. An independent review found 13 points; the 12 in this repo were fixed before merge.
 Not verified until a scheduled run uses it: the real minutes, and that the run can save and read those files without a permission card. The job's own text still has older saving rules and needs its matching edit.
 
 ## v337 · Apex weekly picks move to Wednesday (Dec 23, 2026, afternoon ET)
