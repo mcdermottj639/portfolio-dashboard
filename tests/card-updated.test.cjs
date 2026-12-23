@@ -4,7 +4,8 @@ const {due,label}=require('../ui/card-updated.js');
 const {sessionClose}=require('../ui/apex-entry.js');
 function result(value,cadence,now){
   const at=Date.parse(now);
-  return label(value,cadence,at,due(at,cadence,sessionClose));
+  const v=label(value,cadence,at,due(at,cadence,sessionClose));
+  return {...v,text:v.text.replaceAll('\u00a0',' ')};
 }
 test('each feed uses its ET run and source precision',()=>{
   const monday='2026-12-14T14:40:00Z';
@@ -26,8 +27,9 @@ test('weekly cards follow the Wednesday Apex week, and a backup list on Thursday
 test('no hourly run is due on a holiday or over a weekend after an early close',()=>{
   const close='2026-12-24T18:39:00Z';
   assert.equal(result(close,'hourly','2026-12-27T23:59:00Z').stale,false);
+  assert.match(result(close,'hourly','2026-12-27T23:59:00Z').text,/Next 8:35 AM ET Dec 28/);
   assert.equal(result(close,'hourly','2026-12-28T14:35:00Z').stale,true);
-  assert.equal(result('2026-07-06T13:36:00Z','hourly','2026-07-06T14:30:00Z').text,'Updated 9:36 AM Mon');
+  assert.equal(result('2026-07-06T13:36:00Z','hourly','2026-07-06T14:30:00Z').text,'Refreshed 9:36 AM ET Jul 6 · Next 10:35 AM ET Jul 6');
 });
 test('holdings use published row review dates and the weekday 7:52 Eastern deadline',()=>{
   const {newestHeldReview}=require('../ui/card-updated.js');
@@ -43,4 +45,32 @@ test('holdings use published row review dates and the weekday 7:52 Eastern deadl
   const mixed=[{asOf:'2026-07-06T02:00:00Z'},{asOf:'2026-07-06'}];
   assert.equal(held(mixed,'2026-07-06T11:52Z').text,'Updated Jul 6');
   assert.equal(held([...mixed,{asOf:'2026-07-06T11:52:00Z'}],'2026-07-06T12:00Z').text,'Updated Jul 6 · 7:52 AM ET');
+});
+test('grace covers only the first missed hourly refresh, then clears on receipt',()=>{
+  const at=(t,v='08:52')=>result('2026-12-17T'+v+':00-05:00','hourly','2026-12-17T'+t+'-05:00');
+  assert.deepEqual(at('09:34:59'),{text:'Refreshed 8:52 AM ET Dec 17 · Next 9:35 AM ET Dec 17',stale:false});
+  for (const t of ['09:35:00','09:41:00','09:49:59']) {
+    assert.deepEqual(at(t),{text:'9:35 AM due · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17',stale:false});
+  }
+  for(const t of ['09:50:00','10:35:00','10:49:59']) {
+    assert.deepEqual(at(t),{text:'Stale · Refreshed 8:52 AM ET Dec 17 · Next '+(t.startsWith('09')?'10':'11')+':35 AM ET Dec 17',stale:true});
+  }
+  assert.equal(at('09:35:00','09:35').stale,false);
+  assert.deepEqual(at('09:41:00','09:41'),{text:'Refreshed 9:41 AM ET Dec 17 · Next 10:35 AM ET Dec 17',stale:false});
+  assert.equal(at('09:41:00','08:12').stale,true);
+});
+test('session boundaries use ET, not the device clock or a fixed offset',()=>{
+  const last='2026-12-24T13:36:00-05:00';
+  assert.match(result(last,'hourly','2026-12-28T08:34:59-05:00').text,/Next 8:35 AM ET Dec 28/);
+  assert.match(result(last,'hourly','2026-12-28T08:35:00-05:00').text,/^8:35 AM due/);
+  assert.equal(result(last,'hourly','2026-12-28T08:50:00-05:00').stale,true);
+  const fri='2026-03-06T21:42:00Z';
+  assert.match(result(fri,'hourly','2026-03-09T12:40:00Z').text,/^8:35 AM due · Refreshed 4:42 PM ET Mar 6 · Next 9:35 AM ET Mar 9/);
+  assert.match(result('2026-12-24T17:39Z','hourly','2026-12-24T18:37Z').text,/^1:35 PM due .*Next 8:35 AM ET Dec 28/);
+  for (const bad of [null,'bad','2026-12-17','2026-12-17T17:00Z']) {
+    const v=result(bad,'hourly','2026-12-17T14:40Z');
+    assert.equal(v.stale,false);
+    assert.equal(v.text,'Refreshed unknown · Next 10:35 AM ET Dec 17');
+  }
+  assert.match(result('2029-01-04T14:40Z','hourly','2029-01-04T14:41Z').text,/Next unknown/);
 });

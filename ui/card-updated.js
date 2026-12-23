@@ -12,10 +12,59 @@
     const p = Object.fromEntries(calendar.formatToParts(ms).map(x => [x.type, x.value]));
     return {day:p.year+'-'+p.month+'-'+p.day, minute:Number(p.hour)*60+Number(p.minute)};
   }
+  // Hourly snapshots start at 8:35 ET, ending one run after the session.
+  // Use calendar days, not elapsed hours, across weekends and DST changes.
+  const graceMinutes=15, firstRun=8*60+35;
+  const monthDay = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  function hourlyWindow(today, sessionClose) {
+    const cursor=new Date(today.day+'T12:00:00Z');
+    let previous=null, current=null, next=null;
+    for (let offset=-7; offset<=7; offset++) {
+      const day=new Date(cursor.getTime()+offset*86400000).toISOString().slice(0,10);
+      const close=sessionClose(day);
+      if (close===undefined && offset>=0) break;
+      if (close==null) continue;
+      for (let minute=firstRun; minute<=close+35; minute+=60) {
+        if (offset>0 || (offset===0 && minute>today.minute)) {
+          next={day,minute};
+          return {previous,current,next};
+        }
+        previous=current;
+        current={day,minute};
+      }
+    }
+    return {previous,current,next};
+  }
+  function timeOf(minute) {
+    const hour=Math.floor(minute/60);
+    return (hour%12||12)+':'+String(minute%60).padStart(2,'0')+(hour<12?' AM':' PM');
+  }
+  function when(slot, today) {
+    if (!slot || slot.minute===null) return 'unknown';
+    const year=slot.day.slice(0,4);
+    const date=monthDay.format(Date.parse(slot.day+'T12:00Z'))+(year===today.day.slice(0,4)?'':' '+year);
+    return timeOf(slot.minute)+' ET '+date;
+  }
+  function hourlyLabel(stamp, window) {
+    const {previous,current,next,today}=window;
+    const seen=stamp?.seen;
+    const missed=slot=>!!(slot && seen && (seen.day<slot.day ||
+      (seen.day===slot.day && seen.minute!==null && seen.minute<slot.minute)));
+    // A later slot must never give an already overdue source another grace period.
+    const late=missed(current);
+    const waiting=late && !missed(previous) && current.day===today.day &&
+      today.minute-current.minute<graceMinutes;
+    const stale=late && !waiting;
+    const prefix=stale?'Stale · ':waiting?timeOf(current.minute)+' due · ':'';
+    // Wrap between timestamps first so the Next label stays with its time.
+    const group=text=>text.replaceAll(' ','\u00a0');
+    return {text:prefix+group('Refreshed '+when(seen,today))+' · '+group('Next '+when(next,today)),stale};
+  }
   // Compare ET calendar slots. A Friday close stays current until a scheduled run.
   function due(now, cadence, sessionClose) {
     if (cadence === 'event' || cadence === 'fortnight') return null;
     const today = local(now);
+    if (cadence==='hourly') return {today,...hourlyWindow(today,sessionClose)};
     const cursor = new Date(today.day+'T12:00:00Z');
     for (let i=0; i<8; i++, cursor.setUTCDate(cursor.getUTCDate()-1)) {
       const day = cursor.toISOString().slice(0,10), weekday = cursor.getUTCDay();
@@ -29,12 +78,7 @@
       } else {
         const close = sessionClose(day);
         if (close == null) continue;
-        // The first :35 run of a trading day captures the daily inputs.
-        // The hourly inputs then refresh during trading and once after close.
-        if (available < 35) continue;
-        if (cadence === 'daily' || available < 575) return {day,minute:0};
-        const minute = Math.min(close+35, Math.floor((available-35)/60)*60+35);
-        return {day,minute};
+        if (available >= 35) return {day,minute:0};
       }
     }
     return null;
@@ -49,6 +93,7 @@
   }
   function label(value, cadence, now, deadline) {
     const stamp = sourceStamp(value,now);
+    if (cadence==='hourly') return hourlyLabel(stamp,deadline);
     if (!stamp) return {text:'Updated: unknown', stale:false};
     const {ms,dateOnly,seen} = stamp;
     const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
@@ -155,9 +200,13 @@
           return read(d[account]?.positionsCarried ? null : d[account]?.asOf);
         }
         case 'score': {
-          const feeds=[read(p?.asOf,'paper'),read(d.generatedAt)];
-          return feeds.find(v=>v.stale) || feeds.find(v=>v.text==='Updated: unknown') ||
-            (Date.parse(p.asOf)<Date.parse(d.generatedAt)?feeds[0]:feeds[1]);
+          const paper=read(p?.asOf,'paper'), snapshot=read(d.generatedAt);
+          if (paper.stale) return paper;
+          if (snapshot.stale) return snapshot;
+          const paperStamp=sourceStamp(p?.asOf,now), capture=sourceStamp(d.generatedAt,now);
+          if (!paperStamp || paperStamp.dateOnly) return paper;
+          if (!capture || capture.dateOnly) return snapshot;
+          return paperStamp.ms<capture.ms?paper:snapshot;
         }
         default: return read(d.generatedAt);
       }

@@ -52,8 +52,9 @@ try {
     await stamp.waitFor({state:'visible'});
     const value=await stamp.getAttribute('data-card-updated');
     const instant=new Date(sample.generatedAt), tz={timeZone:'America/New_York'};
-    const expected='Updated '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' '+instant.toLocaleDateString('en-US',{...tz,weekday:'short'});
-    assert.ok(value===expected || value===expected+' · stale','the card uses the source time in ET');
+    const expected='Refreshed '+instant.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'})+' ET '+instant.toLocaleDateString('en-US',{...tz,month:'short',day:'numeric'});
+    const plain=value.replaceAll('\u00a0',' ');
+    assert.ok(plain.includes(expected) && plain.includes(' · Next '),'the card uses the source time in ET and shows its next refresh');
     assert.equal(await stamp.evaluate(e=>getComputedStyle(e,'::before').content),JSON.stringify(value));
    }
    const clipped=await page.locator('#ex-combined-equity,#ex-combined-move,.td-account-value,.td-account-head .td-link').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id));
@@ -123,6 +124,49 @@ try {
   await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
   assert.equal(await page.locator('#ex-combined-equity').innerText(),initial);
  }
+ // Analyze action hierarchy: phone/Folded and open Book must expose the complete
+ // ticker, Analyze, Chart, Browse and pattern-scan actions.
+ await page.evaluate(()=>PFTheme.set('light'));await page.waitForTimeout(80);
+ await page.evaluate(()=>PFExperience.navigate('analyze',{account:'main'}));
+ await page.locator('#analyze-app .lab-az-find').waitFor({state:'visible'});
+ const analyzeCard=page.locator('#analyze-app .lab-az-find');
+ const analyzeInput=analyzeCard.locator('#az-ticker');
+ const analyzeButtons=analyzeCard.locator('.az-search>.az-btn');
+ const analyzeBrowse=analyzeCard.locator('.az-browse-btn');
+ const analyzeScan=analyzeCard.locator('.az-pattern-btn');
+ const views=[[320,690,'standard'],[466,677,'folded'],[960,676,'book'],[1280,800,'standard']];
+ for(const [width,height,mode] of views) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+  await page.waitForSelector(`html[data-duo-mode="${mode}"]`);
+  if(mode!=='standard')await page.waitForSelector(`html[data-duo-layout="${mode}"][data-duo-split="on"]`);
+  await analyzeCard.scrollIntoViewIfNeeded();
+  const controls=[analyzeInput,analyzeButtons.nth(0),analyzeButtons.nth(1),analyzeBrowse,analyzeScan];
+  for(const control of controls)assert.equal(await control.isVisible(),true,`Analyze control is visible at ${width} ${mode}`);
+  assert.equal((await analyzeScan.textContent()).trim().replace(/^📡\s*/u,''),'Scan my holdings & picks for patterns');
+  assert.ok(await analyzeScan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'pattern scan label is not clipped');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Analyze has no overflow at ${width} ${mode}`);
+  if(width<=520||mode==='book') {
+   const input=await analyzeInput.boundingBox(),primary=await analyzeButtons.nth(0).boundingBox(),chart=await analyzeButtons.nth(1).boundingBox();
+   assert.ok(input.y+input.height<=primary.y+1,`ticker input leads its action row at ${width} ${mode}`);
+   assert.ok(Math.abs(primary.y-chart.y)<=1&&Math.abs(primary.width-chart.width)<=2,`Analyze and Chart align at ${width} ${mode}`);
+   assert.ok(primary.height>=44&&chart.height>=44&&await analyzeScan.evaluate(el=>el.getBoundingClientRect().height>=44),'Analyze actions keep 44px targets');
+  }
+  if(width===320||mode==='book')await analyzeCard.screenshot({path:`${out}/analyze-actions-after-${width}x${height}-${mode}-${engine}.png`});
+ }
+ // Capture the real pre-change phone arrangement in the exact same synthetic
+ // state and revision for a reviewable before/after pair.
+ await page.setViewportSize({width:320,height:690});await page.evaluate(()=>PFDuo.setMode('standard'));
+ const legacy=await page.addStyleTag({content:`
+  .card.lab-az-find>.az-search{display:flex!important}
+  .card.lab-az-find>.az-search>input{grid-column:auto!important;width:auto!important}
+  .card.lab-az-find>.az-pattern-btn{flex:none!important;max-width:44%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ `});
+ await analyzeCard.screenshot({path:`${out}/analyze-actions-before-320x690-standard-${engine}.png`});
+ await legacy.evaluate(el=>el.remove());await page.waitForTimeout(80);
+ await analyzeCard.screenshot({path:`${out}/analyze-actions-after-320x690-standard-${engine}.png`});
+ // Dedicated workspace/nav suites cover Analyze refresh and deep-link re-entry
+ // for both accounts; this changed journey verifies Back after the new layout.
+ await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
  assert.doesNotMatch(await page.locator('.td-hero').innerText(),/\$\d/);
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>!document.body.classList.contains('pf-private'));
@@ -165,6 +209,56 @@ try {
    const card=page.locator('[data-ll="tracks"][data-card-updated="'+expected+'"]');
    await card.waitFor({state:'visible'});assert.equal(await card.evaluate(el=>el.hasAttribute('data-card-stale')),stale);
  }
+ // The option feed can lag the dashboard. Its own timestamp drives the clock.
+ sample.options.asOf='2026-12-17T08:52:00-05:00';
+ sample.generatedAt='2026-12-17T09:41:00-05:00';
+ await page.clock.setFixedTime(new Date(sample.generatedAt));
+ await page.reload();await page.waitForFunction(()=>window.__SNAP && window.PFExperience);
+ await page.evaluate(()=>PFExperience.navigate('options',{account:'main'}));
+ const ideas=page.locator('#options-app .card:has(#opt-idea-grid)');
+ const idea=ideas.locator('#opt-idea-grid .card').first();
+ await ideas.waitFor({state:'visible'});
+ await page.locator('#opt-idea-dir').selectOption('Income');
+ await idea.waitFor({state:'visible'});
+ const assertClock=async(text,stale)=>{
+   await page.waitForFunction(({text,stale})=>{
+     const el=document.querySelector('#opt-idea-grid')?.closest('.card');
+     const stamp=el?.dataset.cardUpdated;
+     return stamp?.replaceAll('\u00a0',' ')===text && el.querySelector('#opt-idea-grid .card')?.dataset.cardUpdated===stamp &&
+       el.hasAttribute('data-card-stale')===stale;
+   },{text,stale},{timeout:6000});
+   assert.equal(await ideas.evaluate(el=>getComputedStyle(el,'::before').content.replaceAll('\u00a0',' ')),JSON.stringify(text));
+   assert.equal(await idea.evaluate(el=>getComputedStyle(el,'::before').display==='none'),!stale);
+ };
+ const dueText='9:35 AM due · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17';
+ await assertClock(dueText,false);
+ for(const [width,height,mode='standard'] of [[320,690],[390,844],[466,677],[678,453],[768,840],
+   [951,669],[951,669,'book'],[960,676],[960,676,'book'],[1280,800]]) {
+   await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+   // Options stays full width even when the Book preference is selected.
+   await page.waitForSelector('html[data-duo-mode="'+mode+'"]');
+   for(const theme of ['light','dark']) {
+     await page.evaluate(t=>PFTheme.set(t),theme);
+     await ideas.evaluate(el=>{el.style.scrollMarginTop='112px';el.scrollIntoView({block:'start',behavior:'instant'});});
+     await assertClock(dueText,false);
+     assert.ok(await ideas.evaluate(el=>{
+       const style=getComputedStyle(el,'::before'), box=el.getBoundingClientRect();
+       const clockHeight=el.querySelector('.card-title').getBoundingClientRect().top-box.top-parseFloat(getComputedStyle(el).paddingTop);
+       return clockHeight>0 && clockHeight<=2*parseFloat(style.lineHeight)+3 &&
+         box.left>=0 && box.right<=innerWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+     }),engine+' '+width+' '+mode+' option clock fits in two lines');
+     if(theme==='light' && [320,466,960].includes(width)) {
+       await ideas.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+       await page.screenshot({path:out+'/clock-'+engine+'-'+width+'-'+mode+'.png'});
+     }
+   }
+ }
+ // Advance without reloading. The same view must clear as soon as the source catches up.
+ await page.clock.setFixedTime(new Date('2026-12-17T09:50:00-05:00'));
+ await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+ await assertClock('Stale · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17',true);
+ await page.evaluate(()=>{window.__DATA.options.asOf=window.__DATA.generatedAt;window.dispatchEvent(new Event('pageshow'));});
+ await assertClock('Refreshed 9:41 AM ET Dec 17 · Next 10:35 AM ET Dec 17',false);
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);

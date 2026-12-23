@@ -813,8 +813,11 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 <link rel="stylesheet" href="ui/duo.css?v=337">
 <link rel="stylesheet" href="ui/living.css?v=337">
 <style>
-[data-card-updated]::before {content:attr(data-card-updated);display:block;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
+[data-card-updated]::before {content:attr(data-card-updated);display:block;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
+/* Trade Ideas share one options timestamp. Keep stale warnings on scrolled cards. */
+#opt-idea-grid .card[data-card-updated]:not([data-card-stale])::before {display:none}
+#opt-idea-grid .card[data-card-stale]::before {content:"Stale"}
 </style>
 </head>
 <body>
@@ -6609,7 +6612,8 @@ window.switchTab=switchTab;
    localStorage, and a tab that isn't currently rendered contributes its remembered titles instead.
    Self-healing (a renamed card corrects itself the next time you visit that tab) and honest — a
    remembered hit says "not loaded yet" and jumping to it switches the tab, waits for the real
-   render, then scrolls. The only gap is a brand-new install's never-visited tabs.
+   render, then scrolls. Page destinations are indexed separately, so a brand-new install can still
+   reach a never-visited lazy tab without inventing or hardcoding any of that tab's card titles.
 ═══════════════════════════════════════════ */
 (function(){
   var PAGES=[['page-portfolio','portfolio','Accounts'],['page-markets','markets','Markets'],
@@ -6698,6 +6702,11 @@ window.switchTab=switchTab;
     })();
   }
   window.__pfGoCard=function(t,tab){ go(t,tab); };
+  function goPage(tab){
+    closeFind();
+    if(tab&&window.switchTab)try{ window.switchTab(tab); }catch(e){}
+  }
+  window.__pfGoPage=goPage;
 
   /* ── Pins ── */
   function pins(){ var a=rd(PIN_KEY,[]); return Array.isArray(a)?a:[]; }
@@ -6762,9 +6771,9 @@ window.switchTab=switchTab;
   var modal,inp,list;
   function buildModal(){
     modal=document.createElement('div'); modal.className='find-modal';
-    modal.innerHTML='<div class="find-box" role="dialog" aria-modal="true" aria-label="Find a section">'
+    modal.innerHTML='<div class="find-box" role="dialog" aria-modal="true" aria-label="Find a page or section">'
       +'<div class="find-head"><input id="pf-find-i" type="search" autocomplete="off" '
-      +'placeholder="Find a card, metric or ticker…" aria-label="Search every card on every tab">'
+      +'placeholder="Find a page, card, metric or ticker…" aria-label="Search pages and every card on every tab">'
       +'<button class="find-x" type="button" aria-label="Close search">✕</button></div>'
       +'<div class="find-list" id="pf-find-l" role="listbox" aria-label="Search results"></div></div>';
     document.body.appendChild(modal);
@@ -6782,9 +6791,11 @@ window.switchTab=switchTab;
        CALLED that before every card that merely mentions it. Body text is only searched on
        rendered cards; a remembered title has no body to search, and pretending otherwise would
        rank loaded and unloaded tabs inconsistently. */
-    var hits=q ? idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)>=0; })
-                  .concat(idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)<0 && x.text.indexOf(q)>=0; }))
-               : idx;
+    var pages=q ? PAGES.filter(function(p){ return p[1].toLowerCase().indexOf(q)>=0 || p[2].toLowerCase().indexOf(q)>=0; })
+                         .map(function(p){ return {page:true,title:p[2],tab:p[1],tabLabel:p[2]}; }) : [];
+    var hits=pages.concat(q ? idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)>=0; })
+                              .concat(idx.filter(function(x){ return x.title.toLowerCase().indexOf(q)<0 && x.text.indexOf(q)>=0; }))
+                           : idx);
     hits=hits.slice(0,40);
     if(!hits.length){
       list.innerHTML='<div class="find-empty">Nothing matches that. Try “risk”, “dividend”, “wash”, “agentic” or a ticker.'
@@ -6792,6 +6803,9 @@ window.switchTab=switchTab;
       return;
     }
     list.innerHTML=hits.map(function(x){
+      if(x.page)return '<button class="find-r" type="button" role="option" data-find-page="'+x.tab+'" aria-label="Open '+esc(x.title)+' page" onclick="__pfGoPage(\''+x.tab+'\')">'
+        +'<span class="fr-tab">Page</span>'
+        +'<span><span class="fr-t">'+esc(x.title)+'</span><span class="fr-h">Open '+esc(x.title)+'</span></span></button>';
       var sub=!x.live ? 'on '+x.tabLabel+' · not loaded yet'
             : x.off  ? 'on '+x.tabLabel+' · other account'
             : 'on '+x.tabLabel;
@@ -7243,7 +7257,7 @@ function renderAzShell(){
   let dl='', azN=0; try{ const u=azUniverse(); azN=u.length; if(u.length)dl='<datalist id="az-tickers">'+u.map(o=>'<option value="'+o.sym+'">'+(o.label?String(o.label).replace(/"/g,'&quot;').replace(/</g,'&lt;'):o.sym)+'</option>').join('')+'</datalist>'; }catch(e){}
   app.innerHTML=
     '<div class="picks-hero"><div><div class="ph-label">Analyze</div><div class="ph-date">One stock</div><div class="ph-stale">Technical + fundamental read from the latest snapshot · research only.</div></div></div>'+
-    '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<button type="button" class="az-count az-browse-btn" onclick="azBrowseOpen()">📋 Browse all <b>'+azN+'</b> analyzable tickers</button>':'')+dl+chips+'<button class="cm-chip" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
+    '<div class="card lab-az-find" data-az-acct="'+BK.acct+'"><div class="az-search"><input id="az-ticker" type="text" list="az-tickers" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter ticker — e.g. NVDA" onkeydown="if(event.key===\'Enter\')azGo()"><button class="az-btn" onclick="azGo()">Analyze</button><button class="az-btn az-btn-ghost" onclick="azChartGo()" title="Open the full chart &amp; pattern analyzer">📊 Chart</button></div>'+(azN?'<button type="button" class="az-count az-browse-btn" onclick="azBrowseOpen()">📋 Browse all <b>'+azN+'</b> analyzable tickers</button>':'')+dl+chips+'<button class="cm-chip az-pattern-btn" onclick="azPatternRadarOpen()" style="margin-top:12px" title="Scan your holdings &amp; picks for chart patterns">📡 Scan my holdings &amp; picks for patterns</button></div>'+
     '<div id="az-result"></div>';
 }
 function azGo(){ const i=document.getElementById('az-ticker'); const s=((i&&i.value)||'').trim().toUpperCase().replace(/[^A-Z.\-]/g,''); if(s)runAnalysis(s); }
@@ -9742,15 +9756,29 @@ load();
 .pj-analyzing #pj-context>.pj-source[open]{flex:1 1 100%}
 .pj-analyzing #pj-context>.pj-notice>span{order:3;font-size:11px;color:var(--ex-muted)}
 @media (max-width:739px){
-  /* phone: holdings chips and the pattern scan scroll on one line under the search box */
+  /* Phone and Folded: keep every Analyze action readable. The prior 44% pattern
+     button clipped its label, and the ticker field shared one cramped row with
+     both submit buttons. Preserve every action, but give the primary search a
+     clear input row and full-size decision controls. */
   .card.lab-az-find{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 8px;overflow-x:auto;padding:12px;scrollbar-width:none;flex-flow:row wrap}
   .card.lab-az-find>.az-search{flex:1 1 100%}
   .card.lab-az-find>[data-az-chips-for]{display:none}
   .card.lab-az-find>.az-chips{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .card.lab-az-find>.az-chips>.az-chip{flex:none;min-height:32px;display:inline-flex;align-items:center}
-  .card.lab-az-find>.cm-chip{margin-top:0!important;flex:none;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card.lab-az-find>.az-pattern-btn{margin-top:0!important;flex:1 1 100%;max-width:none;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
   #lab-ribbon-wrap{bottom:calc(74px + env(safe-area-inset-bottom))!important}
 }
+@media (max-width:520px){
+  .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
+  .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+}
+/* Open Book gives Analyze roughly half the viewport. Use the same explicit
+   hierarchy there even though the outer viewport is wider than a phone. */
+html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 100%}
+html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
+html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-pattern-btn{flex:1 1 100%;max-width:none;min-height:44px;white-space:normal;line-height:1.25}
 #lab-ribbon-wrap{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:6px;align-items:center;pointer-events:none;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em}
 #lab-ribbon-wrap a{pointer-events:auto;padding:5px 8px;border-radius:999px;background:#fff;color:#b45309;border:1px solid #b45309;text-decoration:none}
 /* lab7 Today: slim hero (one line + one row per account) and the Scoreboard as a tile strip on the first screen. Layout only. */
