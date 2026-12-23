@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadInputs, topHoldings } from './refresh-inputs.mjs';
 import { readSnapshot } from './fetchgate.mjs';
 import { etDate } from './market.mjs';
+import { plannedAbsent } from './raw-intake.mjs';
 export function needsResearchRefresh(prior, now = new Date()) {
   if (!prior?.refreshInputs || !prior.generatedAt || etDate(new Date(prior.generatedAt)) !== etDate(now)) return true;
   return prior.refreshInputs.full && (prior.refreshInputs.fullAttempts || 1) < 2
@@ -46,5 +47,7 @@ if(import.meta.url===`file://${process.argv[1]}`) {
   const prior=await readSnapshot();
   const full=process.argv.includes('--full') || needsResearchRefresh(prior);
   console.log(JSON.stringify(await checkRaw(raw,prior,full),null,2));
+  const absent=plannedAbsent(raw);
+  if(absent.length) console.log(`Planned history files not in producer/raw: ${absent.join(', ')}`);
   console.log(`Holdings fundamentals batches: ${JSON.stringify(topHoldings(loadInputs(raw,prior)).reduce((a,s,i)=>{if(i%10===0)a.push([]);a.at(-1).push(s);return a;},[]))}`);
 }

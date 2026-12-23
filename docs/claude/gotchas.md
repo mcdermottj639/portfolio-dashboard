@@ -1093,5 +1093,5 @@
   (1) The raw file takes the reply's own save time. `apex-evidence.mjs` and `refresh-accounts.mjs` read
   mtime as the age of the evidence, so a plain copy would make old evidence look new.
   (2) Exact paths only. That folder is shared by every tool and agent in the session: never list or glob it.
-  (3) `/root/.claude` stays off limits and a denial is final. The fallback is `hist-plan.mjs --inline`
-  (three names a call) with Write. A short reply (about 2,000 characters or fewer) stays inline even with the option set.
+  (3) `/root/.claude` stays off limits and a denial is final. The fallback, also when replies are saved in
+  any other folder, is `hist-plan.mjs --inline` (three names a call) with Write. A short reply (about 2,000 characters or fewer) stays inline even with the option set.

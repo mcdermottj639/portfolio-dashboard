@@ -86,5 +86,5 @@ console.log('Daily Picks assembled from Robinhood. External growth and sentiment
 // covered the previous candidates, and preview_scan saves no quotes. Without this one call a name new
 // to the list showed an old carried-forward quote as its "Live price" (Dec 1: MS, GS, CRM, ADBE, PM).
 const quoteSyms = [...new Set([...picks.candidates.map((c) => c.ticker), ...picks.picks.map((p) => p.ticker)])];
-if (quoteSyms.length) console.log(`QUOTES (required, one call): Robinhood · get_equity_quotes ${JSON.stringify({ symbols: quoteSyms })} → save the whole reply as producer/raw/quotes-picks.json, then run.mjs.`);
+if (quoteSyms.length) console.log(`QUOTES (required, one call): Robinhood · get_equity_quotes ${JSON.stringify({ symbols: quoteSyms, _save_result_to_file: true })} → save the whole reply as producer/raw/quotes-picks.json, then run.mjs.`);
 console.log('Robinhood fundamentals coverage:',Object.keys(fundBySym).length,'of',finalists.length);

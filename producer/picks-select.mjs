@@ -22,5 +22,5 @@ if (!total && scanReportedCount(raw) > 0) {
 console.log(`Scan matched ${total} oversold large-caps. Top ${finalists.length} most-oversold finalists:\n`);
 console.log('  ' + finalists.join(' '));
 console.log('\nNext:');
-console.log('  1. get_equity_fundamentals { symbols: [the list above] }  → producer/raw/picks-fund-1.json, -2.json, etc. (whole replies)');
+console.log('  1. get_equity_fundamentals { symbols: [the list above], _save_result_to_file: true }  → producer/raw/picks-fund-1.json, -2.json, etc. (whole replies)');
 console.log('  2. node producer/picks-build.mjs   → producer/raw/picks.json');

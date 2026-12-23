@@ -78,7 +78,7 @@ if(import.meta.url===`file://${process.argv[1]}`) {
       for(let i=0;i<syms.length;i+=size) console.log(`${kind}: ${syms.slice(i,i+size).join(' ')}`);
     }
     console.log('Save whole replies in picks-screen-fund-N.json, quotes-picks-screen-N.json or picks-screen-rsi-N.json. SPY historicals go in hist-day-picks-screen-N.json, day, last 3 months.');
-    console.log(`RSI batches: get_equity_technical_indicators { type: "rsi", interval: "day", start_time: "${new Date(Date.now()-92*864e5).toISOString().slice(0,10)}", output: "last:2", symbols: [the batch] } → picks-screen-rsi-N.json.`);
+    console.log(`RSI batches: get_equity_technical_indicators { type: "rsi", interval: "day", start_time: "${new Date(Date.now()-92*864e5).toISOString().slice(0,10)}", output: "last:2", symbols: [the batch], _save_result_to_file: true } → picks-screen-rsi-N.json.`);
     if(missing && !process.argv.includes('--plan')) process.exitCode=1;
   } else {
     writeFileSync(join(raw,'scan.json'),JSON.stringify(result));

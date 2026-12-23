@@ -4,6 +4,6 @@
 //   node producer/picks-scan.mjs
 import { picksScanArgs } from './picks.mjs';
 console.log('Call Robinhood · preview_scan with exactly these arguments (read-only; nothing is saved at the broker):');
-console.log(JSON.stringify(picksScanArgs()));
+console.log(JSON.stringify({ ...picksScanArgs(), _save_result_to_file: true }));
 console.log('Save the whole reply as producer/raw/scan.json (PRODUCER.md step 1), then: node producer/picks-select.mjs');
 console.log('If preview_scan errors, fall back to: node producer/picks-local.mjs --plan (compact batch files).');

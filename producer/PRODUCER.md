@@ -49,8 +49,8 @@ On success, handle protective alerts and private readback promptly before any sl
    Separate runners still need the existing single-publisher coordination.
 
    All input names below are relative to `producer/raw/`. **Never retype a saved reply.**
-   Set `_save_result_to_file: true` on every read that fills a raw file, send reads that do
-   not depend on each other in ONE turn, then place all their replies with one command:
+   Set `_save_result_to_file: true` on every read that fills a raw file, send independent
+   reads in ONE turn, then place all their replies with one command:
 
    ```sh
    node producer/raw-intake.mjs <<'EOF'
@@ -60,21 +60,23 @@ On success, handle protective alerts and private readback promptly before any sl
    ```
 
    A line is the raw file, the saved path and, where a file below records its request, the
-   exact arguments sent (`PF_ACCOUNT` stands for the main number). The script keeps the
-   reply's bytes and save time and refuses partial, mismatched or reused ones. Fetch a
-   refused reply again. Use **Write** for a short reply that stays inline, whole and unedited.
+   exact arguments sent (`PF_ACCOUNT` is the main number). The script keeps the reply's bytes
+   and save time and refuses what it cannot trust. If the reason names the request or the file
+   name, correct that line. Otherwise fetch once more, then name it in the report and go on.
+   Portfolio and position gaps still stop the build. Fetch any planned file it lists as not
+   placed. Use **Write** for a short reply that stays inline, whole and unedited.
    Never trim, use `cp` or `mv`, overwrite one page with another or substitute an aggregate for
-   verbatim Apex evidence. If the save option is missing or the script is denied, stop that
-   path, record the reason privately and use small inline replies with Write
-   (`hist-plan.mjs --inline`). Never open the session's own files under `/root/.claude`.
-   No retry or bypass of a denial.
+   verbatim Apex evidence. If the save option is missing, replies are saved in another folder or
+   the script is denied, stop that path, record the reason privately and use small inline replies
+   with Write (`hist-plan.mjs --inline`). Never open the session's own files under
+   `/root/.claude`. No retry or bypass of a denial.
 
 2. **Call the Robinhood MCP tools** by tool name on the attached connector. Use the existing
    `PF_ACCOUNT` for the self-directed account (main) and `get_accounts` to resolve the
-   designated Agentic cash account. Verify its identity, `agentic_allowed` and separation
-   from main. Check each request and all returned account identifiers before saving. Never
-   infer identity from the holdings or balances. If either account is ambiguous or any
-   portfolio or positions call fails, is incomplete or mismatched, **stop without building**.
+   designated Agentic cash account. Verify its identity, `agentic_allowed` and separation from
+   main. Check each request and typed reply. The intake refuses a saved one naming the other
+   account. Never infer identity from holdings or balances. If either account is ambiguous or
+   any portfolio or positions call fails, is incomplete or mismatched, **stop without building**.
 
    **EVERY-RUN inventory** applies in both FETCH modes. Use the correct `account_number`
    for every account-scoped read. Complete the indicated session checks whenever directed,
@@ -149,7 +151,7 @@ On success, handle protective alerts and private readback promptly before any sl
    apply in one command (`hist-plan`, `quote-list`, `main-order-plan`, `option-fetch-plan`,
    `picks-scan`), then send it all: history, bench and preliminary quotes, trades, realized
    P&L, earnings, option orders and positions, popular list, scan. (3) Holdings and finalist
-   fundamentals. (4) `picks-build`, `options-plan` and their calls. (5) The final reads.
+   fundamentals. (4) `picks-build`, `options-plan` and their calls. (5) The final reads and VIX.
    Planning reads never extend the evidence window. FETCH_LIGHT omits full research work
    except where explicitly directed.
 
@@ -157,7 +159,7 @@ On success, handle protective alerts and private readback promptly before any sl
 
    - On FETCH_ALL run `node producer/hist-plan.mjs` with both positions available. Send every call
      exactly as printed. Leave deferred seeds for the next pass. Do not interpolate prices.
-   - In either mode follow preflight's exact repair calls (`hist-day-held-<n>.json`, `hist-day-spy-1.json`).
+   - In either mode follow preflight's repair calls (`hist-day-held-<n>.json`, `hist-day-spy-1.json`).
    - On FETCH_ALL call `get_realized_pnl` for the current calendar year through today.
      Use separate `asset_classes` arrays of one class per request. Save main equity to
      `realized-main.json`, main option to `realized-main-opt.json` and Agentic equity to
@@ -209,10 +211,8 @@ independent of Apex research.
 1. Run `node producer/option-fetch-plan.mjs` first. For `OPTION_ORDERS FULL` call
    `get_option_orders` without a lower bound. For `OPTION_ORDERS SINCE <date>` pass
    that `created_at_gte` unchanged. Place `options-orders.json` with its exact request. The
-   intake marks a complete unfiltered reply as full history. If it reports more pages, follow
-   every cursor and join them by hand as `{"data":{"orders":[...all orders...]}}`, with top-level
-   `"fullHistory":true` **only** after every unfiltered page is complete. Never mark partial
-   history complete. Preserve prior records on gaps.
+   intake marks a complete unfiltered reply as full history. If it reports more pages, keep the
+   prior records and report the gap. Never join pages by hand or mark partial history complete.
 2. Call `get_option_positions` with `nonzero: true` for `options-positions.json`. With both
    option files placed, `options-plan.mjs` prints the one `get_option_quotes` call for every
    pending leg and open contract, into `option-pos-quotes.json`. Settlement evidence requires
@@ -229,7 +229,7 @@ independent of Apex research.
    Identify missing contracts or unavailable quotes privately. Keep the estimate
    label when unresolved. Defined-risk multi-leg structures remain estimates.
 4. Run `node producer/options-build.mjs` on complete inputs. For missing contract
-   metadata, retrieve all unfiltered pages and rebuild if allowed. Never drop an
+   metadata, fetch the unfiltered history and rebuild if allowed. Never drop an
    open position to make the build pass. Partial inputs do not block the core refresh.
 
 **Before the final reads.** Run `node producer/refresh-check.mjs --full` (omit `--full`

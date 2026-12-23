@@ -153,8 +153,16 @@ ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH 
     const text = run('hist-plan.mjs'), files = JSON.parse(readFileSync(join(raw, 'hist-plan-private.json'))).files;
     const printed = text.split('\n').filter((l) => /^(hist|quotes)-\S+\.json /.test(l)).map((l) => [l.split(' ')[0], { symbols: JSON.parse(l.split(' ').slice(3).join(' ')).symbols }]);
     eq('the intake checks exactly the calls that were printed', Object.fromEntries(printed), files);
-    run('hist-plan.mjs', '--inline');
-    eq('printing the inline plan leaves that list alone', JSON.parse(readFileSync(join(raw, 'hist-plan-private.json'))).files, files);
+    const small = run('hist-plan.mjs', '--inline'), latest = JSON.parse(readFileSync(join(raw, 'hist-plan-private.json'))).files;
+    const listed = small.split('\n').filter((l) => /^(hist|quotes)-\S+\.json /.test(l)).map((l) => [l.split(' ')[0], { symbols: JSON.parse(l.split(' ').slice(3).join(' ')).symbols }]);
+    eq('the list is always the plan last printed, also for small batches', Object.fromEntries(listed), latest);
+    ok('…and it differs from the large one', JSON.stringify(latest) !== JSON.stringify(files));
+    ok('the gap check names planned files that never arrived', run('refresh-check.mjs', '--full').includes('Planned history files not in producer/raw: hist-day-full-1.json'));
+    // Every printed call asks for a saved reply, because the runbook says to send it exactly as printed.
+    writeFileSync(join(raw, 'scan.json'), JSON.stringify({ data: { result: { results: [{ ticker: 'GS', columns: { Name: 'Goldman Sachs', Last: '833', RSI: '30', 'Market cap': '2.3e+11', '% Change': '0' } }] } } }));
+    writeFileSync(join(raw, 'picks-fund-1.json'), JSON.stringify({ data: { results: [{ symbol: 'GS', pe_ratio: '14', pb_ratio: '2', sector: 'Financial Services', high_52_weeks: '900', low_52_weeks: '500' }] } }));
+    ok('scan call', JSON.parse(run('picks-scan.mjs').split('\n')[1])._save_result_to_file === true);
+    ok('Picks quote call', /get_equity_quotes \{"symbols":\["GS"\],"_save_result_to_file":true\}/.test(run('picks-build.mjs')));
     const list = run('quote-list.mjs');
     const asked = JSON.parse(list.split('\n')[0].replace('quotes.json  get_equity_quotes ', ''));
     ok('the quote call covers both books', ['DXCM', 'ZZZA', 'SPY', 'VTI'].every((x) => asked.symbols.includes(x)) && asked._save_result_to_file === true);
@@ -222,6 +230,7 @@ ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH 
   const dir = heldHistoryDirective({ main: { positions: [{ symbol: 'DXCM', qty: 40 }] }, hist }, '2026-11-18');
   ok2(/^PREFLIGHT ALSO: /.test(dir) && dir.includes('symbols:["DXCM"]') && dir.includes('hist-day-held-1.json') && dir.includes('2026-01-01T00:00:00Z'), 'the light-run directive names the call and the file');
   ok2(!/\d+\s*sh|\$\d/.test(dir), 'the directive carries no quantity or dollar figure');
+  ok2(dir.includes('_save_result_to_file:true'), 'the held-name repair asks for a saved reply');
   eq2(heldHistoryDirective({ main: { positions: [{ symbol: 'IREN', qty: 1 }] }, hist }, '2026-11-18'), '', 'no gap, no directive');
   eq2(heldHistoryDirective(null, '2026-11-18'), '', 'no snapshot, no directive');
   // 2026-11-30: SPY gaps — completed sessions in the last 14 days, Thanksgiving and weekends excluded, today excluded.
@@ -234,6 +243,7 @@ ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH 
   eq2(spyHistoryGaps({ day: { SPY: [...spyDays.map(bar), { t: '2026-11-30T00:00:00Z', c: 1, live: true }] } }, '2026-12-01'), ['2026-11-30'], 'a live bar is not a close');
   const sd = spyHistoryDirective({ hist: { day: {} } }, '2026-11-30');
   ok2(sd.includes('symbols:["SPY"]') && sd.includes('2026-11-16T00:00:00Z') && sd.includes('hist-day-spy-1.json'), 'the SPY directive names one call and a hist-day file');
+  ok2(sd.includes('_save_result_to_file:true'), 'the SPY repair asks for a saved reply');
   eq2(spyHistoryDirective({ hist: full }, '2026-11-30'), '', 'no SPY gap, no directive');
 }
 

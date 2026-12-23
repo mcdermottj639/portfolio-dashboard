@@ -236,7 +236,7 @@ export function heldHistoryDirective(prior, today) {
   try { gaps = heldHistoryGaps(heldFromSnapshot(prior), prior && prior.hist, today); } catch { gaps = []; }
   if (!gaps.length) return '';
   return 'PREFLIGHT ALSO: held names with no usable daily history — fetch them on THIS run (FETCH_LIGHT included), ONE symbol per call: ' +
-    gaps.map((g, i) => `Robinhood · get_equity_historicals { symbols:["${g.sym}"], interval:"day", start_time:"${g.start}T00:00:00Z" } → save the whole reply as producer/raw/hist-day-held-${i + 1}.json`).join(' ; ') +
+    gaps.map((g, i) => `Robinhood · get_equity_historicals { symbols:["${g.sym}"], interval:"day", start_time:"${g.start}T00:00:00Z", _save_result_to_file:true } → save the whole reply as producer/raw/hist-day-held-${i + 1}.json`).join(' ; ') +
     '. Best-effort: a failure never stops the run.';
 }
 
@@ -261,7 +261,7 @@ export function spyHistoryDirective(prior, today) {
   if (!gaps.length) return '';
   const start = new Date(Date.parse(today + 'T12:00:00Z') - SPY_CHECK_DAYS * 864e5).toISOString().slice(0, 10);
   return `PREFLIGHT ALSO: SPY daily history is missing ${gaps.length} recent session(s) (${gaps.join(', ')}) — fetch on THIS run (FETCH_LIGHT included): ` +
-    `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z" } → save the whole reply as producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
+    `Robinhood · get_equity_historicals { symbols:["SPY"], interval:"day", start_time:"${start}T00:00:00Z", _save_result_to_file:true } → save the whole reply as producer/raw/hist-day-spy-1.json. Best-effort: a failure never stops the run.`;
 }
 
 // An otherwise current series can have a hole on an older recorded order day.
@@ -359,10 +359,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     },
     calls, lines,
   };
-  // raw-intake.mjs checks each saved reply against this list. Only inside an authorized refresh, and
-  // never from --inline, whose replies are typed and do not pass through the intake.
+  // raw-intake.mjs checks each saved reply against this list, which is always the plan last printed,
+  // in either size. A run told to use small batches may still save and place them.
   const raw = join(dirname(fileURLToPath(import.meta.url)), 'raw');
-  if (!inline && existsSync(join(raw, 'refresh-start-private.json'))) writeFileSync(join(raw, HIST_PLAN),
+  if (existsSync(join(raw, 'refresh-start-private.json'))) writeFileSync(join(raw, HIST_PLAN),
     JSON.stringify({ schema: 1, files: Object.fromEntries(lines.map((l) => [l.file, { symbols: l.symbols }])) }), { mode: 0o600 });
 
   if (asJson) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }

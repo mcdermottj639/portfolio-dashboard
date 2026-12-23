@@ -14,11 +14,16 @@
 //
 // The reply's bytes stay verbatim, and the raw file keeps the time the reply was saved. The builder
 // reads that time as the age of the evidence, so a copy must never look newer than its reply.
-// Partial, repeated, older, mismatched or unknown input is refused and nothing is written for it.
+// Refused, with nothing written: cut-off or errored replies, a reply from another tool, one that names
+// the other account, one used before, older than this run or saved by another session, and missing or
+// foreign tickers in planned history. NOT detectable here: two replies of the SAME tool swapped when
+// neither says whose it is (the two portfolios, the two position lists, realized stock and option
+// figures, empty stock and option orders). The builder's own guard stops swapped positions.
 // Output names files, public tickers and fixed reasons only, never an account, value, cursor or
 // reply text. Only the folder above is accepted, by exact path. Never the session's own state folder.
 import { existsSync, lstatSync, readFileSync, realpathSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { isatty } from 'node:tty';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual as same } from 'node:util';
 import { scanIsValid } from './picks.mjs';
@@ -36,30 +41,36 @@ const object = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = x => typeof x === 'string' && x.length > 0;
 const only = (x, keys) => Object.keys(x).every(k => keys.includes(k));
 const quote = r => r.quote ?? r;
+const has = (x, ...keys) => keys.some(k => Object.hasOwn(x, k));
+// Every file belongs to one book. Market files name no account at all.
+const tailOf = name => /(?:^|-)agentic[-.]/.test(name) ? '3900' : '0741';
+const stockOrder = r => text(r.id) && text(r.symbol);
 
+// The list name, or a field in `row`, tells one tool's reply from another's. A run sees about
+// twenty look-alike paths and not their content, so a slip in matching them must be caught here.
 // `request` says how the exact request is recorded: 'all', 'filled', 'earnings' or 'options'.
-// Only `paged` streams may have another page. Everything else must arrive whole, except the
-// optional popularity list, a display rank that is useful from its `first` page alone.
+// Only `paged` streams may have another page, whose request repeats those filters. Everything else
+// must arrive whole, except the optional popularity list, a display rank that is useful from its
+// `first` page alone.
 const KINDS = [
   { file: /^(?:agentic-)?portfolio\.json$/, body: b => Number.isFinite(Number(b.cash)) && b.cash !== '' && b.cash != null },
-  { file: /^(?:agentic-)?positions\.json$/, rows: ['positions'], row: r => text(r.symbol) && r.quantity != null, paged: true },
-  { file: /^(?:main|agentic)-trades\.json$/, rows: ['trades'], paged: true, body: (b, name) => b.span === '3month' &&
-    text(b.account_number) && b.account_number.endsWith(name.startsWith('main') ? '0741' : '3900') },
-  { file: /^main-open-orders\.json$/, rows: ['orders', 'results'], row: r => text(r.id) && !FINAL.has(r.state), paged: true },
-  { file: /^main-orders-incremental\.json$/, rows: ['orders', 'results'], row: r => text(r.id) && r.state === 'filled', paged: true, request: 'filled' },
-  { file: /^main-all-orders\.json$/, rows: ['orders', 'results'], row: r => text(r.id), paged: true, request: 'all' },
-  { file: /^quotes(?:-(?:bench|picks|picks-screen)(?:-\d{1,3})?)?\.json$/, rows: ['results'], some: true, unique: true, row: r => text(quote(r).symbol) },
+  { file: /^(?:agentic-)?positions\.json$/, rows: ['positions'], row: r => text(r.symbol) && r.quantity != null && !has(r, 'option_id'), paged: {} },
+  { file: /^(?:main|agentic)-trades\.json$/, rows: ['trades'], paged: { span: '3month' }, body: b => b.span === '3month' && text(b.account_number) },
+  { file: /^main-open-orders\.json$/, rows: ['orders'], row: r => stockOrder(r) && !FINAL.has(r.state), paged: { state_group: 'open' } },
+  { file: /^main-orders-incremental\.json$/, rows: ['orders'], row: r => stockOrder(r) && r.state === 'filled', paged: { states: ['filled'] }, request: 'filled' },
+  { file: /^main-all-orders\.json$/, rows: ['orders'], row: stockOrder, paged: {}, request: 'all' },
+  { file: /^quotes(?:-(?:bench|picks|picks-screen)(?:-\d{1,3})?)?\.json$/, rows: ['results'], some: true, unique: true, row: r => text(quote(r).symbol) && has(quote(r), 'last_trade_price') },
   { file: /^index-quotes\.json$/, rows: ['quotes'], some: true, row: r => text(r.symbol) },
   { file: /^hist-(?:day|month)-[a-z-]{1,20}-\d{1,3}\.json$|^hist-month-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, bars: true, row: r => text(r.symbol) },
-  { file: /^(?:holdings-fund|picks-fund|picks-screen-fund)-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) },
+  { file: /^(?:holdings-fund|picks-fund|picks-screen-fund)-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) && has(r, 'market_cap', 'pe_ratio', 'high_52_weeks') },
   { file: /^picks-screen-rsi-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) && Array.isArray(r.indicators) },
   { file: /^apex-tradability\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) && typeof r.tradeable === 'boolean' },
-  { file: /^apex-earnings\.json$/, rows: ['results'], row: r => text(r.symbol), request: 'earnings' },
+  { file: /^apex-earnings\.json$/, rows: ['results'], row: r => text(r.symbol) && object(r.report), request: 'earnings' },
   { file: /^realized-(?:main|main-opt|agentic)\.json$/, rows: ['data_points'] },
-  { file: /^popular\.json$/, rows: ['items', 'results'], some: true, first: true },
-  { file: /^options-orders\.json$/, rows: ['orders'], row: r => text(r.id), request: 'options' },
+  { file: /^popular\.json$/, rows: ['items', 'results'], some: true, first: true, row: r => !has(r, 'quote', 'last_trade_price', 'bars', 'report', 'market_cap', 'tradeable', 'indicators') },
+  { file: /^options-orders\.json$/, rows: ['orders'], row: r => text(r.id) && Array.isArray(r.legs), request: 'options' },
   { file: /^options-positions\.json$/, rows: ['positions'], row: r => text(r.option_id) },
-  { file: /^option-pos-quotes\.json$/, rows: ['results', 'quotes'], some: true },
+  { file: /^option-pos-quotes\.json$/, rows: ['results', 'quotes'], some: true, row: r => has(quote(r), 'mark_price', 'adjusted_mark_price') },
   { file: /^scan\.json$/, scan: true },
 ];
 const PAGE = /^(.+)-page-(\d{3})\.json$/;
@@ -105,13 +116,21 @@ function cursorOf(chain) {
 }
 
 const symbolKey = s => String(s).trim().toUpperCase().replace(/[./]/g, '-');
+// Broker text is printed only when it has the shape of a ticker.
+const printable = s => /^[A-Z][A-Z0-9]{0,9}(?:-[A-Z0-9]{1,4})?$/.test(s) ? s : 'an unreadable name';
+
+// True when the reply names, at any depth, an account other than the book this file belongs to.
+// Endings are compared because some replies mask the number.
+const foreign = (x, tail) => !!x && typeof x === 'object' && Object.entries(x).some(([k, v]) =>
+  /^account_?number$/i.test(k) && v != null && v !== '' ? !String(v).endsWith(tail) : foreign(v, tail));
 
 // Rows, tickers and coverage for one reply. Returns public tickers the broker could not answer.
 function inspect(kind, name, reply, plan) {
   if (kind.scan) { need(scanIsValid(reply), 'not a readable scan result'); return { cursor: null, rows: null, gaps: [] }; }
   const chain = levels(reply), body = chain.at(-1), cursor = cursorOf(chain);
-  need(kind.paged || kind.first || !cursor, kind.request === 'options' ? 'more pages exist: join them by hand per step 3c' : 'the reply has another page');
-  if (kind.body) need(kind.body(body, name), 'the reply does not match this file');
+  need(!chain.some(x => foreign(x, tailOf(name))), 'the reply names another account');
+  need(kind.paged || kind.first || !cursor, kind.request === 'options' ? 'more pages exist: keep the prior option records and report the gap' : 'the reply has another page');
+  if (kind.body) need(kind.body(body), 'the reply does not match this file');
   if (!kind.rows) return { cursor, rows: null, gaps: [] };
   const rows = Array.isArray(body) ? body : kind.rows.map(k => body[k]).find(Array.isArray);
   need(rows && (!kind.some || rows.length) && rows.every(object) && (!kind.row || rows.every(kind.row)), 'the reply does not match this file');
@@ -134,22 +153,23 @@ function inspect(kind, name, reply, plan) {
       r.bars.every(b => text(b?.begins_at) && b.close_price != null)), 'the reply does not match this file');
     gaps = [...gaps, ...rows.filter(r => !r.bars.length).map(r => symbolKey(r.symbol))];
   }
-  return { cursor, rows, gaps };
+  return { cursor, rows, gaps: [...new Set(gaps.map(printable))] };
 }
 
 // The request with its account resolved and checked against the book this file belongs to.
 function forAccount(kind, request, account) {
-  const agentic = kind.name.startsWith('agentic-'), copy = { ...request };
+  const tail = tailOf(kind.name), copy = { ...request };
   if (copy.account_number === 'PF_ACCOUNT') {
-    need(!agentic && /^\d+0741$/.test(account ?? ''), 'PF_ACCOUNT is not available for this file');
+    need(tail === '0741', 'PF_ACCOUNT is the main account. The request for this file names the Agentic one');
+    need(/^\d+0741$/.test(account ?? ''), 'PF_ACCOUNT is not set here. Write the account number in the request');
     copy.account_number = account;
   }
-  need((agentic ? /^\d+3900$/ : /^\d+0741$/).test(copy.account_number ?? ''), 'the request names another account');
+  need(/^\d+$/.test(copy.account_number ?? '') && copy.account_number.endsWith(tail), 'the request names another account');
   return copy;
 }
 
 // The stored form for files that keep their request. The reply's own bytes are embedded unchanged.
-function stored(kind, reply, request, account) {
+function stored(kind, reply, request, account, issued) {
   if (!kind.request && kind.page === 1) {
     // Not recorded for this file. A stated account must still be the right one.
     if (request?.account_number != null) forAccount(kind, request, account);
@@ -158,7 +178,10 @@ function stored(kind, reply, request, account) {
   need(object(request), 'add the exact request sent for this file');
   if (kind.request !== 'earnings') request = forAccount(kind, request, account);
   if (kind.page > 1) {
-    need(text(request.cursor), 'a later page needs the cursor that was sent');
+    // The builder checks this chain too, but there a wrong line costs the whole run.
+    const { account_number, cursor, created_at_gte, ...filters } = request;
+    need(text(cursor) && (issued == null || cursor === issued), 'the request needs the exact cursor of the page before');
+    need(same(filters, kind.paged) && (created_at_gte != null) === (kind.request === 'filled'), 'the request must repeat the arguments of the first page');
     return '{"request":' + JSON.stringify(request) + ',"payload":' + reply + '}';
   }
   need(request.cursor == null, 'the first page has no cursor');
@@ -206,6 +229,11 @@ function otherBook(raw, name) {
   } catch { return []; }
 }
 
+/** Planned history and bench files that are not in place. The plan is always the one last printed. */
+export function plannedAbsent(raw) {
+  return Object.keys(readJSON(join(raw, HIST_PLAN))?.files ?? {}).filter(f => !existsSync(join(raw, f)));
+}
+
 export function intake({ raw, lines, now = Date.now(), account = process.env.PF_ACCOUNT, root = SAVED_ROOT }) {
   let since;
   try { since = lstatSync(join(raw, MARKER)).mtimeMs; }
@@ -215,7 +243,8 @@ export function intake({ raw, lines, now = Date.now(), account = process.env.PF_
 
   function place(name, path, request) {
     const kind = kindOf(name), target = join(raw, name);
-    need(path.startsWith(root + '/') && /^[\w.-]+\/[\w.-]+$/.test(path.slice(root.length + 1)), 'not an exact saved path from a tool message');
+    need(path.startsWith(root + '/'), 'saved in another folder: use the fallback in PRODUCER.md step 1');
+    need(/^[\w.-]+\/[\w.-]+$/.test(path.slice(root.length + 1)), 'not an exact saved path from a tool message');
     let stat;
     try { stat = lstatSync(path); } catch { throw new Refusal('the saved reply cannot be read'); }
     need(stat.isFile() && realpathSync(path) === realpathSync(root) + path.slice(root.length), 'the saved reply is not a regular file');
@@ -225,6 +254,7 @@ export function intake({ raw, lines, now = Date.now(), account = process.env.PF_
       return { file: name, repeated: true, gaps: [] };
     }
     need(stat.mtimeMs >= since && at <= now, 'the reply is from outside this run');
+    need(!ledger.folder || ledger.folder === dirname(path), 'the reply was saved by another session');
     need(old == null || at > old, 'a newer reply is already in place');
     need(kind.page === 1 || existsSync(join(raw, kind.page === 2 ? kind.name : pageName(kind.base, kind.page - 1))), 'the page before this one is missing');
 
@@ -232,13 +262,14 @@ export function intake({ raw, lines, now = Date.now(), account = process.env.PF_
     let parsed;
     try { parsed = JSON.parse(reply); } catch { throw new Refusal('not complete JSON'); }
     const { cursor, rows, gaps } = inspect(kind, name, parsed, plan);
-    const body = stored(kind, reply, request, account);
+    const body = stored(kind, reply, request, account, next[name]?.cursor);
     if (body !== reply) JSON.parse(body);
     // Two reads of one account can never stand in for both books.
     if (/^(?:agentic-)?positions\.json$/.test(name) && rows.length)
       need(!same(book(rows), book(otherBook(raw, name))), 'both accounts would hold the same positions');
     writeAtomic(target, body, at);
     ledger.used[path] = name;
+    ledger.folder = dirname(path);
     for (const f of Object.keys(next)) if (f === name || (kind.page === 1 && f.startsWith(kind.base + '-page-'))) delete next[f];
     if (cursor && kind.paged) next[pageName(kind.base, kind.page + 1)] = { cursor };
     return { file: name, gaps, count: kind.unique ? rows.length : undefined };
@@ -247,14 +278,17 @@ export function intake({ raw, lines, now = Date.now(), account = process.env.PF_
   const seen = new Set();
   for (const line of lines.map(s => s.trim()).filter(s => s && !s.startsWith('#'))) {
     const [, name, path, tail] = /^(\S+)\s+(\S+)(?:\s+(.+))?$/.exec(line) ?? [];
-    // An unusual name could carry private text. Echo only a known file name.
-    const label = name && /^[a-z0-9-]{1,60}\.json$/.test(name) ? name : 'line ' + (placed.length + refused.length + 1);
+    // A mistyped name could carry private text. Echo only a file name this script knows.
+    let label = 'line ' + (placed.length + refused.length + 1);
+    try { if (kindOf(name ?? '')) label = name; } catch { /* keep the line number */ }
     try {
       need(name && path, 'write: raw file, saved path, optional request');
       need(!seen.has(name), 'listed twice');
       seen.add(name);
       let request;
       if (tail) try { request = JSON.parse(tail); } catch { throw new Refusal('the request is not valid JSON'); }
+      // The save option travels with the call but is not part of what was asked.
+      if (object(request)) delete request._save_result_to_file;
       placed.push(place(name, path, request));
     } catch (e) {
       refused.push({ file: label, reason: e instanceof Refusal ? e.message : 'the reply could not be checked' });
@@ -265,20 +299,22 @@ export function intake({ raw, lines, now = Date.now(), account = process.env.PF_
     if (Object.keys(next).length) writeAtomic(join(raw, NEXT), JSON.stringify(next));
     else rmSync(join(raw, NEXT), { force: true });
   }
-  return { placed, refused, pages: Object.keys(next).sort() };
+  return { placed, refused, pages: Object.keys(next).sort(), absent: plannedAbsent(raw) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const say = m => console.log('[intake] ' + m);
   try {
-    const { placed, refused, pages } = intake({ raw: join(dirname(fileURLToPath(import.meta.url)), 'raw'),
-      lines: process.stdin.isTTY ? [] : readFileSync(0, 'utf8').split('\n') });
+    const { placed, refused, pages, absent } = intake({ raw: join(dirname(fileURLToPath(import.meta.url)), 'raw'),
+      lines: isatty(0) ? [] : readFileSync(0, 'utf8').split('\n') });
     for (const p of placed) say('placed ' + p.file + (p.count ? ' · ' + p.count + ' tickers' : '') + (p.repeated ? ' · already in place' : '') +
       (p.gaps.length ? ' · no data from the broker for ' + p.gaps.join(', ') : ''));
     for (const r of refused) say('REFUSED ' + r.file + ' — ' + r.reason);
     if (pages.length) say('NEXT PAGE needed: ' + pages.join(', ') + ' (cursors are in producer/raw/' + NEXT + ')');
+    if (absent.length) say('PLANNED, NOT PLACED: ' + absent.slice(0, 12).join(', ') + (absent.length > 12 ? ' and ' + (absent.length - 12) + ' more' : ''));
     if (!placed.length && !refused.length) say('nothing to place. Give one line per reply: raw file, saved path, optional request');
-    say(placed.length + ' placed, ' + refused.length + ' refused' + (refused.length ? '. Fetch each refused reply again. Nothing was written for it.' : ''));
+    say(placed.length + ' placed, ' + refused.length + ' refused' + (refused.length ? '. Nothing was written for a refused reply. If the reason names the request ' +
+      'or the file name, correct that line. Otherwise fetch it once more, then name it in the report and go on.' : ''));
     if (refused.length || !placed.length) process.exitCode = 1;
   } catch (e) {
     say('REFUSED all — ' + (e instanceof Refusal ? e.message : 'the intake could not run'));
