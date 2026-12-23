@@ -51,12 +51,17 @@ Publication grants no trading authority. Jack reviews each proposed order.
    ```
 
    With no `--source` the publisher uses the paper file when it holds the week's
-   original scan, otherwise it looks for that scan in main's last ten days.
+   original scan, otherwise it looks for that scan in main's last ten days. The
+   `--verify` line is for the run that makes the list. On later days it prints
+   "publication refused", because that day's file is not the week's original scan.
 
 3. Review the diff and every free-text field for accuracy and privacy. On the run
    that makes the list, the scanner's normal data PR carries both files. The
    integrity workflow rebuilds the list from that scan and rejects any difference.
-   If the publisher refuses, publish the paper file alone and report the reason.
+   A list the publisher would refuse never uses up the week: the scanner freezes
+   no picks, logs the reason under `skipped`, and the next list day tries again.
+   If `apex-live.mjs` still refuses, rebuild the paper file without `--cohort`
+   before publishing it, and report the reason.
    The ChatGPT delivery check then verifies main and Pages, and publishes the
    weekly file from the original scan only when it is missing. Check for
    an existing publication before opening a PR. Keep evidence of the originating
@@ -64,7 +69,8 @@ Publication grants no trading authority. Jack reviews each proposed order.
    positions, balances, order details, credentials or private links in public
    files, logs or PRs. Public `checks` stays empty. Verify merge and identical
    Pages bytes before reporting delivery. The publication watchdog compares
-   main and Pages separately for v2.9 and the legacy comparison.
+   main and Pages separately for the v2.9 list and the held levels. Legacy v2.8
+   gaps are printed without an alarm.
 4. On later runs keep updating rankings and simulation evidence under the
    [locked evaluation](APEX-PAPER-EVAL.md). Leave the weekly selection unchanged.
    Never promote indicative reranks, inferred fills, price paths, performance,

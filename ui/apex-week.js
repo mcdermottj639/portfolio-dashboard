@@ -5,13 +5,11 @@
   else root.ApexWeek = factory(root.Apex, root.ApexPaper, root.ApexLive);
 })(typeof window === 'undefined' ? null : window, function (Apex, Paper, Live) {
   'use strict';
-  const ny = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' });
+  const ny = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', hourCycle:'h23' });
   const label = date => new Date(date + 'T12:00Z').toLocaleDateString('en-US', { timeZone:'UTC', month:'short', day:'numeric' });
   const add = (date, days) => new Date(Date.parse(date) + days*86400000).toISOString().slice(0,10);
-  const eastern = ms => {
-    const { year, month, day } = Object.fromEntries(ny.formatToParts(ms).map(part => [part.type, part.value]));
-    return [year, month, day].join('-');
-  };
+  const parts = ms => Object.fromEntries(ny.formatToParts(ms).map(part => [part.type, part.value]));
+  const eastern = ms => { const p = parts(ms); return [p.year, p.month, p.day].join('-'); };
   const day = (stamp, now) => {
     if (typeof stamp !== 'string') return null;
     const ms = Date.parse(stamp);
@@ -31,9 +29,10 @@
     };
     const recorded = records(ledger?.cohorts).some(thisWeek);
     const missed = records(ledger?.skipped).filter(r => thisWeek(r) && r.date === day(r.asOf, now)).map(r => r.date).sort();
-    // Another list day remains this week, so the next complete scan makes the list.
+    // Another list day remains this week, so the next complete scan makes the list. Today counts until the close.
     let backup = false;
-    for (let d = today; Live.week(d) === due; d = add(d, 1)) backup ||= Live.listDay(d) && !missed.includes(d);
+    for (let d = today; Live.week(d) === due; d = add(d, 1))
+      backup ||= Live.listDay(d) && !missed.includes(d) && (d > today || +parts(now).hour < 16);
     const later = backup ? 'The next good scan this week makes the list.' : 'Next weekly scan ' + next + '.';
     const expired = status.state === 'stale' && day(status.asOf, now);
     const old = expired ? 'The ' + label(expired) + ' list expired. ' : '';

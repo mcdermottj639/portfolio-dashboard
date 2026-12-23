@@ -1,7 +1,7 @@
 // Apex v2.9 paper engine tests. Synthetic rows only; no network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate as simulateRaw, weekStatus } from './apex-paper.mjs';
+import { markFailed, unwrap, mergeBatches, setupOf, scoreRow, buildBatch, build, fundamentalScore, rrPoints, tradingDaysBetween, mergeMarks, metricsOf, lin, C, RULES_VERSION, shadowPicks, shadowMetrics, SHADOW, liveLedger, nextOpenMs, settleLive, EVAL, evaluate, SIM, mergePaths, simName, simulate as simulateRaw, weekStatus, listProblem } from './apex-paper.mjs';
 const simulate = (co, sc, paths, days, options = { asOf: '2026-11-25T16:00:00-05:00' }) => simulateRaw(co, sc, paths, days, options);
 
 let n = 0; const t = (name, fn) => { fn(); n++; };
@@ -122,7 +122,7 @@ t('batch: 4 slots, 2 per sector, tech at most 40% of the batch, never others sca
 const plan = JSON.parse(fs.readFileSync(new URL('./apex-paper-scan.json', import.meta.url)));
 const mk = (extra = {}) => build({
   batches: plan.batches.map(({label}) => ({ label, payload: payload([row('AAA'), row('BBB', { sector: 'Healthcare' }), row('ZZZ', { RSI: 20 }), row('NEAR', { revG: 0.06 })]) })),
-  bench, today: '2026-11-17', asOf: '2026-11-17T09:22:00-05:00', nextRun: '2026-11-18T07:52:00-05:00',
+  bench, today: '2026-11-17', asOf: '2026-11-17T09:22:00-05:00', nextRun: '2026-11-18T07:52:00-05:00', vols: { AAA: 40, BBB: 40 },
   v28: { asOf: 'x', rulesVersion: 'v2.8', universeCount: 80, gatedCount: 17, targets: { DXCM: 20 }, themeCap: { current: 76.3 } }, ...extra,
 });
 t('build: counts reconcile, lists are disjoint, statuses separate candidates from allowed trades', () => {
@@ -235,11 +235,26 @@ t('weekly list: Wednesday makes it, Thursday or Friday only when the week has no
   assert.equal(markFailed(thu, '2026-12-25T07:58:00-05:00', 'x').skipped.length, 1, 'a failed scan after the list is made is not a missed week');
   assert.equal(markFailed(partial, '2026-12-28T07:58:00-05:00', 'x').skipped.length, 1);
 });
+t('a list the publisher would refuse never uses up the week, so the next list day makes it', () => {
+  const on = (day, extra = {}) => mk({ today: day, asOf: day + 'T07:57:00-05:00', cohort: true, ...extra });
+  const wed = on('2026-12-23', { vols: { AAA: 40 } });
+  assert.equal(wed.status, 'ok'); assert.equal(wed.cohorts.length, 0); assert.equal(wed.shadow.cohorts.length, 0); assert.equal(wed.batch.indicative, true);
+  assert.deepEqual(wed.skipped, [{ date: '2026-12-23', asOf: wed.asOf, reason: 'list refused: 60-day volatility was missing for a pick' }]);
+  assert.equal(weekStatus(wed, '2026-12-24T07:52:00-05:00').makeList, true, 'Thursday still makes the list');
+  const thu = on('2026-12-24', { prior: wed });
+  assert.equal(listProblem(thu), null); assert.equal(thu.cohorts.length, 1); assert.equal(thu.shadow.cohorts.length, 1); assert.equal(thu.batch.indicative, false);
+  assert.equal(on('2026-12-25', { prior: thu, vols: null }).skipped.length, 1, 'a later scan never judges the published list again');
+  // Any other refusal reads the same: here the ranked rows and the frozen picks disagree.
+  assert.match(listProblem({ ...thu, ranked: { ...thu.ranked, qualified: thu.ranked.qualified.slice(1) } }), /Incomplete weekly scanner coverage/);
+  const none = mk({ today: '2026-12-23', asOf: '2026-12-23T07:57:00-05:00', cohort: true, vols: null, batches: plan.batches.map(({ label }) => ({ label, payload: payload([row('ZZZ', { RSI: 20 })]) })) });
+  assert.equal(none.cohorts.length, 1, 'a complete scan with no qualifiers is a valid, empty list'); assert.equal(none.cohorts[0].picks.length, 0);
+});
 t('--week tells the scheduled job whether this run makes the list', () => {
   const at = (day, prior) => weekStatus(prior, day + 'T07:52:00-05:00'), wed = { cohorts: [{ asOf: '2026-12-23T07:57:00-05:00' }] };
   assert.deepEqual(at('2026-12-24', { cohorts: [{ asOf: '2026-12-07T07:55:19-05:00' }] }), { week: '2026-12-23', listDay: true, listAsOf: null, makeList: true });
   assert.deepEqual(at('2026-12-24', wed), { week: '2026-12-23', listDay: true, listAsOf: wed.cohorts[0].asOf, makeList: false });
   assert.equal(at('2026-12-28', null).makeList, false); assert.equal(at('2026-12-30', wed).makeList, true); assert.equal(weekStatus(null, 'junk'), null);
+  assert.equal(weekStatus(wed, '2026-12-30T01:00:00Z').week, '2026-12-23', 'Tuesday evening in New York is still this week, whatever the offset');
 });
 t('evaluation spec eval-2 keeps every eval-1 measure and every arm is measured the same way', () => {
   assert.equal(EVAL.version, 'eval-2'); assert.equal(EVAL.entry, 'next session open after the weekly cohort date'); assert.deepEqual(EVAL.horizons, [5, 30, 60, 90]); assert.equal(EVAL.primaryHorizon, 30);

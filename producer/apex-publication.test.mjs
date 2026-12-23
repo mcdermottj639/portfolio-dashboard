@@ -40,3 +40,10 @@ test('the weekly alarm waits for the first open, then a missing list fails until
   assert.deepEqual(look(next,'2026-12-31T13:30:00Z'),[]);
   assert.match(monitor.inspectLive({main:bytes(next),served:null,now:Date.parse('2026-12-31T13:30:00Z')}).join(),/could not/);
 });
+test('a broken or undeployed held levels file still alarms',()=>{
+  const good=bytes({asOf:'2026-12-14T07:13:00-05:00',themeMap:{TEST:'x'},heldLevels:[]}), held=x=>monitor.inspectHeld({main:good,served:good,...x});
+  assert.deepEqual(held({}),[]);
+  assert.match(held({main:bytes({}),served:bytes({})}).join(),/incomplete or unreadable/);
+  assert.match(held({main:Buffer.from('{"heldLevels":['),served:good}).join(),/incomplete or unreadable/);
+  assert.match(held({served:bytes({})}).join(),/does not serve/); assert.match(held({main:null}).join(),/incomplete or unreadable/);
+});

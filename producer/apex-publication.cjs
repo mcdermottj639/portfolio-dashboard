@@ -46,7 +46,7 @@ async function reconcile({github, context, core}, problems) {
   const issue = rows.find(i => !i.pull_request && i.title === title && i.user?.login === 'github-actions[bot]');
   if (!problems.length) {
     if (issue) await api.update({owner,repo,issue_number:issue.number,state:'closed',state_reason:'completed'});
-    core.info('The weekly v2.9 selection and legacy comparison match Pages. Source calculations and broker execution are separate checks.');
+    core.info('The weekly v2.9 list and the held levels match Pages. Source calculations and broker execution are separate checks.');
     return;
   }
   const body = problems.map(p => '- '+p).join('\n') + '\n\nSee producer/APEX-LIVE.md for recovery. The account refresh is independent. This check never publishes research or changes orders.';
@@ -69,6 +69,15 @@ function inspectLive({main, served, now = Date.now()}) {
   return problems;
 }
 
+// The legacy file still carries the held stops, targets and theme map, so its shape and delivery stay checked.
+function inspectHeld({main, served}) {
+  const kept = decode(main), problems = [];
+  if (!Array.isArray(kept?.heldLevels) || !kept.themeMap || typeof kept.themeMap !== 'object')
+    problems.push('The held levels file on main is incomplete or unreadable. Restore it from its last good commit.');
+  if (!main || !served || !main.equals(served)) problems.push('Pages does not serve the held levels published on main. Verify deployment.');
+  return problems;
+}
+
 async function check() {
   const read = file => readFile('data/'+file).catch(()=>null);
   const deployed = async file => {
@@ -84,12 +93,10 @@ async function check() {
   ]);
   const now = Date.now();
   for (const p of inspect({main,served,paper,now})) console.log('Legacy comparison only, no alarm. ' + p);
-  // The legacy file still carries the held stops and targets, so its delivery stays checked.
-  const held = !main || !served || !main.equals(served) ? ['Pages does not serve the held levels published on main. Verify deployment.'] : [];
-  return [...inspectLive({main:weekly,served:published,now}), ...held];
+  return [...inspectLive({main:weekly,served:published,now}), ...inspectHeld({main,served})];
 }
 
-module.exports = {inspect, inspectLive, reconcile, check};
+module.exports = {inspect, inspectLive, inspectHeld, reconcile, check};
 if (require.main === module) check().then(problems => {
   console.log(problems.join('\n') || 'Weekly publication checks passed.');
   process.exitCode = problems.length ? 1 : 0;

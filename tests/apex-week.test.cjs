@@ -86,6 +86,8 @@ test('Wednesday, its backup days and the next week read plainly', async () => {
   assert.match(v.detail,/Dec 23 scan was incomplete.*next good scan this week/);
   v = describe(none(fri),book('2026-12-25T07:57:00-05:00',[failed('2026-12-23'),failed('2026-12-24'),failed('2026-12-25')]),fri);
   assert.match(v.detail,/Dec 23, Dec 24 and Dec 25 scans were incomplete.*Next weekly scan Dec 30/);
+  const late = at('2026-12-25T20:00:00-05:00');
+  assert.match(describe(none(late),book('2026-12-24T07:57:00-05:00'),late).detail,/Dec 23 weekly list is unavailable.*Next weekly scan Dec 30/,'Friday evening promises no backup');
   const live = liveFixture({sym:'WEEK',asOf:'2026-12-24T07:57:00-05:00'});
   for (const when of [thu,at('2026-12-29T23:59:00-05:00')]) {
     v = describe(Live.build({},live,when),book('2026-12-24T07:57:00-05:00',[failed('2026-12-23')]),when);

@@ -39,8 +39,8 @@ const dayOf = c => String((c && c.asOf) || '').slice(0, 10);
 const inWeek = (cohorts, date) => (Array.isArray(cohorts) ? cohorts : []).some(c => isDate(dayOf(c)) && ApexLive.week(dayOf(c)) === ApexLive.week(date));
 /** Should this run make the week's list? True on a list day while the week has none. */
 export function weekStatus(prior, asOf) {
-  const today = String(asOf || '').slice(0, 10);
-  if (!isDate(today)) return null;
+  if (!Number.isFinite(Date.parse(asOf))) return null;
+  const today = etDate(new Date(asOf));
   const held = ((prior && prior.cohorts) || []).filter(c => inWeek([c], today)).map(c => c.asOf);
   return { week: ApexLive.week(today), listDay: ApexLive.listDay(today), listAsOf: held[0] || null, makeList: ApexLive.listDay(today) && !held.length };
 }
@@ -672,7 +672,20 @@ export function simulate(cohorts, shadowCohorts, paths, holdDays = SIM.holdDays,
     note: `Simulated from stored daily prices (${SIM_VALIDATION}): hold ${holdDays} trading days or until the frozen stop (paper picks; live picks carry no stored stop), ${SIM.costPctRoundTrip} points round trip per position, margin interest not modelled. Only complete portfolio-and-benchmark observations enter averages; pending, incomplete and excluded cohorts are counted separately. Descriptive only until ${EVAL.minCohorts} completed cohorts per arm.` };
 }
 
-export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null }) {
+/** Why the publisher would refuse this run's list, or null when it would accept it. */
+export function listProblem(doc) {
+  if (doc.batch.picks.length && doc.batch.sizedBy !== '60-day realized volatility') return '60-day volatility was missing for a pick';
+  try { ApexLive.freeze(doc); return null; } catch (e) { return e.message.replace(/\.$/, ''); }
+}
+/** A week is used up only by a list the publisher accepts. A refused list is logged, and the next list day tries again. */
+export function build(options) {
+  const doc = assemble(options);
+  const made = doc.batch.indicative === false && doc.cohorts.some(c => c.asOf === doc.asOf) && !(options.prior?.cohorts || []).some(c => c.asOf === doc.asOf);
+  const refused = made && listProblem(doc);
+  return refused ? assemble({ ...options, refused }) : doc;
+}
+
+function assemble({ batches, bench, today, asOf, nextRun, themeMap, checks, v28, prior, backtest, quoteBasis, extraNotes = [], sources = [], cohort = false, vols = null, fills = null, newMarks = null, shadowFills = null, shadowMarks = null, newPaths = null, refused = null }) {
   const m = mergeBatches(batches);
   const problem = m.complete
     ? coverageProblem(m.batches, m.rows.length, prior?.cohorts, asOf) : null;
@@ -714,7 +727,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
     const f = shadowFills && shadowFills[c.asOf] && shadowFills[c.asOf][p.sym];
     return f && p.status === 'pending' ? { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status } : p;
   }) }));
-  if (lockable && status === 'ok' && !inWeek(shadowCohorts, today)) {
+  if (lockable && !refused && status === 'ok' && !inWeek(shadowCohorts, today)) {
     const sp = shadowPicks(near, v28, today);
     const c = { asOf, rulesVersion: RULES_VERSION, liveRulesVersion: sp.liveFresh ? (v28.rulesVersion || null) : null, liveIncluded: sp.liveFresh, liveStatus: sp.liveFresh ? 'included' : 'pending', spyAt: bench.last, picks: sp.picks };
     shadowCohorts.push(sp.liveFresh ? c : settleLive(c, v28, asOf));
@@ -722,7 +735,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   for (let i = 0; i < shadowCohorts.length; i++) shadowCohorts[i] = settleLive(shadowCohorts[i], v28, asOf);
   const shadowMarksAll = mergeMarks(pShadow.marks, shadowMarks);
   let frozen = false;
-  if (lockable && status === 'ok' && !inWeek(cohorts, today)) {
+  if (lockable && !refused && status === 'ok' && !inWeek(cohorts, today)) {
     const bySym = Object.fromEntries(qualified.map(q => [q.sym, q]));
     cohorts.push({
       asOf, rulesVersion: RULES_VERSION, spyAt: bench.last, universeCount: scored.length, qualifiedCount: qualified.length, techBatchPct: batch.techBatchPct, sizedBy: batch.sizedBy,
@@ -732,7 +745,7 @@ export function build({ batches, bench, today, asOf, nextRun, themeMap, checks, 
   } else if (cohort && today && cohorts.some(c => dayOf(c) === today)) frozen = true;
   // A list day that leaves the week without a list is recorded, never skipped silently.
   let skipped = Array.isArray(prior && prior.skipped) ? prior.skipped.slice() : [];
-  if (lockable && !inWeek(cohorts, today) && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: status === 'ok' ? 'no complete run' : problem || 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
+  if (lockable && !inWeek(cohorts, today) && !skipped.some(x => x.date === today)) skipped = [...skipped, { date: today, asOf, reason: refused ? 'list refused: ' + refused : status === 'ok' ? 'no complete run' : problem || 'coverage partial: ' + (m.batches.filter(b => b.total == null || b.rows !== b.total).map(b => b.label).join(', ') || 'SPY benchmark missing') }].slice(-52);
   const marks = mergeMarks(prior && prior.marks, newMarks);
   // Fresh prices can extend only existing frozen evidence. Unknown keys must not
   // consume the retention window and evict historical paths, even if their rows are valid.
@@ -870,6 +883,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const v28 = rd(path.join(root, 'data/apex-targets.json')); const prior = priorOrExit();
   const asOf = arg('asof');
+  // Every date in the file is Eastern. A UTC stamp near midnight would land in the wrong Apex week.
+  if (!Number.isFinite(Date.parse(asOf)) || asOf.slice(0, 10) !== etDate(new Date(asOf))) { console.error('--asof must be an Eastern time with its offset, for example 2026-12-24T07:52:00-05:00'); process.exit(2); }
   let doc;
   try {
   let newPaths = null;
@@ -895,5 +910,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (doc.universe.scanned === 0) { console.error('APEX_PAPER_UNREADABLE: no scanner rows parsed; the previous file is left in place'); process.exit(3); }
   fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n');
-  console.log(JSON.stringify({ status: doc.status, eligible: doc.universe.eligible, scanned: doc.universe.scanned, dup: doc.universe.duplicatesRemoved, setups: doc.funnel.setupMatches, qualified: doc.ranked.qualified.map(q => `${q.sym}:${q.setup}:${q.composite}`), near: doc.funnel.near, emerging: doc.funnel.emerging, batch: doc.batch.picks, blocked: doc.batch.blocked.length, shadowCohorts: doc.shadow.cohorts.length, shadowPending: doc.shadow.cohorts.flatMap(c => c.picks).filter(p => p.status === 'pending').length, statusNote: doc.statusNote }));
+  const miss = doc.skipped.find(x => x.asOf === asOf);
+  const list = doc.cohorts.some(c => c.asOf === asOf) ? 'made' : process.argv.includes('--cohort') && miss ? 'not made: ' + miss.reason : null;
+  console.log(JSON.stringify({ status: doc.status, list, eligible: doc.universe.eligible, scanned: doc.universe.scanned, dup: doc.universe.duplicatesRemoved, setups: doc.funnel.setupMatches, qualified: doc.ranked.qualified.map(q => `${q.sym}:${q.setup}:${q.composite}`), near: doc.funnel.near, emerging: doc.funnel.emerging, batch: doc.batch.picks, blocked: doc.batch.blocked.length, shadowCohorts: doc.shadow.cohorts.length, shadowPending: doc.shadow.cohorts.flatMap(c => c.picks).filter(p => p.status === 'pending').length, statusNote: doc.statusNote }));
 }

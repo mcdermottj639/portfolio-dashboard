@@ -104,7 +104,8 @@ Never trim evidence or weaken the checks for a single run.
   successful exact-head checks. Recheck source, main, diff and head before
   merging. Never force, bypass checks, or publish directly to main.
 - Verify Pages deployment and the bytes served against current main. Recheck
-  freshness with `node producer/apex-publication.cjs`. Report website delivery
+  freshness with `node producer/apex-publication.cjs`, which alarms on the v2.9
+  list and the held levels and only prints legacy gaps. Report website delivery
   and paper inclusion separately. If paper inclusion is pending, apply
   [the recovery rules](APEX-DECISIONS.md#weekly-publication-recovery) under
   its existing owner. A missing comparison never justifies another live PR.

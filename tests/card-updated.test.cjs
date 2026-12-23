@@ -21,8 +21,7 @@ test('weekly cards follow the Wednesday Apex week, and a backup list on Thursday
     assert.equal(result(list,'weekly',after).stale,true);
   }
   assert.equal(result('2026-12-22T12:57:00Z','weekly','2026-12-24T12:00:00Z').stale,true);
-  assert.equal(result('2026-12-23T13:50:00Z','business','2026-12-30T13:44:00Z').stale,false);
-  assert.equal(result('2026-12-23T13:50:00Z','business','2026-12-30T13:45:00Z').stale,true);
+  assert.equal(result('2026-12-28T13:50:00Z','business','2026-12-30T13:46:00Z').stale,false,'the business check stays a Monday job');
 });
 test('no hourly run is due on a holiday or over a weekend after an early close',()=>{
   const close='2026-12-24T18:39:00Z';

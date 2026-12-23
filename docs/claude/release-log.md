@@ -4,11 +4,12 @@ Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. 
 - `week()` and `listDay()` in `ui/apex-live.js` are the only copy of the rule. The app, scanner, publisher, legacy export, monitors, card clocks and price watcher call them.
 - The scanner publishes the list with its own scan in one data PR. The integrity workflow still rebuilds the list from that scan. ChatGPT's delivery job checks it and is the backup.
 - The Apex card says when a list was picked and that a backup scan is coming after a failed one.
-- `apex-publication.cjs` alarms only on the v2.9 list and held-level delivery. The retired v2.8 comparison kept it red since Dec 15 (issue #425). It waits for the first 9:30 AM open of a new week.
+- A list the publisher would refuse never uses up the week. The scanner freezes nothing, logs the reason, and the next list day tries again.
+- `apex-publication.cjs` alarms only on the v2.9 list and the held-levels file. Issue #425 has reported the missing list since Dec 15, mixed with alarms from the retired v2.8 comparison. It waits for the first 9:30 AM open of a new week.
 - Study spec `eval-2`: only the freeze day changed. The three Monday cohorts stay in the record.
 - No change to scoring, gates, weights, stops, targets, orders, approvals or account access.
 The number v336 belongs to the unmerged light design candidate (#452), so live goes from v335 to v337.
-The separate Cloudflare price watcher needs `producer/price-alerts/dist/worker.mjs` redeployed to watch a Wednesday or Thursday list. Hourly checks do not depend on it. CLAUDE.md still says Monday in lines 71, 79, 84 and 248.
+The separate Cloudflare price watcher needs `producer/price-alerts/dist/worker.mjs` redeployed to watch a Wednesday or Thursday list. Hourly checks do not depend on it. CLAUDE.md still says Monday in lines 71, 79, 84, 102, 248, 249 and 251, and eval-1 in 252.
 
 ## v335 — Covered calls and holding at expiry (Dec 23, 2026)
 Trade Ideas separates credit, stock basis, opportunity cost and modeled expiry outcomes. Compare another strike or expiry locally.

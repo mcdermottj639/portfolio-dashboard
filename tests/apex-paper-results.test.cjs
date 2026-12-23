@@ -66,6 +66,11 @@ test('ledger: every frozen name is listed with its rule, entry and latest mark; 
   const odd=A.research(full({shadow:{...full().shadow,cohorts:[{asOf:A1,picks:[pk('ODD','paper-new-test')]}]}}),NOW);
   assert.equal(odd.ledger[0].gate.group,'paper-rej','an unknown paper rule is still listed, never dropped');
 });
+test('history: a failed Wednesday and the backup scan that made the list count as one week',()=>{
+  const h=A.html(full({skipped:[{date:'2026-12-23',asOf:'2026-12-23T07:57:00-05:00',reason:'coverage partial: slice 7'}],
+    cohorts:[{asOf:'2026-12-24T07:57:00-05:00',picks:[]}],shadow:{...full().shadow,cohorts:[]}}),NOW);
+  assert.match(h,/Weekly cohorts <span class="apx-csub">1 week</); assert.equal((h.match(/data-apx-week=/g)||[]).length,2,'both runs stay listed');
+});
 test('history: weeks newest first, a skipped Monday is shown with its reason, live copy status named',()=>{
   const r=A.research(full(),NOW);
   assert.deepEqual(r.history.map(h=>h.day),['2026-11-23','2026-11-16']);

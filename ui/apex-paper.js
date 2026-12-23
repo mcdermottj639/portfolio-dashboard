@@ -17,10 +17,11 @@
    Loaded by index.html before the main inline script; require()-able from Node tests.
    Keep this file free of DOM access outside render() and the interaction helpers it calls. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const node = typeof module === 'object' && module.exports;
+  const api = factory(node ? require('./apex-live.js') : root.ApexLive);
+  if (node) module.exports = api;
   else root.ApexPaper = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Live) {
   'use strict';
 
   const ET = 'America/New_York';
@@ -716,7 +717,9 @@
   }
 
   function historyHtml(r) {
-    const head = cardHead('Weekly cohorts', esc(r.history.length ? r.history.length + ' week' + (r.history.length === 1 ? '' : 's') : 'none yet'));
+    // A failed Wednesday and the backup scan that made the list are two rows of one week.
+    const weeks = new Set(r.history.map((h) => (Live ? Live.week(h.day) : h.day))).size;
+    const head = cardHead('Weekly cohorts', esc(weeks ? weeks + ' week' + (weeks === 1 ? '' : 's') : 'none yet'));
     if (!r.history.length) return '<section class="card apx-card apx-hist" data-sec="apx-history" data-apx-sec="history">' + head + '<p class="apx-empty">No week recorded yet. Each weekly run freezes a cohort or logs why it could not.</p></section>';
     const row = (h) => {
       const ls = LIVE_STATUS[h.liveStatus];
