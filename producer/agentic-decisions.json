@@ -3557,6 +3557,89 @@
           ]
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy-3",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9396.34,
+      "equityAtDecision": 9396.34,
+      "spyAt": 730.25,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-ajnwst: idle-cash deadline (9d) third 34% tranche — added GWW $88.64, AVGO $75.77, VRSK $71.46, CTAS $67.34 ($303.21) from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15.",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 88.64,
+          "shares": 0.06261,
+          "priceAt": 1415.7413,
+          "weightBefore": 3.59,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AVGO",
+          "side": "BUY",
+          "dollars": 75.77,
+          "shares": 0.191682,
+          "priceAt": 395.29,
+          "weightBefore": 3.08,
+          "weightAfter": 7.4,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum",
+            "catalyst"
+          ]
+        },
+        {
+          "sym": "VRSK",
+          "side": "BUY",
+          "dollars": 71.46,
+          "shares": 0.335699,
+          "priceAt": 212.869,
+          "weightBefore": 2.92,
+          "weightAfter": 6.99,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "CTAS",
+          "side": "BUY",
+          "dollars": 67.34,
+          "shares": 0.298063,
+          "priceAt": 225.925,
+          "weightBefore": 2.74,
+          "weightAfter": 6.58,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth",
+            "catalyst"
+          ]
+        }
+      ]
     }
   ]
 }
