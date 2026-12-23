@@ -9771,13 +9771,13 @@ load();
 @media (max-width:520px){
   .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
-  .card.lab-az-find>.az-search>.az-btn{width:100%;min-height:44px}
+  .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
 }
 /* Open Book gives Analyze roughly half the viewport. Use the same explicit
    hierarchy there even though the outer viewport is wider than a phone. */
 html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 100%}
 html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>input{grid-column:1/-1;width:100%}
-html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>.az-btn{width:100%;min-height:44px}
+html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-search>.az-btn{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
 html[data-duo-split="on"][data-duo-layout="book"] .card.lab-az-find>.az-pattern-btn{flex:1 1 100%;max-width:none;min-height:44px;white-space:normal;line-height:1.25}
 #lab-ribbon-wrap{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;gap:6px;align-items:center;pointer-events:none;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em}
 #lab-ribbon-wrap a{pointer-events:auto;padding:5px 8px;border-radius:999px;background:#fff;color:#b45309;border:1px solid #b45309;text-decoration:none}
