@@ -102,6 +102,12 @@
   }
 
   function bind(plot, rows, coords) {
+    const reader = plot.parentElement.querySelector('.eqv-reader');
+    const chosen = reader.querySelector('time');
+    const total = reader.querySelector('.eqv-total');
+    const parts = reader.querySelectorAll('[data-eqv-part]');
+    const prev = reader.querySelector('.eqv-prev'), next = reader.querySelector('.eqv-next');
+    let pinned = null;
     const marker = plot.querySelector('.eqv-pin');
     const label = plot.querySelector('.eqv-tip');
     const date = label.querySelector('span'), value = label.querySelector('strong');
@@ -111,7 +117,7 @@
       const {x,y} = coords[cursor];
       marker.style.left = x+'%';
       marker.style.top = y+'%';
-      label.hidden = !show;
+      label.hidden = !show || pinned !== null;
       label.style.left = x+'%';
       label.style.transform = `translateX(-${x}%)`;
       label.style.top = y < 48 ? 'auto' : '0';
@@ -121,23 +127,67 @@
       plot.setAttribute('aria-valuenow', cursor+1);
       plot.setAttribute('aria-valuetext', date.textContent);
     }
+    // The selected point uses the exact plotted observation, never today's
+    // cards or a second date lookup. Solo charts have no component fields.
+    function pin(i) {
+      select(i,false);
+
+      pinned = cursor;
+      prev.disabled = cursor === 0;
+      next.disabled = cursor === rows.length-1;
+      const row = rows[cursor];
+      chosen.textContent = day.format(row.stamp);
+      total.textContent = money(row.value);
+      for (const part of parts) part.textContent = money(row[part.dataset.eqvPart]);
+      reader.hidden = false;
+      plot.setAttribute('aria-describedby',reader.id);
+      // Folded Duo has a fixed upper pane and a bottom navigation bar.
+      // Keep the point and its reader together in the usable viewport.
+      w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
+        if (!reader.getClientRects().length || reader.closest('[data-duo-pin]')) return;
+        const nav = document.querySelector('.ex-main')?.getBoundingClientRect();
+        const bottom = (nav?.width > w.innerWidth/2 && nav.top > 0 ? nav.top : w.innerHeight) - 8;
+        const top = w.__pfTopOffset?.() || 0;
+        const end = reader.getBoundingClientRect().bottom;
+        const start = Math.max(plot.getBoundingClientRect().top,end-(bottom-top));
+        if (end > bottom) w.scrollBy(0,end-bottom);
+        else if (start < top) w.scrollBy(0,start-top);
+      }));
+    }
+    function close() {
+      pinned = null;
+      reader.hidden = true;
+      plot.setAttribute('aria-describedby',label.id);
+      plot.focus({preventScroll:true});
+      select(rows.length-1,false);
+    }
+    prev.onclick = () => pin(cursor-1);
+    next.onclick = () => pin(cursor+1);
+    reader.querySelector('.eqv-dismiss').onclick = close;
+    reader.onkeydown = e => { if (e.key==='Escape') {e.stopPropagation();close();} };
     const pick = e => {
       const rect = plot.getBoundingClientRect();
       const x = (e.clientX-rect.left)/rect.width*100;
       const i = coords.reduce((best,p,j)=>Math.abs(p.x-x)<Math.abs(coords[best].x-x)?j:best,0);
-      if (i!==cursor || label.hidden) select(i);
+      if (i!==cursor || (pinned === null && label.hidden)) select(i);
     };
-    const reset = () => select(rows.length-1,false);
-    plot.onpointerdown = e => { plot.setPointerCapture(e.pointerId); pick(e); };
-    plot.onpointermove = e => { if (e.pointerType==='mouse' || e.buttons) pick(e); };
+    const reset = () => { select(pinned ?? rows.length-1,false); };
+    plot.onpointerdown = e => {
+      if (!e.isPrimary || e.button!==0) return;
+      plot.setPointerCapture(e.pointerId);
+      pick(e);
+    };
+    plot.onpointerup = e => { if (e.isPrimary && e.button===0) pin(cursor); };
+    plot.onpointermove = e => { if (e.isPrimary && (plot.hasPointerCapture(e.pointerId) || (pinned===null && e.pointerType==='mouse'))) pick(e); };
     plot.onpointerleave = e => { if(e.pointerType==='mouse') reset(); };
     plot.onblur = plot.onpointercancel = reset;
     plot.onkeydown = e => {
       const delta = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,Home:-rows.length,End:rows.length};
-      if (e.key==='Escape') return reset();
+      if (e.key==='Escape' && pinned !== null) { e.stopPropagation(); return close(); }
+      if (e.key==='Enter' || e.key===' ') { e.preventDefault(); return pin(cursor); }
       if (!Object.hasOwn(delta,e.key)) return;
       e.preventDefault();
-      select(cursor+delta[e.key]);
+      pin(cursor+delta[e.key]);
     };
     reset();
   }
@@ -163,7 +213,21 @@
         ${plot(coords)}<i class="eqv-pin"></i>
         <div class="eqv-tip" id="${tipId}" aria-live="polite" hidden><span></span><strong></strong></div>
       </div>
-      <div class="eqv-dates"><span>${day.format(first.stamp)}</span><span>${day.format(last.stamp)}</span></div>` :
+      <div class="eqv-dates"><span>${day.format(first.stamp)}</span><span class="eqv-hint">Tap line</span><span>${day.format(last.stamp)}</span></div>
+      <div class="eqv-reader" id="${tipId}-record" hidden>
+        <div class="eqv-record" aria-live="polite" aria-atomic="true">
+          <div><span>${names[account]} · <time></time></span><strong class="eqv-total"></strong></div>
+          ${both ? `<div class="eqv-parts">
+            <span>Apex<strong data-eqv-part="main"></strong></span>
+            <span>Agentic<strong data-eqv-part="agentic"></strong></span>
+          </div>` : ''}
+        </div>
+        <div class="eqv-steps">
+          <button type="button" class="eqv-prev" aria-label="Previous recorded date">‹</button>
+          <button type="button" class="eqv-next" aria-label="Next recorded date">›</button>
+          <button type="button" class="eqv-dismiss">Done</button>
+        </div>
+      </div>` :
       `<div class="eqv-empty">${last ? 'One record on '+day.format(last.stamp)+'.' : 'No '+(both?'matched ':'')+'observations.'} Two ${both?'matching ':''}dates are needed for a chart.</div>`;
     const controls = points.length < 2 ? '' : `<div class="eqv-ranges" role="group" aria-label="Balance history range">${periods.map(p=>
       `<button type="button" data-eqv-period="${p}" aria-pressed="${period===p}">${p}</button>`).join('')}</div>`;

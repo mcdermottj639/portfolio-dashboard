@@ -3298,6 +3298,431 @@
           "weightAfter": null
         }
       ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-17-deploy",
+      "date": "2026-12-17",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-09",
+      "book": 9143.55,
+      "equityAtDecision": 9143.55,
+      "spyAt": 711.655,
+      "rationale": "EXEC_AUTO ticket 2026-12-17-3ed4uv: topped LLY (9.7%→10%) and AAPL (6.2%→6.5%) to target from settled cash, $54.94 total. MSFT/NEM still wash-sale deferred (to 2027-01-08 / 2026-12-20); ~$2,074 stays in cash.",
+      "trades": [
+        {
+          "sym": "LLY",
+          "side": "BUY",
+          "dollars": 27.74,
+          "shares": 0.020997,
+          "priceAt": 1321.1177,
+          "weightBefore": 9.7,
+          "weightAfter": 10,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AAPL",
+          "side": "BUY",
+          "dollars": 27.2,
+          "shares": 0.083128,
+          "priceAt": 327.205,
+          "weightBefore": 6.2,
+          "weightAfter": 6.5,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        }
+      ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "be4c2e62e4252b083cbb",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "80f4c5d54ce396515cb7",
+      "evidenceCoverage": 0.6721311475409836,
+      "id": "2026-12-18-deploy",
+      "date": "2026-12-18",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-09",
+      "book": 9231.59,
+      "equityAtDecision": 9231.59,
+      "spyAt": 719.87,
+      "rationale": "EXEC_AUTO ticket 2026-12-18-b7flgt: topped LLY (9.7%→10%) to target from settled cash, $26.71. MSFT/NEM still wash-sale deferred (to 2027-01-08 / 2026-12-20); ~$2,047 stays in cash.",
+      "trades": [
+        {
+          "sym": "LLY",
+          "side": "BUY",
+          "dollars": 26.71,
+          "shares": 0.020602,
+          "priceAt": 1296.43,
+          "weightBefore": 9.71,
+          "weightAfter": 10,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        }
+      ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9383.22,
+      "equityAtDecision": 9383.22,
+      "spyAt": 728.18,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-39mfrj: idle-cash deadline (9d) tranche — opened GWW $203.11, AVGO $173.96, VRSK $164.32, CTAS $154.68 ($696.07) from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15 (~$850 held in cash).",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 203.11,
+          "shares": 0.14294,
+          "priceAt": 1420.94,
+          "weightBefore": 0,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AVGO",
+          "side": "BUY",
+          "dollars": 173.96,
+          "shares": 0.440178,
+          "priceAt": 395.2037,
+          "weightBefore": 0,
+          "weightAfter": 7.4,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum",
+            "catalyst"
+          ]
+        },
+        {
+          "sym": "VRSK",
+          "side": "BUY",
+          "dollars": 164.32,
+          "shares": 0.775569,
+          "priceAt": 211.87,
+          "weightBefore": 0,
+          "weightAfter": 6.99,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "CTAS",
+          "side": "BUY",
+          "dollars": 154.68,
+          "shares": 0.686673,
+          "priceAt": 225.26,
+          "weightBefore": 0,
+          "weightAfter": 6.58,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth",
+            "catalyst"
+          ]
+        }
+      ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy-2",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9378.98,
+      "equityAtDecision": 9378.98,
+      "spyAt": 729.45,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-bucr6l: idle-cash deadline (9d) second 34% tranche — added GWW $134.07, AVGO $114.83, VRSK $108.47, CTAS $102.04 ($459.41) from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15 (~$850 held in cash).",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 134.07,
+          "shares": 0.094378,
+          "priceAt": 1420.56,
+          "weightBefore": 2.16,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AVGO",
+          "side": "BUY",
+          "dollars": 114.83,
+          "shares": 0.291036,
+          "priceAt": 394.555,
+          "weightBefore": 1.85,
+          "weightAfter": 7.4,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum",
+            "catalyst"
+          ]
+        },
+        {
+          "sym": "VRSK",
+          "side": "BUY",
+          "dollars": 108.47,
+          "shares": 0.511989,
+          "priceAt": 211.86,
+          "weightBefore": 1.75,
+          "weightAfter": 6.99,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "CTAS",
+          "side": "BUY",
+          "dollars": 102.04,
+          "shares": 0.452595,
+          "priceAt": 225.455,
+          "weightBefore": 1.65,
+          "weightAfter": 6.58,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth",
+            "catalyst"
+          ]
+        }
+      ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy-3",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9396.34,
+      "equityAtDecision": 9396.34,
+      "spyAt": 730.25,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-ajnwst: idle-cash deadline (9d) third 34% tranche — added GWW $88.64, AVGO $75.77, VRSK $71.46, CTAS $67.34 ($303.21) from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15.",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 88.64,
+          "shares": 0.06261,
+          "priceAt": 1415.7413,
+          "weightBefore": 3.59,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AVGO",
+          "side": "BUY",
+          "dollars": 75.77,
+          "shares": 0.191682,
+          "priceAt": 395.29,
+          "weightBefore": 3.08,
+          "weightAfter": 7.4,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum",
+            "catalyst"
+          ]
+        },
+        {
+          "sym": "VRSK",
+          "side": "BUY",
+          "dollars": 71.46,
+          "shares": 0.335699,
+          "priceAt": 212.869,
+          "weightBefore": 2.92,
+          "weightAfter": 6.99,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "CTAS",
+          "side": "BUY",
+          "dollars": 67.34,
+          "shares": 0.298063,
+          "priceAt": 225.925,
+          "weightBefore": 2.74,
+          "weightAfter": 6.58,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth",
+            "catalyst"
+          ]
+        }
+      ]
+    },
+    {
+      "modelVersion": "mandate-a-ai-evidence-v1",
+      "mandateVersion": "A-2026-09-08",
+      "riskVersion": "hard-caps-v3",
+      "targetId": "c89ea37c2dea09ae38cc",
+      "factorWeights": {
+        "momentum": 0.22,
+        "quality": 0.24,
+        "growth": 0.22,
+        "catalyst": 0.14,
+        "valuation": 0.18,
+        "flow": 0
+      },
+      "universeVersion": "f7e7b537f95cfdcdb9d3",
+      "evidenceCoverage": 0.9344262295081968,
+      "id": "2026-12-23-deploy-4",
+      "date": "2026-12-23",
+      "kind": "deploy",
+      "targetAsOf": "2026-12-23",
+      "book": 9401.17,
+      "equityAtDecision": 9397.98,
+      "spyAt": 731.85,
+      "rationale": "EXEC_AUTO ticket 2026-12-23-supe78: idle-cash deadline (9d) third 34% tranche — added GWW $58.59, AVGO $49.96, VRSK $47.10, CTAS $44.47 ($200.12) from settled cash toward the 2026-12-23 target. UNP wash-sale deferred to 2027-01-15 (~$851 held in cash).",
+      "trades": [
+        {
+          "sym": "GWW",
+          "side": "BUY",
+          "dollars": 58.59,
+          "shares": 0.041419,
+          "priceAt": 1414.54,
+          "weightBefore": 4.52,
+          "weightAfter": 8.64,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth"
+          ]
+        },
+        {
+          "sym": "AVGO",
+          "side": "BUY",
+          "dollars": 49.96,
+          "shares": 0.126242,
+          "priceAt": 395.745,
+          "weightBefore": 3.88,
+          "weightAfter": 7.4,
+          "drivers": [
+            "growth",
+            "quality",
+            "momentum",
+            "catalyst"
+          ]
+        },
+        {
+          "sym": "VRSK",
+          "side": "BUY",
+          "dollars": 47.1,
+          "shares": 0.22148,
+          "priceAt": 212.66,
+          "weightBefore": 3.67,
+          "weightAfter": 6.99,
+          "drivers": [
+            "momentum",
+            "quality"
+          ]
+        },
+        {
+          "sym": "CTAS",
+          "side": "BUY",
+          "dollars": 44.47,
+          "shares": 0.197075,
+          "priceAt": 225.6495,
+          "weightBefore": 3.45,
+          "weightAfter": 6.58,
+          "drivers": [
+            "momentum",
+            "quality",
+            "growth",
+            "catalyst"
+          ]
+        }
+      ]
     }
   ]
 }
