@@ -1,3 +1,11 @@
+## v336 candidate — Complete Analyze actions on phone and Duo Book (Dec 23, 2026, 4 AM ET)
+Jack asked for clearer, fully visible dashboard interactions and required real screenshot mockups.
+Analyze keeps the ticker input on its own row with aligned Analyze and Chart buttons on narrow phone and open Book layouts.
+Browse remains full width, and the pattern scan now shows its complete label instead of a 44%-wide ellipsis.
+Changed index.html, the shell/version markers and tests/today-viewport-browser.mjs; #452's Find and refresh work is carried forward unchanged.
+Synthetic checks cover 320x690, 466x677 Folded, 960x676 Book and 1280x800, with matched 320px before/after captures.
+No research, scoring, account, producer, trading, schedule or permission changes. Physical Duo and private preview remain unverified.
+
 ## v334 · Read account balances together on the same date (Dec 17, 2026, 11 AM ET)
 Jack approved #448. Tap the Today chart to see matched balances below the line. Step through recorded dates with the buttons or keyboard. Solo views retain account scope.
 The chart uses existing observations and includes deposits and withdrawals. No new storage, feeds, calculations or changes to operations.

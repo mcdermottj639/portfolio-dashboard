@@ -124,6 +124,48 @@ try {
   await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
   assert.equal(await page.locator('#ex-combined-equity').innerText(),initial);
  }
+ // Analyze action hierarchy: phone/Folded and open Book must expose the complete
+ // ticker, Analyze, Chart, Browse and pattern-scan actions.
+ await page.evaluate(()=>PFExperience.navigate('analyze',{account:'main'}));
+ await page.locator('#analyze-app .lab-az-find').waitFor({state:'visible'});
+ const analyzeCard=page.locator('#analyze-app .lab-az-find');
+ const analyzeInput=analyzeCard.locator('#az-ticker');
+ const analyzeButtons=analyzeCard.locator('.az-search>.az-btn');
+ const analyzeBrowse=analyzeCard.locator('.az-browse-btn');
+ const analyzeScan=analyzeCard.locator('.az-pattern-btn');
+ const views=[[320,690,'standard'],[466,677,'folded'],[960,676,'book'],[1280,800,'standard']];
+ for(const [width,height,mode] of views) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+  await page.waitForSelector(`html[data-duo-mode="${mode}"]`);
+  if(mode!=='standard')await page.waitForSelector(`html[data-duo-layout="${mode}"][data-duo-split="on"]`);
+  await analyzeCard.scrollIntoViewIfNeeded();
+  const controls=[analyzeInput,analyzeButtons.nth(0),analyzeButtons.nth(1),analyzeBrowse,analyzeScan];
+  for(const control of controls)assert.equal(await control.isVisible(),true,`Analyze control is visible at ${width} ${mode}`);
+  assert.equal(await analyzeScan.innerText(),'📡 Scan my holdings & picks for patterns');
+  assert.ok(await analyzeScan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'pattern scan label is not clipped');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Analyze has no overflow at ${width} ${mode}`);
+  if(width<=520||mode==='book') {
+   const input=await analyzeInput.boundingBox(),primary=await analyzeButtons.nth(0).boundingBox(),chart=await analyzeButtons.nth(1).boundingBox();
+   assert.ok(input.y+input.height<=primary.y+1,`ticker input leads its action row at ${width} ${mode}`);
+   assert.ok(Math.abs(primary.y-chart.y)<=1&&Math.abs(primary.width-chart.width)<=2,`Analyze and Chart align at ${width} ${mode}`);
+   assert.ok(primary.height>=44&&chart.height>=44&&await analyzeScan.evaluate(el=>el.getBoundingClientRect().height>=44),'Analyze actions keep 44px targets');
+  }
+  if(width===320||mode==='book')await analyzeCard.screenshot({path:`${out}/analyze-actions-after-${width}x${height}-${mode}-${engine}.png`});
+ }
+ // Capture the real pre-change phone arrangement in the exact same synthetic
+ // state and revision for a reviewable before/after pair.
+ await page.setViewportSize({width:320,height:690});await page.evaluate(()=>PFDuo.setMode('standard'));
+ const legacy=await page.addStyleTag({content:`
+  .card.lab-az-find>.az-search{display:flex!important}
+  .card.lab-az-find>.az-search>input{grid-column:auto!important;width:auto!important}
+  .card.lab-az-find>.az-pattern-btn{flex:none!important;max-width:44%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ `});
+ await analyzeCard.screenshot({path:`${out}/analyze-actions-before-320x690-standard-${engine}.png`});
+ await legacy.evaluate(el=>el.remove());await page.waitForTimeout(80);
+ await analyzeCard.screenshot({path:`${out}/analyze-actions-after-320x690-standard-${engine}.png`});
+ await page.reload();await ready();
+ assert.equal(await page.evaluate(()=>PFJourney.state.route),'analyze','Analyze survives refresh');
+ await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
  assert.doesNotMatch(await page.locator('.td-hero').innerText(),/\$\d/);
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>!document.body.classList.contains('pf-private'));
