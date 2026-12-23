@@ -41,7 +41,8 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
     await p.addInitScript(stub);
     await p.addInitScript(s=>{if(!sessionStorage.getItem('apx-init')){const d={pf_acct:'main',pf_experience_route:'today',...s};for(const[k,v]of Object.entries(d))localStorage.setItem(k,v);sessionStorage.setItem('apx-init','1');}},seed);
     await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-    await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:sample}));
+    // No simulation of its own, like a live snapshot, so a missing or unreadable file has to say so.
+    await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:{...sample,sampleFeeds:undefined}}));
     await mockApexFeeds(p);
     await p.route(/\/data\/apex-paper-v29\.json(?:\?.*)?$/,r=>{hits.push(r.request().url());
       if(paper==='missing')return r.fulfill({status:404,body:'Not found'});

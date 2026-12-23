@@ -108,7 +108,7 @@ try {
   // Display code. Only an untouched sample takes the sample path; anything else is returned or read as it was.
   const html = text('index.html'), pick = (re) => { const m = html.match(re); assert.ok(m, String(re)); return m[0]; };
   const page = vm.createContext({ window: {} });
-  vm.runInContext(pick(/window\.__pfSample=function[^\n]+/) + '\n' + pick(/function openSample\(raw\)[^\n]+/) + '\n' + pick(/function _snapETDate\(\)\{[\s\S]*?\n\}/), page);
+  vm.runInContext(pick(/window\.__pfSample=function[^\n]+/) + '\n' + pick(/function openSample\(raw\)\{[\s\S]*?\n  \}/) + '\n' + pick(/function _snapETDate\(\)\{[\s\S]*?\n\}/), page);
   const isSample = page.window.__pfSample;
   const sample = JSON.parse(first), { sampleStamp, sampleDay, sampleFeeds, ...plain } = sample;
   const real = { generatedAt: '2026-12-01T15:35:00.000Z', hist: { day: {} } };
@@ -124,6 +124,9 @@ try {
   const opened = page.openSample(sample);
   assert.ok(isSample(sample) && isSample(opened) && Math.abs(Date.now() - Date.parse(opened.generatedAt)) < 60000, 'an untouched sample opens as just refreshed');
   assert.equal(opened.quotes.NVDA._fetchedAt, opened.generatedAt);
+  const today = new Date(opened.generatedAt).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  assert.deepEqual([opened.picks.ts, opened.flow.asOf, opened.agentic.target.asOf], [today, today, today], 'its date-only stamps follow');
+  assert.equal(page.openSample({ ...sample, picks: { ts: '2026-11-02' }, flow: null, agentic: null }).picks.ts, '2026-11-02', 'a stamp a test sets itself is kept');
   assert.equal(JSON.stringify(opened.hist), JSON.stringify(sample.hist), 'its prices keep their own dates');
   page.window.__DATA = opened;
   assert.equal(page._snapETDate(), '2026-12-22', 'its bars age from their own last session');

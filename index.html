@@ -932,7 +932,14 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
      encrypted, so they never reach openSample. A sample whose generatedAt was edited counts as an ordinary snapshot. */
   window.__pfSample=function(d){ return !!d && d.sample===true && !!d.sampleStamp && d.sampleStamp===d.generatedAt; };
   // An untouched sample opens as just refreshed, however old the copy is. Its prices keep their own dates.
-  function openSample(raw){ return window.__pfSample(raw) ? JSON.parse(JSON.stringify(raw).split(raw.generatedAt).join(new Date().toISOString())) : raw; }
+  function openSample(raw){
+    if(!window.__pfSample(raw)) return raw;
+    var now=new Date(), day=now.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+    var d=JSON.parse(JSON.stringify(raw).split(raw.generatedAt).join(now.toISOString()));
+    // The build's date-only stamps follow: the stock screen, the flow read and the research target.
+    [[d.picks,'ts'],[d.flow,'asOf'],[d.agentic&&d.agentic.target,'asOf']].forEach(function(x){ if(x[0]&&x[0][x[1]]===d.sampleDay) x[0][x[1]]=day; });
+    return d;
+  }
   function loadData(){
     // v171: one automatic retry — a single dropped download on a phone should not strand the app.
     // A 503 JSON body from the service worker (no saved copy) is surfaced as-is via raw.error.
@@ -1058,7 +1065,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       var locked=d&&d.locked, err=d&&d.error;
       var lab=(d&&d.generatedAtLabel)||(locked?'locked':'unknown');
       function ageStr(h){ if(h==null)return''; if(h<1)return Math.max(1,Math.round(h*60))+'m old'; if(h<48)return Math.round(h)+'h old'; return Math.round(h/24)+'d old'; }
-      function snapAge(){ try{ var gen=d&&d.generatedAt?new Date(d.generatedAt):null; if(gen&&!isNaN(gen)) return (Date.now()-gen.getTime())/3600000; }catch(e){} return null; }
+      function snapAge(){ if(window.__pfSample(d))return null; /* sample file only: a page left open says nothing */ try{ var gen=d&&d.generatedAt?new Date(d.generatedAt):null; if(gen&&!isNaN(gen)) return (Date.now()-gen.getTime())/3600000; }catch(e){} return null; }
       var bar=document.createElement('div');
       bar.id='pf-fresh';
       // Sticky since v131: with the tab bar gone from the top, this strip is what pins there — so the
