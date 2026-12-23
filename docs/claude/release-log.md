@@ -1,3 +1,11 @@
+## v338 · Agentic invests idle cash one slice a day (Dec 23, 2026)
+Jack, 3:27 PM: "Is agentic working right. Why so many today." The rule was meant to ease idle cash in over several sessions, but it took a third of the balance on every hourly pass: $696, $459, $303, $200, $132 and $25, all on Dec 23. He chose "One slice a day".
+- One slice a day, in true thirds, so a backlog is in after 3 trading days (6 in a stressed tape). A buy placed today means today's slice has gone.
+- Cash promised to a name with a dated hold is set aside before any buy is sized. The ticket used to say $852 was held for UNP while $231 was left.
+- Cash that is only on hold no longer counts as idle, so it can't keep the entry bands waived.
+- The app's rule text, the idle clock and the help page say the same.
+No change to which names are bought, target sizes, the $25 minimum, sells, stops, wash-sale rules or approvals. The Dec 23 buys stay as they are: all four names were in the new target and are still under their target size.
+
 ## v337 · Apex weekly picks move to Wednesday (Dec 23, 2026, afternoon ET)
 Jack, 1:45 PM: "I thought we moved apex picks to Wednesday so we'll have usage. Why didn't that work", then chose "Wednesday + backup day". The Dec 14 scan returned 97 of about 1,540 names and the Dec 21 scan hit the usage limit, so the app had no list after Dec 13.
 - One list a week. Wednesday's 7:52 AM scan makes it. Thursday or Friday makes it only when the week has none. It lasts through Tuesday night. Lists before Dec 23 keep their Monday weeks.
