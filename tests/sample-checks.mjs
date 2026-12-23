@@ -22,7 +22,8 @@ export async function runSampleChecks(browser, {base, stub}) {
     await p.waitForFunction(() => document.querySelector('#az-result .azl-eyebrow'));
     await p.waitForTimeout(300);
     return p.evaluate(() => ({count:document.querySelector('.azl-eyebrow').textContent, head:document.querySelector('.lab-az-head').innerText,
-      line:document.querySelector('.azl-wrap').innerText, wide:document.documentElement.scrollWidth - innerWidth}));
+      line:document.querySelector('.azl-wrap').innerText, wide:document.documentElement.scrollWidth - innerWidth,
+      red:[...document.querySelectorAll('.azl-row.azl-weak')].map(e => e.innerText), record:document.querySelector('#azl-p-edge .azl-proof').textContent}));
   };
 
   for (const {size, dataFolder} of [{size:{width:500,height:720}, dataFolder:true}, {size:{width:960,height:676}, dataFolder:false}]) {
@@ -39,6 +40,8 @@ export async function runSampleChecks(browser, {base, stub}) {
     for (const sym of ['NVDA','MSFT','AAPL','GLD','DEMO']) {
       const a = await analyze(p, sym);
       assert.match(a.count, /8 of 8 have data/i, name + ' ' + sym); assert.doesNotMatch(a.head, /withheld|d old/, name + ' ' + sym);
+      assert.equal(a.record, 'Made-up sample', name + ' ' + sym + ' never claims a measured record');
+      if (sym === 'NVDA') assert.deepEqual(a.red, [], name + ' NVDA has no red answer');
       assert.ok(a.wide <= 0, name + ' ' + sym + ' fits');
     }
     const old = await analyze(p, 'STALE');

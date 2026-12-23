@@ -99,7 +99,10 @@ try {
     // Every chart state the app can name has a made-up record, marked as one.
     const record = d.sampleFeeds.research;
     assert.equal(record.sample, true);
-    for (const s of Object.keys(JSON.parse(text('data/analyze-evidence.json')).states)) assert.ok(record.states[s]?.n > 0, s);
+    for (const s of Object.keys(JSON.parse(text('data/analyze-evidence.json')).states)) {
+      assert.ok(record.states[s]?.n > 0, s);
+      assert.ok(record.states[s].range[0] <= 0 && record.states[s].range[1] >= 0, s + ' claims no edge');
+    }
   }
 
   // Display code. Only an untouched sample takes the sample path; anything else is returned or read as it was.

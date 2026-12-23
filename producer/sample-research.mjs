@@ -5,12 +5,13 @@ import { dailyBars } from './sample-parts.mjs';
 
 const state = (n, vsSame, range, hit20, fwd20, vsSpy) => ({ n, vsSame, range, hit20, fwd20, vsSpy });
 
+// No state is given a proven edge, up or down, so the sample never reads as a finding.
 export function sampleResearch(day) {
   return {
     sample: true, updated: day,
     universe: 'SAMPLE: 10 invented tickers, 10,000 made-up daily reads',
     states: {
-      'Buy Opportunity': state(3000, 0.4, [0.1, 0.7], 58, 1.6, 0.5),
+      'Buy Opportunity': state(3000, 0.1, [-0.2, 0.4], 56, 1.3, 0.3),
       'Accumulate / Hold': state(1000, 0.1, [-0.2, 0.4], 55, 1.2, 0.2),
       'Oversold Bounce': state(500, 0.2, [-0.6, 1], 54, 1.4, 0.6),
       'Extended — Wait for Pullback': state(1500, -0.1, [-0.5, 0.3], 53, 0.9, 0.1),
