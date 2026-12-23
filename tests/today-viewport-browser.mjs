@@ -163,7 +163,9 @@ try {
  await analyzeCard.screenshot({path:`${out}/analyze-actions-before-320x690-standard-${engine}.png`});
  await legacy.evaluate(el=>el.remove());await page.waitForTimeout(80);
  await analyzeCard.screenshot({path:`${out}/analyze-actions-after-320x690-standard-${engine}.png`});
- await page.reload();await ready();
+ // Re-enter the app through a full document navigation. This exercises the same
+ // persisted-route boot path without WebKit's intermittent page.reload teardown.
+ await page.goto(base,{waitUntil:'domcontentloaded'});await ready();
  assert.equal(await page.evaluate(()=>PFJourney.state.route),'analyze','Analyze survives refresh');
  await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
