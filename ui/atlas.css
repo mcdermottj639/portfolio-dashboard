@@ -92,8 +92,9 @@ html[data-duo-split="on"][data-duo-layout="folded"] .pf-atlas .pa-selected { scr
 .pf-atlas .pa-peek>span:nth-child(2) { margin-left:auto; text-align:right; }
 .pf-atlas .pa-peek>span:last-child { color:var(--pa-active); font-size:24px; }
 .pf-atlas.pa-open .pa-selected { padding:10px 15px 15px; min-width:0; }
-/* The app keeps the List's place itself. Browser scroll anchoring moved the page as well. */
-html:has(.pf-atlas .pa-list) { overflow-anchor:none; }
+/* The app keeps the List's place and scrolls to an opened card itself.
+   Browser scroll anchoring added its own move to both. */
+html:has(.pf-atlas .pa-list, .pf-atlas.pa-open) { overflow-anchor:none; }
 .pf-atlas .pa-track { margin-bottom:12px; }
 .pf-atlas .pa-track strong { flex:1; display:flex; gap:9px; align-items:center; justify-content:center; font-size:18px; }
 .pf-atlas .pa-track button { min-width:44px; color:var(--pa-active); background:var(--pa-quiet); font-size:24px; }

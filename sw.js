@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v339';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "02d51f22ac0d34ffa6172eb01890ed55177c5eae7683e8f852f51c010bb6ee44",
+  "build": "a7d9c6a793d15c2ec86e20a706c743157cb156829336935f9c6647e6e8434e85",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -122,12 +122,12 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/atlas.css?v=339",
-      "integrity": "sha256-zdVq3AHafitFv2TC0OlpEUhTuBvupX8TNvIUsRXdd4o=",
+      "integrity": "sha256-IcPy1LyyVd7hbWx76QbgNHmSHqcmPZttXLTaUstk09w=",
       "kind": "style"
     },
     {
       "url": "./ui/atlas.js?v=339",
-      "integrity": "sha256-/t1Yp+qBV5ob6WSHwiGJgm62+zRF0NWykfK2DSExBlk=",
+      "integrity": "sha256-ghbjefLox0R9m6HrrHWN18gAz4nqS/Lg+IAYm4xoWO0=",
       "kind": "script"
     },
     {
@@ -177,7 +177,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/equity-view.css?v=339",
-      "integrity": "sha256-CUgOkZNYZZ9wty5vFtD4yWOOaeJJXsJQF+p2+HoTHI8=",
+      "integrity": "sha256-WyseZhfT/pfJMrcAXgyU01ox71DiB5n8hx7na07POUw=",
       "kind": "style"
     },
     {

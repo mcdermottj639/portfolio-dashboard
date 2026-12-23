@@ -100,7 +100,48 @@ async function pickerStaysOpen(browser, setup) {
   await done();
 }
 
-export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace, pickerStaysOpen};
+async function holdingOpensInView(browser, setup) {
+  // gap = where the map starts below the header, or below the pinned upper half of Folded.
+  for (const [width,height,mode,gap,account] of [[466,677,'folded',60],[960,676,'folded',-120],
+    [320,568,'standard',10],[960,676,'standard',40,'agentic']]) {
+    const {page,done} = await open(browser,setup,width,height,mode);
+    const label = `${width}x${height} ${mode}${account ? ' '+account : ''}`;
+    const covered = ()=>page.evaluate(()=>window.__pfTopOffset?.()||90);
+    if (account) await page.evaluate(account=>PFExperience.navigate('accounts',{account}),account);
+    await settle(page);
+    const at = await page.evaluate(async gap=>{
+      window.__map = [...document.querySelectorAll('.pf-atlas')].find(e=>e.getClientRects().length);
+      const top = window.__map.querySelector('.pa-grid').getBoundingClientRect().top;
+      scrollBy({top:top-(window.__pfTopOffset?.()||90)-gap,behavior:'instant'});
+      await new Promise(done=>setTimeout(done,200));
+      for (const cell of window.__map.querySelectorAll('.pa-cell')) {
+        const r = cell.getBoundingClientRect(), x = r.x+r.width/2, y = r.y+r.height/2;
+        if (cell.contains(document.elementFromPoint(x,y))) return {x,y};
+      }
+    },gap);
+    assert.ok(at,label+': a holding can be tapped');
+    await page.mouse.click(at.x,at.y);
+    await settle(page);
+    const card = await page.evaluate(()=>{
+      const close = window.__map.querySelector('[data-atlas-close]'), r = close.getBoundingClientRect();
+      return {top:Math.round(window.__map.querySelector('.pa-selected').getBoundingClientRect().top),
+        reachable:close.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+    });
+    const edge = Math.round(await covered());
+    assert.ok(card.top>=edge-1 && card.reachable,`${label}: the opened card starts in view (${card.top}, covered to ${edge})`);
+    if (mode==='folded') {
+      await page.evaluate(()=>{PFExperience.navigate('markets');PFExperience.navigate('today');scrollTo(0,0);});
+      await settle(page);
+      await page.locator('.pv-jump button',{hasText:'Chart'}).evaluate(b=>b.click());
+      await settle(page);
+      const top = Math.round(await page.locator('.pv-chart').evaluate(e=>e.getBoundingClientRect().top));
+      assert.ok(top>=await covered()-2,`${label}: Chart lands below the pinned half (${top})`);
+    }
+    await done();
+  }
+}
+
+export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace, pickerStaysOpen, holdingOpensInView};
 export async function checkTodayRedraw(browser, setup) {
   for (const check of Object.values(todayRedrawChecks)) await check(browser,setup);
 }

@@ -430,11 +430,10 @@
         show(d.atlasSymbol||state.selected);
         const close=selected.querySelector('[data-atlas-close]');
         close?.focus({preventScroll:true});
-        const bounds=selected.getBoundingClientRect();
-        if (bounds.bottom>w.innerHeight-85 && bounds.top>115) {
-          const offset=Math.min(bounds.top-(w.__pfTopOffset?.()||90)-12,bounds.bottom-w.innerHeight+90);
-          if (offset>0) w.scrollBy(0,offset);
-        }
+        // Beside a scrolled map the card can start above the visible area, so move either way.
+        const bounds=selected.getBoundingClientRect(), above=bounds.top-(w.__pfTopOffset?.()||90)-12;
+        const offset=above<0?above:Math.max(0,Math.min(above,bounds.bottom-w.innerHeight+90));
+        if (offset) w.scrollBy(0,offset);
       }
     });
   }
