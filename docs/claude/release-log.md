@@ -1,3 +1,10 @@
+## v335 candidate — Covered calls and holding at expiry (Dec 23, 2026)
+Trade Ideas separates credit, stock basis, opportunity cost and modeled expiry outcomes. Compare another strike or expiry locally.
+Remove default confidence, wrong-side POP and delta-as-assignment. Count ET calendar dates for display, leaving roll decisions on their existing input.
+Require 60 distinct readings for descriptive IV rank. Partial orders and older snapshots with missing inputs withhold unsupported results.
+Synthetic regression and offline replay fixtures only. No changes to account access, order routing, schedules, collateral eligibility or source collection.
+Preserves the v334 matched-date balance reader. Before release run the full gates, obtain independent financial review and owner approval. No live verification yet.
+
 ## v334 · Read account balances together on the same date (Dec 17, 2026, 11 AM ET)
 Jack approved #448. Tap the Today chart to see matched balances below the line. Step through recorded dates with the buttons or keyboard. Solo views retain account scope.
 The chart uses existing observations and includes deposits and withdrawals. No new storage, feeds, calculations or changes to operations.
