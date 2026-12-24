@@ -52,30 +52,30 @@ console.log('Expiration, assignment, missing settlements and retention tests pas
 // Broker P&L expiry rows (the only settlement evidence the Robinhood connector exposes) — live shapes.
 {
   const open=(id,contract,sym,strike,exp,qty,prem,date)=>({id,state:'filled',chain_symbol:sym,quantity:String(qty),processed_premium:String(prem),direction:'credit',created_at:date,updated_at:date,opening_strategy:'short_call',legs:[{option_id:contract,option_type:'call',strike_price:strike,expiration_date:exp,side:'sell',position_effect:'open'}]});
-  const orders=[open('o1','c-iren70','IREN','70.0000','2026-07-17',1,350,'2026-06-22T13:30:17Z'),
-    open('o2','c-cifr30','CIFR','30.0000','2026-07-17',1,200,'2026-06-24T13:30:07Z'),
-    open('o3','c-iren50','IREN','50.0000','2026-09-11',3,876,'2026-08-14T13:30:12Z')];
-  const pnl=[{timestamp:'2026-09-16T23:30:57Z',symbol:'IREN',side:'sell',quantity:'50',price:'43.4808',realized_gain:'-52.68'},
-    {timestamp:'2026-09-11T20:00:00Z',symbol:'IREN',side:'',quantity:'3',price:'0',realized_gain:'876'},
-    {timestamp:'2026-09-11T03:59:50Z',symbol:'',side:'',quantity:'1766',price:'0',realized_gain:'-220.75'},
-    {timestamp:'2026-07-17T20:00:00Z',symbol:'CIFR',side:'',quantity:'1',price:'0',realized_gain:'200'},
-    {timestamp:'2026-07-17T20:00:00Z',symbol:'IREN',side:'',quantity:'1',price:'0',realized_gain:'350'},
-    {timestamp:'2026-02-19T21:00:00Z',symbol:'MSFT',side:'',quantity:'0.025372',price:'398.47',realized_gain:'-2.01'}];
+  const orders=[open('o1','c-iren70','IREN','70.0000','2026-07-17',2,440,'2026-06-22T13:30:17Z'),
+    open('o2','c-cifr30','CIFR','30.0000','2026-07-17',2,260,'2026-06-24T13:30:07Z'),
+    open('o3','c-iren50','IREN','50.0000','2026-09-11',4,940,'2026-08-14T13:30:12Z')];
+  const pnl=[{timestamp:'2026-09-16T23:30:57Z',symbol:'IREN',side:'sell',quantity:'70',price:'43.4808',realized_gain:'-73.75'},
+    {timestamp:'2026-09-11T20:00:00Z',symbol:'IREN',side:'',quantity:'4',price:'0',realized_gain:'940'},
+    {timestamp:'2026-09-11T03:59:50Z',symbol:'',side:'',quantity:'2310',price:'0',realized_gain:'-288.75'},
+    {timestamp:'2026-07-17T20:00:00Z',symbol:'CIFR',side:'',quantity:'2',price:'0',realized_gain:'260'},
+    {timestamp:'2026-07-17T20:00:00Z',symbol:'IREN',side:'',quantity:'2',price:'0',realized_gain:'440'},
+    {timestamp:'2026-02-19T21:00:00Z',symbol:'MSFT',side:'',quantity:'0.041',price:'398.47',realized_gain:'-3.25'}];
   const h=optionHistory(orders,null,asOf,[],{pnlTrades:pnl});
   assert.equal(h.awaitingSettlement.length,0,'all three expirations confirmed from broker rows');
   assert.equal(h.unresolved,0);
-  assert.equal(h.trades.filter(t=>t.date.startsWith('2026')).reduce((s,t)=>s+t.net,0),1426,'matches broker options YTD');
+  assert.equal(h.trades.filter(t=>t.date.startsWith('2026')).reduce((s,t)=>s+t.net,0),1640,'matches broker options YTD');
   assert(h.trades.every(t=>t.status==='Expired'));
   assert.equal(h.events.length,3,'matched rows are stored as confirmed events');
   assert.deepEqual(optionHistory(orders,h,asOf,[],{pnlTrades:pnl}),h,'re-delivered rows cannot double count');
   assert.deepEqual(optionHistory([],h,asOf,[],{pnlTrades:[]}),h,'history survives once rows leave the 3-month window');
   // Mismatched amount, quantity, or an equity trade at the strike (assignment) → never an expiry.
-  for (const bad of [{realized_gain:'870'},{quantity:'2'}]) {
+  for (const bad of [{realized_gain:'934'},{quantity:'3'}]) {
     const r=optionHistory(orders,null,asOf,[],{pnlTrades:[{...pnl[1],...bad}]});
     assert(r.awaitingSettlement.some(t=>t.symbol==='IREN'&&t.strike===50),'unreconciled row leaves contract awaiting evidence');
     assert.equal(r.unresolved,1);
   }
-  const assigned=optionHistory(orders,null,asOf,[],{pnlTrades:[pnl[1],{timestamp:'2026-09-11T20:00:00Z',symbol:'IREN',side:'sell',quantity:'300',price:'50',realized_gain:'100'}]});
+  const assigned=optionHistory(orders,null,asOf,[],{pnlTrades:[pnl[1],{timestamp:'2026-09-11T20:00:00Z',symbol:'IREN',side:'sell',quantity:'400',price:'50',realized_gain:'130'}]});
   assert(assigned.awaitingSettlement.some(t=>t.strike===50),'equity sale at the strike blocks the expiry reading');
   // Two contracts on one underlying/expiry: only the one that reconciles exactly is matched.
   const twin=[...orders,open('o4','c-iren55','IREN','55.0000','2026-09-11',2,400,'2026-08-15T13:30:00Z')];
@@ -88,9 +88,9 @@ console.log('Expiration, assignment, missing settlements and retention tests pas
   assert.equal(h.fullHistoryAt,null);
 }
 console.log('Broker P&L expiry evidence tests passed');
-// v167: a two-leg ROLL is a close plus an open — the 2026-10-12 PLTR roll, verbatim shape (ids shortened).
+// v167: a two-leg ROLL is a close plus an open — the shape of the 2026-10-12 PLTR roll (ids shortened, credit made up).
 {
-  const open=order('sto','old-195','open','sell',1,397,'2026-09-15'); open.legs[0].strike_price='195'; open.legs[0].expiration_date='2026-10-16';
+  const open=order('sto','old-195','open','sell',1,512,'2026-09-15'); open.legs[0].strike_price='195'; open.legs[0].expiration_date='2026-10-16';
   const roll={id:'6acce411',state:'filled',chain_symbol:'PLTR',quantity:'1.00000',processed_premium:'50.00',direction:'debit',last_transaction_at:'2026-10-12T13:44:00Z',
     opening_strategy:'short_call',closing_strategy:'short_call',legs:[
       {option_id:'new-210',side:'sell',position_effect:'open',expiration_date:'2026-11-20',strike_price:'210.0000',option_type:'call',executions:[{price:'16.14000000'}]},
@@ -98,11 +98,11 @@ console.log('Broker P&L expiry evidence tests passed');
   const h=optionHistory([open,roll],null,'2026-10-19T20:00:00Z');
   const closed=h.trades.find(t=>t.id==='6acce411:close');
   assert.ok(closed,'the roll\'s close leg retires the old lot');
-  assert.equal(closed.status,'Closed by roll'); assert.equal(closed.opening,397); assert.equal(closed.closing,-1664); assert.equal(closed.net,-1267);
+  assert.equal(closed.status,'Closed by roll'); assert.equal(closed.opening,512); assert.equal(closed.closing,-1664); assert.equal(closed.net,-1152);
   assert.equal(h.awaitingSettlement.length,0,'a contract bought back in a roll is NOT awaiting settlement');
   assert.equal(h.unresolved,0);
   const again=optionHistory([],h,'2026-10-19T20:00:00Z');
-  assert.equal(again.trades.find(t=>t.id==='6acce411:close').net,-1267,'leg prices survive in the retained ledger');
+  assert.equal(again.trades.find(t=>t.id==='6acce411:close').net,-1152,'leg prices survive in the retained ledger');
   // a two-leg order that is NOT a roll (two opens) still requires reconciliation
   const spread={...roll,id:'sp',legs:roll.legs.map(l=>({...l,position_effect:'open',side:'sell'}))};
   assert.equal(optionHistory([spread],null,asOf).unresolved,1);

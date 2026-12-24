@@ -183,7 +183,7 @@ changes only on the owner's explicit ask via `update_trigger`.
   eyeballed, and **`PF_SAMPLE_CONCENTRATED=1`** (v119) shrinks the rest of the book so IREN breaches
   the 50% single-name cap by MORE than its unpledged shares can cover — the only way to see the
   covered-call collateral reserve, its 🔒 callout and the "capped — collateral" trim row. The fixture
-  also carries a real short-call position + a queued sell-to-open on a 350-share lot (300 pledged, 50
+  also carries a made-up short-call position + a queued sell-to-open on a 290-share lot (200 pledged, 90
   free) and a `data.main` equity history with a mid-series deposit.
 - **v127:** the sample `data.main` carries a `decisions` block built by running the REAL
   `decisionsFromOrders` over a synthetic `get_equity_orders` payload (anchored to the fixture's SPY bar

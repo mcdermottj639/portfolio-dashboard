@@ -9,8 +9,8 @@ const pos = (o) => Object.entries(o).map(([symbol, [qty, px]]) => ({ symbol, qty
 console.log('flowThreshold — scales with the book but is capped');
 t('a small book uses the $40 absolute floor', () => { assert.equal(flowThreshold(300), 40); });
 t('a $5k book uses 8% = $400', () => { assert.equal(flowThreshold(5000), 400); });
-t('a big book is capped at $750, not 8% (a $19k book would need $1,520 otherwise)', () => {
-  assert.equal(flowThreshold(19000), 750);
+t('a big book is capped at $750, not 8% (a $26k book would need $2,080 otherwise)', () => {
+  assert.equal(flowThreshold(26000), 750);
 });
 
 console.log('inferFlow — a deposit is what price moves cannot explain');
@@ -50,23 +50,23 @@ t('an unquotable position holds its last price rather than reading as a transfer
 
 console.log('inferFlow — the options book is P&L, not a transfer (self-directed only)');
 t('a short call moving against you is not a withdrawal', () => {
-  const p = pos({ IREN: [350, 42] });
-  // equity falls 300 purely because options_value went -597 → -897
-  assert.equal(inferFlow(18648, p, 18348, p, -897, -597), 0);
+  const p = pos({ IREN: [460, 42] });
+  // equity falls 300 purely because options_value went -840 → -1140
+  assert.equal(inferFlow(24310, p, 24010, p, -1140, -840), 0);
 });
 t('a deposit is still caught with an options book present', () => {
-  const p = pos({ IREN: [350, 42] });
-  assert.equal(inferFlow(18648, p, 23648, p, -597, -597), 5000);
+  const p = pos({ IREN: [460, 42] });
+  assert.equal(inferFlow(24310, p, 29310, p, -840, -840), 5000);
 });
 t('omitting the options terms leaves the old two-term behavior', () => {
-  const p = pos({ IREN: [350, 42] });
-  assert.equal(inferFlow(18648, p, 18348, p), 0);   // -300 is inside the $750 cap floor
+  const p = pos({ IREN: [460, 42] });
+  assert.equal(inferFlow(24310, p, 24010, p), 0);   // -300 is inside the $750 cap floor
 });
 
 console.log('appendEquityPoint — one point per day, latest wins');
 t('records the first point with cumFlow 0', () => {
-  const r = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 18648, positions: [] });
-  assert.deepEqual(r.history, [{ t: '2026-08-20', equity: 18648, cumFlow: 0 }]);
+  const r = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 24310, positions: [] });
+  assert.deepEqual(r.history, [{ t: '2026-08-20', equity: 24310, cumFlow: 0 }]);
 });
 t('an intraday re-run OVERWRITES the day (13 runs ≠ 13 points)', () => {
   const a = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 100, positions: [] });
@@ -128,8 +128,8 @@ t('zero / negative / missing equity records nothing but keeps the history', () =
   }
 });
 t('optionsValue is recorded so the next run can difference it', () => {
-  const r = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 18648, positions: [], optionsValue: -597 });
-  assert.equal(r.history[0].optionsValue, -597);
+  const r = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 24310, positions: [], optionsValue: -840 });
+  assert.equal(r.history[0].optionsValue, -840);
 });
 t('an account with no options book records no optionsValue key', () => {
   const r = appendEquityPoint({ prev: [], day: '2026-08-20', equity: 5000, positions: [] });
@@ -138,22 +138,22 @@ t('an account with no options book records no optionsValue key', () => {
 
 
 /* ── Derivatives sleeve: a prediction-market settlement is RETURN, not a deposit ───────────────────
-   Regression for 2026-08-30. A 1,245-contract event position bought for $236.55 settled at $1.00,
-   paying $1,245 into a book with $17,469.76 of equity. The payout arrives in cash with no equity
+   Regression for 2026-08-30. A 1,680-contract event position bought for $345.35 settled at $1.00,
+   paying $1,680 into a book with $22,840.15 of equity. The payout arrives in cash with no equity
    position to explain it, which is precisely the shape the deposit inference keys on — so without the
-   derivatives term ~$995 of REAL profit gets booked as a contribution and the consumer's
-   time-weighted return silently drops it (~5.7pp on this book). */
+   derivatives term ~$1,305 of REAL profit gets booked as a contribution and the consumer's
+   time-weighted return silently drops it (~5.7pp on this book). The account figures here are made up; the shapes are the broker's. */
 console.log('derivativesRealized — the real Robinhood settlement payload');
-// The live row, verbatim: prediction-market settlements carry an EMPTY symbol and side.
-const SETTLED = { data: { account_number: '525340741', span: 'month', trades: [
-  { timestamp: '2026-08-30T22:31:15Z', symbol: '', side: '', quantity: '1245', price: '1', realized_gain: '1008.45' },
-  { timestamp: '2026-08-25T12:50:52Z', symbol: 'CIFR', side: 'sell', quantity: '153', price: '15.56', realized_gain: '-503.38' },
-  { timestamp: '2026-08-25T12:50:11Z', symbol: 'TSM', side: 'sell', quantity: '30', price: '416.47', realized_gain: '-829.03' },
+// The live row's shape: prediction-market settlements carry an EMPTY symbol and side.
+const SETTLED = { data: { account_number: '100000741', span: 'month', trades: [
+  { timestamp: '2026-08-30T22:31:15Z', symbol: '', side: '', quantity: '1680', price: '1', realized_gain: '1334.65' },
+  { timestamp: '2026-08-25T12:50:52Z', symbol: 'CIFR', side: 'sell', quantity: '120', price: '15.56', realized_gain: '-394.81' },
+  { timestamp: '2026-08-25T12:50:11Z', symbol: 'TSM', side: 'sell', quantity: '22', price: '416.47', realized_gain: '-607.96' },
 ] } };
 const STEP = { since: '2026-08-28T20:41:45.981Z', until: '2026-08-31T13:35:00.000Z' };
 
 t('only the blank-symbol row counts — equity sells are already modelled by priceMove', () => {
-  assert.equal(derivativesRealized(SETTLED, STEP), 1008.45);
+  assert.equal(derivativesRealized(SETTLED, STEP), 1334.65);
 });
 t("the next run of the same day doesn't subtract the settlement twice", () => {
   assert.equal(derivativesRealized(SETTLED, { since: '2026-08-31T13:35:00.000Z', until: '2026-08-31T14:35:00.000Z' }), 0);
@@ -178,57 +178,57 @@ t('a LOSING bet is the same bug sign-flipped — it would read as a withdrawal a
 });
 
 console.log('inferFlow — a settled prediction market is profit, not a contribution');
-// The real book: positions unchanged and unmoved (markets shut all weekend), the whole $1,008.45
-// arriving as cash. Prior equity 17,469.76 ⇒ the noise floor is the $750 cap, so it clears it.
-const BOOK = [{ symbol: 'IREN', qty: 350, px: 60 }, { symbol: 'PLTR', qty: 40, px: 180 }];
+// The real book: positions unchanged and unmoved (markets shut all weekend), the whole $1,334.65
+// arriving as cash. Prior equity 22,840.15 ⇒ the noise floor is the $750 cap, so it clears it.
+const BOOK = [{ symbol: 'IREN', qty: 460, px: 60 }, { symbol: 'PLTR', qty: 55, px: 180 }];
 
 t('the payout clears the noise floor, so it cannot be ignored into silence', () => {
-  assert.equal(flowThreshold(17469.76), 750);
+  assert.equal(flowThreshold(22840.15), 750);
 });
-t('WITHOUT the term it books a phantom $1,008 deposit (the 2026-08-30 bug, pinned)', () => {
-  assert.equal(inferFlow(17469.76, BOOK, 18478.21, BOOK, -27, -27), 1008.45);
+t('WITHOUT the term it books a phantom $1,335 deposit (the 2026-08-30 bug, pinned)', () => {
+  assert.equal(inferFlow(22840.15, BOOK, 24174.80, BOOK, -38, -38), 1334.65);
 });
 t('WITH it, no transfer is inferred and the win stays in the return', () => {
-  assert.equal(inferFlow(17469.76, BOOK, 18478.21, BOOK, -27, -27, 1008.45), 0);
+  assert.equal(inferFlow(22840.15, BOOK, 24174.80, BOOK, -38, -38, 1334.65), 0);
 });
 t('a REAL deposit in the same step is still caught, net of the settlement', () => {
-  assert.equal(inferFlow(17469.76, BOOK, 20478.21, BOOK, -27, -27, 1008.45), 2000);
+  assert.equal(inferFlow(22840.15, BOOK, 26174.80, BOOK, -38, -38, 1334.65), 2000);
 });
 t('a losing bet would read as a withdrawal and flatter the return; the term cancels it', () => {
-  assert.equal(inferFlow(17469.76, BOOK, 16569.76, BOOK, -27, -27), -900);
-  assert.equal(inferFlow(17469.76, BOOK, 16569.76, BOOK, -27, -27, -900), 0);
+  assert.equal(inferFlow(22840.15, BOOK, 21940.15, BOOK, -38, -38), -900);
+  assert.equal(inferFlow(22840.15, BOOK, 21940.15, BOOK, -38, -38, -900), 0);
 });
 t('a non-numeric / absent extraPnl is inert, never NaN-poisoning the series', () => {
   for (const bad of [undefined, NaN, null, 'x']) {
-    assert.equal(inferFlow(17469.76, BOOK, 18478.21, BOOK, -27, -27, bad), 1008.45);
+    assert.equal(inferFlow(22840.15, BOOK, 24174.80, BOOK, -38, -38, bad), 1334.65);
   }
 });
 
 console.log('appendEquityPoint — the settlement does not move cumFlow');
 t('the win raises recorded equity but leaves cumFlow alone (return, not funding)', () => {
-  const p = [{ symbol: 'IREN', qty: 350, px: 60 }];
-  const prev = [{ t: '2026-08-28', equity: 17469.76, cumFlow: 799.55, optionsValue: -27 }];
-  const r = appendEquityPoint({ prev, day: '2026-08-31', equity: 18478.21, positions: p,
-    priorEquity: 17469.76, priorPositions: p, optionsValue: -27, priorOptionsValue: -27,
-    extraPnl: 1008.45 });
+  const p = [{ symbol: 'IREN', qty: 460, px: 60 }];
+  const prev = [{ t: '2026-08-28', equity: 22840.15, cumFlow: 1040.25, optionsValue: -38 }];
+  const r = appendEquityPoint({ prev, day: '2026-08-31', equity: 24174.80, positions: p,
+    priorEquity: 22840.15, priorPositions: p, optionsValue: -38, priorOptionsValue: -38,
+    extraPnl: 1334.65 });
   assert.equal(r.flow, 0);
-  assert.equal(r.cumFlow, 799.55);
-  assert.equal(r.history[r.history.length - 1].equity, 18478.21);
+  assert.equal(r.cumFlow, 1040.25);
+  assert.equal(r.history[r.history.length - 1].equity, 24174.80);
 });
 
 /* ── The cash-based primary (2026-08-30) ──────────────────────────────────────────────────────────
    Regression for the phantom flows traced out of git on the real book: `equity` comes from the
    broker's total_value but position prices come from data.quotes, and quotes carry forward on
    pre-market runs — so the two are sampled on different clocks and the gap landed in `flow`.
-   Measured on 2026-08-28: −$1,070.39 at 05:07 (quotes frozen, total_value live), +$920.69 at 14:39
+   Measured on 2026-08-28: −$1,427.20 at 05:07 (quotes frozen, total_value live), +$1,227.55 at 14:39
    (quotes caught up and re-booked a move total_value had already absorbed). Cash never moved. */
 console.log('inferCashFlow — external money must land in cash; trades cancel themselves out');
 const P = (o) => Object.entries(o).map(([symbol, [qty, px]]) => ({ symbol, qty, px }));
 
 t('a pure price move is NOT a flow — even with completely stale quotes (THE bug)', () => {
   // Identical quote prices on both sides while the account value moved: the exact 05:07 shape.
-  const held = P({ IREN: [350, 40.54], PLTR: [100, 185.9] });
-  assert.equal(inferCashFlow({ priorCash: -13928.24, cash: -13928.24, priorPositions: held, positions: held }), 0);
+  const held = P({ IREN: [460, 40.54], PLTR: [130, 185.9] });
+  assert.equal(inferCashFlow({ priorCash: -17250.40, cash: -17250.40, priorPositions: held, positions: held }), 0);
 });
 t('a deposit that lands in cash IS caught', () => {
   const held = P({ AAA: [10, 100] });
@@ -251,14 +251,14 @@ t('an internal SELL nets to zero — the full-exit case the old formula misprice
     priorPositions: P({ AAA: [10, 90] }), positions: [] }), 0);
 });
 t('a prediction-market settlement nets to zero via extraPnl', () => {
-  const held = P({ IREN: [350, 40.54] });
-  assert.equal(inferCashFlow({ priorCash: -13928.24, cash: -12933.21,
-    priorPositions: held, positions: held, extraPnl: 995.03 }), 0);
+  const held = P({ IREN: [460, 40.54] });
+  assert.equal(inferCashFlow({ priorCash: -17250.40, cash: -15945.30,
+    priorPositions: held, positions: held, extraPnl: 1305.10 }), 0);
 });
 t('a real deposit ARRIVING WITH a settlement separates cleanly', () => {
-  const held = P({ IREN: [350, 40.54] });
-  assert.equal(inferCashFlow({ priorCash: 0, cash: 2995.03,
-    priorPositions: held, positions: held, extraPnl: 995.03 }), 2000);
+  const held = P({ IREN: [460, 40.54] });
+  assert.equal(inferCashFlow({ priorCash: 0, cash: 3305.10,
+    priorPositions: held, positions: held, extraPnl: 1305.10 }), 2000);
 });
 t('no recorded cash on either side ⇒ null, so the caller uses the legacy fallback', () => {
   const held = P({ AAA: [10, 100] });
@@ -273,13 +273,13 @@ t('a traded symbol that cannot be priced ⇒ null (abstain, never guess)', () =>
 
 console.log('appendEquityPoint — prefers the cash path, falls back when cash is absent');
 t('the stale-quote phantom is gone end-to-end', () => {
-  const held = P({ IREN: [350, 40.54] });
-  const r = appendEquityPoint({ prev: [{ t: '2026-08-27', equity: 18687.37, cumFlow: 0 }],
-    day: '2026-08-28', equity: 17616.98, positions: held,
-    priorEquity: 18687.37, priorPositions: held, cash: -13928.24, priorCash: -13928.24 });
-  assert.equal(r.flow, 0);            // legacy formula produced -1070.39 here
+  const held = P({ IREN: [460, 40.54] });
+  const r = appendEquityPoint({ prev: [{ t: '2026-08-27', equity: 24915.60, cumFlow: 0 }],
+    day: '2026-08-28', equity: 23488.40, positions: held,
+    priorEquity: 24915.60, priorPositions: held, cash: -17250.40, priorCash: -17250.40 });
+  assert.equal(r.flow, 0);            // legacy formula produced -1427.20 here
   assert.equal(r.cumFlow, 0);
-  assert.equal(r.history.at(-1).equity, 17616.98);
+  assert.equal(r.history.at(-1).equity, 23488.40);
 });
 t('a real deposit still reaches cumFlow through the cash path', () => {
   const held = P({ AAA: [10, 100] });
@@ -305,14 +305,14 @@ console.log('brokerageEquity — the measured perimeter, derived from components
 // The LIVE 2026-09-10 self-directed payload, pinned verbatim. This is the one that disproved the
 // old "sleeves sit outside total_value" premise: total_value exceeds the brokerage book by exactly
 // the open event-contract position.
-const LIVE_INSIDE = { total_value: '20374.14550084', equity_value: '41351.32550084',
-  options_value: '-51', futures_value: '0', event_contracts_value: '220.75', crypto_value: '0',
-  cash: '-21146.93' };
+const LIVE_INSIDE = { total_value: '25930.81552084', equity_value: '53620.41552084',
+  options_value: '-68', futures_value: '0', event_contracts_value: '288.75', crypto_value: '0',
+  cash: '-27910.35' };
 t('the sleeve is carved out of the recorded equity', () => {
-  assert.equal(brokerageEquity(LIVE_INSIDE).equity, 20153.4);
+  assert.equal(brokerageEquity(LIVE_INSIDE).equity, 25642.07);
 });
 t('the sleeve total is reported alongside it', () => {
-  assert.equal(brokerageEquity(LIVE_INSIDE).sleeves, 220.75);
+  assert.equal(brokerageEquity(LIVE_INSIDE).sleeves, 288.75);
 });
 t('THE INVARIANT: total_value is fully explained by the brokerage book plus known sleeves', () => {
   assert.equal(brokerageEquity(LIVE_INSIDE).residual, 0);
@@ -320,10 +320,10 @@ t('THE INVARIANT: total_value is fully explained by the brokerage book plus know
 // The whole point of deriving from components: the SAME formula is right under the other reading,
 // so the question of which convention Robinhood uses never has to be settled again.
 t('a sleeve-OUTSIDE payload yields the IDENTICAL equity (the basis is convention-independent)', () => {
-  const outside = { ...LIVE_INSIDE, total_value: '20153.39550084' };
+  const outside = { ...LIVE_INSIDE, total_value: '25642.06552084' };
   const r = brokerageEquity(outside);
-  assert.equal(r.equity, 20153.4);
-  assert.equal(r.residual, -220.75); // total omits the sleeve, so the known sleeve is unexplained…
+  assert.equal(r.equity, 25642.07);
+  assert.equal(r.residual, -288.75); // total omits the sleeve, so the known sleeve is unexplained…
   // …which is exactly why the invariant is a DIAGNOSTIC on total_value, never an input to equity:
   // the recorded basis is right either way.
 });
@@ -336,11 +336,11 @@ t('a zero-sleeve account reconciles exactly (the vacuous case that hid the bug)'
   assert.equal(r.sleeves, 0);
 });
 t('an UNKNOWN asset bucket shows up as a residual rather than silently skewing the basis', () => {
-  const r = brokerageEquity({ ...LIVE_INSIDE, total_value: '21374.14550084' });
+  const r = brokerageEquity({ ...LIVE_INSIDE, total_value: '26930.81552084' });
   assert.equal(r.residual, 1000);
 });
 t('v116 holds: equity_value alone would overstate a margin book by the whole loan', () => {
-  assert.ok(brokerageEquity(LIVE_INSIDE).equity < parseFloat(LIVE_INSIDE.equity_value) - 21000);
+  assert.ok(brokerageEquity(LIVE_INSIDE).equity < parseFloat(LIVE_INSIDE.equity_value) - 27700);
 });
 t('missing components fail BACK to total_value — never worse than the old behaviour', () => {
   const r = brokerageEquity({ total_value: '1000' });
@@ -352,12 +352,12 @@ t('missing components fail BACK to total_value — never worse than the old beha
 // Coercing that absence to 0 would drop the entire options mark out of the basis — silently, and
 // only on the producer that is not usually live. `absent !== zero`.
 t('a RAILWAY-shaped payload (no options_value) falls back rather than dropping the options mark', () => {
-  const r = brokerageEquity({ total_value: '18032.86', equity_value: '29906.51', cash: '-11282.65' });
+  const r = brokerageEquity({ total_value: '23960.00', equity_value: '39800.00', cash: '-15000.00' });
   assert.equal(r.basis, 'total');
-  assert.equal(r.equity, 18032.86);          // NOT 29906.51 - 11282.65 + 0 = 18623.86
+  assert.equal(r.equity, 23960.00);          // NOT 39800.00 - 15000.00 + 0 = 24800.00
 });
 t('…and reports sleeves as null, so the caller cannot stamp a value it never computed', () => {
-  assert.equal(brokerageEquity({ total_value: '18032.86', equity_value: '29906.51', cash: '-11282.65' }).sleeves, null);
+  assert.equal(brokerageEquity({ total_value: '23960.00', equity_value: '39800.00', cash: '-15000.00' }).sleeves, null);
 });
 t('an options-free account still uses the brokerage basis — the broker sends "0", not nothing', () => {
   const r = brokerageEquity({ total_value: '13210.07', equity_value: '13197.15', options_value: '0', cash: '12.92' });
@@ -365,13 +365,13 @@ t('an options-free account still uses the brokerage basis — the broker sends "
 });
 t('a null sleeveValue never counts as "already on the brokerage basis"', () => {
   // Railway records a point; a later Claude run with a complete payload must STILL owe the shift.
-  const railway = appendEquityPoint({ prev: [{ t: '2026-09-10', equity: 20374.15, cumFlow: 0 }],
-    day: '2026-09-11', equity: 20374.15, positions: [], priorPositions: [], priorEquity: 20374.15,
-    cash: -21146.93, priorCash: -21146.93, sleeveValue: undefined });
+  const railway = appendEquityPoint({ prev: [{ t: '2026-09-10', equity: 25930.82, cumFlow: 0 }],
+    day: '2026-09-11', equity: 25930.82, positions: [], priorPositions: [], priorEquity: 25930.82,
+    cash: -27910.35, priorCash: -27910.35, sleeveValue: undefined });
   assert.equal(railway.history[railway.history.length - 1].sleeveValue, undefined);
-  const claude = appendEquityPoint({ prev: railway.history, day: '2026-09-12', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
+  const claude = appendEquityPoint({ prev: railway.history, day: '2026-09-12', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
   assert.equal(claude.basisShift, true);
 });
 t('mutual funds / fixed income are deliberately NOT external sleeves', () => {
@@ -381,38 +381,38 @@ t('mutual funds / fixed income are deliberately NOT external sleeves', () => {
 console.log('appendEquityPoint — the one-time basis shift off total_value');
 // Prior point recorded under the OLD basis (total_value, sleeve included). Nothing traded and no
 // money moved: the only change is that the perimeter shrank by the sleeve.
-const oldPoint = [{ t: '2026-09-10', equity: 20374.15, cumFlow: 0 }];
+const oldPoint = [{ t: '2026-09-10', equity: 25930.82, cumFlow: 0 }];
 t('the carve-out is booked as a flow, so it cannot read as a loss', () => {
-  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
-  assert.equal(r.flow, -220.75);
+  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
+  assert.equal(r.flow, -288.75);
   assert.equal(r.basisShift, true);
   // The return for the step nets to zero — which is the whole point.
   const p = r.history[r.history.length - 1];
-  assert.equal(+((p.equity - r.flow) / 20374.15 - 1).toFixed(6), 0);
+  assert.equal(+((p.equity - r.flow) / 25930.82 - 1).toFixed(6), 0);
 });
 t('it is NOT subject to the noise floor — it is read off the payload, not inferred', () => {
-  // $220.75 is far below flowThreshold($20k) = $750, so an inferred flow this size would be zeroed.
-  assert.ok(220.75 < flowThreshold(20374.15));
-  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
-  assert.equal(r.flow, -220.75);
+  // $288.75 is far below flowThreshold($26k) = $750, so an inferred flow this size would be zeroed.
+  assert.ok(288.75 < flowThreshold(25930.82));
+  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
+  assert.equal(r.flow, -288.75);
 });
 t('the point carries basisShift so the consumer does not list it as a transfer', () => {
-  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
+  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
   assert.equal(r.history[r.history.length - 1].basisShift, true);
 });
 t('IT FIRES EXACTLY ONCE — the next run sees sleeveValue on the prior point', () => {
-  const first = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
-  const second = appendEquityPoint({ prev: first.history, day: '2026-09-12', equity: 20153.40,
-    positions: [], priorPositions: [], priorEquity: 20153.40, cash: -21146.93, priorCash: -21146.93,
-    sleeveValue: 220.75 });
+  const first = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
+  const second = appendEquityPoint({ prev: first.history, day: '2026-09-12', equity: 25642.07,
+    positions: [], priorPositions: [], priorEquity: 25642.07, cash: -27910.35, priorCash: -27910.35,
+    sleeveValue: 288.75 });
   assert.equal(second.flow, 0);
   assert.equal(second.basisShift, false);
   assert.equal(second.history[second.history.length - 1].basisShift, undefined);
@@ -430,8 +430,8 @@ t('a zero-sleeve account records sleeveValue anyway, so it can never fire later'
   assert.equal(later.basisShift, false);
 });
 t('omitting sleeveValue entirely reproduces the pre-2026-09-10 behaviour exactly', () => {
-  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 20374.15,
-    positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93, priorCash: -21146.93 });
+  const r = appendEquityPoint({ prev: oldPoint, day: '2026-09-11', equity: 25930.82,
+    positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35, priorCash: -27910.35 });
   assert.equal(r.flow, 0);
   assert.equal(r.basisShift, false);
   assert.equal(r.history[r.history.length - 1].sleeveValue, undefined);
@@ -442,24 +442,24 @@ t('THE HOURLY CADENCE: the shift fires once and its flag survives every same-day
   // consumer list the perimeter change as an owner transfer from the second run onward).
   let hist = oldPoint;
   for (let i = 0; i < 4; i++) {
-    const r = appendEquityPoint({ prev: hist, day: '2026-09-11', equity: 20153.40,
-      positions: [], priorPositions: [], priorEquity: 20374.15, cash: -21146.93,
-      priorCash: -21146.93, sleeveValue: 220.75 });
+    const r = appendEquityPoint({ prev: hist, day: '2026-09-11', equity: 25642.07,
+      positions: [], priorPositions: [], priorEquity: 25930.82, cash: -27910.35,
+      priorCash: -27910.35, sleeveValue: 288.75 });
     hist = r.history;
-    assert.equal(r.cumFlow, -220.75, `cumFlow drifted on run ${i + 1}`);
-    assert.equal(r.flow, i === 0 ? -220.75 : 0, `flow re-fired on run ${i + 1}`);
+    assert.equal(r.cumFlow, -288.75, `cumFlow drifted on run ${i + 1}`);
+    assert.equal(r.flow, i === 0 ? -288.75 : 0, `flow re-fired on run ${i + 1}`);
     assert.equal(hist[hist.length - 1].basisShift, true, `flag lost on run ${i + 1}`);
   }
   assert.equal(hist.length, 2); // still one point for the day
 });
 t('REGRESSION: the real 08-30 settlement still nets to no transfer under the new basis', () => {
-  // 1245 contracts settle at $1 on a $236.55 cost. The payout lands in brokerage cash; the sleeve
+  // 1680 contracts settle at $1 on a $345.35 cost. The payout lands in brokerage cash; the sleeve
   // it came from is outside the perimeter, so the gain is RETURN and only the cost basis reads as a
   // transfer — and that is below the $750 floor, exactly as it was on the live run.
   const r = appendEquityPoint({
-    prev: [{ t: '2026-08-28', equity: 17469.76, cumFlow: 0, sleeveValue: 236.55 }],
-    day: '2026-08-31', equity: 18960.57, positions: [], priorPositions: [],
-    priorEquity: 17469.76, cash: 1245, priorCash: 0, extraPnl: 1008.45, sleeveValue: 0 });
+    prev: [{ t: '2026-08-28', equity: 22840.15, cumFlow: 0, sleeveValue: 345.35 }],
+    day: '2026-08-31', equity: 24841.55, positions: [], priorPositions: [],
+    priorEquity: 22840.15, cash: 1680, priorCash: 0, extraPnl: 1334.65, sleeveValue: 0 });
   assert.equal(r.flow, 0);
   assert.equal(r.cumFlow, 0);
 });
@@ -472,7 +472,7 @@ console.log('cashFlowThreshold — the exact cash path is not held to the price-
     assert.equal(cashFlowThreshold({ priorEquity: 7344, priorCash: 379.24, cash: 4.24 }), 40);
   });
   t('a margin loan on either side keeps the scaled floor (interest posts to cash)', () => {
-    assert.equal(cashFlowThreshold({ priorEquity: 14000, priorCash: -27000, cash: -27100 }), 750);
+    assert.equal(cashFlowThreshold({ priorEquity: 18000, priorCash: -35000, cash: -35100 }), 750);
     assert.equal(cashFlowThreshold({ priorEquity: 5000, priorCash: 10, cash: -5 }), 400);
   });
   t('option exposure keeps the scaled floor (premium is a cash move the formula does not net)', () => {
@@ -501,9 +501,9 @@ console.log('cashFlowThreshold — the exact cash path is not held to the price-
   });
   t('the self-directed margin book is unchanged: a sub-$750 cash move is still ignored', () => {
     const P = pos({ IREN: [700, 27] });
-    const r = appendEquityPoint({ prev: [{ t: '2026-10-08', equity: 14000, cumFlow: 0 }],
-      day: '2026-10-09', equity: 13850, positions: P, priorPositions: P, priorEquity: 14000,
-      cash: -27850, priorCash: -27700, optionsValue: -2400, priorOptionsValue: -2400 });
+    const r = appendEquityPoint({ prev: [{ t: '2026-10-08', equity: 18000, cumFlow: 0 }],
+      day: '2026-10-09', equity: 17850, positions: P, priorPositions: P, priorEquity: 18000,
+      cash: -35850, priorCash: -35700, optionsValue: -3100, priorOptionsValue: -3100 });
     assert.equal(r.flow, 0);
   });
 }

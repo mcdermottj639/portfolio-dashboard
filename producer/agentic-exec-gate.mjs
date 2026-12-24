@@ -175,7 +175,7 @@ if (ageH > 24) idleDegraded(`snapshot ${ageH.toFixed(0)}h old — too stale to t
 // Runs BEFORE any mode is printed, because EXEC_PROPOSE writes a ticket and pushes the owner a one-tap
 // without making a single live account call — so a corrupt snapshot could otherwise arm a trade behind
 // one tap. See snapshotHoldingsSanity() for the incident this exists for: a producer run published the
-// SELF-DIRECTED book into data.agentic and the planner, correct on its inputs, proposed a $61,962
+// SELF-DIRECTED book into data.agentic and the planner, correct on its inputs, proposed a $71,900
 // liquidation of an account that held none of those names.
 {
   const bad = snapshotHoldingsSanity({ positions: A.positions, activity: readActivity(today), parked: readParked() || A.parked || null });

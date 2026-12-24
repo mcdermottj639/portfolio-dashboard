@@ -38,7 +38,7 @@ const FATAL = [
   'no agentic block in the snapshot',    // the producer's ••••3900 fetch is broken
   'no research target',                  // the weekly research Routine has stopped landing
   'too stale to trade on',               // the producer has stopped publishing
-  'fails the agentic identity check',    // the wrong-account payload — the $61,962-ticket bug
+  'fails the agentic identity check',    // the wrong-account payload — the $71,900-ticket bug
 ];
 
 // Reasons that clear themselves within hours. These must stay SILENT or the owner is trained to

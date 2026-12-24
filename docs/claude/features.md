@@ -259,7 +259,7 @@
   (`accountRollup`/`agenticEnriched`), with a Total row net of margin debt. Previously every figure here
   was margin-only *while reading as the whole picture* — ••••3900's dividend payers, unrealized P&L and
   realized gains appeared nowhere, and the Realized tile was a hand-typed margin figure that had frozen
-  (it read $2,335 against a real $4,746.90 across both accounts). Realized is now **broker-reported per
+  (it read $3,026 against a real $6,151.58 across both accounts). Realized is now **broker-reported per
   account** (`data.realized.accounts`); the dividend yield still divides by **dividend payers only**
   (`computeIncome` now returns `mktBasis`/`costBasis` so a multi-account roll-up pools the right
   denominators); the agentic account is scanned for harvestable losses at the **rebalance planner's**
@@ -596,7 +596,7 @@
     the design: the original's failure mode was silent under-masking, and only an explicit opt-out
     can bring it back.
   - **A fourth kind, `data-priv="val"`, marks ONE element whose whole text is a BARE figure.** A
-    Shares cell reads `350.00` — no `$`, no unit — so no pattern can recognise it, and 350 shares
+    Shares cell reads `460.00` — no `$`, no unit — so no pattern can recognise it, and 460 shares
     against a visible price is the position value in one multiplication. Used on every share/contract
     count and on Net delta (a share-equivalent exposure with the unit filed off). It still defers to
     an enclosing `off`.

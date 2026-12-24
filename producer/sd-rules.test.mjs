@@ -73,9 +73,9 @@ console.log('sd-rules');
 
 // --- 5. Name cap is 20% of EQUITY, not 60% of a levered line --------------------
 {
-  const equity = 18000, expTarget = 18000 * 1.71;
+  const equity = 24000, expTarget = 24000 * 1.71;
   const cap = R.nameCapDollars(equity, expTarget);
-  near('name cap binds at 20% of equity', cap, 3600, 0.5);
+  near('name cap binds at 20% of equity', cap, 4800, 0.5);
   ok('…which is well inside 60% of the 1.71× line', cap < 0.60 * expTarget);
 }
 
@@ -209,7 +209,7 @@ console.log('sd-rules');
 
 // --- 11. The three-line "minimal patch" as one allocator pass -------------------
 {
-  const equity = 18000, expTarget = 30800; // ~1.71× on a ~$31k line
+  const equity = 24000, expTarget = 41000; // ~1.71× on a ~$41k line
   const names = [
     { sym: 'CRWD', px: 248, vol: 38, score: 10.0, tier: 'core', fromHi20: 0, s50: 240, theme: 'cyber' },
     { sym: 'MSFT', px: 420, vol: 22, score: 7.8, tier: 'core', fromHi20: -6, s50: 400, theme: 'megacap-software' },

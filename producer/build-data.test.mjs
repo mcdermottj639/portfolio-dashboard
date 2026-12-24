@@ -67,12 +67,12 @@ const FIXTURES = {
   // The self-directed account. The recorded EQUITY is the brokerage book — equity_value + options_value
   // + cash = 1000 — not `total_value`: v116 is why the loan-bearing `cash` term is in there
   // (equity_value alone is gross long market value), and v143 is why it is not read off `total_value`,
-  // which on this broker INCLUDES the derivatives sleeves. The 220.75 event-contract sleeve below is
+  // which on this broker INCLUDES the derivatives sleeves. The 288.75 event-contract sleeve below is
   // what makes the two differ here, so this fixture actually exercises the carve-out: `total_value`
-  // is 1220.75 while the recorded equity must still be 1000. options_value rides along so the flow
+  // is 1288.75 while the recorded equity must still be 1000. options_value rides along so the flow
   // inference can subtract an options mark move rather than reading it as a transfer.
-  'portfolio.json': { data: { total_value: '1220.75', equity_value: '1200.00', options_value: '-597', cash: '397.00',
-                              event_contracts_value: '220.75', futures_value: '0', crypto_value: '0' } },
+  'portfolio.json': { data: { total_value: '1288.75', equity_value: '1200.00', options_value: '-840', cash: '640.00',
+                              event_contracts_value: '288.75', futures_value: '0', crypto_value: '0' } },
   'positions.json': { data: { positions: [{ symbol: 'AAA', quantity: '1', average_buy_price: '95' }] } },
   // Of the held names, fresh quotes cover AAA only. BBB must carry forward.
   // AAA jumps to +9.1% on the day (prior snapshot had it at +1.0%) → a day-move alert must fire.
@@ -134,9 +134,9 @@ const FIXTURES = {
   // Broker-reported realized P&L, per account and per asset class (get_realized_pnl). Both accounts
   // are present, so data.realized must carry the split AND all-account totals.
   'realized-main.json': { data: { window: '2026-01-01..2026-07-02', data_points: [
-    { realized_gain: '3963.72', number_of_trades: 420 }, { realized_gain: null, number_of_trades: 0 },
-  ], total_returns: '3963.72' } },
-  'realized-main-opt.json': { data: { data_points: [{ realized_gain: '550', number_of_trades: 2 }], total_returns: '550' } },
+    { realized_gain: '5218.40', number_of_trades: 512 }, { realized_gain: null, number_of_trades: 0 },
+  ], total_returns: '5218.40' } },
+  'realized-main-opt.json': { data: { data_points: [{ realized_gain: '700', number_of_trades: 3 }], total_returns: '700' } },
   'realized-agentic.json': { data: { data_points: [{ realized_gain: '233.18', number_of_trades: 5 }], total_returns: '233.18' } },
   // Real closing trades for the agentic account — the wash-sale ledger's authoritative source. One
   // loss (CCC), one gain (AAA, must be ignored). The prior snapshot's INFERRED 'ZZZ' entry has no
@@ -168,12 +168,12 @@ const FIXTURES = {
       last_transaction_at: `${D2}T02:00:00Z` },
   ] } },
   'main-trades.json': { data: { account_number:'0741', span:'3month', trades: [
-    { timestamp: new Date(Date.now() - 4 * 24 * 3600e3).toISOString(), symbol: 'MMM', side: 'sell', quantity: '35', price: '195.53', realized_gain: '-431.76' },
+    { timestamp: new Date(Date.now() - 4 * 24 * 3600e3).toISOString(), symbol: 'MMM', side: 'sell', quantity: '48', price: '195.53', realized_gain: '-592.13' },
     { timestamp: new Date(Date.now() - 2 * 24 * 3600e3).toISOString(), symbol: 'DDD', side: 'sell', quantity: '5', price: '210.00', realized_gain: '250.00' },
     // A PREDICTION-MARKET settlement: blank symbol, blank side (the real Robinhood shape). It pays
     // into cash with no position to explain it, so the deposit inference would book it as funding
     // and the consumer's time-weighted return would drop the profit. Inside this step's window.
-    { timestamp: new Date(Date.now() - 3 * 3600e3).toISOString(), symbol: '', side: '', quantity: '1245', price: '1', realized_gain: '15.00' },
+    { timestamp: new Date(Date.now() - 3 * 3600e3).toISOString(), symbol: '', side: '', quantity: '1680', price: '1', realized_gain: '15.00' },
     // A LOSING one, dated before the prior snapshot: outside the flow step (so it must not shrink
     // this run's inferred deposit) but inside the 31-day wash window — and a bet is not a security,
     // so it must never reach the wash-sale ledger either.
@@ -245,13 +245,13 @@ const prior = {
   // at 108 — only +$8 of that is price, so ~$92 is an external deposit and must land in cumFlow
   // rather than in the account's return.
   main: {
-    asOf: new Date(Date.now() - 24 * 3600e3).toISOString(), equity: 900, cash: 300, optionsValue: -597,
+    asOf: new Date(Date.now() - 24 * 3600e3).toISOString(), equity: 900, cash: 543, optionsValue: -840,
     positions: [{ symbol: 'AAA', qty: 1, px: 100 }],
     // `sleeveValue` present ⇒ this series is already on the brokerage basis, so the one-time
     // perimeter shift must NOT fire and the deposit below is measured cleanly. (The shift itself,
     // including that it fires exactly once and survives ~13 same-day re-runs, is pinned in
     // equityseries.test.mjs.)
-    equityHistory: [{ t: '2026-07-01', equity: 900, cumFlow: 0, optionsValue: -597, sleeveValue: 220.75 }],
+    equityHistory: [{ t: '2026-07-01', equity: 900, cumFlow: 0, optionsValue: -840, sleeveValue: 288.75 }],
     // The accumulated Rebalance Log. raw/ is wiped every run and the fetch only covers a window, so
     // the snapshot is the only place older records can live. The 2026-01 record is OUTSIDE the sweep
     // window and must survive untouched; the D1 one is INSIDE it and the fresh derivation
@@ -264,7 +264,7 @@ const prior = {
     ], stats: {} },
   },
   // The stale owner-typed margin-only figure the broker fetch must supersede.
-  realized: { year: '2026 YTD', equity: 2335, options: 0, total: 2335, approx: true },
+  realized: { year: '2026 YTD', equity: 3026, options: 0, total: 3026, approx: true },
   // av last landed data on an earlier day and does NOT run this run — its stamp must survive, or the
   // once/day gate would clear itself and re-fetch on the very next run.
   fetchDays: { av: '2026-07-30' },
@@ -479,15 +479,15 @@ try {
   eq('fresh main positions available for stock reconciliation', out.main.positionsCarried, false);
   const mnEH = out.main.equityHistory;
   const mnPt = mnEH[mnEH.length - 1];
-  // THE CARVE-OUT AT THE BUILD-DATA SEAM. `total_value` is 1220.75; the recorded equity is the
+  // THE CARVE-OUT AT THE BUILD-DATA SEAM. `total_value` is 1288.75; the recorded equity is the
   // brokerage book alone. Asserting it here and not only in equityseries.test.mjs is the Mandate A
   // verify lesson — a shared computation wired into one call site and not the other is exactly the
   // seam that ships a guard which fires in the executor and nowhere else.
   eq('main equity recorded from the BROKERAGE book, with the derivatives sleeve carved out', mnPt.equity, 1000);
-  eq('the sleeve total is stamped on the point (so the perimeter shift can never re-fire)', mnPt.sleeveValue, 220.75);
+  eq('the sleeve total is stamped on the point (so the perimeter shift can never re-fire)', mnPt.sleeveValue, 288.75);
   eq('no perimeter shift on a series already carrying sleeveValue', mnPt.basisShift, undefined);
   eq('THE INVARIANT: total_value fully explained by the brokerage book + known sleeves', out.main.basisResidual, 0);
-  // Cash-based inference (2026-08-30): Δcash is +97 (300 → 397) with AAA's quantity unchanged, and
+  // Cash-based inference (2026-08-30): Δcash is +97 (543 → 640) with AAA's quantity unchanged, and
   // $15 of that is the prediction-market settlement — so the real external deposit is $82. Note AAA
   // also moved 100 → 108 in the same run and contributes NOTHING, which is the stale-quote immunity:
   // marks never enter the formula, only quantity CHANGES do.
@@ -495,7 +495,7 @@ try {
   eq('a prediction-market win is return, not a contribution', mnPt.cumFlow < 97, true);
   eq('a blank-symbol settlement never reaches the wash-sale ledger',
     out.agentic.recentLosses.some((l) => !l.sym || l.sym === ''), false);
-  eq('main options value recorded for the next run to difference', mnPt.optionsValue, -597);
+  eq('main options value recorded for the next run to difference', mnPt.optionsValue, -840);
   eq('main positions kept for the next flow inference', out.main.positions[0].symbol, 'AAA');
   eq('main history appended, not replaced', mnEH.length, 2);
 
@@ -517,10 +517,10 @@ try {
 
   // Realized P&L is now per account and broker-sourced — the stale owner figure must NOT win.
   eq('realized is broker-sourced when the fetch landed', out.realized.source, 'robinhood');
-  eq('stale owner realized figure superseded', out.realized.total !== 2335, true);
-  eq('margin account realized split by asset class', [out.realized.accounts.main.equity, out.realized.accounts.main.options], [3963.72, 550]);
+  eq('stale owner realized figure superseded', out.realized.total !== 3026, true);
+  eq('margin account realized split by asset class', [out.realized.accounts.main.equity, out.realized.accounts.main.options], [5218.40, 700]);
   eq('agentic account realized captured', out.realized.accounts.agentic.total, 233.18);
-  eq('top-level total covers BOTH accounts', out.realized.total, 4746.90);
+  eq('top-level total covers BOTH accounts', out.realized.total, 6151.58);
   eq('broker figures are not flagged approx', out.realized.approx, false);
   eq('account masks carried for the card', [out.realized.accounts.main.mask, out.realized.accounts.agentic.mask], ['••••0741', '••••3900']);
 
@@ -533,7 +533,7 @@ try {
   eq('confirmed long-option expiry is not a stock loss', out.agentic.recentLosses.some(l => l.sym === 'OPTLOSS'), false);
   eq('phantom inferred entry dropped', out.agentic.recentLosses.some((l) => l.sym === 'ZZZ'), false);
   eq('dropped phantom is logged', stdout.includes('no matching closing trade'), true);
-  eq('realized loss amounts carried', out.agentic.recentLosses.map((l) => l.realized), [-118.40, -431.76]);
+  eq('realized loss amounts carried', out.agentic.recentLosses.map((l) => l.realized), [-118.40, -592.13]);
   // The $25 de-minimis floor (owner-set 2026-09-03), end-to-end: a −$1.01 loss must not enter the
   // ledger at all, so it cannot block a rebuy. Live, a $1.01 VTI loss was deferring a $29.25 buy.
   eq('de-minimis loss never reaches the ledger', out.agentic.recentLosses.some((l) => l.sym === 'EEE'), false);

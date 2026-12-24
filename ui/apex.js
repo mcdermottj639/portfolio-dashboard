@@ -718,7 +718,7 @@
   }
   // bookLines retains the sized research plan. Use actionLines for all
   // action counts, proposals and confirmation. Held exits remain independent.
-  /* v214 (Jack, Nov 11 2026 05:02 ET, on "Sell 4 SNPS · limit $457.62 · Day" built from a 12-hour-old close while the
+  /* v214 (Jack, Nov 11 2026 05:02 ET, on "Sell SNPS · limit $457.62 · Day" built from a 12-hour-old close while the
      stock traded $466 pre-market: "U want me to sell at this limit price" · "Fix the app!"). The page cannot fetch a
      live quote, so it must not present a stale figure as an order. cfg.snapAgeMin = minutes since the snapshot; older
      than C.PRICE_FRESH_MIN (or unknown) ⇒ every line is an ESTIMATE ("≈ $457.62", est: true, no "limit", no
@@ -830,7 +830,7 @@
     return lines;
   }
   /* v215 (Jack, Nov 11 2026 05:15 ET, screenshots of Plan step 1 "✓ Nothing is broken · ≈ $0.00 freed" above a
-     Recommended trade "Sell 4 SNPS": "Rec sells but nothing broken. Where's the disconnect"). Two different tests:
+     Recommended trade "Sell SNPS": "Rec sells but nothing broken. Where's the disconnect"). Two different tests:
      step 1 is a trend / −25% stop test; the Apex list also shows research target/stop and maintenance rule sells. planSellNote() is the one line step 1 shows so the two cards stop reading as a contradiction. It
      names the SAME sell lines the Confirm button sends (bookLines), minus names step 1 already lists (skip).
      Tickers and reasons only — no share counts or dollars. */
