@@ -6,6 +6,10 @@ Jack, 4:56 PM ET, asked if the SEC job is more of a headache than it is worth. I
 Files: `.github/workflows/sec-refresh.yml`, `docs/sec-refresh.md`, `docs/data-sources.md`, one line in `producer/AGENTIC.md`. No strategy, window or scoring change.
 Not verified: the first no-ping merge by the scheduled run.
 
+## Notes and tests · Made-up account figures in the examples (Dec 23, 2026, no app change)
+Examples in the code and notes now use made-up account figures (Jack, Dec 23, 2026).
+The Options jump test now waits for drawn frames. A GitHub runner that stopped drawing for a moment had failed it halfway through a scroll.
+
 ## Agentic planner · No outsized last slice (Dec 23, 2026, no app change)
 Follow-up to v338, found in its review before any trade. A deposit that landed on slice day 3 would have gone in whole with the last slice: $396 left over plus $1,500 new as one $1,896 buy.
 - A day's slice is never more than the larger of one tranche of today's free cash and 1.1 times the biggest idle-cash day already in the run. It can only make a v338 slice smaller.
@@ -559,7 +563,7 @@ For rollback revert this release only and regenerate a fresh versioned shell.
 - `producer/SCHEDULING.md`: the full ••••3900 account number (3 places, public repo) masked; the live task prompt itself is unchanged. Git history still holds the old text.
 - Tests: `preflight-directives.test.mjs`, `run.test.mjs`, full producer + node suites. NOT verified: a live scheduled run with this code.
 ## v276 — 2026-11-30 · Apex winner card says "trim N of M sh, NOT a full sell"
-- Owner flag (Nov 30): the A3 "review profit milestone" card read as a full sell; all 11 ZS were sold.
+- Owner flag (Nov 30): the A3 "review profit milestone" card read as a full sell; all the ZS were sold.
 - `ui/apex.js` A3 Winner: title now `SYM +x% — trim N of M sh, NOT a full sell`; body names the 25% (`C.TRIM_FRAC`) qty, the shares kept on stop/target, and "Skip if you already trimmed SYM this run-up". Still review-only (no ticket); no rule or number changed. lab/ untouched.
 - v276 / pf-v276 so the phone drops the cached `apex.js?v=275`. Tests: apex-turnover test 7 and apex-browser "winner" now pin the new wording; full producer + node + validate sets, apex-browser, sd-plan-browser pass locally.
 - Not verified: a physical iPhone Duo.
@@ -1299,7 +1303,7 @@ needed build and merge".
   separate control and is unchanged.
 - Card: a "Tech outside IREN — X% / 40% cap" bar under Weights vs target (`[data-apex-theme]`). Confirm prompt
   carries the cap and today's share. `cfg.themeCap:false` = the v2.7 book (paper control, pre-v2.8 tests).
-- Live book on Nov 13: tech = 100% of the $8,472 outside IREN, so every tech add (incl. the CRWD drift buy) is blocked
+- Live book on Nov 13: tech = 100% of the stock outside IREN, so every tech add (incl. the CRWD drift buy) is blocked
   until non-tech names are bought or tech exits by its own rules.
 - The "Apex morning scan · 0741" prompt moved to **rules v2.8** the same day (wider universe: the existing list + a fixed
   S&P 500 growth extension across health, finance, industrial, consumer; same gates and R/R ≥ 1.5; theme cap in picks
@@ -1351,8 +1355,8 @@ Layout only, all in `ui/duo.css` section 6 — no JS, no card, number or copy ch
 ## v220 — Duo follow-up: the open screen is ~960px wide, and the side status strip is reclaimed (2026-11-12)
 Jack (Nov 12 18:31 ET, two screenshots from the phone): "Full view is awful" and, on the empty strip beside the
 clock/Wi-Fi icons, "Reclaim what u can". v219's sizes were estimates and both were wrong: the open screen measures
-about **960 CSS px** wide (so it got the 184px desktop sidebar plus panes too narrow for the figures — "$18,254." /
-"28" wrapped and "-$717.94" spilled out of its tile), and the Duo reports its status icons as a **~100px RIGHT
+about **960 CSS px** wide (so it got the 184px desktop sidebar plus panes too narrow for the figures — one
+wrapped over two lines and another spilled out of its tile), and the Duo reports its status icons as a **~100px RIGHT
 safe-area inset** on both screens, which the page padded by for its whole height.
 - `ui/duo.css`: the left rail now covers **740–1100px** and fully overrides the desktop sidebar (column buttons,
   wordmark and sidebar Classic hidden; the header Classic button stays). Today's panes are paired rows — hero | radar,
@@ -1444,7 +1448,7 @@ the Nov 10 spacing was kept (cruise = cap − 0.10, reload = cruise − 0.15).
 
 ## v215 — Plan step 1 points at the Apex sells; margin verdict says "no new buys" (2026-11-11)
 Jack (Nov 11 05:15 ET, two screenshots: Plan step 1 "✓ Nothing is broken — 5 holdings checked · ≈ $0.00 freed" and
-"✓ Inside Apex's band, above 1.65× cruise — hold", above the Apex card's "Sell 4 SNPS · dropped by this week's
+"✓ Inside Apex's band, above 1.65× cruise — hold", above the Apex card's "Sell SNPS · dropped by this week's
 research"): "Rec sells but nothing broken. Where's the disconnect". No rule disagreed — two tests, and the page never
 said so: step 1 (`sdBroken`) is a trend / −25% stop test; the Apex list also exits a held non-core name absent from
 `cfg.targets` (`bookGaps`) and any rule sell. SNPS left the targets on Nov 10 (R/R at entry 1.09 < 1.5).
@@ -1464,7 +1468,7 @@ said so: step 1 (`sdBroken`) is a trend / −25% stop test; the Apex list also e
   Not verified: the full page with live data, a physical iPhone. App/cache **v215 / pf-v215**.
 
 ## v214 — The trade list never shows a stale price as an order price (2026-11-11)
-Jack (Nov 11 05:02–05:04 ET, on v213's "Sell 4 SNPS · limit $457.62 · Day" — built from the Nov 10 4:41 PM close while
+Jack (Nov 11 05:02–05:04 ET, on v213's "Sell SNPS · limit $457.62 · Day" — built from the Nov 10 4:41 PM close while
 SNPS last traded $466.44 pre-market): "U want me to sell at this limit price" · "Fix the app!" · "Needs to say right
 price". The page has no live quote source: prices come only from the producer snapshot (hourly, weekdays 8:41 AM–
 4:41 PM ET; it prefers the extended-hours quote, so the 8:41 run carries the pre-market price).
@@ -1478,7 +1482,7 @@ price". The page has no live quote source: prices come only from the producer sn
   App/cache **v214 / pf-v214**.
 
 ## v213 — Recommended trades name the price to enter (2026-11-11)
-Jack (Nov 11 04:56 ET, on v212's "Sell 4 SNPS · last $459.92"): "Sell or buy at what price". `bookLines()` now puts
+Jack (Nov 11 04:56 ET, on v212's "Sell SNPS · last $459.92"): "Sell or buy at what price". `bookLines()` now puts
 an order price and time-in-force on every line: build rungs and adds "limit $x · GTC", rule sells "limit $x · Day"
 (GTC when the ticket says so), research-dropped exits "limit = last × 0.995 · Day" (the scan's swap rule) with the
 last price moved to the grey line; an add with no research limit says "price at confirm". `portfolioPrompt` sends
@@ -1492,7 +1496,7 @@ Jack (Nov 11 04:51 ET, phone screenshot of the button reading only "1 order"): "
 what trades it's recommended that I click to confirm". `ui/apex.js` new pure `bookLines()` (exported) = the same set
 the button counts and `portfolioPrompt` sends: build rungs, under-target adds, research-dropped exits, rule sells.
 `portfolioButton()` renders them as a "🧾 Recommended trades" list directly above the button: a BUY/SELL tag, one
-line ("Sell 4 SNPS · last $459.92"), one grey reason line. Snapshot prices; the confirm step re-prices live. No
+line ("Sell SNPS · last $459.92"), one grey reason line. Snapshot prices; the confirm step re-prices live. No
 rule, prompt, scan or Jarvis change. IREN never appears.
 - Files: `ui/apex.js`, `producer/apex.test.mjs` (53/53, +1), `index.html` + `sw.js` (version), `CLAUDE.md`.
 - Verified: all producer suites, tests/*.test.cjs; Chromium 390 and 320px with the Nov 11 book (scrollWidth =
@@ -1722,7 +1726,7 @@ behaviour is still tested under `LEGACY = {coreOwner:false, ladder:[IREN 200 @ $
 scheduled task's prompt was updated the same night to match (no IREN stop/ladder/trim/cluster-trim tickets).
 Files: `ui/apex.js`, `index.html`, `sw.js`, `producer/apex.test.mjs` (44/44 + 2 v201 cases), `CLAUDE.md`. Verified:
 apex, sd-rules 76/76, business 18/18, tests/*.cjs 4/4, sd-plan-browser + brief-browser PASS; replay of the live Nov 6
-book (IREN 500 sh, 0.96x) and the Nov 5 3x book (IREN 900 + PLTR 100): no IREN ticket on either; the 3x guard sells
+book (IREN only, 0.96x) and the Nov 5 3x book (IREN + PLTR): no IREN ticket on either; the 3x guard sells
 PLTR only. Physical iPhone not verified. App/cache **v201 / pf-v201**.
 
 ## v199 — One "Confirm this week's Apex book" button; plan buttons become a confirm (2026-11-08)
@@ -2077,16 +2081,16 @@ agentic Portfolio page drifts 3px sideways at 390px on main too (`scrollWidth` 3
 Jack spotted it on v179's bars: "AI / compute complex 107% of equity" next to PLTR at 106%. The readout
 was built from `keep` (holdings minus every broken name), so a name on the exit list vanished WHOLE —
 including shares the exit leaves behind (covered-call collateral, a fully pledged lockedExit). Live:
-IREN 900 sh with 300 pledged dropped out of the AI/compute complex, which really sits at ~151% of
-equity after the sell (PLTR $17.5k + 300 IREN × $24.50), not 107%. Now `afterVal(r)` = value minus the
+IREN, partly pledged, dropped out of the AI/compute complex, which really sits at ~151% of
+equity after the sell (PLTR plus the pledged IREN), not 107%. Now `afterVal(r)` = value minus the
 planned exit sale minus any paydown sale (`soldVal`); `concRows` and `aiVal` both use it, a partially
 sold name is labelled "after sell", and the copy says "measured after the planned sells". The bars also
 changed: the scale runs 0..max(100%, largest reading rounded up to 50) with a 20% new-money-cap tick and
 a red 100%-of-equity tick, the fill is solid by severity, and >100% reads "1.5× what you own" — the
 v179 gradient filled to the edge at any value ≥100% and made the 20% tick look like the reading.
 Advisory display only; no order, size or guard changed. Files: `index.html`, `ui/experience.css`,
-`sw.js`. App/cache **v181 / pf-v181**. Verified: Jack's book replayed synthetically (PLTR 100 sh,
-IREN 900.07 sh / 3 short calls, equity $16,471) → PLTR 106%, AI/compute 151%; sd-plan-browser PASS.
+`sw.js`. App/cache **v181 / pf-v181**. Verified: Jack's book replayed synthetically (PLTR,
+IREN and its short calls) → PLTR 106%, AI/compute 151%; sd-plan-browser PASS.
 
 ## v180 — Portfolio tab (both accounts) + Options: folded notes, one-line table rows (2026-11-03)
 
@@ -2804,7 +2808,7 @@ cash-in-lieu row at a real price), and event-contract settlements have a blank S
 `OPTION_ORDERS SINCE <date>` — a 14-day `created_at_gte` window widened to any still-working retained
 order, since filled/cancelled orders are final. Backfill against the live account (2026-09-30): the broker
 has **7 filled option orders in total** (one page); the three expired short calls (IREN $70C and CIFR
-$30C 2026-07-17, IREN $50C×3 2026-09-11) reconcile to **$1,426**, exactly Robinhood's options-realized
+$30C 2026-07-17, IREN $50C 2026-09-11) reconcile exactly to Robinhood's options-realized
 YTD. The producer Routine is `http_api`, so its prompt was NOT edited; it already defers to PRODUCER.md
 §3c, and SCHEDULING.md §5 has the paste-ready text. The long-option expiration stock-loss
 classification gap noted in this release is addressed by the follow-up entry above.

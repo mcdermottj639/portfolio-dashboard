@@ -154,17 +154,17 @@ ok('history must be older than the current assessment (append-only freeze)', () 
 });
 
 ok('forSymbols: one row per symbol, deduped, unknown names Unverified, core flag separate from verdict', () => {
-  const rows = B.forSymbols(['IREN', 'NVDA', 'IREN'], fixture, { positions: [{ symbol: 'IREN', qty: 500, px: 18.03, avg: 44.84 }], core: 'IREN', today: '2026-11-06' });
+  const rows = B.forSymbols(['IREN', 'NVDA', 'IREN'], fixture, { positions: [{ symbol: 'IREN', qty: 420, px: 18.03, avg: 53.8 }], core: 'IREN', today: '2026-11-06' });
   assert.deepEqual(rows.map((r) => r.sym), ['IREN', 'NVDA']);
   assert.equal(rows[0].core, true);
   assert.equal(rows[0].view.status, 'intact');
   assert.equal(rows[1].view.status, 'unverified');
   assert.equal(rows[1].held, false);
-  assert.ok(Math.abs(rows[0].fromCost - (18.03 / 44.84 - 1)) < 1e-9);
+  assert.ok(Math.abs(rows[0].fromCost - (18.03 / 53.8 - 1)) < 1e-9);
 });
 
 ok('html: unverified tile says it is not a health signal; core chip does not change the verdict', () => {
-  const rows = B.forSymbols(['IREN', 'NVDA'], fixture, { positions: [{ symbol: 'IREN', qty: 500, px: 18.03, avg: 44.84 }], core: 'IREN', today: '2026-11-06' });
+  const rows = B.forSymbols(['IREN', 'NVDA'], fixture, { positions: [{ symbol: 'IREN', qty: 420, px: 18.03, avg: 53.8 }], core: 'IREN', today: '2026-11-06' });
   const h = B.html(rows);
   assert.match(h, /data-biz="NVDA" data-biz-status="unverified"/);
   assert.match(h, /not a health signal/);

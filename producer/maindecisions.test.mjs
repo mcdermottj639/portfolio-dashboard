@@ -109,10 +109,10 @@ ok('a truncated payload with nothing usable sweeps NOTHING',
 // payload covering 30 days and deleted 16 real recorded days (`SHRANK 36 → 20`). The tell is the
 // damage: a correction retires one day, a short payload orphans the whole pre-coverage range.
 const ORPHANS = [
-  { id: '2026-06-10-sd', date: '2026-06-10', source: 'orders', trades: [{ sym: 'GLD', side: 'SELL', dollars: 1121, priceAt: 378.7 }] },
-  { id: '2026-06-22-sd', date: '2026-06-22', source: 'orders', trades: [{ sym: 'IREN', side: 'SELL', dollars: 1107, priceAt: 60.45 }] },
-  { id: '2026-07-08-sd', date: '2026-07-08', source: 'orders', trades: [{ sym: 'NVDA', side: 'SELL', dollars: 10215, priceAt: 204.31 }] },
-  { id: '2026-07-29-sd', date: '2026-07-29', source: 'orders', trades: [{ sym: 'NVDA', side: 'SELL', dollars: 6843, priceAt: 195.53 }] },
+  { id: '2026-06-10-sd', date: '2026-06-10', source: 'orders', trades: [{ sym: 'GLD', side: 'SELL', dollars: 1515, priceAt: 378.7 }] },
+  { id: '2026-06-22-sd', date: '2026-06-22', source: 'orders', trades: [{ sym: 'IREN', side: 'SELL', dollars: 1451, priceAt: 60.45 }] },
+  { id: '2026-07-08-sd', date: '2026-07-08', source: 'orders', trades: [{ sym: 'NVDA', side: 'SELL', dollars: 13280, priceAt: 204.31 }] },
+  { id: '2026-07-29-sd', date: '2026-07-29', source: 'orders', trades: [{ sym: 'NVDA', side: 'SELL', dollars: 9385, priceAt: 195.53 }] },
 ];
 const short = deriveLog(ORDERS, { spyCloses: spy, sinceDay: '2026-05-01', prior: ORPHANS });
 eq('a short payload is caught and swept only from what it covers', short.windowFrom, '2026-08-09');

@@ -1834,8 +1834,8 @@ function renderSnapshot(stats, betaInfo, opts){
      buying-power screen stacks "Margin total" over "Margin used", so THAT name reads as line
      utilisation (loan ÷ credit line). The risk number is loan ÷ equity. The tile is therefore called
      **Leverage** — no name collision — and carries utilisation on its own line. `margin total` isn't in
-     the payload but is exactly buying_power + loan (verified against the app: 16,976.33 + 11,282.65 =
-     28,258.98). RH's own "margin buffer %" divides by equity too, so mPct shares its basis. */
+     the payload but is exactly buying_power + loan (verified against the app, e.g. 22,600.00 + 15,000.00 =
+     37,600.00). RH's own "margin buffer %" divides by equity too, so mPct shares its basis. */
   const mLine = (mUse>0 && bpVal>0) ? bpVal+mUse : 0;
   const mUtil = mLine>0 ? mUse/mLine*100 : null;
   /* Day % headlines the EQUITY basis (see load()). The holdings basis rides along only when leverage
@@ -3094,7 +3094,7 @@ function renderActionPlan(enriched, clusters, totalVal, betaInfo, rsiMap, ovMap,
      plainly plus the level that protects it, not a cap that liquidates a winner. */
   /* v181 — measured on the book AFTER the planned sells, not on `keep`. `keep` drops a broken name
      entirely, but an exit can leave shares behind (covered-call collateral, or a fully pledged
-     lockedExit), and those still move with the cluster. Live 2026-11-03: IREN (900 sh, 300 pledged)
+     lockedExit), and those still move with the cluster. Live 2026-11-03: a partly pledged IREN lot
      vanished from the AI/compute complex, which then read 107% of equity instead of ~150%. */
   const afterVal=r=>Math.max(0,r.p.val-(exitSet.has(r.p.symbol)?(r.sellVal||0):0)-(soldVal[r.p.symbol]||0));
   const concRows=rows.filter(r=>equity>0&&afterVal(r)>equity*SD_CONC_FLAG)
@@ -4797,7 +4797,7 @@ function renderAgenticPlan(){
       ${rule('🛡️','Defensive ballast','Not forced — measured only'+agDefensiveNote(),'Until 2026-09-08 the book carried a mandatory ≥15% in staples/utilities/telecom/REITs/low-vol names. Under the beat-SPY mandate that floor is 0. The reasoning: SPY itself is already ~9% defensive, so a book forced to 15% was structurally SHORT the benchmark\'s growth names by ~6pp before it picked a single stock — and measured on the live book (JNJ 8% + KO 7%) the floor cost 0.54pp in two weeks with no protective benefit, against a breaker that had never fired. Defensive names are still fully eligible and still measured; they simply have to WIN their slot on the research now rather than being placed by mandate. Restoring the floor is a one-constant change.')}
       ${rule('⏳','Min-hold',AG_MIN_HOLD_D+' days, per lot','Only the SHARES bought inside the window are held — older lots still trim or exit, and an oversized sell is resized to them rather than blocked outright. It was per NAME until 2026-09-09, when a $200 SPY top-up froze a $2,265 position for two weeks and left a whole rebalance with nothing to sell. Overridden only by a business-broken verdict, a loss past −10% (risk control outranks churn control), or a harvest/park release. Added after two consecutive targets flipped the whole book in 48 hours.')}
       ${rule('🔁','Re-entry cooldown',AG_REENTRY_D+' days','A name this account sold inside the window is not rebought — it covers the gain-sells the 30-day wash ledger cannot see. The weight waits in cash meanwhile (since 2026-09-03 only a wash-sale deferral parks).')}
-      ${rule('🧾','Wash-sale window',AG_WASH_WINDOW_D+' days, cross-account','The IRS window is per taxpayer, so the ledger reads BOTH taxable books. A loss booked in ••••0741 blocks a rebuy here — the exact trade that partially disallowed a −$431 NVDA loss once. Losses under '+fmtD(AG_WASH_MIN_LOSS)+' are ignored: a disallowed loss is not lost, it moves to the new shares\' basis, so pennies should never gate a real allocation (a $1.01 loss was blocking a $29.25 buy for 30 days).')}
+      ${rule('🧾','Wash-sale window',AG_WASH_WINDOW_D+' days, cross-account','The IRS window is per taxpayer, so the ledger reads BOTH taxable books. A loss booked in ••••0741 blocks a rebuy here — the exact trade that partially disallowed an NVDA loss once. Losses under '+fmtD(AG_WASH_MIN_LOSS)+' are ignored: a disallowed loss is not lost, it moves to the new shares\' basis, so pennies should never gate a real allocation (a $1.01 loss was blocking a $29.25 buy for 30 days).')}
       ${rule('📅','Earnings blackout','≤'+AG_EARN_BLACKOUT_D+' days','No NEW money into a name about to report. Wait for the print, then buy with full information.')}
       ${rule('🎯','Entry band','−'+AG_ENTRY_TOL_PCT+'% / +'+AG_ENTRY_PREM_PCT+'%, advisory past '+AG_ENTRY_STALE_D+'d','Symmetric on purpose: too cheap means re-verify the thesis, too rich means wait for the pullback the research priced in.')}
       ${rule('⚖️','Drift trigger',(T.driftTriggerPp||AGENTIC_DRIFT)+'pp','A name is only rebalanced once it drifts this far from target — small gaps are not worth the spread or the tax.')}
@@ -5368,8 +5368,8 @@ async function load(){
     const dayPnLPGross=equityVal>0?dayPnL/(equityVal-dayPnL)*100:0;
     /* NET EQUITY vs GROSS EXPOSURE — Robinhood's `equity_value` is the LONG MARKET VALUE of the
        stock positions, NOT the account's equity: total_value = equity_value + options_value + cash,
-       and on this book cash is NEGATIVE (the margin loan). On 2026-08-18 that read 29,906.51 gross
-       against 18,032.86 actually owned. Dividing the $11,282.65 loan by the gross figure reported
+       and on this book cash is NEGATIVE (the margin loan). With made-up figures: 39,800.00 gross
+       against 23,960.00 actually owned. Dividing the $15,000.00 loan by the gross figure reported
        "37.7% of equity" when the true debt-to-equity is 62.6% — it understated leverage by exactly
        the leverage factor, which is the one number that must never be flattered. Every margin/
        leverage percentage is a fraction of `netEq` (what you'd walk away with), matching the caps
@@ -9568,8 +9568,8 @@ function privMask(kind,raw){
 /* Nearest declared region wins; anything outside a declared region (the freshness
    strip, toasts) is chrome and carries no figures, so it defaults to off.
    `val` is the fourth kind and marks ONE element whose whole text is a bare figure —
-   a Shares cell reads "350.00" with no $ and no unit, so no pattern can recognise it,
-   and 350 shares against a visible price is the position value in one multiplication.
+   a Shares cell reads "460.00" with no $ and no unit, so no pattern can recognise it,
+   and 460 shares against a visible price is the position value in one multiplication.
    It still defers to an enclosing `off`, so documentation never masks. */
 function privMode(el){
   let bare=false;

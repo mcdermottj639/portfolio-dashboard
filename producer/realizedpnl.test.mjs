@@ -31,13 +31,13 @@ ok('a junk payload degrades to {} instead of throwing', JSON.stringify(unwrapPnl
 
 // ── accountRealized ───────────────────────────────────────────────────────────────────────────────
 const main = accountRealized({
-  equity: pnl([bkt('3963.72', 420)], '3963.72'),
-  options: pnl([bkt('550', 2)], '550'),
+  equity: pnl([bkt('5218.40', 512)], '5218.40'),
+  options: pnl([bkt('700', 3)], '700'),
   label: 'Individual margin', mask: '••••0741',
 });
-ok('splits equity vs options realized', main.equity === 3963.72 && main.options === 550);
-ok('totals the asset classes', main.total === 4513.72);
-ok('sums trade counts across asset classes', main.trades === 422);
+ok('splits equity vs options realized', main.equity === 5218.40 && main.options === 700);
+ok('totals the asset classes', main.total === 5918.40);
+ok('sums trade counts across asset classes', main.trades === 515);
 ok('carries the account label + mask', main.label === 'Individual margin' && main.mask === '••••0741');
 
 // An account with no options level supplies no options payload — that is null (unknown), not 0.
@@ -47,15 +47,15 @@ ok('total ignores the missing class', cash.total === 233.18);
 
 // ── buildRealized ─────────────────────────────────────────────────────────────────────────────────
 const built = buildRealized({ accounts: { main, agentic: cash }, year: '2026 YTD', asOf: '2026-08-11T13:00:00Z' });
-ok('top-level equity is the ALL-ACCOUNT sum', built.equity === 4196.90);
-ok('top-level options sums only the accounts that trade them', built.options === 550);
-ok('top-level total covers both accounts', built.total === 4746.90);
-ok('keeps the per-account split for the card', built.accounts.main.total === 4513.72 && built.accounts.agentic.total === 233.18);
+ok('top-level equity is the ALL-ACCOUNT sum', built.equity === 5451.58);
+ok('top-level options sums only the accounts that trade them', built.options === 700);
+ok('top-level total covers both accounts', built.total === 6151.58);
+ok('keeps the per-account split for the card', built.accounts.main.total === 5918.40 && built.accounts.agentic.total === 233.18);
 ok('broker-sourced realized is NOT flagged approx', built.approx === false && built.source === 'robinhood');
 
 // One account only (e.g. the agentic fetch failed) still produces a coherent block.
 const solo = buildRealized({ accounts: { main }, year: '2026 YTD' });
-ok('a single-account build totals just that account', solo.total === 4513.72 && Object.keys(solo.accounts).length === 1);
+ok('a single-account build totals just that account', solo.total === 5918.40 && Object.keys(solo.accounts).length === 1);
 
 // ── lossesFromTrades (the wash-sale ledger) ───────────────────────────────────────────────────────
 const hist = { data: { trades: [
@@ -88,30 +88,30 @@ ok('no account requested → no account field (v98 shape preserved)', losses.eve
 // realized figure anywhere. get_pnl_trade_history does, identified ONLY by a blank symbol/side.
 const SET = (ts, qty, g) => ({ timestamp: ts, symbol: '', side: '', quantity: String(qty), price: '1', realized_gain: String(g) });
 const evRaw = { data: { trades: [
-  SET('2026-08-30T22:31:15Z', 1245, '1008.45'),
-  { timestamp: '2026-08-25T12:50:52Z', symbol: 'CIFR', side: 'sell', quantity: '153', price: '15.56', realized_gain: '-503.38' },
+  SET('2026-08-30T22:31:15Z', 1680, '1334.65'),
+  { timestamp: '2026-08-25T12:50:52Z', symbol: 'CIFR', side: 'sell', quantity: '120', price: '15.56', realized_gain: '-394.81' },
 ] } };
 const ev1 = mergeEventTrades(null, evRaw, { asOf: '2026-08-31T13:00:00Z' });
-ok('a settlement is picked up, equity trades are not', ev1.ytd === 1008.45 && ev1.count === 1 && ev1.trades.length === 1);
+ok('a settlement is picked up, equity trades are not', ev1.ytd === 1334.65 && ev1.count === 1 && ev1.trades.length === 1);
 ok('the year label matches the realized tile', ev1.year === '2026 YTD');
 
 // The feed re-delivers the same settlement on every run for three months. Counted once per run it
-// would turn a $1,008 win into five figures by November.
+// would turn a $1,335 win into five figures by November.
 let ev2 = mergeEventTrades(null, evRaw, { asOf: '2026-08-31T13:00:00Z' });
 for (let i = 0; i < 12; i++) ev2 = mergeEventTrades(ev2, evRaw, { asOf: '2026-08-31T14:00:00Z' });
-ok('re-delivery is de-duped — 13 runs still sum to one settlement', ev2.ytd === 1008.45 && ev2.count === 1);
+ok('re-delivery is de-duped — 13 runs still sum to one settlement', ev2.ytd === 1334.65 && ev2.count === 1);
 
 const ev3 = mergeEventTrades(ev1, { data: { trades: [SET('2026-09-14T20:00:00Z', 100, '-40')] } }, { asOf: '2026-09-14T21:00:00Z' });
 ok('a later settlement accumulates onto the carried ledger', ev3.count === 2);
-ok('a LOSING bet nets the year down rather than vanishing', ev3.ytd === 968.45);
+ok('a LOSING bet nets the year down rather than vanishing', ev3.ytd === 1294.65);
 
 ok('an absent/malformed payload leaves the ledger untouched (never zeroes the year)',
   [null, {}, { data: { trades: 'nope' } }].every((bad) =>
-    mergeEventTrades(ev1, bad, { asOf: '2026-09-01T13:00:00Z' }).ytd === 1008.45));
+    mergeEventTrades(ev1, bad, { asOf: '2026-09-01T13:00:00Z' }).ytd === 1334.65));
 
 const evYr = mergeEventTrades({ trades: [{ t: '2025-11-02T18:00:00Z', qty: 10, realized: 500 }] }, evRaw, { asOf: '2026-08-31T13:00:00Z' });
 ok('ytd counts only this calendar year, prior years kept for context',
-  evYr.ytd === 1008.45 && evYr.count === 1 && evYr.trades.length === 2);
+  evYr.ytd === 1334.65 && evYr.count === 1 && evYr.trades.length === 2);
 const evOld = mergeEventTrades({ trades: [{ t: '2019-01-02T18:00:00Z', qty: 10, realized: 500 }] }, evRaw, { asOf: '2026-08-31T13:00:00Z' });
 ok('retention drops trades past the window', evOld.trades.length === 1);
 
@@ -122,22 +122,22 @@ ok('isDerivativeTrade keys on a blank symbol (shared with equityseries)',
   && isDerivativeTrade(null) === false);
 
 // ── mergeEventTrades: sub-cent precision must not fork the dedupe key (2026-09-10) ────────────────
-// Robinhood returned realized_gain "127.542" on the live 2026-06-26 settlement. The key used to be
-// built from the RAW value while the ROUNDED value was stored, so run 2 re-added the stored 127.54
-// under a different key and the win was counted twice — YTD read $223.05 against a true $95.51.
+// Robinhood returned realized_gain "168.362" on the live 2026-06-26 settlement. The key used to be
+// built from the RAW value while the ROUNDED value was stored, so run 2 re-added the stored 168.36
+// under a different key and the win was counted twice — YTD read $294.46 against a true $126.10.
 const subcent = { data: { trades: [{ timestamp: '2026-06-26T22:07:15Z', symbol: '', side: '',
-  quantity: '174', price: '1', realized_gain: '127.542' }] } };
+  quantity: '230', price: '1', realized_gain: '168.362' }] } };
 let sc1 = mergeEventTrades(null, subcent, { asOf: '2026-06-26T23:00:00Z' });
 for (let i = 0; i < 4; i++) sc1 = mergeEventTrades(sc1, subcent, { asOf: '2026-06-30T00:00:00Z' });
 ok('a sub-cent settlement re-delivered 5 times stays ONE row', sc1.trades.length === 1);
-ok('and is counted once in YTD', sc1.ytd === 127.54);
+ok('and is counted once in YTD', sc1.ytd === 168.36);
 // The fix RETIRES the damage rather than needing a migration: an already-duplicated ledger
 // collapses on the next run, because both stored rows now hash to the same key.
-const dupLedger = { trades: [ { t: '2026-06-26T22:07:15Z', qty: 174, realized: 127.54 },
-                              { t: '2026-06-26T22:07:15Z', qty: 174, realized: 127.54 } ] };
+const dupLedger = { trades: [ { t: '2026-06-26T22:07:15Z', qty: 230, realized: 168.36 },
+                              { t: '2026-06-26T22:07:15Z', qty: 230, realized: 168.36 } ] };
 const healed = mergeEventTrades(dupLedger, subcent, { asOf: '2026-09-10T00:00:00Z' });
 ok('an already-duplicated ledger self-heals to one row', healed.trades.length === 1);
-ok('and its YTD drops back to the true figure', healed.ytd === 127.54);
+ok('and its YTD drops back to the true figure', healed.ytd === 168.36);
 // Rounding must not COLLAPSE genuinely distinct settlements that merely round alike.
 const twoSame = { data: { trades: [
   { timestamp: '2026-07-01T10:00:00Z', symbol: '', side: '', quantity: '10', realized_gain: '50.00' },

@@ -20,9 +20,10 @@
 // sampled on DIFFERENT CLOCKS — quotes carry forward per-symbol (v88), so a pre-market run reuses last
 // night's prices while `total_value` already reflects the broker's live marks. The difference has
 // nowhere to go but `flow`. Traced in git on the real book: on 2026-08-28 at 05:07 ET the quotes were
-// byte-identical to the prior evening while total_value had fallen $1,070 → a phantom WITHDRAWAL of
-// $1,070.39; at 14:39 the quotes caught up and re-booked a move total_value had already absorbed → a
-// phantom DEPOSIT of $920.69. Cash never moved once all day. The owner confirmed no transfers.
+// byte-identical to the prior evening while total_value had fallen $1,427 → a phantom WITHDRAWAL of
+// $1,427.20; at 14:39 the quotes caught up and re-booked a move total_value had already absorbed → a
+// phantom DEPOSIT of $1,227.55. Cash never moved once all day. The owner confirmed no transfers.
+// (Account figures in these comments are made up. The arithmetic and the percentages hold.)
 //
 // So the primary inference is now `inferCashFlow`:
 //     flow = Δcash + Σ(Δqty × px) − extraPnl
@@ -150,25 +151,25 @@ export function brokerageEquity(portfolio) {
    live payload". That claim was never actually tested, and it is false (2026-09-10). The identity
    `total = equity + options + cash` is VACUOUS whenever the sleeve is empty, and it was checked
    moments after the 08-30 settlement CLOSED the position. Measured against a live OPEN position it
-   fails by exactly the sleeve: 41351.32550084 − 51 − 21146.93 = 20153.39550084 against a
-   `total_value` of 20374.14550084 — a residual of precisely the 220.75 in `event_contracts_value`.
+   fails by exactly the sleeve: 53620.41552084 − 68 − 27910.35 = 25642.06552084 against a
+   `total_value` of 25930.81552084 — a residual of precisely the 288.75 in `event_contracts_value`.
    (Control, same run: the agentic account's sleeve is 0 and the identity holds to nine decimals,
    which is what made it look verified.) Nothing about Robinhood changed; the premise was wrong from
    the start. Hence `brokerageEquity`: deriving the basis from the COMPONENTS instead of reading it
    off `total_value` keeps this term correct whether or not the broker folds a sleeve into its
    headline number, so the question never has to be re-litigated.
 
-   That is not academic. On 2026-08-30 a prediction-market position settled for $1,245 on a $236.55
-   cost — $1,008.45 of real profit — into a book carrying $17,469.76 of equity. The noise floor at
-   that size is the $750 cap, so the next run would have booked ~$995 of genuine trading profit as an
+   That is not academic. On 2026-08-30 a prediction-market position settled for $1,680 on a $345.35
+   cost — $1,334.65 of real profit — into a book carrying $22,840.15 of equity. The noise floor at
+   that size is the $750 cap, so the next run would have booked ~$1,305 of genuine trading profit as an
    inferred DEPOSIT, and the consumer's time-weighted return neutralizes deposits: ~5.7pp of real
    return erased, plus a phantom contribution the owner never made on the Account Performance card's
    💰 strip. A withdrawal-shaped loss fails the same way with the sign flipped, FLATTERING the return.
 
    THE DISCRIMINATOR IS A BLANK SYMBOL. `get_pnl_trade_history` covers prediction markets alongside
    equities, and the settlement row comes back with an EMPTY `symbol` and an EMPTY `side`:
-     {"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1245","price":"1",
-      "realized_gain":"1008.45"}
+     {"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1680","price":"1",
+      "realized_gain":"1334.65"}
    Every equity/option/crypto trade carries a ticker, so "no symbol" is the tell. (`lossesFromTrades`
    already skips these for the wash-sale ledger — it drops blank symbols AND gains — which is why the
    wash ledger was never affected by this.)
@@ -220,7 +221,7 @@ export const QTY_EPS = 1e-9;
    nothing traded — the overwhelming majority. On a run that did trade, the error is bounded by
    (execution − mark) × traded quantity, i.e. minutes of drift on the traded name. Compare the old
    formula, whose error was bounded by the price move of the ENTIRE BOOK whenever quotes went stale:
-   ±$1,000/day on the live account, versus a real book value of $17.5k.
+   ±$1,300/day on the live account, versus a book value of $22.8k.
 
    Returns `null` — meaning "I cannot tell, use the fallback" — rather than guessing when cash is
    missing on either side, or when a traded symbol cannot be priced at all. Never returns a value it
@@ -264,7 +265,7 @@ export function inferCashFlow({ priorCash, cash, priorPositions, positions, extr
    `optionsValue`/`priorOptionsValue` are optional and matter only on the self-directed book, which
    is the one that trades options: `total_value = equity_value + options_value + cash`, so a short
    call's mark moving is P&L that the SHARE price-move sum cannot see. Left unsubtracted, a $300
-   swing on three contracts looks exactly like a $300 deposit. (Robinhood reports a short book's
+   swing on a few contracts looks exactly like a $300 deposit. (Robinhood reports a short book's
    options_value as negative — it's a liability — which is handled for free by differencing.)
 
    `extraPnl` is P&L this account earned OUTSIDE every bucket the two terms above can see — today
@@ -323,7 +324,7 @@ export function appendEquityPoint({ prev, day, equity, positions, priorEquity, p
   /* BASIS SHIFT (2026-09-10) — the one step where the perimeter itself moved. Points recorded before
      `brokerageEquity` carried `total_value`, which on this broker INCLUDES the derivatives sleeves;
      points after it carry the brokerage book alone. Differencing across that boundary would read the
-     carve-out as a loss — $220.75 on a $20.5k book is −1.07%, permanently compounded into a series
+     carve-out as a loss — $288.75 on a $27.0k book is −1.07%, permanently compounded into a series
      whose entire purpose is a deposit-immune return.
 
      It is booked as a FLOW, not smoothed away, because that is what it actually is: money that is
