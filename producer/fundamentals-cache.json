@@ -1724,10 +1724,14 @@
     "periodStart": "2026-09-04",
     "revenue": 63613000000,
     "netIncome": 47211000000,
-    "form": "8-K",
-    "filingDate": "2026-12-17",
-    "fetchedAt": "2026-12-18",
-    "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"
+    "grossProfit": 55165000000,
+    "operatingCashFlow": 48248000000,
+    "capex": 13210000000,
+    "totalEquity": 184197000000,
+    "form": "10-Q",
+    "filingDate": "2026-12-18",
+    "fetchedAt": "2026-12-24",
+    "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
    },
    {
     "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm",

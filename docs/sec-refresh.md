@@ -5,12 +5,15 @@ fallback, the 120-day evidence window and the five-quarter limit. No trade or al
 
 ## Collection
 
-SEC quarterly refresh runs Monday through Saturday at 07:37 UTC (02:37 Eastern standard time,
-03:37 daylight time), on manual dispatch and when its collector or workflow lands on main.
-The Saturday run covers Friday reports. The earlier slot leaves more recovery time. GitHub scheduling can be delayed. The job has read-only
-permissions. It uses the existing public research universe, skips funds, refreshes SEC identifiers
-each run and requests data sequentially. SEC_USER_AGENT may override the approved GitHub no-reply
-contact. Respect SEC denials. The old manual edgar.yml comparison job stays separate.
+**The hosted job is off (Jack, Dec 24 2026).** `sec-refresh.yml` has no schedule and does not run on
+push. All 14 real attempts from Dec 9 to Dec 24 got HTTP 403 and read 0 companies. Do not add a schedule,
+move it to another host or change the SEC contact without Jack's explicit yes. Its missing runs are
+expected: never report them as a problem.
+
+New quarters come from the scheduled SEC cache publisher (ChatGPT), which reads the filings directly.
+A manual start of the workflow still works for a test. It has read-only permissions, uses the existing
+public research universe, skips funds and requests data sequentially. Respect SEC denials. The old
+manual edgar.yml comparison job stays separate.
 
 The sec-candidates artifact lasts seven days. report.json records the date, base, coverage and
 exceptions. rows/ contains proposed new periods only. A failed or partial run is a coverage issue.
@@ -26,13 +29,16 @@ A newer concurrent deployment can supersede an older check. Verify the latest ma
 
 ## Publication and recovery
 
-The scheduled SEC cache publisher reviews the latest trusted main run, checks current main and open
-PRs, validates filings and opens or resumes a cache-only PR. This separate authenticated publisher
-lets normal PR checks run without storing a personal token in Actions. An artifact alone changes
-nothing in research. Claude should check the publisher and main before duplicating work. Keep the
-existing fill available for unresolved filings and broker checks. Escalate recurring coverage gaps.
+The scheduled SEC cache publisher checks current main and open PRs, validates filings and opens or
+resumes a PR that changes only `producer/fundamentals-cache.json`. Open it ready for review, not as a draft.
 
-If hosted collection fails or the artifact is unavailable, run the same collector from a permitted
+**Numbers-only PRs merge without asking Jack (his decision, Dec 24 2026).** Claude's weekday 4:52 PM ET
+score run checks every changed figure against the filing, needs `test`, `data-integrity` and `verify-cache`
+green on that exact head, and merges it. A mismatch or a failed check stays open with the reason in a PR
+comment. A PR that touches any other file still needs Claude's review and Jack's explicit yes.
+Escalate recurring coverage gaps.
+
+To collect in bulk, run the same collector from a permitted
 environment with a declared SEC contact, in a clean temporary working directory. Set GITHUB_SHA
 to the checkout SHA. For bounded recovery set SEC_SYMBOLS to a comma-separated subset of eligible
 symbols. Omit it for the full list. Check recently reported and aging names first, then resume
