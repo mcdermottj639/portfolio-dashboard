@@ -347,6 +347,7 @@ const COMPLETE = new URL('./__shell-complete__', SCOPE).href;
 const HOME = new URL('./index.html', SCOPE).href;
 const DATA = new URL('./data.json', SCOPE).href;
 const FETCH_TIMEOUT_MS = 20000;
+const OPENING_CHARS = 256;
 const ASSETS = new Map(SHELL_MANIFEST.assets.map(asset => [new URL(asset.url, SCOPE).href, asset]));
 
 function mimeMatches(response, kind) {
@@ -448,10 +449,32 @@ async function savedSnapshot() {
   return null;
 }
 
+// A snapshot opens with its own random salt and iv, so the same opening means the same file.
+async function opening(response) {
+  const reader = response.clone().body.getReader();
+  let text = '', part = {};
+  while (text.length < OPENING_CHARS && !part.done) {
+    part = await reader.read();
+    if (part.value) text += String.fromCharCode(...part.value.subarray(0, OPENING_CHARS - text.length));
+  }
+  reader.cancel().catch(() => {});
+  return text;
+}
+
 async function snapshot(request) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(request, {cache: 'no-store', signal: controller.signal});
+    const [response, saved] = await Promise.all([
+      fetch(request, {cache: 'no-store', signal: controller.signal}),
+      caches.open(DATA_CACHE).then(cache => cache.match(DATA)).catch(() => null)
+    ]);
+    // The file is several megabytes. Stop the download when this device already has that exact file.
+    if (saved && response.status === 200 && await opening(response) === await opening(saved) && await envelope(saved)) {
+      const copy = new Response(saved.body, saved), stamp = response.headers.get('last-modified');
+      if (stamp) copy.headers.set('last-modified', stamp); // The page compares publication times.
+      controller.abort();
+      return copy;
+    }
     if (!await envelope(response)) throw new Error('Invalid snapshot envelope');
     await caches.open(DATA_CACHE).then(cache => cache.put(DATA, response.clone())).catch(() => {});
     return response;
