@@ -29,9 +29,10 @@ Status words: **APPROVED** (terms read, use fits them) · **REMOVED** (do not ca
   filing content are free to access and reuse. <https://www.sec.gov/about/webmaster-frequently-asked-questions>
 - Automated access: scripted access is allowed; declare a User-Agent with a contact; stay at or under
   10 requests per second. <https://www.sec.gov/os/accessing-edgar-data>
-- The active collection path is [SEC quarterly refresh](sec-refresh.md). It uses the current ticker
-  map, Company Facts and reviewed filing exhibits. The separate experimental edgar.yml stays manual
-  after hosted HTTP 403 responses. Its comparison files are not the live fundamentals cache.
+- The active collection path is direct reading of filings by the scheduled publisher, described in
+  [SEC quarterly refresh](sec-refresh.md). The hosted jobs sec-refresh.yml (off since Dec 24 2026) and
+  edgar.yml are manual only, because the SEC answers them with HTTP 403. Their files are not the live
+  fundamentals cache.
 - Storage, redistribution, research and grading use are permitted for public filing content.
 - Never estimate missing fields or treat missing as zero. Review annual fourth-quarter calculations
   and foreign issuer exhibits against the underlying filing before publication.
