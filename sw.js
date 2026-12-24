@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v339';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "790bc38c9fc28d889204fb02c4485172c3ae429a2166cc53df1e3892369b78bd",
+  "build": "46a3a924f8ebb44bcdb51728c200c5beb6052737dff14bfeddf95b8f4e7d677a",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-yPyMloUjVpvjulHa1tUUQBXxibQx7+L327Xo3G160ro=",
+      "integrity": "sha256-rZPepatMTAX3eV6pzI63jcUTLlavbZOMiU40dlQi/jQ=",
       "kind": "html"
     },
     {
@@ -122,12 +122,12 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/atlas.css?v=339",
-      "integrity": "sha256-u4PMBeUK8TgUuLyciP3NdmyHPbbGpX9GluWf3OrtxPU=",
+      "integrity": "sha256-CGERPrmEoXINENjjP/GToYOV5X113AAHY+Betk6WGFI=",
       "kind": "style"
     },
     {
       "url": "./ui/atlas.js?v=339",
-      "integrity": "sha256-sNImpdZMCw/HmaBsZizMzpEu8sQoBTDRtvirnVMzEek=",
+      "integrity": "sha256-ghbjefLox0R9m6HrrHWN18gAz4nqS/Lg+IAYm4xoWO0=",
       "kind": "script"
     },
     {
@@ -177,17 +177,17 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/equity-view.css?v=339",
-      "integrity": "sha256-CUgOkZNYZZ9wty5vFtD4yWOOaeJJXsJQF+p2+HoTHI8=",
+      "integrity": "sha256-WyseZhfT/pfJMrcAXgyU01ox71DiB5n8hx7na07POUw=",
       "kind": "style"
     },
     {
       "url": "./ui/equity-view.js?v=339",
-      "integrity": "sha256-wxr0TYR4rexQrf5o1xPpv5zR2t8eZtm0dNbg09p8rGM=",
+      "integrity": "sha256-iGTRX8Up9QBq2k/+mh+44ZPT8fTaSBg81eL5J05ecmA=",
       "kind": "script"
     },
     {
       "url": "./ui/experience-model.js?v=339",
-      "integrity": "sha256-TRb5cp8sQdWPxd7Ljlw9MswnW/3LBfbYkHsMyZ1q9+4=",
+      "integrity": "sha256-ROHLfb71ZYcoHTfX3DSeuEysW4o+sIep4mVe1l16d1M=",
       "kind": "script"
     },
     {
@@ -197,7 +197,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/experience.js?v=339",
-      "integrity": "sha256-AlxwdhvBosyR4NWAvC3giU5GiTj7A/vN/IENgGxgXgQ=",
+      "integrity": "sha256-QSZ1c/inr1HoZDrrLwHLTLshfbjry4WpAtk1zOWX8EA=",
       "kind": "script"
     },
     {
@@ -327,7 +327,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./ui/today.js?v=339",
-      "integrity": "sha256-UBgINgmwm+SvEOxOwAuILSFDUzdX6uQEp6e3uHv/yD0=",
+      "integrity": "sha256-o6SNhAFtuAAJxEtKKABVq2MPhwwi5TZOTHAOmjvYZW4=",
       "kind": "script"
     },
     {

@@ -1821,6 +1821,7 @@ window.pushToKyle=pushToKyle;
 function renderSnapshot(stats, betaInfo, opts){
   const O=opts||{};
   const el=document.getElementById('snap-content'+(O.sfx||'')); if(!el)return;
+  if(window.__DATA?.error){ el.textContent='Account numbers could not load.'; return; } // Unknown, not zero.
   const {totalVal,equityVal,cashVal,bpVal,dayPnL,dayPnLP,totalPnL,totalRet,marginPct}=stats;
   /* See load(): `equityVal` is GROSS long market value, `netEq` is what you actually own. Margin is
      a fraction of the latter — the two diverge by the whole loan on a levered book. */
@@ -5397,7 +5398,7 @@ async function load(){
         const over=(_M.util!=null)?_M.util>SD_UTIL_MAX:(netEq>0&&equityVal/netEq>SD_LEV_FALLBACK);
         return `<div class="margin-banner${over?'':' calm'}"><div style="font-size:20px">${over?'⚠️':'📊'}</div><div><div class="mb-text">${over?`Over your ${fmt(SD_UTIL_MAX*100,0)}% ceiling: ${fmtD(cashVal)} (${fmt(marginPct,1)}% of equity)`:`Margin in use: ${fmtD(cashVal)} (${fmt(marginPct,1)}% of equity)`}</div><div class="mb-sub">Borrowing ${fmtD(Math.abs(cashVal))} against ${fmtD(netEq)} of your own money — ${fmt(leverage,2)}× leverage${lineTxt}. ${over?`Above the ${fmt(SD_UTIL_MAX*100,0)}% line ceiling you set — the Plan tab sizes the paydown.`:(_M.util!=null?`Inside your band (cruise ≤${fmt(SD_UTIL_CRUISE*100,0)}% · max ${fmt(SD_UTIL_MAX*100,0)}%). Amplifies both gains and losses — see Risk below.`:`No buying-power figure this snapshot, so your credit line — and the band — can't be derived; this falls back to a ${fmt(SD_LEV_FALLBACK,2)}× exposure/equity check. Amplifies both gains and losses — see Risk below.`)}</div></div></div>`;
       })():''}
-      <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="h-label">Total Portfolio Value</div><div class="h-value">${fmtD(totalVal)}</div><div class="h-tag">Robinhood · Individual Margin</div></div><button id="kyle-btn" class="kyle-btn" onclick="pushToKyle()">📲 Push to Kyle</button></div></div>
+      <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="h-label">Total Portfolio Value</div><div class="h-value">${window.__DATA?.error?'—':fmtD(totalVal)}</div><div class="h-tag">Robinhood · Individual Margin</div></div><button id="kyle-btn" class="kyle-btn" onclick="pushToKyle()">📲 Push to Kyle</button></div></div>
       <div class="card" data-sec="snapshot"><div id="snap-content"></div></div>
       <div class="card" data-sec="holdings"><div class="card-title collapsible" data-toggle="b-pos" onclick="toggleSection('b-pos')"><span>📊 All Positions <span class="card-hint">(click headers to sort)</span></span><span class="chevron">▼</span></div><div id="b-pos"><div id="pos-table"></div></div></div>
       <div class="card" data-sec="performance"><div class="card-title collapsible" data-toggle="b-perf" onclick="toggleSection('b-perf')"><span>📈 Performance vs Benchmark <span class="card-hint">(stocks, account and benchmarks)</span></span><span class="chevron">▼</span></div><div id="b-perf"><div id="perf-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Loading benchmark history…</div></div></div></div>

@@ -132,5 +132,6 @@ html[data-theme="gold"] .eqv-view {
   .eqv-steps button {flex:1}
 }
 /* Re-pinning the Folded summary temporarily moves its children into the flow.
-   Do not let browser scroll anchoring move the active date under the summary. */
-html[data-duo-layout="folded"][data-duo-split="on"]:has(.eqv-reader:not([hidden])) {overflow-anchor:none}
+   Do not let browser scroll anchoring move the active date, or any section the
+   Today shortcuts jump to, under the summary. */
+html[data-duo-layout="folded"][data-duo-split="on"] {overflow-anchor:none}
