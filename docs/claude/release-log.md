@@ -1,3 +1,11 @@
+## Hosted SEC job switched off (Dec 24, 2026, no app change)
+Jack, 4:56 PM ET, asked if the SEC job is more of a headache than it is worth. It was. He chose "Shut it off" and "Claude, no ping".
+- `sec-refresh.yml` has no schedule and no push trigger. All 14 real attempts since Dec 9 got HTTP 403 and read 0 companies. Manual start stays.
+- Numbers-only PRs (`producer/fundamentals-cache.json` alone) merge after Claude checks the figures against the filing and CI is green. Jack is not asked. Anything else still needs his yes.
+- The numbers are unaffected: 157 of 157 saved companies are inside the 120-day window on Dec 24.
+Files: `.github/workflows/sec-refresh.yml`, `docs/sec-refresh.md`, `docs/data-sources.md`, one line in `producer/AGENTIC.md`. No strategy, window or scoring change.
+Not verified: the first no-ping merge by the scheduled run.
+
 ## Agentic planner · No outsized last slice (Dec 23, 2026, no app change)
 Follow-up to v338, found in its review before any trade. A deposit that landed on slice day 3 would have gone in whole with the last slice: $396 left over plus $1,500 new as one $1,896 buy.
 - A day's slice is never more than the larger of one tranche of today's free cash and 1.1 times the biggest idle-cash day already in the run. It can only make a v338 slice smaller.
