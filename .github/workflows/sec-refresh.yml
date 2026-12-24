@@ -1,10 +1,9 @@
 name: SEC quarterly refresh
+# OFF since Dec 24 2026 (Jack): no schedule and no run on push. All 14 real attempts from Dec 9 to
+# Dec 24 got HTTP 403 from the SEC and read 0 companies. The same request was also refused from a home
+# connection, so a new host or time slot is not a fix. Manual start only. Restore a schedule only on
+# Jack's explicit yes. How the numbers arrive now: docs/sec-refresh.md.
 on:
-  push:
-    branches: [main]
-    paths: [".github/workflows/sec-refresh.yml", "producer/sec-refresh.mjs"]
-  schedule:
-    - cron: '37 7 * * 1-6'
   workflow_dispatch: {}
   pull_request:
     paths:
