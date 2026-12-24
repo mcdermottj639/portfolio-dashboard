@@ -276,7 +276,8 @@ try{
   await reload(false);
   const chip=async label=>{await page.locator('#page-options .card-nav-chip',{hasText:label}).first().click();await settle();};
   // v255: History now starts open above Roll Scorecard, so a jump's smooth scroll runs further; let it come to rest, then check where it landed.
-  const rest=async()=>{for(let i=0,last=-1;i<20;i++){const y=await page.evaluate(()=>scrollY);if(y===last)return;last=y;await page.waitForTimeout(250);}};
+  // At rest means 15 drawn frames in a row at one position. Two equal readings a moment apart are not enough: when a busy runner stops drawing, the position also stands still halfway.
+  const rest=()=>page.evaluate(()=>new Promise(done=>{let last=-1,same=0;setTimeout(done,20000);const f=()=>{same=scrollY===last?same+1:0;last=scrollY;same<15?requestAnimationFrame(f):done();};requestAnimationFrame(f);}));
   const seen=async name=>{await rest();const x=by(await opt(),name);assert.equal(x.folded,false,name+' open after navigation');assert.equal(x.aria,'true');
    const r=await page.evaluate(n=>{const c=[...document.querySelectorAll('#options-app>.card')].find(k=>(k.querySelector('.card-title')?.textContent||'').includes(n));const b=c.getBoundingClientRect();return [b.top,b.bottom];},name);assert.ok(r[0]<844&&r[1]>0,name+' scrolled into view (card top '+Math.round(r[0])+', bottom '+Math.round(r[1])+')');};
   await chip('Covered-Call Income');await seen('Covered-Call Income');
