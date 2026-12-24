@@ -1,0 +1,38 @@
+// On a weak signal the app opens with the saved numbers while the new ones are still on their way.
+// offline-browser.mjs tests the offline worker's half. Here its answers are played and the real page
+// reacts: it says so beside the date, then brings the new numbers in. today-viewport-browser.mjs runs this.
+import assert from 'node:assert/strict';
+import {encryptEnvelope} from '../producer/emit.mjs';
+
+export async function checkWeakSignal(browser, {base, sample, stub}) {
+  const pass = 'synthetic-dashboard';
+  const numbers = async (label, minute) => ({
+    published: new Date(Date.UTC(2026, 0, 5, 15, minute)).toUTCString(),
+    file: await encryptEnvelope(JSON.stringify({...sample, generatedAtLabel: label}), pass)
+  });
+  const saved = await numbers('Saved, 9:41 AM', 0), fresh = await numbers('Fresh, 10:43 AM', 30);
+  for (const [width, height, reads] of [[500, 720, false], [500, 720, true], [960, 676, false], [320, 568, true]]) {
+    const page = await browser.newPage({viewport:{width,height}, timezoneId:'America/New_York', serviceWorkers:'block'});
+    let arrive, openings = 0;
+    const arrived = new Promise(resolve=>{arrive = resolve;});
+    await page.addInitScript(stub);
+    await page.addInitScript(pass=>localStorage.setItem('pf_pass', pass), pass);
+    await page.route('https://**/*', r=>r.request().url().startsWith(base) ? r.continue() : r.abort());
+    await page.route(/\/data\.json(?:\?.*)?$/, async r=>{
+      const send = (n, headers = {})=>r.fulfill({json:n.file, headers:{'last-modified':n.published, ...headers}});
+      if (r.request().method() === 'HEAD') return r.fulfill({status:200, headers:{'last-modified':fresh.published}});
+      if (r.request().headers()['x-portfolio-wait']) { await arrived; return send(fresh); }
+      return openings++ ? send(fresh) : send(saved, {'x-portfolio-newer':'arriving'});
+    });
+    await page.goto(base);
+    const says = text=>page.waitForFunction(text=>document.querySelector('#pf-fresh-left')?.textContent.includes(text), text, {timeout:15000});
+    await says('Saved, 9:41 AM · updating…');
+    await page.waitForFunction(()=>/\$\d/.test(document.querySelector('#ex-combined-equity')?.textContent || ''));
+    assert.ok(await page.locator('#pf-fresh-left').evaluate(el=>el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth), width + ': the date and the note both fit');
+    if (reads) { await page.mouse.move(width / 2, height / 2); await page.mouse.wheel(0, 200); await page.waitForTimeout(100); }
+    arrive();
+    await says(reads ? 'Portfolio updated · tap ↻' : 'Fresh, 10:43 AM');
+    assert.equal(openings, reads ? 1 : 2, reads ? 'the page stays put for someone who is reading' : 'an untouched page loads the new numbers by itself');
+    await page.close();
+  }
+}

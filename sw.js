@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v339';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "c0536d080c0ab2c9a6c1915fe7a720bc8cd6db939a3177a67f2bf0a2ec91b28f",
+  "build": "5be4d0042364a72ed3e67c27c32db108ff91455367ffc479df18a541aeacaf71",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-+tcnE9qCmdbdKLhk4cJF9ZQriSM1E7xiikivx5e1GWo=",
+      "integrity": "sha256-qsBlYN/98YTGjLUmb2cR8aHNwuAZopXD/KgRepEMhmE=",
       "kind": "html"
     },
     {
@@ -347,6 +347,9 @@ const COMPLETE = new URL('./__shell-complete__', SCOPE).href;
 const HOME = new URL('./index.html', SCOPE).href;
 const DATA = new URL('./data.json', SCOPE).href;
 const FETCH_TIMEOUT_MS = 20000;
+// New numbers that will be here within NEAR_MS are worth the wait. After LOOK_MS their pace can be judged.
+const LOOK_MS = 3000;
+const NEAR_MS = 12000;
 const OPENING_CHARS = 256;
 const ASSETS = new Map(SHELL_MANIFEST.assets.map(asset => [new URL(asset.url, SCOPE).href, asset]));
 
@@ -461,11 +464,17 @@ async function opening(response) {
   return text;
 }
 
-async function snapshot(request) {
-  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+// Every request shares the download that is under way, so a weak signal carries one file, not several cut short.
+let arriving = null;
+
+async function download(progress) {
+  const controller = new AbortController();
+  let quiet; // Give up when nothing arrives for a while, never because a weak signal needs longer for the whole file.
+  const listen = () => { clearTimeout(quiet); quiet = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS); };
   try {
+    listen();
     const [response, saved] = await Promise.all([
-      fetch(request, {cache: 'no-store', signal: controller.signal}),
+      fetch(DATA, {cache: 'no-store', signal: controller.signal}),
       caches.open(DATA_CACHE).then(cache => cache.match(DATA)).catch(() => null)
     ]);
     // The file is several megabytes. Stop the download when this device already has that exact file.
@@ -475,12 +484,51 @@ async function snapshot(request) {
       controller.abort();
       return copy;
     }
-    if (!await envelope(response)) throw new Error('Invalid snapshot envelope');
-    await caches.open(DATA_CACHE).then(cache => cache.put(DATA, response.clone())).catch(() => {});
-    return response;
+    const parts = [], reader = response.body.getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      parts.push(part.value); progress.received += part.value.length; listen();
+    }
+    progress.received = Infinity;
+    const whole = new Response(new Blob(parts), response);
+    if (!await envelope(whole)) throw new Error('Invalid snapshot envelope');
+    await caches.open(DATA_CACHE).then(cache => cache.put(DATA, whole.clone())).catch(() => {});
+    return whole;
+  } finally { clearTimeout(quiet); }
+}
+
+function arrival() {
+  const began = Date.now(), progress = {received: 0};
+  const file = download(progress).finally(() => { arriving = null; });
+  // Null means: open the saved numbers now. The published file is about as long as the saved one, so its pace tells.
+  const soon = new Promise((resolve, reject) => {
+    let expected = 0;
+    caches.open(DATA_CACHE).then(cache => cache.match(DATA)).then(saved => saved.blob()).then(blob => { expected = blob.size; }).catch(() => {});
+    const look = setInterval(() => {
+      const spent = Date.now() - began;
+      if (spent >= LOOK_MS && progress.received < expected * spent / NEAR_MS) resolve(null);
+    }, 250);
+    file.then(resolve, reject).finally(() => clearInterval(look));
+  });
+  soon.catch(() => {});
+  return {file, soon};
+}
+
+async function snapshot(event) {
+  const latest = arriving || (arriving = arrival());
+  // The download outlives the answer: the numbers are here for the next look, whatever this page does.
+  event.waitUntil(latest.file.catch(() => {}));
+  try {
+    // A page that already shows its saved numbers waits for the file. One that is opening does not.
+    const response = await (event.request.headers.has('x-portfolio-wait') ? latest.file : latest.soon);
+    if (response) return response.clone();
+    const saved = await savedSnapshot();
+    if (!saved) return (await latest.file).clone();
+    const copy = new Response(saved.body, saved);
+    copy.headers.set('x-portfolio-newer', 'arriving');
+    return copy;
   } catch {
     return await savedSnapshot() || new Response('{"error":"offline — no saved snapshot on this device yet"}', {status: 503, headers: {'Content-Type': 'application/json'}});
-  } finally { clearTimeout(timer); }
+  }
 }
 
 async function shellResponse(url) {
@@ -507,7 +555,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url), page = url.origin + url.pathname;
-  if (page === DATA) { event.respondWith(snapshot(request)); return; }
+  if (page === DATA) { event.respondWith(snapshot(event)); return; }
   if (page === SCOPE || page === HOME) { event.respondWith(shellResponse(HOME)); return; }
   if (!ASSETS.has(url.href)) return; // Includes /lab/, sibling apps and fresh research feeds.
   if (url.origin !== self.location.origin) {

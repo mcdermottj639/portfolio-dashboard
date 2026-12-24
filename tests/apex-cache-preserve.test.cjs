@@ -6,7 +6,7 @@ const source=fs.readFileSync('sw.js','utf8'),html=fs.readFileSync('index.html','
 const scope='https://example.test/portfolio-dashboard/';
 const resolveURL=r=>new URL(r.url||r,scope).href;
 
-async function fixture(){
+async function fixture(limits={}){
   const {buildManifest,embedManifest}=await import('../scripts/generate-shell.mjs');
   const files={'index.html':'<!doctype html><script src="asset.js?v=1"></script>','asset.js':'window.synthetic=true;'};
   const manifest=buildManifest(path=>Buffer.from(files[path]));
@@ -30,13 +30,16 @@ async function fixture(){
   const listeners={};
   const self={location:new URL(scope),registration:{scope},clients:{claim:async()=>{state.claims++;},get:async()=>({url:scope})},
     skipWaiting:()=>state.skips++,addEventListener:(k,f)=>{listeners[k]=f;}};
-  // A published snapshot arrives piece by piece, and stops when the app hangs up.
+  // A published snapshot arrives piece by piece, and stops when the app hangs up. A weak signal pauses between pieces or falls quiet.
   const published=signal=>{
-    const {text,stamp,status=200,drop}=state.snapshot,bytes=Buffer.from(text),download={sent:0,cut:false};state.downloads.push(download);
+    const {text,stamp,status=200,drop,pause=0,quiet=Infinity}=state.snapshot,bytes=Buffer.from(text),download={sent:0,cut:false};state.downloads.push(download);
     const body=new ReadableStream({
       start:c=>signal.addEventListener('abort',()=>{download.cut=true;c.error(Error('aborted'));}),
-      pull:c=>{
+      pull:async c=>{
         if(drop&&download.sent>2000)return c.error(Error('connection lost'));
+        if(download.sent>=quiet)return new Promise(()=>{});
+        if(pause)await new Promise(resolve=>setTimeout(resolve,pause));
+        if(download.cut)return;
         const piece=bytes.subarray(download.sent,download.sent+1000);download.sent+=piece.length;
         if(piece.length)c.enqueue(new Uint8Array(piece));else c.close();
       }
@@ -50,13 +53,19 @@ async function fixture(){
     if(!Object.hasOwn(files,path))return new Response('missing',{status:404});
     return new Response(files[path],{headers:{'Content-Type':path.endsWith('.html')?'text/html':'text/javascript'}});
   };
-  vm.runInNewContext(embedManifest(source,manifest),{self,caches,fetch,URL,Request,Response,AbortController,TextEncoder,crypto:webcrypto,btoa,atob,setTimeout,clearTimeout});
-  const dispatch=async(type,path)=>{
+  const timed=Object.entries(limits).reduce((code,[name,ms])=>{
+    const line=new RegExp('const '+name+' = \\d+;');assert.match(code,line);return code.replace(line,'const '+name+' = '+ms+';');
+  },embedManifest(source,manifest));
+  vm.runInNewContext(timed,{self,caches,fetch,URL,Request,Response,Blob,AbortController,TextEncoder,crypto:webcrypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval});
+  const send=(type,path,headers)=>{
     const pending=[];let result;
-    listeners[type]({request:path&&new Request(resolveURL(path)),waitUntil:p=>pending.push(p),respondWith:p=>{result=p;}});
-    const response=await result;await Promise.all(pending);return response;
+    listeners[type]({request:path&&new Request(resolveURL(path),{headers}),waitUntil:p=>pending.push(p),respondWith:p=>{result=p;}});
+    return {answer:Promise.resolve(result),settled:Promise.all(pending)};
   };
-  return {state,cache,caches,stores,files,current,dispatch,get:path=>dispatch('fetch',path)};
+  const dispatch=async(type,path)=>{
+    const {answer,settled}=send(type,path),response=await answer;await settled;return response;
+  };
+  return {state,cache,caches,stores,files,current,dispatch,get:path=>dispatch('fetch',path),ask:headers=>send('fetch','./data.json',headers)};
 }
 
 test('complete installation/activation preserve ambiguous legacy and sibling caches without claiming tabs',async()=>{
@@ -151,8 +160,8 @@ test('multi-megabyte encrypted snapshots remain available offline',async()=>{
 // Same shape as producer/emit.mjs: each snapshot opens with its own salt and iv.
 const encrypted=seed=>JSON.stringify({enc:1,v:1,iter:150000,salt:Buffer.alloc(16,seed).toString('base64'),iv:Buffer.alloc(12,seed).toString('base64'),ct:Buffer.alloc(60000,seed).toString('base64')});
 const at=minute=>Date.UTC(2026,0,5,15,minute);
-async function opened(text){
-  const f=await fixture();f.state.snapshot={text,stamp:at(0)};
+async function opened(text,limits){
+  const f=await fixture(limits);f.state.snapshot={text,stamp:at(0)};
   f.read=async()=>{f.state.downloads.length=0;const r=await f.get('./data.json');return {status:r.status,text:await r.text(),stamp:Date.parse(r.headers.get('last-modified')),downloads:[...f.state.downloads]};};
   const first=await f.read();
   assert.equal(first.text,text);assert.deepEqual(first.downloads,[{sent:text.length,cut:false}],'a first open downloads the whole file once');
@@ -198,4 +207,46 @@ test('the compared opening always covers what makes a snapshot unique',async()=>
   const openings=files.map(file=>JSON.stringify(file).slice(0,chars));
   files.forEach((file,i)=>assert.ok(openings[i].includes(file.salt)&&openings[i].includes(file.iv)));
   assert.notEqual(openings[0],openings[1],'the same numbers published twice still open differently');
+});
+
+// Limits short enough to test: judge the pace after 100 ms, wait at most 400 ms, hang up after 300 ms of silence.
+const brisk={LOOK_MS:100,NEAR_MS:400,FETCH_TIMEOUT_MS:300},waiting={'x-portfolio-wait':'1'};
+const newer=r=>r.headers.get('x-portfolio-newer');
+
+test('a weak signal opens the saved numbers, and one download brings the new ones however long it takes',async()=>{
+  const saved=encrypted(1),next=encrypted(2),f=await opened(saved,brisk);
+  f.state.downloads.length=0;f.state.snapshot={text:next,stamp:at(30),pause:15}; // over a second in all
+  const opening=f.ask(),first=await opening.answer;
+  assert.equal(await first.text(),saved);assert.equal(newer(first),'arriving','the page is told that newer numbers are coming');
+  assert.equal(Date.parse(first.headers.get('last-modified')),at(0),'and gets the time of the numbers it shows');
+  const again=await f.ask().answer;
+  assert.equal(await again.text(),saved,'opening again meanwhile does not wait or start another download');
+  const latest=await f.ask(waiting).answer;
+  assert.equal(await latest.text(),next);assert.equal(newer(latest),null);assert.equal(Date.parse(latest.headers.get('last-modified')),at(30));
+  assert.deepEqual(f.state.downloads,[{sent:next.length,cut:false}]);
+  await opening.settled;f.state.offline=true;
+  assert.equal(await (await f.get('./data.json')).text(),next,'the new numbers are now the saved ones');
+});
+
+test('new numbers that will be here in time are worth the wait',async()=>{
+  const next=encrypted(2),f=await opened(encrypted(1),{...brisk,NEAR_MS:5000});
+  f.state.snapshot={text:next,stamp:at(30),pause:5};
+  const fresh=await f.ask().answer;
+  assert.equal(await fresh.text(),next);assert.equal(newer(fresh),null);
+});
+
+test('a download that falls quiet is given up, and the next look starts again',async()=>{
+  const saved=encrypted(1),next=encrypted(2),f=await opened(saved,brisk);
+  f.state.downloads.length=0;f.state.snapshot={text:next,stamp:at(30),pause:1,quiet:3000};
+  assert.equal(await (await f.ask().answer).text(),saved);
+  assert.equal(await (await f.ask(waiting).answer).text(),saved,'waiting ends with the saved numbers');
+  assert.equal(f.state.downloads.length,1);assert.equal(f.state.downloads[0].cut,true);
+  f.state.snapshot={text:next,stamp:at(30)};
+  assert.equal(await (await f.ask().answer).text(),next);
+});
+
+test('with nothing saved yet, a weak signal still gets the whole file',async()=>{
+  const text=encrypted(1),f=await fixture(brisk);f.state.snapshot={text,stamp:at(0),pause:15};
+  assert.equal(await (await f.get('./data.json')).text(),text);
+  assert.deepEqual(f.state.downloads,[{sent:text.length,cut:false}]);
 });

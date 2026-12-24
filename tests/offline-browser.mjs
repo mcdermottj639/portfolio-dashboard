@@ -7,10 +7,11 @@ import {buildManifest, embedManifest} from '../scripts/generate-shell.mjs';
 import {encryptEnvelope} from '../producer/emit.mjs';
 
 const {chromium} = await import(process.env.PF_PLAYWRIGHT || 'playwright');
-const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;');
+const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;')
+  .replace('const LOOK_MS = 3000;', 'const LOOK_MS = 300;').replace('const NEAR_MS = 12000;', 'const NEAR_MS = 1200;');
 const synthetic = async (note, filler = '') => JSON.stringify(await encryptEnvelope(JSON.stringify({sample: note, filler}), 'synthetic-test-only'));
 const encrypted = await synthetic('synthetic offline fixture');
-const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0, data: encrypted, published: 0, hold: false, downloads: 0};
+const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0, data: encrypted, published: 0, hold: false, drip: 0, downloads: 0};
 const versions = new Map();
 function fixture(version) {
   if (versions.has(version)) return versions.get(version);
@@ -44,6 +45,13 @@ const server = createServer((request, response) => {
   if (part === 'data.json') {
     response.setHeader('Content-Type', 'application/json'); response.setHeader('Last-Modified', new Date(Date.UTC(2026, 0, 5, 15, state.published)).toUTCString());
     state.downloads++;
+    if (state.drip) { // A weak signal: forty pieces, one after the other.
+      const text = state.data, size = Math.ceil(text.length / 40); let at = 0;
+      const timer = setInterval(() => {
+        response.write(text.slice(at, at += size)); if (at >= text.length) {clearInterval(timer); response.end();}
+      }, state.drip);
+      response.on('close', () => clearInterval(timer)); return;
+    }
     if (!state.hold) {response.end(state.data); return;}
     // Send only the first piece. An app that wants the whole file waits here until it gives up.
     response.write(state.data.slice(0, 65536)); const timer = setTimeout(() => response.destroy(), 6000); response.on('close', () => clearTimeout(timer)); return;
@@ -121,8 +129,25 @@ try {
   await context.setOffline(true);
   assert.equal(await page.evaluate(() => fetch('data.json').then(response => response.text())), state.data, 'and are the copy kept for offline');
   await context.setOffline(false);
-  state.data = encrypted; await read();
   console.log('PASS: a snapshot already on the device is not downloaded again, and new numbers always are');
+
+  // Steady but slow: about three seconds in all, when a request may be quiet for 0.4 and 1.2 is soon enough to wait for.
+  const ask = headers => page.evaluate(async headers => {
+    const began = performance.now(), response = await fetch('data.json', {cache: 'no-store', headers});
+    return {newer: response.headers.get('x-portfolio-newer'), ms: performance.now() - began, text: await response.text()};
+  }, headers);
+  const before = state.data; state.data = await synthetic('on a weak signal', 'z'.repeat(200000)); state.published = 4; state.drip = 75; state.downloads = 0;
+  const opening = await ask({});
+  assert.equal(opening.text, before, 'a weak signal opens the saved numbers'); assert.equal(opening.newer, 'arriving');
+  assert.ok(opening.ms < 1500, 'soon, not after ' + Math.round(opening.ms) + ' ms');
+  await page.reload();
+  const waited = await ask({'x-portfolio-wait': '1'});
+  assert.equal(waited.text, state.data, 'and the new ones still arrive in full'); assert.equal(waited.newer, null);
+  assert.equal(state.downloads, 1, 'from one download, even when the page is opened again meanwhile');
+  state.drip = 0;
+  assert.deepEqual(await read(), [200, true, 4, 1]);
+  state.data = encrypted; await read();
+  console.log('PASS: a weak signal opens the saved numbers and one download brings the new ones');
 
   state.version = 2;
   for (const fault of ['503', 'invalid200', 'digest', 'quota', 'stall']) {
