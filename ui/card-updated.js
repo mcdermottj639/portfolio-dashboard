@@ -4,7 +4,6 @@
   const zone = 'America/New_York';
   const Live = typeof module === 'object' && module.exports ? require('./apex-live.js') : root.ApexLive;
   const clock = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit'});
-  const heldDate = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
   const calendar = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit',
     day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
   function local(ms) {
@@ -42,11 +41,13 @@
     const hour=Math.floor(minute/60);
     return (hour%12||12)+':'+String(minute%60).padStart(2,'0')+(hour<12?' AM':' PM');
   }
+  function dayOf(day, today) {
+    const year=day.slice(0,4);
+    return monthDay.format(Date.parse(day+'T12:00Z'))+(year===today.day.slice(0,4)?'':' '+year);
+  }
   function when(slot, today) {
     if (!slot || slot.minute===null) return 'unknown';
-    const year=slot.day.slice(0,4);
-    const date=monthDay.format(Date.parse(slot.day+'T12:00Z'))+(year===today.day.slice(0,4)?'':' '+year);
-    return timeOf(slot.minute)+' ET '+date;
+    return timeOf(slot.minute)+' ET '+dayOf(slot.day,today);
   }
   function hourlyLabel(stamp, window) {
     const {previous,current,next,today}=window;
@@ -78,7 +79,8 @@
         const minute = cadence === 'business' ? 525 : 472;
         if ((cadence === 'weekly' ? Live.week(day) === day : weekday === 1) && available >= minute) return {day,minute};
       } else if (cadence === 'paper' || cadence === 'held') {
-        if (weekday && weekday < 6 && available >= 472) return {day,minute:472};
+        // Neither job runs on a market holiday, so nothing is overdue on one.
+        if (weekday && weekday < 6 && sessionClose(day) !== null && available >= 472) return {day,minute:472};
       } else {
         const close = sessionClose(day);
         if (close == null) continue;
@@ -92,7 +94,7 @@
     const dateOnly = typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value);
     const zoned = typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(value);
     const ms = dateOnly || zoned ? Date.parse(value) : NaN;
-    if (!Number.isFinite(ms) || (zoned && ms>now) || new Date(value.slice(0,10)+'T12:00Z').toISOString().slice(0,10)!==value.slice(0,10))
+    if (!Number.isFinite(ms) || (zoned ? ms>now : value>local(now).day) || new Date(value.slice(0,10)+'T12:00Z').toISOString().slice(0,10)!==value.slice(0,10))
       return null;
     return {ms, dateOnly, seen:dateOnly ? {day:value, minute:null} : local(ms)};
   }
@@ -100,15 +102,13 @@
     const stamp = sourceStamp(value,now);
     if (cadence==='hourly') return hourlyLabel(stamp,deadline);
     if (!stamp) return {text:'Updated: unknown', stale:false};
-    const {ms,dateOnly,seen} = stamp;
-    const stale = cadence === 'fortnight' ? now-ms>14*86400000 :
+    const {ms,dateOnly,seen} = stamp, today = local(now);
+    const stale = cadence === 'fortnight' ? Date.parse(today.day)-Date.parse(seen.day)>14*86400000 :
       !!deadline && (seen.day<deadline.day || (seen.day===deadline.day && seen.minute!==null && seen.minute<deadline.minute));
-    let text = dateOnly ? 'Updated: unknown' : 'Updated '+when(seen,local(now));
-    if (cadence === 'held') {
-      const date = heldDate.format(Date.parse(seen.day+'T12:00Z'));
-      text = 'Updated '+date+(dateOnly ? '' : ' · '+clock.format(ms)+' ET');
-    }
-    return {text:text+(stale?' · stale':''), stale};
+    // Many feeds record only the day. Show that day, and never invent a time for it.
+    const text = dateOnly ? dayOf(seen.day,today) : cadence === 'held' ?
+      dayOf(seen.day,today)+' · '+clock.format(ms)+' ET' : when(seen,today);
+    return {text:'Updated '+text+(stale?' · stale':''), stale};
   }
   function newestHeldReview(rows, now) {
     let best = null, value = null;
@@ -130,7 +130,6 @@
   const groups = [
     ['explicit','[data-refresh-feed]'],
     ['executor','[data-agx-off]'],
-    ['evidence','.azl-board'],
     ['business','[data-apex-business], .card:has(> #b-agp-biz)'],
     ['orders','[data-apex-done],[data-apex-other-open]'],
     ['selection','[data-apex-watchlist],[data-ll="research"],#pj-apex-evidence [data-evidence-symbol]'],
@@ -139,14 +138,14 @@
     ['score','.td-score'],
     ['target','#plan-agentic-app .picks-hero,.card:has(> #b-agp-target),#page-ex-decisions .ex-card'],
     ['flow','[data-sec="flow"],#smartmoney-app .card,.card:has(> .card-title[data-help="flow read"])'],
-    ['social','.card:has(> #mkt-social)'],
+    ['buzz','#markets-app .card:has(#mkt-social)'],
     ['scan','#screens-app .picks-hero,#screens-app .card:not([data-sd-screens-note]),[data-opt-pick-income],.card[id^="pickcard-"]'],
     ['options','#options-app .card:not([data-sec="opt-knowledge"]),[data-td-details="options"] > summary'],
-    ['macro','.card:has(> #mkt-macro)'],
-    ['breadth','.card:has(> #mkt-breadth)'],
-    ['index','.card:has(> #mkt-index)'],
-    ['riskQuotes','.card:has(> #mkt-risk)'],
-    ['sectors','.card:has(> #mkt-sectors)'],
+    ['macro','#markets-app .card:has(#mkt-macro)'],
+    ['breadth','#markets-app .card:has(#mkt-breadth)'],
+    ['index','#markets-app .card:has(#mkt-index)'],
+    ['riskQuotes','#markets-app .card:has(#mkt-risk)'],
+    ['sectors','#markets-app .card:has(#mkt-sectors)'],
     ['backdrop','.td-market'],
     ['technical','[data-sec="technicals"]'],
     ['fund','[data-sec="fundamentals"]'],
@@ -156,6 +155,8 @@
   ];
   const symbols = {index:['SPY','QQQ','DIA','IWM'],riskQuotes:['GLD','TLT','HYG','IBIT'],
     sectors:['XLK','XLC','XLY','XLF','XLV','XLI','XLP','XLE','XLU','XLB','XLRE'],backdrop:['SPY','QQQ','IWM']};
+  // The leaders and laggards are ranked from the prices on the three cards above.
+  symbols.breadth=[...symbols.index,...symbols.riskQuotes,...symbols.sectors];
   function refresh() {
     if (document.hidden) return;
     const d=root.__DATA||{}, t=root.__APEX_TGT, p=root.__APEX_PAPER, now=Date.now();
@@ -180,7 +181,6 @@
       if (symbols[key]) return read(oldest(symbols[key].map(s=>d.quotes?.[s]?._fetchedAt)));
       switch(key) {
         case 'executor': return read(root.__AGX?.updated,'event');
-        case 'evidence': return read(root.PFAnalyzeLab?._evidence()?.ev?.updated,'event');
         case 'technical': {
           // Bar dates describe prices. Only a recorded full capture dates a refresh.
           return read(d.refreshInputs?.full ? d.refreshInputs.checkedAt : null,'daily');
@@ -190,17 +190,22 @@
         case 'held': return read(newestHeldReview(root.publishedApexHeldLevels?.(),now),'held');
         case 'selection': {
           const sym = el.dataset.evidenceSymbol;
-          const heldOnly = sym && !t?.top5?.some(r=>r.sym===sym);
-          return read(heldOnly ? t?.heldAsOf : t?.asOf,'weekly');
+          if (!sym || t?.top5?.some(r=>r.sym===sym)) return read(t?.asOf,'weekly');
+          // A held name has its own weekday review, newer than the file it is stored in.
+          const review = newestHeldReview(t?.heldLevels?.filter(r=>r.sym===sym),now);
+          return review ? read(review,'held') : read(t?.heldAsOf,'weekly');
         }
         case 'orders': return read(d.main?.openOrders?.asOf);
-        case 'target': return read(d.agentic?.target?.asOf,'fortnight');
+        case 'target':
+          // The self-directed decisions card holds only links. The target's date belongs to the other account.
+          if (el.closest('#page-ex-decisions') && root.PFExperience?.account!=='agentic') return null;
+          return read(d.agentic?.target?.asOf,'fortnight');
         case 'flow': return read(d.flow?.asOf,'daily');
         case 'social': return read(d.social?.asOf,'daily');
+        case 'buzz': return read(d.social?.trending?.length ? d.social.asOf : null,'daily'); // the ranking, not the popularity list
         case 'scan': return read(d.picks?.ts,'daily');
         case 'fund': return read(oldest([d.fetchDays?.av,d.fetchDays?.extfund]),'daily');
         case 'macro': return read(d.fetchDays?.av,'daily');
-        case 'breadth': return read(d.picks?.markets?.movers?.asOf,'daily');
         case 'options': return read(d.options?.asOf);
         case 'quote': return read(d.quotes?.[el.dataset.wsSym]?._fetchedAt);
         case 'account': {
@@ -224,6 +229,7 @@
       if (seen.has(el)) continue;
       seen.add(el);
       const v=source(key,el);
+      if (!v) { el.removeAttribute('data-card-updated'); el.removeAttribute('data-card-stale'); continue; }
       // A clock inside a card (its header, or one account row) shares the space with
       // a picker or a total. The card's own stamp already carries the next run.
       const text=(key==='explicit' || el.dataset.briefAccount) && v.short || v.text;

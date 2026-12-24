@@ -99,6 +99,13 @@ assert.equal(M.stamp('garbage'),null);assert.equal(M.stamp(null),null);
  assert.equal(M.researchCycle('2026-11-08',now).text,'9 days into the 14-day cycle');assert.equal(M.researchCycle('2026-11-01',now).text,'16 days old · 2 days past the 14-day cycle');assert.equal(M.researchCycle('2026-11-01',now).overdue,true);assert.equal(M.researchCycle(null,now),null);
  assert.deepEqual(M.freshnessStamps({generatedAt:'2026-11-17T10:00:00Z'},'main',{now}),[],'the account time is never a workspace stamp');
  assert.deepEqual(M.freshnessStamps({},'main',{now}),[],'no sources, no stamps');}
+// Ages are New York calendar days, so the hour never adds or hides one.
+{const midday=Date.parse('2026-11-17T18:00:00Z'), evening=Date.parse('2026-11-18T01:00:00Z');
+ for(const now of [midday,evening]){
+  const scan=ts=>M.freshnessStamps({picks:{ts}},'main',{now})[0].state, target=asOf=>M.freshnessStamps({agentic:{target:{asOf}}},'agentic',{now})[0].state;
+  assert.equal(scan('2026-11-16'),'ok','yesterday is one day old');assert.equal(scan('2026-11-15'),'stale');
+  assert.equal(target('2026-11-03'),'ok','day 14 is inside the cycle');assert.equal(target('2026-11-02'),'stale');
+  assert.equal(M.researchCycle('2026-11-08',now).days,9);assert.equal(M.researchCycle('2026-11-03',now).overdue,false);}}
 console.log('PASS: display models, missing data, source links, preserved destinations, script syntax, cache versions, today brief visuals');
 
 

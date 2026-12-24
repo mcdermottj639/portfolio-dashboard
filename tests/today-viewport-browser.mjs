@@ -7,6 +7,7 @@ import {checkRejectedStocks} from './rejected-stocks-checks.mjs';
 import {checkTodayRedraw} from './today-redraw-checks.mjs';
 import {checkFailedLoad} from './failed-load-checks.mjs';
 import {checkWeakSignal} from './weak-signal-checks.mjs';
+import {checkTrueDates} from './true-date-checks.mjs';
 import fs from 'node:fs';
 const runtime=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const engine=process.env.PF_BROWSER||'chromium';
@@ -281,6 +282,7 @@ try {
  await checkTodayRedraw(browser,{base,sample,stub});
  await checkFailedLoad(browser,{base,stub});
  await checkWeakSignal(browser,{base,sample,stub});
+ await checkTrueDates(browser,{base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);

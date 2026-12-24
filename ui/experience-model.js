@@ -115,6 +115,11 @@
     const part = type => parts.find(p=>p.type===type).value;
     return part('year')+'-'+part('month')+'-'+part('day');
   }
+  // Calendar days since a date, counted in New York. The hour never adds or hides a day.
+  function daysSince(value, now) {
+    const t = Date.parse(value); if (!Number.isFinite(t)) return null;
+    return Math.round((Date.parse(easternDay(now)) - Date.parse(calendarDay(value) || easternDay(t))) / 86400000);
+  }
   // Join only identical recorded dates. Never carry one account forward to invent a total.
   function combinedHistory(data) {
     const byDay = account => {
@@ -322,21 +327,21 @@
       const s = stamp(source); if (!s) return;
       out.push({key, label, text: s.text, dateOnly: s.dateOnly, iso: String(source), state: isStale(source) ? 'stale' : 'ok'});
     };
-    const minutes = v => age(v, now), days = v => { const t = Date.parse(v); return Number.isFinite(t) ? (now - t) / 86400000 : null; };
+    const minutes = v => age(v, now);
     // The account snapshot time is NOT repeated here: the gray freshness bar is its one authoritative stamp, with its own stale warning (Jack, Nov 17: one date/time stamp, no duplicates).
     // v255: Agentic research runs on a 14-day cycle (producer/agentic-due.mjs, fortnightly since Sep 24), so it is stale past 14 days, not 7.
-    if (agentic) add('research', 'Research', data?.agentic?.target?.asOf, v => { const d = days(v); return d !== null && d > RESEARCH_CYCLE_DAYS; });
+    if (agentic) add('research', 'Research', data?.agentic?.target?.asOf, v => daysSince(v, now) > RESEARCH_CYCLE_DAYS);
     else {
       add('research', 'Weekly list', ctx.apexTarget?.asOf, v => { if (ctx.apexStatus) return !ctx.apexStatus.ready; const m = minutes(v); return m === null || m > 8 * 1440 || m < -5; });
-      add('scan', 'Stock screen', data?.picks?.ts, v => { const t = Date.parse(v + 'T00:00:00'); return Number.isFinite(t) && Math.round((now - t) / 86400000) >= 2; });
+      add('scan', 'Stock screen', data?.picks?.ts, v => daysSince(v, now) >= 2);
     }
     return out;
   }
   // v255 (audit, Nov 18 2026): the Agentic research date read against its 14-day cycle, e.g. "9 days into the 14-day cycle".
   const RESEARCH_CYCLE_DAYS = 14;
   function researchCycle(asOf, now) {
-    const t = Date.parse(asOf); if (!Number.isFinite(t)) return null;
-    const days = Math.max(0, Math.floor(((now == null ? Date.now() : now) - t) / 86400000)), over = days > RESEARCH_CYCLE_DAYS;
+    const since = daysSince(asOf, now == null ? Date.now() : now); if (since === null) return null;
+    const days = Math.max(0, since), over = days > RESEARCH_CYCLE_DAYS;
     const d = n => n + (n === 1 ? ' day' : ' days');
     return {days, cycle: RESEARCH_CYCLE_DAYS, overdue: over, fill: Math.min(100, days / RESEARCH_CYCLE_DAYS * 100),
       text: over ? d(days) + ' old · ' + d(days - RESEARCH_CYCLE_DAYS) + ' past the 14-day cycle' : d(days) + ' into the 14-day cycle'};
