@@ -47,11 +47,11 @@ const POS = [
   /* A 100+ share, underwater, high-vol name — the only kind that can carry a covered call. Without
      one, NOTHING in local preview exercised the option-collateral rules: no idea could be generated,
      no position could pledge shares, and the Plan tab's "held back by your own covered calls" path
-     was unreachable. Mirrors the real ••••0741 IREN lot (350 sh @ $46.94, 300 of them pledged). */
-  { symbol: 'IREN', quantity: '350', average_buy_price: '46.94', px: 42.85, prev: 42.84 },
+     was unreachable. A made-up lot: 290 sh @ $54.20, 200 of them pledged. */
+  { symbol: 'IREN', quantity: '290', average_buy_price: '54.20', px: 42.85, prev: 42.84 },
 ];
 /* `PF_SAMPLE_CONCENTRATED=1` shrinks the rest of the book so IREN breaches the 50% single-name cap
-   by MORE than its 50 unpledged shares can cover. That is the case the reserve exists for and the
+   by MORE than its 90 unpledged shares can cover. That is the case the reserve exists for and the
    only way to see it: the plan must trim what it can, then say plainly that the remaining overage is
    locked behind the covered calls and name buying them back as the way out. Same pattern as
    PF_SAMPLE_MARGIN — the default fixture stays a normal book. */
@@ -74,13 +74,13 @@ const equityVal = POS.reduce((s, p) => s + p.px * (+p.quantity), 0);
    meant the margin banner / Margin Used tile were never exercised in local preview. That is how the
    v116 "37.7% of equity" bug (loan ÷ gross exposure) survived. `PF_SAMPLE_MARGIN=1` renders a levered
    book so those surfaces can be eyeballed. */
-/* PF_SAMPLE_MARGIN=1 reproduces the real account's screen (loan 11,282.65 / bp 16,976.33 => a
-   28,258.98 line at 39.9% utilisation) — BELOW the owner's 50% cruise band, so it exercises the calm
+/* PF_SAMPLE_MARGIN=1 renders a made-up margin screen (loan 9,400.00 / bp 14,160.00 => a
+   23,560.00 line at 39.9% utilisation) — BELOW the owner's 50% cruise band, so it exercises the calm
    banner and the press-room block. PF_SAMPLE_MARGIN=hot pushes the same line to ~75% utilisation
-   (21,194.24 / 7,064.74) so the over-the-ceiling red path — banner, MARGIN do-now, the step-1
+   (17,670.00 / 5,890.00) so the over-the-ceiling red path — banner, MARGIN do-now, the step-1
    paydown table — is reachable in preview too. Preview-only; neither figure reaches a real run. */
 const MARGIN_HOT = process.env.PF_SAMPLE_MARGIN === 'hot';
-const cash = MARGIN_HOT ? -21194.24 : (process.env.PF_SAMPLE_MARGIN ? -11282.65 : 1200.0);
+const cash = MARGIN_HOT ? -17670.00 : (process.env.PF_SAMPLE_MARGIN ? -9400.00 : 1200.0);
 const totalVal = equityVal + cash;
 
 // Deterministic pseudo-price for a symbol so the sample Markets tab is fully populated.
@@ -99,10 +99,10 @@ recorded[makeKey(RH + 'get_portfolio', { account_number: 'ACCT' })] = {
     total_value: totalVal.toFixed(2),
     equity_value: equityVal.toFixed(2),
     cash: cash.toFixed(2),
-    /* In margin mode use the real account's buying power, so the fixture reproduces the reported
-       screen exactly: margin total = buying_power + loan = 16,976.33 + 11,282.65 = 28,258.98, which
+    /* In margin mode use a made-up buying power that goes with the loan, so the fixture has the reported
+       screen's proportions: margin total = buying_power + loan = 14,160.00 + 9,400.00 = 23,560.00, which
        is the figure the Leverage tile's "% of line" divides by. */
-    buying_power: { buying_power: (MARGIN_HOT ? 7064.74 : (process.env.PF_SAMPLE_MARGIN ? 16976.33 : Math.max(0, totalVal * 2 - equityVal))).toFixed(2) },
+    buying_power: { buying_power: (MARGIN_HOT ? 5890.00 : (process.env.PF_SAMPLE_MARGIN ? 14160.00 : Math.max(0, totalVal * 2 - equityVal))).toFixed(2) },
   } },
 };
 
@@ -272,22 +272,22 @@ picks.markets = {
 // --- sample Options (pending covered call + directional ideas) ---
 /* A QUEUED sell-to-open on the same IREN lot. It reserves collateral just like a filled one — the
    shares are spoken for the moment the order is live — so the fixture keeps the pledge internally
-   consistent: 2 open contracts + 1 pending = 300 of the 350 shares, leaving 50 free. `premium` is
+   consistent: 1 open contract + 1 pending = 200 of the 290 shares, leaving 90 free. `premium` is
    the whole order's credit ($3.40/sh × 100 × 1). */
 // Expirations are Fridays counted from the snapshot, so no sample contract is already past its date.
 const fridayAfter = (n) => { const t = new Date(SESSION + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n + (12 - t.getUTCDay() - n % 7) % 7); return t.toISOString().slice(0, 10); };
 const openCallExp = fridayAfter(17);
 const optPending = [ analyzeLeg(
-  { chain_symbol:'IREN', side:'sell', option_type:'call', strike_price:'52', expiration_date:fridayAfter(24) },
-  42.85, 350, { quantity:1, premium:340, direction:'credit', chain_symbol:'IREN', costBasis:46.94 }) ];
+  { chain_symbol:'IREN', side:'sell', option_type:'call', strike_price:'62', expiration_date:fridayAfter(24) },
+  42.85, 290, { quantity:1, premium:340, direction:'credit', chain_symbol:'IREN', costBasis:54.2 }) ];
 optPending[0].state='queued';
-Object.assign(optPending[0], { mark:3.45, bid:3.40, ask:3.50, delta:0.35, theta:-0.114, vega:0.082, gamma:0.0125, iv:102, ivRank:68, openInterest:10412, assignProb:35, itm:false, costBasis:46.94, limitPrice:3.40, live:true });
-/* IREN is passed with freeShares 50, so the generator must DECLINE to write a fourth call on it and
+Object.assign(optPending[0], { mark:3.45, bid:3.40, ask:3.50, delta:0.35, theta:-0.114, vega:0.082, gamma:0.0125, iv:102, ivRank:68, openInterest:10412, assignProb:35, itm:false, costBasis:54.2, limitPrice:3.40, live:true });
+/* IREN is passed with freeShares 90, so the generator must DECLINE to write a third call on it and
    fall through to GRAB. That refusal is the fix under test — before it, the sample cheerfully
    offered a covered call on shares that were already pledged. */
 const sampleIdeas = buildIdeas(picks.candidates, [
-  { symbol:'IREN', underlying:'IREN', shares:350, freeShares:50, px:42.85 },
-  { symbol:'GRAB', underlying:'GRAB', shares:124, px:4.50 },
+  { symbol:'IREN', underlying:'IREN', shares:290, freeShares:90, px:42.85 },
+  { symbol:'GRAB', underlying:'GRAB', shares:150, px:4.50 },
 ], { NFLX:'77.33', PEP:'142.5', KLAC:'261.1', GRAB:'4.50' }, {
   // sample live quotes so preview shows the LIVE path (real producer fills these from RH)
   NFLX:{ strike:81, expiration:fridayAfter(38), mark:3.45, bid:3.40, ask:3.50, breakeven:84.45, iv:1.02, delta:0.35, theta:-0.118, vega:0.090, gamma:0.011, openInterest:10412, volume:2969, popLong:0.20 },
@@ -295,30 +295,30 @@ const sampleIdeas = buildIdeas(picks.candidates, [
 // sample IV ranks so preview shows the cheap/rich badge
 const sampleIvRank = { NFLX:62, IREN:68, PEP:24, KLAC:55, GRAB:71 };
 sampleIdeas.ideas.forEach((i) => { if (sampleIvRank[i.underlying] != null) i.ivRank = sampleIvRank[i.underlying]; });
-/* Two OPEN short calls against the 350-share IREN lot; a third is queued below, so 300 of the 350
-   shares are pledged and 50 are free. This is the real
-   account's position, and it makes every option-collateral surface reachable in local preview: the
-   Plan tab must hold those 300 shares back from any exit or cap trim (selling them would leave the
-   calls NAKED), and the idea generator must decline to write a fourth call on 50 free shares.
+/* One OPEN short call against the 290-share IREN lot; a second is queued below, so 200 of the 290
+   shares are pledged and 90 are free. The position is made
+   up, and it makes every option-collateral surface reachable in local preview: the
+   Plan tab must hold those 200 shares back from any exit or cap trim (selling them would leave the
+   calls NAKED), and the idea generator must decline to write a third call on 90 free shares.
    Units mirror the real payload and are the whole point of the fixture: `premium` is the WHOLE
-   position's credit in dollars ($2.92/sh × 100 × 2 = $584) and `perShare` is per share. Confusing
-   the two by 100× is precisely the bug that reported an $87,600 credit on an $876 trade. */
+   position's credit in dollars ($2.35/sh × 100 × 1 = $235) and `perShare` is per share. Confusing
+   the two by 100× is precisely the bug that reported a $94,000 credit on a $940 trade. */
 const optPositions = [{
-  underlying: 'IREN', type: 'call', side: 'short', contracts: 2, strike: 50, expiration: openCallExp,
-  dte: Math.round((Date.parse(openCallExp) - Date.parse(SESSION)) / 864e5), premium: 584, perShare: 2.92, covered: true, itm: false, moneyness: 'OTM -14.3%',
-  breakeven: 52.92, maxProfit: 1196, underlyingPx: 42.85, costBasis: 46.94,
+  underlying: 'IREN', type: 'call', side: 'short', contracts: 1, strike: 60, expiration: openCallExp,
+  dte: Math.round((Date.parse(openCallExp) - Date.parse(SESSION)) / 864e5), premium: 235, perShare: 2.35, covered: true, itm: false, moneyness: 'OTM -28.6%',
+  breakeven: 62.35, maxProfit: 815, underlyingPx: 42.85, costBasis: 54.2,
   mark: 1.99, bid: 1.81, ask: 2.17, delta: 0.32, theta: -0.088, vega: 0.038, gamma: 0.0327,
-  iv: 102, openInterest: 966, pnl: 186, assignProb: 32, live: true, ivRank: 41,
-  summary: 'Covered call — income trade. Keep the $584 premium; 200 sh capped at $50 until ' + openCallExp + '.',
+  iv: 102, openInterest: 966, pnl: 36, assignProb: 32, live: true, ivRank: 41,
+  summary: 'Covered call — income trade. Keep the $235 premium; 100 sh capped at $60 until ' + openCallExp + '.',
   rollAlert: null,
 }];
 const options = {
   asOf: new Date().toISOString(), pending: optPending, positions: optPositions,
-  history: [{ symbol: 'AMC', net: -61, trades: 2, date: '2024-05-17' }], realized: -61,
+  history: [{ symbol: 'AMC', net: -48, trades: 2, date: '2024-05-17' }], realized: -48,
   ideas: sampleIdeas,
   ivObserved: { NFLX:102, IREN:95, PEP:31, KLAC:48 }, ivRank: sampleIvRank,
-  premiumYTD: 924,
-  exposure: { positions:2, contracts:3, netDelta:-99, cspCash:0, sharesCapped:300, openPremium:743 },
+  premiumYTD: 575,
+  exposure: { positions:2, contracts:2, netDelta:-67, cspCash:0, sharesCapped:200, openPremium:544 },
 };
 
 // --- sample news sentiment (Analyze tab News card; real producer fills from AV NEWS_SENTIMENT) ---
@@ -375,9 +375,9 @@ const data = {
       agentic: { label: 'Agentic', mask: '••••3900', equity: 252.25, options: null, total: 252.25 },
     },
     predictionMarket: {
-      asOf: now.toISOString(), year: String(now.getUTCFullYear()) + ' YTD', ytd: 968.45, count: 2,
+      asOf: now.toISOString(), year: String(now.getUTCFullYear()) + ' YTD', ytd: 1294.65, count: 2,
       trades: [
-        { t: new Date(now.getTime() - 1 * 864e5).toISOString(), qty: 1245, realized: 1008.45 },
+        { t: new Date(now.getTime() - 1 * 864e5).toISOString(), qty: 1680, realized: 1334.65 },
         { t: new Date(now.getTime() - 26 * 864e5).toISOString(), qty: 100, realized: -40 },
       ],
     },

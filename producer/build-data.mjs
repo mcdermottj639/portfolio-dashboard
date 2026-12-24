@@ -686,7 +686,7 @@ const data = {
   // CROSS-ACCOUNT (v105): the ledger merges BOTH taxable accounts' realized losses — the agentic
   // ••••3900 book (producer/raw/agentic-trades.json) AND the self-directed margin book
   // (producer/raw/main-trades.json), each entry tagged `account`. The IRS wash-sale window is per
-  // TAXPAYER: on 2026-07-29 the owner sold 35 NVDA at −$431.76 in the margin account, and on 2026-08-11
+  // TAXPAYER: on 2026-07-29 the owner sold NVDA at a loss in the margin account, and on 2026-08-11
   // the agentic executor — whose ledger only read ••••3900's (empty) trade history — bought NVDA back
   // inside the window, partially disallowing the loss. IRA losses aren't deductible, so only these two
   // accounts feed the ledger.
@@ -1211,7 +1211,7 @@ if (data.options && loadedOptions) {
 // Prediction markets (event contracts) — a SEPARATE line item, never folded into `total`.
 //
 // get_realized_pnl is per ASSET CLASS (equity/option) and does not cover them, so a settled bet is
-// absent from every realized figure on the dashboard — the 2026-08-30 Scottie win ($1,008.45) landed
+// absent from every realized figure on the dashboard — the 2026-08-30 Scottie win landed
 // nowhere. get_pnl_trade_history does report them, so the ledger is accumulated in the snapshot
 // (mergeEventTrades — raw/ is wiped every run and the fetch is a rolling 3-month window).
 //

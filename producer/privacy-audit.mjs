@@ -72,7 +72,7 @@ const SCAN = `(() => {
     if(v==='on'||v==='market'||v==='off')return v; } return 'off'; }
   const out=[];
   /* A BARE figure carries no $ and no unit, so no pattern can find it — a Shares column
-     reads "350.00". Check the two places bare figures legitimately live instead: a cell
+     reads "460.00". Check the two places bare figures legitimately live instead: a cell
      under a quantity header, and anything explicitly tagged data-priv="val". */
   for(const t of document.querySelectorAll('table')){
     const root0=t.closest('#page-portfolio,#page-picks,#page-options,#page-analyze,#page-screens,#page-markets,#page-ex-today');

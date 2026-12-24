@@ -56,7 +56,7 @@ export function analyzeLeg(leg, underlyingPx, sharesOwned = 0, opts = {}) {
   /* `opts.premium` is the TOTAL dollars for the whole order/position — a MAGNITUDE, never signed.
      Robinhood reports a short position's average_price as a negative number (a credit), and every
      formula below already knows the direction from `isShort`; letting that sign through inverts the
-     leg breakeven (a $50 call sold at $2.92 crosses over at $52.92, not $47.08) and turns
+     leg breakeven (a $60 call sold at $2.35 crosses over at $62.35, not $57.65) and turns
      maxProfit negative. Callers hand us a magnitude, and we defend it here too. */
   const premium = num(opts.premium) != null ? Math.abs(num(opts.premium)) : null;
   const perSh = premium != null ? premium / (100 * contracts) : null;
@@ -101,14 +101,14 @@ export function analyzeLeg(leg, underlyingPx, sharesOwned = 0, opts = {}) {
 }
 
 /* ── Premium normalization — the one place that knows Robinhood's option money units ──────────────
-   Verified against live payloads (IREN, 3 × $50 call sold at $2.92/sh):
-     order    price "2.92"  premium "292.00"  processed_premium "876"  trade_value_multiplier "100"
-     position average_price "-292.0000"       quantity "3.0000"        trade_value_multiplier "100"
+   Verified against live payloads (units and shapes; the amounts here are made up: 4 calls sold at $2.35/sh):
+     order    price "2.35"  premium "235.00"  processed_premium "940"  trade_value_multiplier "100"
+     position average_price "-235.0000"       quantity "4.0000"        trade_value_multiplier "100"
    So an order's `premium` is PER CONTRACT (price × multiplier) and `processed_premium` is the whole
    filled order; a position's `average_price` is PER CONTRACT and SIGNED (negative = credit received).
 
    Both call sites had this wrong in opposite directions. Positions multiplied the already-multiplied
-   average_price by 100 again — the covered call reported a $87,600 credit on an $876 trade, which
+   average_price by 100 again — the covered call reported a $94,000 credit on a $940 trade, which
    flowed straight into the card's "Credit" line, the payoff diagram, maxProfit and the exposure
    roll-up's open-premium tile. Orders passed the per-contract figure as if it were the order total,
    understating a multi-contract order by exactly its contract count.
@@ -129,8 +129,8 @@ export const orderPremium = (o) => {
 
 // Shares already pledged as collateral against SHORT CALLS you hold — 100 per contract.
 // Two consumers depend on this and must agree: the covered-call idea generator (offering a call on
-// shares that are already capped is an idea you cannot actually place — the account has 350 IREN
-// shares but 300 of them back three open $50 calls, so only 50 are free, i.e. zero further
+// shares that are already capped is an idea you cannot actually place — 460 shares of which
+// 400 back four open calls leave only 60 free, i.e. zero further
 // contracts), and the self-directed plan's exit/trim sizing (selling collateral turns a covered
 // call into a NAKED one, which is open-ended risk on a margin book). Accepts either the analyzed
 // leg shape (`{underlying,side,type,contracts}`) or a raw Robinhood position row.

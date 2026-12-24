@@ -1,7 +1,7 @@
 /* v186 — Apex leverage-loop rules (ui/apex.js, UMD).
    Run: node producer/apex.test.mjs
-   Numbers are the 2026-11-05 00:15 ET snapshot of the margin book, rounded:
-   IREN 900 @ $20.83 (cost 37.50), PLTR 100 @ $168.78 (cost 169.75), debt $23,686. */
+   Prices are from the 2026-11-05 00:15 ET snapshot. The share counts, costs and debt are made up, at the same leverage:
+   IREN 1,150 @ $20.83 (cost 31.00), PLTR 130 @ $168.78 (cost 141.00), debt $30,520. */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -13,32 +13,32 @@ const LEGACY = { coreOwner: false, ladder: [{ sym: 'IREN', px: 30, qty: 200, not
 let n = 0, failed = 0; const ok = (name, fn) => { n++; try { fn(); console.log('  ✓', name); } catch (e) { failed++; console.error('  FAIL', name, '\n', e.message); } };
 
 const book = { positions: [
-  { symbol: 'IREN', qty: 900, px: 20.83, avg: 37.5 },
-  { symbol: 'PLTR', qty: 100, px: 168.78, avg: 169.75 },
-], cash: -23686 };
+  { symbol: 'IREN', qty: 1150, px: 20.83, avg: 31 },
+  { symbol: 'PLTR', qty: 130, px: 168.78, avg: 141 },
+], cash: -30520 };
 
 ok('state: leverage, equity %, cushion from exposure − debt', () => {
   const s = A.state(book);
-  assert.equal(Math.round(s.exposure), 35625);
-  assert.equal(Math.round(s.equity), 11939);
+  assert.equal(Math.round(s.exposure), 45896);
+  assert.equal(Math.round(s.equity), 15376);
   assert.ok(s.lev > 2.9 && s.lev < 3.05, 'about 3x');
   assert.ok(s.eqPct > 0.33 && s.eqPct < 0.34);
-  assert.equal(Math.round(s.cushion), Math.round(11939 - 0.30 * 35625));
+  assert.equal(Math.round(s.cushion), Math.round(15376 - 0.30 * 45896));
   assert.equal(s.band, 'over');
 });
 
 ok('state: explicit equity wins over exposure − debt (options / event contracts sit in equity)', () => {
-  const s = A.state({ ...book, equity: 11811 });
-  assert.equal(s.equity, 11811);
+  const s = A.state({ ...book, equity: 15210 });
+  assert.equal(s.equity, 15210);
 });
 
 ok('tripwire: IREN price that puts equity on the 35% guard line', () => {
   const s = A.state(book);
   const tw = A.tripwire(s, 'IREN');
-  // (900x + 16878)·0.65 = 23686 ⇒ x ≈ 21.73 at the 35% guard; at 30% maintenance ≈ 18.84
-  assert.ok(Math.abs(tw - 21.73) < 0.05, `guard tripwire ${tw}`);
+  // (1150x + 21941)·0.65 = 30520 ⇒ x ≈ 21.75 at the 35% guard; at 30% maintenance ≈ 18.83
+  assert.ok(Math.abs(tw - 21.75) < 0.05, `guard tripwire ${tw}`);
   const call = A.tripwire(s, 'IREN', 0.30);
-  assert.ok(Math.abs(call - 18.84) < 0.05, `call line ${call}`);
+  assert.ok(Math.abs(call - 18.83) < 0.05, `call line ${call}`);
 });
 
 ok('rules: 3x book → risk guard sells the donor in 50-share tranches and the ladder is armed', () => {
@@ -54,10 +54,10 @@ ok('rules: 3x book → risk guard sells the donor in 50-share tranches and the l
 });
 
 ok('rules: through the ladder rung the sell goes live and shows debt after', () => {
-  const s = A.state({ ...book, positions: [{ symbol: 'IREN', qty: 900, px: 31, avg: 37.5 }, book.positions[1]] });
+  const s = A.state({ ...book, positions: [{ symbol: 'IREN', qty: 1150, px: 31, avg: 31 }, book.positions[1]] });
   const lad = A.rules(s, { cfg: LEGACY }).find((x) => x.kind === 'ladder');
   assert.equal(lad.ticket.armed, false);
-  assert.equal(Math.round(lad.after.debt), 23686 - 6000);
+  assert.equal(Math.round(lad.after.debt), 30520 - 6000);
 });
 
 ok('rules: winner milestone requires execution review; waits inside the earnings window', () => {
@@ -106,7 +106,7 @@ ok('v218 cap is 2x: 1.82x is inside the band (no cap row), 2.04x is over it and 
 ok('sellToLev: dollars to reach the cap with debt paid 1:1', () => {
   const s = A.state(book);
   const need = A.sellToLev(s, 1.5);
-  assert.equal(Math.round(need), Math.round(35625 - 1.5 * 11939));
+  assert.equal(Math.round(need), Math.round(45896 - 1.5 * 15376));
 });
 
 ok('render: no DOM outside render; render writes tiles and rules into the element', () => {
@@ -118,8 +118,8 @@ ok('render: no DOM outside render; render writes tiles and rules into the elemen
   void calls;
 });
 
-/* v188 — tonight's real book (2026-11-05 19:06 ET): IREN 500 @ $18.02 (cost 44.84), no debt, equity $9,918. */
-const nov5 = { positions: [{ symbol: 'IREN', qty: 500.07, px: 18.015, avg: 44.84 }], cash: 445.91, equity: 9917.94 };
+/* v188 — the shape of the 2026-11-05 19:06 ET book with made-up sizes: IREN 410 @ $18.02 (cost 54.20), no debt, equity $8,133. */
+const nov5 = { positions: [{ symbol: 'IREN', qty: 410.06, px: 18.015, avg: 54.2 }], cash: 365.4, equity: 8132.6 };
 
 ok('v188 core: IREN ≤ 500 sh below the 25% stop is HELD, not exited', () => {
   const r = A.rules(A.state(nov5));
@@ -128,7 +128,7 @@ ok('v188 core: IREN ≤ 500 sh below the 25% stop is HELD, not exited', () => {
 });
 
 ok('v188 core: shares above the core still follow the stop', () => {
-  const r = A.rules(A.state({ positions: [{ symbol: 'IREN', qty: 700, px: 18, avg: 44.84 }], cash: 0 }), { cfg: LEGACY });
+  const r = A.rules(A.state({ positions: [{ symbol: 'IREN', qty: 700, px: 18, avg: 54.2 }], cash: 0 }), { cfg: LEGACY });
   const lose = r.find((x) => x.kind === 'lose');
   assert.ok(lose && lose.ticket.qty === 200);
 });
@@ -141,11 +141,11 @@ ok('v188 build: under the reload line, trend shut → armed buys split 20/15/15/
   const b = r.filter((x) => x.kind === 'build');
   assert.deepEqual(b.map((x) => x.ticket && x.ticket.sym), ['NVDA', 'PLTR', 'RKLB', 'CRWD']);
   assert.ok(b.every((x) => x.ticket.armed && x.ticket.side === 'buy'));
-  const room = A.C.LEV_NORMAL * 9917.94 - 500.07 * 18.015;
+  const room = A.C.LEV_NORMAL * 8132.6 - 410.06 * 18.015;
   const spend = b.reduce((a, x) => a + x.ticket.qty * x.ticket.px, 0);
   // v208/v218: cruise 1.90x — the room is larger than the 20%-of-equity per-name cap, so the cap sizes the leg.
   assert.ok(spend <= room + 0.01 && spend > 0, `spend ${spend} vs room ${room}`);
-  assert.equal(b[0].ticket.qty, Math.floor(Math.min(room * 20 / 60, A.C.SINGLE_MAX_EQ * 9917.94) / 181.59));
+  assert.equal(b[0].ticket.qty, Math.floor(Math.min(room * 20 / 60, A.C.SINGLE_MAX_EQ * 8132.6) / 181.59));
 });
 
 ok('v188 build: does not fire when the reload rule is open', () => {
@@ -208,8 +208,8 @@ ok('v210 screened-out fold: shared reasons become chips, R/R misses keep the fig
 });
 
 /* v194 — Jack 2026-11-06 11:34 "always put the entry target prices" · 11:35 "make sure all can be bought on
-   Robinhood always". Levels are the live Nov 6 scan rows (data/apex-targets.json); book = Nov 6 7:40 AM. */
-const nov6 = { positions: [{ symbol: 'IREN', qty: 500.07, px: 21.25, avg: 44.84 }], cash: 445.91, equity: 11073.3 };
+   Robinhood always". Levels are the live Nov 6 scan rows (data/apex-targets.json); the book has made-up sizes. */
+const nov6 = { positions: [{ symbol: 'IREN', qty: 410.06, px: 21.25, avg: 54.2 }], cash: 365.4, equity: 9080.1 };
 const lv = {
   AMZN: { trigger: 274.6, limit: 277.35, tp1: 280.14, stop: 253.89, name: 'Amazon', tradable: true },
   PLTR: { trigger: 181.02, limit: 182.83, tp1: 212.94, stop: 152.6, name: 'Palantir', tradable: true },
@@ -365,9 +365,9 @@ ok('v195 broker requirement (options, house calls) raises the line when higher t
 });
 
 ok('v195 tripwire follows the requirement: at 50% it lands exactly on the 55% guard', () => {
-  const s = A.state({ positions: [{ symbol: 'IREN', qty: 900, px: 30, avg: 37.5 }, { symbol: 'PLTR', qty: 100, px: 168.78, avg: 169.75 }], cash: -15000, maint: 0.50 });
+  const s = A.state({ positions: [{ symbol: 'IREN', qty: 1150, px: 30, avg: 31 }, { symbol: 'PLTR', qty: 130, px: 168.78, avg: 141 }], cash: -15000, maint: 0.50 });
   const x = A.tripwire(s, 'IREN');
-  const s2 = A.state({ positions: [{ symbol: 'IREN', qty: 900, px: x, avg: 37.5 }, { symbol: 'PLTR', qty: 100, px: 168.78, avg: 169.75 }], cash: -15000, maint: 0.50 });
+  const s2 = A.state({ positions: [{ symbol: 'IREN', qty: 1150, px: x, avg: 31 }, { symbol: 'PLTR', qty: 130, px: 168.78, avg: 141 }], cash: -15000, maint: 0.50 });
   assert.ok(Math.abs(s2.eqPct - 0.55) < 1e-9, `eq% at tripwire ${s2.eqPct}`);
 });
 
@@ -446,14 +446,14 @@ ok('v197 research tiles: R/R at the shown entry, raw URLs become "source ↗" (N
 // v199 — one "Confirm this week's Apex book" prompt: whole book, read-only wording, every armed rung listed.
 {
   const cfg = Object.assign({}, A.DEFAULT_CFG, { targets: { IREN: 20, AMZN: 22, ZS: 12 }, levels: { AMZN: { trigger: 274.6, limit: 277.35, tp1: 280.14, stop: 253.89, name: 'Amazon' }, ZS: { trigger: 229.22, tp1: 267.87, stop: 177.73 } } });
-  const st = A.state({ equity: 11073, debt: 0, positions: [{ symbol: 'IREN', qty: 500, px: 21.24, avg: 40.99 }], cash: 446 });
+  const st = A.state({ equity: 9080, debt: 0, positions: [{ symbol: 'IREN', qty: 410, px: 21.24, avg: 48.6 }], cash: 365 });
   const out = A.rules(st, { cfg, smaMap: { AMZN: { px: 252 }, ZS: { px: 214 } }, earningsMap: {}, review: false });
   const p = A.portfolioPrompt(st, out, cfg, null);
   assert.match(p, /FULL portfolio review/);
   assert.match(p, /never review_equity_order or place_equity_order/);
   assert.match(p, /REVIEW AMZN/); assert.doesNotMatch(p, /• BUY/);
   assert.match(p, /REVIEW ZS/);
-  assert.match(p, /IREN 500 sh @ \$21\.24 \(OWNER-MANAGED/);
+  assert.match(p, /IREN 410 sh @ \$21\.24 \(OWNER-MANAGED/);
   console.log('ok portfolioPrompt (v199)');
 }
 
@@ -461,7 +461,7 @@ ok('v197 research tiles: R/R at the shown entry, raw URLs become "source ↗" (N
 ok('v201 default: no rule ever sells, trims, ladders or drift-flags IREN — at 3x, below the stop, above +25%, or over 500 sh', () => {
   const cases = [
     A.state(book),                                                                                         // 3x book, guard + cap fire
-    A.state({ positions: [{ symbol: 'IREN', qty: 900, px: 18, avg: 44.84 }], cash: 0 }),                    // 900 sh through the stop
+    A.state({ positions: [{ symbol: 'IREN', qty: 900, px: 18, avg: 54.2 }], cash: 0 }),                     // 900 sh through the stop
     A.state({ positions: [{ symbol: 'IREN', qty: 900, px: 60, avg: 40 }, { symbol: 'NVDA', qty: 1, px: 100, avg: 100 }], cash: 0 }),   // winner +50%
     A.state({ positions: [{ symbol: 'IREN', qty: 1000, px: 20, avg: 40 }, { symbol: 'PLTR', qty: 5, px: 100, avg: 100 }], cash: -15000 }), // donor too small
   ];
@@ -489,14 +489,14 @@ ok('v202 tax hold: a wash-window target is a dated hold row, never a buy rung; t
   const cfg = Object.assign({}, A.DEFAULT_CFG, { themeCap: false, targets: { IREN: 20, AMZN: 22, PLTR: 14 },
     levels: { AMZN: { trigger: 274.6, limit: 277.35, tp1: 320, stop: 253.89 }, PLTR: { trigger: 181.02, limit: 182.83, tp1: 240, stop: 152.6 } },
     wash: { PLTR: { clear: '2030-02-01' } } });
-  const st = A.state({ equity: 11073, positions: [{ symbol: 'IREN', qty: 500, px: 21.24, avg: 40.99 }], cash: 446 });
+  const st = A.state({ equity: 9080, positions: [{ symbol: 'IREN', qty: 410, px: 21.24, avg: 48.6 }], cash: 365 });
   const out = A.rules(st, { cfg, smaMap: { AMZN: { px: 252 }, PLTR: { px: 160 } }, earningsMap: {} });
   const hold = out.find((r) => r.kind === 'wash');
   assert.ok(hold && /PLTR — tax hold to 2030-02-01/.test(hold.title), 'dated hold row');
   assert.equal(hold.ticket, null, 'no ticket on a hold');
   assert.ok(!out.some((r) => r.ticket && r.ticket.sym === 'PLTR'), 'no PLTR order of any kind');
   const amzn = out.find((r) => r.kind === 'build' && r.levels && r.levels.sym === 'AMZN');
-  assert.ok(amzn && amzn.levels.qty === 7, 'AMZN still builds: 20% of $11,073 ÷ $277.35 = 7 sh');
+  assert.ok(amzn && amzn.levels.qty === 6, 'AMZN still builds: 20% of $9,080 ÷ $277.35 = 6 sh');
   const p = A.portfolioPrompt(st, out, cfg, null);
   assert.match(p, /TAX HOLD \(wash sale[^)]*\): PLTR until 2030-02-01 — WAIT/);
   assert.match(p, /PLTR until 2030-02-01 — WAIT; no buy before that date/);
@@ -509,10 +509,10 @@ ok('v202 tax hold: a wash-window target is a dated hold row, never a buy rung; t
 ok('v202 weights: the owner-managed core is a neutral bar with no target; a tax-hold target carries 🚫', () => {
   const el = { innerHTML: '', querySelector: () => null };
   const cfg = Object.assign({}, A.DEFAULT_CFG, { targets: { IREN: 20, AMZN: 22, PLTR: 14 }, wash: { PLTR: { clear: '2030-02-01' } } });
-  const st = A.state({ equity: 11073, positions: [{ symbol: 'IREN', qty: 500, px: 21.24, avg: 40.99 }], cash: 446 });
+  const st = A.state({ equity: 9080, positions: [{ symbol: 'IREN', qty: 410, px: 21.24, avg: 48.6 }], cash: 365 });
   A.render(el, st, A.rules(st, { cfg }), cfg, null);
   const h = el.innerHTML;
-  assert.match(h, />IREN<\/span><div class="gauge"[^>]*><div style="width:95\.9\d*%;height:100%;background:#9ca3af"><\/div><\/div><span[^>]*>96% · yours<\/span>/, 'IREN 500 × $21.24 ÷ $11,073 = 96%, grey, no target');
+  assert.match(h, />IREN<\/span><div class="gauge"[^>]*><div style="width:95\.9\d*%;height:100%;background:#9ca3af"><\/div><\/div><span[^>]*>96% · yours<\/span>/, 'IREN 410 × $21.24 ÷ $9,080 = 96%, grey, no target');
   assert.ok(!/96% \/ 20%/.test(h), 'no IREN target shown');
   assert.match(h, /PLTR <span title="tax hold to 2030-02-01">🚫<\/span>/);
   assert.ok(!/undefined|NaN/.test(h));
@@ -560,14 +560,14 @@ ok('v203 weights rows carry held / target / this-week shares and dollars; core s
 
 ok('v205 bookGaps: between the reload line and cruise (no build rungs) the week\'s book still counts — adds for under-target names, reviews for dropped ones, IREN never', () => {
   const cfg = Object.assign({}, A.DEFAULT_CFG, { themeCap: false, targets: { IREN: 20, S: 16.18, ZS: 14.45, PLTR: 13.26, SNPS: 16.11 }, levels: { SNPS: { sym: 'SNPS', name: 'Synopsys', trigger: 460.31, limit: 464.91, tp1: 512.49, stop: 441.61, rr: 2.04 } } });
-  const pos = [{ symbol: 'IREN', qty: 500.07, px: 20.73, avg: 40.99 }, { symbol: 'AMZN', qty: 6.07, px: 266.2, avg: 263.47 }, { symbol: 'PLTR', qty: 6.10, px: 162, avg: 168.45 }, { symbol: 'S', qty: 14, px: 21.77, avg: 21.91 }, { symbol: 'ZS', qty: 1, px: 197.66, avg: 202.18 }];
+  const pos = [{ symbol: 'IREN', qty: 410.06, px: 20.73, avg: 48.6 }, { symbol: 'AMZN', qty: 4.9, px: 266.2, avg: 311 }, { symbol: 'PLTR', qty: 5, px: 162, avg: 140.3 }, { symbol: 'S', qty: 11, px: 21.77, avg: 25.5 }, { symbol: 'ZS', qty: 0.8, px: 197.66, avg: 236 }];
   // v218: the band moved to 1.75x / 1.90x, so the same book is replayed with the debt that puts it between them (≈1.82x).
-  const st = A.state({ positions: pos, cash: -6070 });
+  const st = A.state({ positions: pos, cash: -4960 });
   assert.ok(st.lev > A.C.LEV_RELOAD && st.lev < A.C.LEV_NORMAL, `fixture sits between reload and cruise (${st.lev.toFixed(2)}x)`);
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {}, review: true });
   assert.ok(!out.some((r) => r.kind === 'build'), 'no build rungs above the reload line');
-  // v208 "keep adding": the real Nov 9 book (1.25x, debt $2,653) is UNDER the reload line, so Apex adds toward cruise (1.90x since v218).
-  const live = A.state({ positions: pos, cash: -2653 });
+  // v208 "keep adding": the Nov 9 shape (1.25x, sizes made up) is UNDER the reload line, so Apex adds toward cruise (1.90x since v218).
+  const live = A.state({ positions: pos, cash: -2170 });
   assert.ok(live.lev < A.C.LEV_RELOAD, `the Nov 9 book (${live.lev.toFixed(2)}x) is under the reload line`);
   const liveOut = A.rules(live, { cfg, smaMap: { S: { px: 21.77 }, ZS: { px: 197 }, PLTR: { px: 162 }, SNPS: { px: 460 } }, earningsMap: {}, review: true });
   assert.ok(liveOut.some((r) => r.kind === 'build' || r.kind === 'reload'), 'at 1.25x Apex now opens buys (it stopped at 1.2x before)');
@@ -612,8 +612,8 @@ ok('v211 research levels: an owner-entered stop is never a level; the card alert
   assert.equal(A.exitLevelsFor(cfg, 'ZS').stop, null, 'entry ATR fallback is not a held stop');
   cfg.exitLevels = {NET:net, PLTR:pltr, ZS: {...zs, stop:173.82, stopBasis:'verified research swing low'}};
   const book = (zsPx, netPx) => A.state({ positions: [
-    { symbol: 'IREN', qty: 500, px: 20, avg: 44.84 }, { symbol: 'ZS', qty: 11, px: zsPx, avg: 198.66 },
-    { symbol: 'NET', qty: 7, px: netPx, avg: 300.18 }, { symbol: 'PLTR', qty: 13, px: 170, avg: 165.14 } ], cash: -6600 });
+    { symbol: 'IREN', qty: 410, px: 20, avg: 54.2 }, { symbol: 'ZS', qty: 9, px: zsPx, avg: 229 },
+    { symbol: 'NET', qty: 5.5, px: netPx, avg: 352 }, { symbol: 'PLTR', qty: 10.5, px: 170, avg: 140.3 } ], cash: -5370 });
   const fire = (zsPx, netPx) => A.rules(book(zsPx, netPx), { cfg, smaMap: {}, earningsMap: {} });
   let out = fire(199.75, 315);
   assert.ok(!out.some((r) => r.kind === 'tp' || r.kind === 'sl'), 'inside the levels: nothing fires');
@@ -622,15 +622,15 @@ ok('v211 research levels: an owner-entered stop is never a level; the card alert
   out = fire(173.5, 315);
   const sl = out.find((r) => r.kind === 'sl');
   assert.ok(sl && /ZS is through its research stop \$173\.82/.test(sl.title));
-  assert.deepEqual([sl.ticket.side, sl.ticket.sym, sl.ticket.qty], ['sell', 'ZS', 11]);
+  assert.deepEqual([sl.ticket.side, sl.ticket.sym, sl.ticket.qty], ['sell', 'ZS', 9]);
   out = fire(199.75, 371);
   const tp = out.find((r) => r.kind === 'tp');
   assert.ok(tp && /NET is at its research target \$370\.35/.test(tp.title));
-  assert.deepEqual([tp.ticket.side, tp.ticket.sym, tp.ticket.qty], ['sell', 'NET', 7]);
+  assert.deepEqual([tp.ticket.side, tp.ticket.sym, tp.ticket.qty], ['sell', 'NET', 5.5]);
   assert.ok(tp.after && tp.after.lev < book(199.75, 371).lev, 'the row shows leverage after the sale');
   assert.ok(!out.some((r) => r.ticket && r.ticket.sym === 'IREN'), 'IREN never');
   // a name already carrying a rule sell (25% stop) keeps one sell line
-  const deep = A.rules(A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 20, avg: 44.84 }, { symbol: 'ZS', qty: 11, px: 140, avg: 198.66 }], cash: -3000 }), { cfg, smaMap: {}, earningsMap: {} });
+  const deep = A.rules(A.state({ positions: [{ symbol: 'IREN', qty: 410, px: 20, avg: 54.2 }, { symbol: 'ZS', qty: 9, px: 140, avg: 229 }], cash: -2440 }), { cfg, smaMap: {}, earningsMap: {} });
   assert.equal(deep.filter((r) => r.ticket && r.ticket.side === 'sell' && r.ticket.sym === 'ZS').length, 1);
   assert.equal(deep.filter(r=>r.ticket&&r.ticket.sym==='ZS').length,1);
 
@@ -665,15 +665,15 @@ ok('an entry stop never triggers a held exit when separate held research is miss
 });
 
 /* v212 — Jack, Nov 11 2026: "somewhere here it's gotta tell me what trades it's recommended that I click to confirm".
-   The live Nov 11 book: SNPS dropped by the research, NET/PLTR/ZS at weight, IREN owner-managed, 1.71x. */
+   The Nov 11 book's shape, sizes made up: SNPS dropped by the research, NET/PLTR/ZS at weight, IREN owner-managed, 1.71x. */
 ok('v212 the Confirm button lists the trades it is about to send — same set it counts', () => {
   const cfg = Object.assign({}, A.DEFAULT_CFG, { themeCap: false, snapAgeMin: 5, targets: { IREN: 20, NET: 20, PLTR: 20, ZS: 20 }, levels: {
     ZS: { trigger: 199.1, limit: 199.1, tp1: 267.87, stop: 180, stopBasis: "Jack's open stop", atr: 12.64 },
     NET: { trigger: 294.9, limit: 294.9, tp1: 370.35, stop: 250.92, stopBasis: '2xATR', atr: 21.99 } } });
   const st = A.state({ positions: [
-    { symbol: 'IREN', qty: 500.071851, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 168.84, avg: 165.14 },
-    { symbol: 'ZS', qty: 11, px: 194.92, avg: 198.66 }, { symbol: 'SNPS', qty: 4, px: 459.92, avg: 456.64 },
-    { symbol: 'NET', qty: 7, px: 305.97, avg: 300.18 } ], cash: -6637.1, equity: 9500 });   // v218: 1.92x — between cruise 1.90x and the 2x cap, so no adds
+    { symbol: 'IREN', qty: 410.058, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 168.84, avg: 140.3 },
+    { symbol: 'ZS', qty: 9, px: 194.92, avg: 229 }, { symbol: 'SNPS', qty: 3, px: 459.92, avg: 540 },
+    { symbol: 'NET', qty: 5.5, px: 305.97, avg: 352 } ], cash: -5442.3, equity: 7680 });   // v218: 1.92x — between cruise 1.90x and the 2x cap, so no adds
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
   const lines = A.bookLines(st, out, cfg);
   assert.deepEqual(lines, []);
@@ -690,12 +690,12 @@ ok('v212 the Confirm button lists the trades it is about to send — same set it
   assert.match(A.portfolioPrompt(st, out, cfg, null), /REVIEW SNPS/);
   // under the reload line: build rungs (sized at the limit, research stop not his $180) and a winner trim all list
   const st2 = A.state({ positions: [
-    { symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 215, avg: 165.14 },
-    { symbol: 'ZS', qty: 5, px: 194.92, avg: 198.66 } ], cash: -3000 });
+    { symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 215, avg: 140.3 },
+    { symbol: 'ZS', qty: 4, px: 194.92, avg: 229 } ], cash: -2460 });
   const cfg2 = Object.assign({}, cfg, { levels: Object.assign({}, cfg.levels, { PLTR: { limit: 168.43, tp1: 212.94, stop: 152.6, stopBasis: 'swing low' } }) });
   const out2 = A.rules(st2, { cfg: cfg2, smaMap: {}, earningsMap: {} });
   const l2 = A.bookLines(st2, out2, cfg2);
-  assert.deepEqual(l2.map((l) => [l.side, l.text, l.px]), [['buy', 'Buy 7 NET', 'limit $294.90 · verify duration and expiry'], ['sell', 'Sell 13.10 PLTR', 'limit $213.93 · Day']]);
+  assert.deepEqual(l2.map((l) => [l.side, l.text, l.px]), [['buy', 'Buy 5 NET', 'limit $294.90 · verify duration and expiry'], ['sell', 'Sell 10.74 PLTR', 'limit $213.93 · Day']]);
   assert.match(l2[1].sub, /research target/); assert.ok(!l2.some(l=>l.sym==='ZS'), 'owner stop cannot authorize an entry');
   assert.equal(A.bookLines(st, [], Object.assign({}, cfg, { targets: { IREN: 20, PLTR: 20 } })).filter((l) => l.side === 'sell').map((l) => l.text).join(), '', 'omitting targets never sells holdings');
   A.render(el, st2, out2, cfg2, null);
@@ -703,31 +703,31 @@ ok('v212 the Confirm button lists the trades it is about to send — same set it
   assert.match(el.innerHTML,/· 1 proposal</); assert.doesNotMatch(el.innerHTML,/data-apex-trade="NET"/);
   assert.ok(!/undefined|NaN/.test(el.innerHTML));
   // nothing to do ⇒ no list and no button
-  const st3 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 });
+  const st3 = A.state({ positions: [{ symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }], cash: 0 });
   A.render(el, st3, A.rules(st3, { cfg: { targets: { IREN: 20 } } }), { targets: { IREN: 20 } }, null);
   assert.ok(!/Recommended trades|data-apex-confirm/.test(el.innerHTML));
 });
 
-/* v214 — Jack, Nov 11 2026 05:02 ET: the card said "Sell 4 SNPS · limit $457.62 · Day" from a 12-hour-old close while
+/* v214 — Jack, Nov 11 2026 05:02 ET: the card said "Sell SNPS · limit $457.62 · Day" from a 12-hour-old close while
    SNPS traded $466 pre-market. "U want me to sell at this limit price" · "Fix the app!" */
 ok('v214 a stale snapshot never names an order price: the list shows estimates and points at Confirm', () => {
   const base = { exitLevels: { SNPS: { stop:460, stopBasis:'research support', tp1:520 } }, targets: { IREN: 20, NET: 20, PLTR: 20, ZS: 20 }, levels: { NET: { trigger: 294.9, limit: 294.9, tp1: 370.35, stop: 250.92, stopBasis: '2xATR', atr: 21.99 } } };
   const st = A.state({ positions: [
-    { symbol: 'IREN', qty: 500.071851, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 168.84, avg: 165.14 },
-    { symbol: 'ZS', qty: 11, px: 194.92, avg: 198.66 }, { symbol: 'SNPS', qty: 4, px: 459.92, avg: 456.64 },
-    { symbol: 'NET', qty: 7, px: 305.97, avg: 300.18 } ], cash: -6637.1, equity: 10650 });
+    { symbol: 'IREN', qty: 410.058, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 168.84, avg: 140.3 },
+    { symbol: 'ZS', qty: 9, px: 194.92, avg: 229 }, { symbol: 'SNPS', qty: 3, px: 459.92, avg: 540 },
+    { symbol: 'NET', qty: 5.5, px: 305.97, avg: 352 } ], cash: -5442.3, equity: 8610 });
   const run = (age) => { const cfg = Object.assign({}, A.DEFAULT_CFG, base, age === undefined ? {} : { snapAgeMin: age }); const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} }); const el = { innerHTML: '', querySelector: () => null }; A.render(el, st, out, cfg, null); return { lines: A.bookLines(st, out, cfg), html: el.innerHTML, prompt: A.portfolioPrompt(st, out, cfg, null) }; };
   const stale = run(12 * 60 + 21);   // the live case: Nov 10 4:41 PM snapshot read at 5:02 AM
-  assert.deepEqual(stale.lines.map((l) => [l.text, l.px, l.est]), [['Sell 4 SNPS', '≈ $457.62', true]]);
+  assert.deepEqual(stale.lines.map((l) => [l.text, l.px, l.est]), [['Sell 3 SNPS', '≈ $457.62', true]]);
   assert.ok(!/limit \$457\.62|· Day/.test(stale.html.slice(stale.html.indexOf('data-apex-trades'), stale.html.indexOf('data-apex-confirm'))), 'no "limit … Day" on a stale line');
   assert.match(stale.html, /data-apex-price-note[^>]*>Not order prices yet — quotes are 12h old\. The app re-prices at its next refresh \(weekdays, hourly 8:41 AM–4:41 PM ET\)\. For the exact price now, tap Confirm\./);
-  assert.match(stale.prompt, /• SELL 4 SNPS — ≈ \$457\.62/);
+  assert.match(stale.prompt, /• SELL 3 SNPS — ≈ \$457\.62/);
   assert.doesNotMatch(stale.prompt, /proposed limit/);
   for (const age of [undefined, null, NaN, -5, 76, 60 * 24 * 3]) assert.equal(run(age).lines[0].est, true, 'unknown or old age is an estimate: ' + age);
   assert.match(run(60 * 24 * 3).html, /quotes are 3 days old/);
   assert.match(run(undefined).html, /quotes are unknown age/);
   const fresh = run(4);
-  assert.deepEqual(fresh.lines.map((l) => [l.text, l.px, l.est]), [['Sell 4 SNPS', 'limit $457.62 · Day', false]]);
+  assert.deepEqual(fresh.lines.map((l) => [l.text, l.px, l.est]), [['Sell 3 SNPS', 'limit $457.62 · Day', false]]);
   assert.match(fresh.html, /data-apex-price-note[^>]*>Order prices use quotes 4 min old \(refreshed hourly in market hours\)\. Confirm re-checks them live\./);
   assert.equal(A.priceIsFresh({ snapAgeMin: 75 }), true); assert.equal(A.priceIsFresh({ snapAgeMin: 75.1 }), false);
   assert.deepEqual(run(58).lines.map((l) => l.px), ['limit $457.62 · Day'], 'inside one hourly cycle the line is an order price');
@@ -735,13 +735,13 @@ ok('v214 a stale snapshot never names an order price: the list shows estimates a
 });
 
 /* v215 — Jack, Nov 11 2026 05:15 ET: Plan step 1 read "✓ Nothing is broken · ≈ $0.00 freed" above the Apex card's
-   "Sell 4 SNPS · dropped by this week's research": "Rec sells but nothing broken. Where's the disconnect". */
+   "Sell SNPS · dropped by this week's research": "Rec sells but nothing broken. Where's the disconnect". */
 ok('v215 Plan step 1 names the sells the Apex card recommends (same set as the Confirm button)', () => {
   const pos = [
-    { symbol: 'IREN', qty: 500.071851, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 168.84, avg: 165.14 },
-    { symbol: 'ZS', qty: 11, px: 194.92, avg: 198.66 }, { symbol: 'SNPS', qty: 4, px: 459.92, avg: 456.64 },
-    { symbol: 'NET', qty: 7, px: 305.97, avg: 300.18 } ];
-  const st = A.state({ positions: pos, cash: -6637.1, equity: 10650 });
+    { symbol: 'IREN', qty: 410.058, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 168.84, avg: 140.3 },
+    { symbol: 'ZS', qty: 9, px: 194.92, avg: 229 }, { symbol: 'SNPS', qty: 3, px: 459.92, avg: 540 },
+    { symbol: 'NET', qty: 5.5, px: 305.97, avg: 352 } ];
+  const st = A.state({ positions: pos, cash: -5442.3, equity: 8610 });
   const cfg = Object.assign({}, A.DEFAULT_CFG, { exitLevels: { SNPS: {stop:460,tp1:520,stopBasis:'research support'} }, targets: { IREN: 20, NET: 20, PLTR: 20, ZS: 20 }, snapAgeMin: 12 * 60 + 33 });
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
   const note = A.planSellNote(st, out, cfg, []);
@@ -802,11 +802,11 @@ ok('v226 an unclassified name fails CLOSED: counted as tech until the scan or a 
 });
 
 ok('v2.8 Nov 13 book: tech is 100% of the stock outside IREN → every tech add blocked, no sell written for the cap', () => {
-  const st = A.state({ positions: [ { symbol: 'IREN', qty: 500.07, px: 17.715, avg: 44.84 }, { symbol: 'CRWD', qty: 1, px: 223.85, avg: 226.99 },
-    { symbol: 'PLTR', qty: 13.1, px: 167.78, avg: 165.14 }, { symbol: 'ZS', qty: 11, px: 191.7, avg: 198.66 }, { symbol: 'SNPS', qty: 4, px: 450.83, avg: 456.64 },
-    { symbol: 'NET', qty: 7, px: 305.41, avg: 300.18 } ], cash: -8114 });
+  const st = A.state({ positions: [ { symbol: 'IREN', qty: 410.06, px: 17.715, avg: 54.2 }, { symbol: 'CRWD', qty: 0.8, px: 223.85, avg: 264 },
+    { symbol: 'PLTR', qty: 10.7, px: 167.78, avg: 140.3 }, { symbol: 'ZS', qty: 9, px: 191.7, avg: 229 }, { symbol: 'SNPS', qty: 3, px: 450.83, avg: 540 },
+    { symbol: 'NET', qty: 5.5, px: 305.41, avg: 352 } ], cash: -6553 });
   const t = A.themeShare(st, A.DEFAULT_CFG);
-  assert.equal(Math.round(t.share * 100), 100); assert.ok(t.over); assert.equal(Math.round(t.outside), 8472);
+  assert.equal(Math.round(t.share * 100), 100); assert.ok(t.over); assert.equal(Math.round(t.outside), 6732);
   assert.equal(A.themeRoom(st, A.DEFAULT_CFG, 'CRWD'), 0);
   assert.equal(A.themeRoom(st, A.DEFAULT_CFG, 'GE'), Infinity);
   const st2 = Object.assign({}, st, { lev: 1.5 });   // isolate the theme gate from the leverage gate
@@ -836,7 +836,7 @@ ok('v2.8 build: tech rungs are sized so tech ends at or under 40% of the stock o
 });
 
 ok('v2.8 confirm prompt carries the theme cap and the current tech share', () => {
-  const st = A.state({ positions: [ { symbol: 'IREN', qty: 500, px: 18, avg: 44 }, { symbol: 'ZS', qty: 11, px: 191.7, avg: 198.66 } ], cash: -3000 });
+  const st = A.state({ positions: [ { symbol: 'IREN', qty: 410, px: 18, avg: 53 }, { symbol: 'ZS', qty: 9, px: 191.7, avg: 229 } ], cash: -2460 });
   const p = A.portfolioPrompt(st, [], A.DEFAULT_CFG, null);
   assert.match(p, /Theme cap \(rules v2\.8\): tech .* at most 40% of the stock outside IREN after all buys; tech now 100%/);
   assert.match(p, /never propose a sale or more leverage to meet the cap/);
@@ -865,7 +865,7 @@ ok('v233 ranked opportunities: display-only re-sort of the scan rows, with what 
   assert.ok(![...O.qualified, ...O.restricted, ...O.near, ...O.watch].some((x) => x.sym === 'IREN'), 'never the core');
   const e = A.opportunities(null); assert.equal(e.qualified.length + e.restricted.length + e.near.length + e.watch.length, 0);
   // the list is never an input to a rule or a ticket
-  const st = A.state({ positions: [ { symbol: 'IREN', qty: 500, px: 17, avg: 41 } ], cash: -2000 });
+  const st = A.state({ positions: [ { symbol: 'IREN', qty: 410, px: 17, avg: 48.6 } ], cash: -1640 });
   const cfg = Object.assign({}, A.DEFAULT_CFG, { targets: { IREN: 20 } });
   assert.deepEqual(JSON.stringify(A.rules(st, { cfg, smaMap: {}, earningsMap: {} })), JSON.stringify(A.rules(st, { cfg: Object.assign({}, cfg, { opps: O }), smaMap: {}, earningsMap: {} })));
 });
@@ -880,7 +880,7 @@ ok('v233 ranked opportunities render: four counts and grouped synthetic rows', (
   const O = A.opportunities(T);
   assert.deepEqual([O.qualified,O.restricted,O.near,O.watch].map(rows=>rows.length),[1,1,1,1]);
   const el = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
-  const st = A.state({ positions: [ { symbol: 'IREN', qty: 500, px: 17, avg: 41 }, { symbol: 'ZS', qty: 11, px: 188, avg: 198 } ], cash: -3000 });
+  const st = A.state({ positions: [ { symbol: 'IREN', qty: 410, px: 17, avg: 48.6 }, { symbol: 'ZS', qty: 9, px: 188, avg: 229 } ], cash: -2460 });
   const cfg = Object.assign({}, A.DEFAULT_CFG, { targets: Object.assign({ IREN: 20 }, T.targets) });
   A.render(el, st, A.rules(st, { cfg, smaMap: {}, earningsMap: {} }), cfg, { rows: [ { sym: 'ZS', score: 7.1, why: 'x', rs3: null } ], vetoed: T.vetoed, opps: O, asOf: T.asOf });
   const h = el.innerHTML;
@@ -902,8 +902,8 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
       PLTR: { limit: 168.43, tp1: 212.94, stop: 152.6, stopBasis: 'swing low' } },
     exitLevels: { PLTR: {stop:152.6,tp1:212.94}, ZS: { stop: 173.86, tp1: 267.87, stopBasis: '2xATR', name: 'Zscaler' }, IREN: { stop: 10, tp1: 40 } } });
   const st = A.state({ positions: [
-    { symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 215, avg: 165.14 },
-    { symbol: 'ZS', qty: 5, px: 194.92, avg: 198.66 } ], cash: -3000 });
+    { symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 215, avg: 140.3 },
+    { symbol: 'ZS', qty: 4, px: 194.92, avg: 229 } ], cash: -2460 });
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
   cfg.levels.NET.tradable=true;
   cfg.entryReviews={NET:{kind:'conditional',quote:294.9,gapPct:0,quoteAsOf:'2026-11-16T15:30:00Z',sessionOpen:true,reviewDue:false}};
@@ -919,10 +919,10 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   assert.ok(/Research Mon, Nov 16, 2026, 7:13 AM ET/.test(A.ticketHtml(T, (s) => String(s))));
   // v259: every row carries its share count — the order size for buys and sells, shares held for a sell stop
   T.buys.filter(b=>b.actionable).concat(T.sells).forEach((r) => { const l = lines.find((x) => x.sym === r.sym && x.side === r.side); assert.equal(r.qty, l.qty, r.sym + ' shares match the order'); });
-  assert.equal(T.stops.find((s) => s.sym === 'ZS').qty, 5, 'ZS sell stop shows 5 shares held');
+  assert.equal(T.stops.find((s) => s.sym === 'ZS').qty, 4, 'ZS sell stop shows 4 shares held');
   const th = A.ticketHtml(T, (s) => String(s));
   assert.equal((th.match(/data-apex-ticket-qty/g) || []).length, T.buys.filter(b=>b.actionable).length + T.sells.length + T.stops.length, 'a share count on every row');
-  assert.ok(/>5 sh</.test(th), 'whole shares print without decimals');
+  assert.ok(/>4 sh</.test(th), 'whole shares print without decimals');
   const el = { innerHTML: '', querySelector: () => null }; A.render(el, st, out, cfg, null);
   const h = el.innerHTML;
   assert.ok(h.indexOf('id="apex-ticket"') >= 0 && h.indexOf('id="apex-ticket"') < h.indexOf('data-apex-rules'), 'ticket leads the card');
@@ -935,7 +935,7 @@ ok('v258 morning ticket: same lines as Confirm, entry+target on every buy, hones
   const sh = A.ticketHtml(S, (s) => String(s));
   assert.ok(/New buys paused/.test(sh) && /Mon, Nov 16, 2026, 7:13 AM ET/.test(sh) && !/data-side="buy"/.test(sh));
   // nothing held, nothing to do
-  const st0 = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }], cash: 0 }), c0 = { targets: { IREN: 20 }, researchAsOf: null };
+  const st0 = A.state({ positions: [{ symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }], cash: 0 }), c0 = { targets: { IREN: 20 }, researchAsOf: null };
   const Z = A.ticket(st0, A.rules(st0, { cfg: c0 }), c0);
   assert.equal(Z.state, 'none'); assert.ok(/No orders today\.[\s\S]*Research unknown/.test(A.ticketHtml(Z, (s) => String(s))));
   // stale quotes: rows marked as estimates
@@ -960,7 +960,7 @@ ok('v260 morning ticket: a row with a resting order shows as placed and leaves t
   const cfg = Object.assign({}, A.DEFAULT_CFG, { themeCap: false, snapAgeMin: 5, researchReady: true, researchAsOf: '2026-11-16T07:13:00-05:00',
     targets: { IREN: 20 }, levels: {},
     exitLevels: { ZS: { stop: 173.86, tp1: 267.87 }, NET: { stop: 271.16, tp1: 370.35 }, CRWD: { stop: 201.47, tp1: 286.99 } } });
-  const st = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'ZS', qty: 8, px: 205.89, avg: 198 },
+  const st = A.state({ positions: [{ symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }, { symbol: 'ZS', qty: 8, px: 205.89, avg: 198 },
     { symbol: 'NET', qty: 7, px: 303.74, avg: 290 }, { symbol: 'CRWD', qty: 1, px: 243.4, avg: 240 }], cash: -1000 });
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
   const before = A.ticket(st, out, cfg);
@@ -1018,7 +1018,7 @@ ok('v267 morning ticket: a buy placed since the research date is marked and fold
     targets: { IREN: 20, NET: 20, PLTR: 20, ZS: 20 },
     levels: { NET: { trigger: 294.9, limit: 294.9, tp1: 370.35, stop: 250.92, stopBasis: '2xATR', atr: 21.99, name: 'Cloudflare' }, PLTR: { limit: 168.43, tp1: 212.94, stop: 152.6, stopBasis: 'swing low' } },
     exitLevels: { ZS: { stop: 173.86, tp1: 267.87, stopBasis: '2xATR', name: 'Zscaler' }, IREN: { stop: 10, tp1: 40 } } });
-  const st = A.state({ positions: [{ symbol: 'IREN', qty: 500, px: 19.72, avg: 44.84 }, { symbol: 'PLTR', qty: 13.103387, px: 215, avg: 165.14 }, { symbol: 'ZS', qty: 5, px: 194.92, avg: 198.66 }], cash: -3000 });
+  const st = A.state({ positions: [{ symbol: 'IREN', qty: 410, px: 19.72, avg: 54.2 }, { symbol: 'PLTR', qty: 10.744, px: 215, avg: 140.3 }, { symbol: 'ZS', qty: 4, px: 194.92, avg: 229 }], cash: -2460 });
   const out = A.rules(st, { cfg, smaMap: {}, earningsMap: {} });
   const base = A.ticket(st, out, cfg); assert.ok(base.buys.length >= 1); assert.ok(base.buys.every((b) => !b.placed), 'no list ⇒ every buy is a to-do (fail open)');
   const sym = base.buys[0].sym, pb = (at, state) => Object.assign({}, cfg, { placedBuys: { asOf: '2026-11-25T14:00:00Z', bySym: { [sym]: { at, state: state || 'open' } } } });
