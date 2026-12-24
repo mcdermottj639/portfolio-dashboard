@@ -18,8 +18,9 @@ async function open(browser, {base, sample, stub}, width, height, mode='standard
   await page.route(/\/data\.json(?:\?.*)?$/, r=>r.fulfill({json:sample}));
   await mockApexFeeds(page);
   await page.goto(base);
+  // Every feed redraws Today when it arrives, so wait for the last one too.
   await page.waitForFunction(()=>window.__SNAP && window.PFJourney && window.__APEX_TGT!=null &&
-    Array.isArray(window.publishedApexHeldLevels?.()));
+    window.__APEX_PAPER!==undefined && Array.isArray(window.publishedApexHeldLevels?.()));
   await page.evaluate(m=>{PFDuo.setMode(m);PFExperience.navigate('today');}, mode);
   await page.waitForSelector('html[data-duo-layout="'+mode+'"]');
   await settle(page);
@@ -37,6 +38,20 @@ async function redraw(page) {
   await minute(page);
   await page.waitForFunction(()=>!document.querySelector('#page-ex-today .td-shell[data-before]'));
   await settle(page);
+}
+
+async function pageKeepsPlace(browser, setup) {
+  const {page,done} = await open(browser,setup,500,720);
+  const place = ()=>page.evaluate(()=>[scrollY,document.querySelector('.td-movers').getBoundingClientRect().top].map(Math.round));
+  for (const y of [1500,99999]) {
+    await page.evaluate(top=>scrollTo({top,behavior:'instant'}),y);
+    await settle(page);
+    const before = await place();
+    assert.ok(before[0]>=1500,'the sample page is long enough to scroll');
+    for (let i=0; i<2; i++) await redraw(page);
+    assert.deepEqual(await place(),before,'the minute redraw keeps the place on the page');
+  }
+  await done();
 }
 
 async function readerStaysOpen(browser, setup) {
@@ -141,7 +156,7 @@ async function holdingOpensInView(browser, setup) {
   }
 }
 
-export const todayRedrawChecks = {readerStaysOpen, listKeepsPlace, pickerStaysOpen, holdingOpensInView};
+export const todayRedrawChecks = {pageKeepsPlace, readerStaysOpen, listKeepsPlace, pickerStaysOpen, holdingOpensInView};
 export async function checkTodayRedraw(browser, setup) {
   for (const check of Object.values(todayRedrawChecks)) await check(browser,setup);
 }

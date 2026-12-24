@@ -261,7 +261,17 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(r.tab==='smartmoney')window.PFSmartMoney?.mount($('smartmoney-app'));
     protect();
   }
-  function queueRefresh() { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{header();renderCustom();wsBlocks();document.dispatchEvent(new Event('pf:render'));},60); }
+  // Halfway through a redraw the page is much shorter. Safari's engine then moves anyone reading lower down up the
+  // page for good, and Chrome 143 creeps down it. Hold the height, and Chrome's anchoring, until the cards have settled.
+  let holdTimer;
+  function holdPlace() {
+    const root=document.documentElement, body=document.body;
+    body.style.minHeight=body.offsetHeight+'px';
+    root.style.overflowAnchor='none';
+    clearTimeout(holdTimer);
+    holdTimer=setTimeout(()=>{body.style.minHeight=root.style.overflowAnchor='';},300);
+  }
+  function queueRefresh() { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{holdPlace();header();renderCustom();wsBlocks();document.dispatchEvent(new Event('pf:render'));},60); }
   function placeSection(section, token, attempts=0) {
     if(token!==jumpToken)return;
     const root=$(account()==='agentic'?'agentic-app':'app'), target=root?.querySelector('[data-sec="'+section+'"]');
