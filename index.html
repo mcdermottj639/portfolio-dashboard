@@ -951,7 +951,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
   function loadData(){
     // v171: one automatic retry — a single dropped download on a phone should not strand the app.
     // A 503 JSON body from the service worker (no saved copy) is surfaced as-is via raw.error.
-    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); window.__pfNewer=!!(r.headers && r.headers.get('x-portfolio-newer')); return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
+    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); window.__pfNewer=!!(r.headers && r.headers.get('x-portfolio-newer')); if(!r.ok && window.__pfNewer) return getSnap(n); /* nothing saved to show, and the file is still on its way */ return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
       .catch(function(e){ if(n<1) return new Promise(function(res){ setTimeout(res,2500); }).then(function(){ return getSnap(n+1); }); throw e; }); }
     return getSnap(0)
       .then(function(raw){
@@ -1155,7 +1155,9 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
           // The new file can need a minute on a weak signal. The offline worker gives up when it stops arriving.
           clearTimeout(timer); timer=setTimeout(function(){ctl.abort();},300000);
           paint(true);
-          var r=await fetch('./data.json',Object.assign({headers:{'x-portfolio-wait':'1'}},opts));
+          var r;
+          do{ r=await fetch('./data.json',Object.assign({headers:{'x-portfolio-wait':'1'}},opts)); }
+          while(r.headers.get('x-portfolio-newer')); // still on its way: keep waiting
           if(!r.ok)return;
           var raw=await r.json();
           if(!raw || raw.error || !(raw.ct || raw.generatedAt))return;

@@ -15,7 +15,8 @@ function setup({newer=false,store={}}={}){
         // On a weak signal the file is a while coming.
         if(state.slow)await new Promise((resolve,reject)=>{state.slow.arrive=resolve;opts.signal.addEventListener('abort',()=>reject(Error('aborted')));});
       }
-      return {ok:!state.failed,headers:{get:()=>new Date(state.stamp).toUTCString()},json:async()=>({ct:state.slow?state.ct:ct})};}};
+      const newer=!opts.method&&state.patience-->0?'arriving':null; // held a while, then answered with the saved numbers again
+      return {ok:!state.failed,headers:{get:name=>name==='last-modified'?new Date(state.stamp).toUTCString():name==='x-portfolio-newer'?newer:null},json:async()=>({ct:newer?'old':state.slow?state.ct:ct})};}};
   vm.runInNewContext(code+';watchPublishedAccount(paint)',ctx);
   return {events,calls,out,strip,state,store,window,document};
 }
@@ -73,6 +74,11 @@ test('coming back to the app starts a waiting look over',async()=>{
   assert.deepEqual(calls,['HEAD','GET','HEAD','GET']);
   slow.arrive();await back;
   assert.deepEqual(out,['reload'],'and only the new look speaks');assert.equal(strip.at(-1),false);
+});
+test('an answer that only says it is still coming keeps the page waiting',async()=>{
+  const {calls,out,strip,state}=setup({newer:true});state.patience=2;
+  await turn();await turn();
+  assert.deepEqual(calls,['HEAD','GET','GET','GET']);assert.deepEqual(out,['reload']);assert.deepEqual(strip,[true,false]);
 });
 test('nothing is said when there is nothing newer',async()=>{
   const {calls,strip,out,state,events}=setup();

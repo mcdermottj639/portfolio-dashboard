@@ -13,7 +13,7 @@ export async function checkWeakSignal(browser, {base, sample, stub}) {
   const saved = await numbers('Saved, 9:41 AM', 0), fresh = await numbers('Fresh, 10:43 AM', 30);
   for (const [width, height, reads] of [[500, 720, false], [500, 720, true], [960, 676, false], [320, 568, true]]) {
     const page = await browser.newPage({viewport:{width,height}, timezoneId:'America/New_York', serviceWorkers:'block'});
-    let arrive, openings = 0;
+    let arrive, openings = 0, waits = 0;
     const arrived = new Promise(resolve=>{arrive = resolve;});
     await page.addInitScript(stub);
     await page.addInitScript(pass=>localStorage.setItem('pf_pass', pass), pass);
@@ -21,7 +21,10 @@ export async function checkWeakSignal(browser, {base, sample, stub}) {
     await page.route(/\/data\.json(?:\?.*)?$/, async r=>{
       const send = (n, headers = {})=>r.fulfill({json:n.file, headers:{'last-modified':n.published, ...headers}});
       if (r.request().method() === 'HEAD') return r.fulfill({status:200, headers:{'last-modified':fresh.published}});
-      if (r.request().headers()['x-portfolio-wait']) { await arrived; return send(fresh); }
+      if (r.request().headers()['x-portfolio-wait']) {
+        if (!waits++) return send(saved, {'x-portfolio-newer':'arriving'}); // held as long as Safari allows: ask again
+        await arrived; return send(fresh);
+      }
       return openings++ ? send(fresh) : send(saved, {'x-portfolio-newer':'arriving'});
     });
     await page.goto(base);
@@ -35,4 +38,16 @@ export async function checkWeakSignal(browser, {base, sample, stub}) {
     assert.equal(openings, reads ? 1 : 2, reads ? 'the page stays put for someone who is reading' : 'an untouched page loads the new numbers by itself');
     await page.close();
   }
+  // Nothing saved on this device: no error while the file is still on its way.
+  const page = await browser.newPage({viewport:{width:500,height:720}, timezoneId:'America/New_York', serviceWorkers:'block'});
+  let looks = 0;
+  await page.addInitScript(stub);
+  await page.addInitScript(pass=>localStorage.setItem('pf_pass', pass), pass);
+  await page.route('https://**/*', r=>r.request().url().startsWith(base) ? r.continue() : r.abort());
+  await page.route(/\/data\.json(?:\?.*)?$/, r=>looks++ ? r.fulfill({json:fresh.file, headers:{'last-modified':fresh.published}})
+    : r.fulfill({status:503, json:{error:'weak signal — still downloading'}, headers:{'x-portfolio-newer':'arriving'}}));
+  await page.goto(base);
+  await page.waitForFunction(()=>document.querySelector('#pf-fresh-left')?.textContent.includes('Fresh, 10:43 AM') && /\$\d/.test(document.querySelector('#ex-combined-equity')?.textContent || ''), null, {timeout:15000});
+  assert.equal(looks, 2);
+  await page.close();
 }

@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v339';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "5be4d0042364a72ed3e67c27c32db108ff91455367ffc479df18a541aeacaf71",
+  "build": "8ef2e4f1939e80d6892ad42a3459624003ce1da5770d1587e7f27242979cabc6",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-qsBlYN/98YTGjLUmb2cR8aHNwuAZopXD/KgRepEMhmE=",
+      "integrity": "sha256-AKzPIodGTqZLs+eXuoysJGtVcUp8MKgSNfnu+7AYpOc=",
       "kind": "html"
     },
     {
@@ -350,6 +350,8 @@ const FETCH_TIMEOUT_MS = 20000;
 // New numbers that will be here within NEAR_MS are worth the wait. After LOOK_MS their pace can be judged.
 const LOOK_MS = 3000;
 const NEAR_MS = 12000;
+// Safari shuts the whole worker down when a request is left without an answer for 70 seconds.
+const ANSWER_MS = 45000;
 const OPENING_CHARS = 256;
 const ASSETS = new Map(SHELL_MANIFEST.assets.map(asset => [new URL(asset.url, SCOPE).href, asset]));
 
@@ -517,18 +519,18 @@ async function snapshot(event) {
   const latest = arriving || (arriving = arrival());
   // The download outlives the answer: the numbers are here for the next look, whatever this page does.
   event.waitUntil(latest.file.catch(() => {}));
+  let timer, saved, coming = true;
+  const enough = new Promise(resolve => { timer = setTimeout(resolve, ANSWER_MS); });
   try {
-    // A page that already shows its saved numbers waits for the file. One that is opening does not.
-    const response = await (event.request.headers.has('x-portfolio-wait') ? latest.file : latest.soon);
+    // A page that already shows its saved numbers waits for the file. One that is opening waits only when nothing is saved.
+    let response = await Promise.race([event.request.headers.has('x-portfolio-wait') ? latest.file : latest.soon, enough]);
+    if (!response && !(saved = await savedSnapshot())) response = await Promise.race([latest.file, enough]);
     if (response) return response.clone();
-    const saved = await savedSnapshot();
-    if (!saved) return (await latest.file).clone();
-    const copy = new Response(saved.body, saved);
-    copy.headers.set('x-portfolio-newer', 'arriving');
-    return copy;
-  } catch {
-    return await savedSnapshot() || new Response('{"error":"offline — no saved snapshot on this device yet"}', {status: 503, headers: {'Content-Type': 'application/json'}});
-  }
+  } catch { coming = false; saved = await savedSnapshot(); } finally { clearTimeout(timer); }
+  const answer = saved ? new Response(saved.body, saved)
+    : new Response('{"error":"' + (coming ? 'weak signal — still downloading' : 'offline — no saved snapshot on this device yet') + '"}', {status: 503, headers: {'Content-Type': 'application/json'}});
+  if (coming) answer.headers.set('x-portfolio-newer', 'arriving'); // The page can ask again and join the download.
+  return answer;
 }
 
 async function shellResponse(url) {

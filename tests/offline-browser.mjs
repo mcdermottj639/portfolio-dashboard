@@ -8,7 +8,7 @@ import {encryptEnvelope} from '../producer/emit.mjs';
 
 const {chromium} = await import(process.env.PF_PLAYWRIGHT || 'playwright');
 const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;')
-  .replace('const LOOK_MS = 3000;', 'const LOOK_MS = 300;').replace('const NEAR_MS = 12000;', 'const NEAR_MS = 1200;');
+  .replace('const LOOK_MS = 3000;', 'const LOOK_MS = 300;').replace('const NEAR_MS = 12000;', 'const NEAR_MS = 1200;').replace('const ANSWER_MS = 45000;', 'const ANSWER_MS = 900;');
 const synthetic = async (note, filler = '') => JSON.stringify(await encryptEnvelope(JSON.stringify({sample: note, filler}), 'synthetic-test-only'));
 const encrypted = await synthetic('synthetic offline fixture');
 const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0, data: encrypted, published: 0, hold: false, drip: 0, downloads: 0};
@@ -141,8 +141,10 @@ try {
   assert.equal(opening.text, before, 'a weak signal opens the saved numbers'); assert.equal(opening.newer, 'arriving');
   assert.ok(opening.ms < 1500, 'soon, not after ' + Math.round(opening.ms) + ' ms');
   await page.reload();
-  const waited = await ask({'x-portfolio-wait': '1'});
-  assert.equal(waited.text, state.data, 'and the new ones still arrive in full'); assert.equal(waited.newer, null);
+  let waited, held = -1; // A request is held for 0.9 seconds, then the page asks again.
+  do { waited = await ask({'x-portfolio-wait': '1'}); held++; assert.ok(!waited.newer || waited.ms > 700, 'not in a rush'); } while (waited.newer);
+  assert.ok(held > 0, 'answered before the file was here');
+  assert.equal(waited.text, state.data, 'and the new ones still arrive in full');
   assert.equal(state.downloads, 1, 'from one download, even when the page is opened again meanwhile');
   state.drip = 0;
   assert.deepEqual(await read(), [200, true, 4, 1]);

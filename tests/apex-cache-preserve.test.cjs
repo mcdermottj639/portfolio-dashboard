@@ -250,3 +250,24 @@ test('with nothing saved yet, a weak signal still gets the whole file',async()=>
   assert.equal(await (await f.get('./data.json')).text(),text);
   assert.deepEqual(f.state.downloads,[{sent:text.length,cut:false}]);
 });
+
+// Safari shuts the worker down when a request stays unanswered for 70 seconds. Here the limit is 300 ms.
+test('no request waits long for its answer, and asking again joins the same download',async()=>{
+  assert.ok(Number(source.match(/const ANSWER_MS = (\d+);/)[1])<=60000);
+  const saved=encrypted(1),next=encrypted(2),patient={...brisk,ANSWER_MS:300};
+  const timed=async(f,headers)=>{const began=Date.now(),r=await f.ask(headers).answer;return {r,ms:Date.now()-began,text:await r.text()};};
+  for(const kind of ['saved','nothing saved','damaged']){
+    const f=kind==='nothing saved'?await fixture(patient):await opened(saved,patient);
+    if(kind==='damaged'){const [name]=await f.caches.keys().then(names=>names.filter(n=>n.endsWith(':data')));
+      await (await f.caches.open(name)).put(scope+'data.json',new Response(saved.slice(0,-9)));}
+    f.state.downloads.length=0;f.state.snapshot={text:next,stamp:at(30),pause:15};
+    const headers=kind==='saved'?waiting:undefined;let look=await timed(f,headers),held=0;
+    for(;newer(look.r);held++){
+      assert.ok(look.ms>=250,kind+': answered after '+look.ms+' ms, so the page asks again without a rush');
+      if(kind==='saved')assert.equal(look.text,saved);else{assert.equal(look.r.status,503);assert.match(look.text,/still downloading/);}
+      look=await timed(f,headers);
+    }
+    assert.equal(look.text,next,kind);assert.ok(held>1,kind+': answered before the file was here');
+    assert.deepEqual(f.state.downloads,[{sent:next.length,cut:false}],kind);
+  }
+});
