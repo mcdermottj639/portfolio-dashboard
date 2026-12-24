@@ -106,13 +106,13 @@ console.log('PASS: display models, missing data, source links, preserved destina
 {
  const vm=require('node:vm');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- const from=html.indexOf('const AG_LOG_ROWS=4;'),to=html.indexOf('/* Sleeve attribution',from);
+ const from=html.indexOf('const AG_LOG_DAYS=4;'),to=html.indexOf('/* Sleeve attribution',from);
  assert.ok(from>0&&to>from,'Agentic log renderer present');
  const src=html.slice(from,to);
- const run=(count)=>{
+ const run=(dates)=>{
    const el={innerHTML:''};
-   const decisions=Array.from({length:count},(_,i)=>({
-     date:'2026-11-'+String(23-i).padStart(2,'0'),kind:'deploy',
+   const decisions=dates.map((day,i)=>({
+     date:'2026-11-'+String(day).padStart(2,'0'),kind:'deploy',
      trades:[{side:'BUY',sym:'TEST'+i}],grade:{verdict:'open',daysSince:i,buyReturnPct:1,alpha:0}
    }));
    const context={window:{__DATA:{agentic:{decisions:{gradingVersion:2,decisions,stats:{},byModelVersion:{}}}}},
@@ -122,15 +122,20 @@ console.log('PASS: display models, missing data, source links, preserved destina
    vm.runInNewContext(src+'\nrenderAgenticLog();',context);
    return el.innerHTML;
  };
- const large=run(7);
+ // A second entry on the fourth date stays with its day, even when the source
+ // supplies it after a different date. Neither decision is discarded or regraded.
+ const large=run([23,23,22,21,20,19,20,18]);
  const cut=large.indexOf('<details class="trk-detail" data-ag-log-older>');
  assert.ok(cut>0,'older history behind native details');
  const visible=large.slice(0,cut),hidden=large.slice(cut);
- assert.match(large,/View 3 older decisions/);
- assert.equal((visible.match(/<tr>/g)||[]).length,5,'four recent rows plus header');
- assert.match(visible,/TEST0/);assert.match(visible,/TEST3/);
- assert.doesNotMatch(visible,/TEST4/);assert.match(hidden,/TEST4/);assert.match(hidden,/TEST6/);
- const short=run(2);
+ assert.match(large,/View 2 older days/);
+ assert.equal((visible.match(/data-ag-log-day/g)||[]).length,4,'four recent dates');
+ assert.equal((visible.match(/2026-11-23/g)||[]).length,1,'one heading for two decisions on the same date');
+ assert.match(visible,/2026-11-20<\/b> · 2 decisions/);
+ assert.match(visible,/TEST0/);assert.match(visible,/TEST1/);assert.match(visible,/TEST6/);
+ assert.doesNotMatch(visible,/TEST5/);assert.match(hidden,/TEST5/);assert.match(hidden,/TEST7/);
+ assert.equal((large.match(/\+TEST\d/g)||[]).length,8,'all decision rows stay present');
+ const short=run([23,23]);
  assert.doesNotMatch(short,/data-ag-log-older/,'short histories have no unnecessary expander');
- assert.equal((short.match(/<tr>/g)||[]).length,3,'both rows remain visible');
+ assert.match(short,/2026-11-23<\/b> · 2 decisions/);
 }

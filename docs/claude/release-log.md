@@ -1,3 +1,8 @@
+## v340 candidate · Read the Agentic Rebalance Log one day at a time (Dec 24, 2026)
+Jack asked why the Agentic lab showed multiple logs for the same day.
+One date heading now groups the recorded decisions for that day. Each decision keeps its own trades, grade and benchmark comparison. The four most recent recorded dates stay together, and older dates remain expandable.
+Files: index.html, release markers and focused display tests. Physical Duo remains unverified.
+
 ## Agentic planner · No outsized last slice (Dec 23, 2026, no app change)
 Follow-up to v338, found in its review before any trade. A deposit that landed on slice day 3 would have gone in whole with the last slice: $396 left over plus $1,500 new as one $1,896 buy.
 - A day's slice is never more than the larger of one tranche of today's free cash and 1.1 times the biggest idle-cash day already in the run. It can only make a v338 slice smaller.
