@@ -12,7 +12,7 @@ async function fixture(){
   const manifest=buildManifest(path=>Buffer.from(files[path]));
   const own='portfolio-cache-v1:'+encodeURIComponent(scope)+':',current=own+'shell:'+manifest.build;
   const stores=new Map([['sibling',new Map()],['pf-v1',new Map()],['pf-data',new Map()]]);
-  const state={claims:0,skips:0,failPut:false,failRead:false,offline:false};
+  const state={claims:0,skips:0,failPut:false,failRead:false,offline:false,snapshot:null,downloads:[]};
   const cache=name=>{
     const entries=stores.get(name);
     return {
@@ -30,9 +30,23 @@ async function fixture(){
   const listeners={};
   const self={location:new URL(scope),registration:{scope},clients:{claim:async()=>{state.claims++;},get:async()=>({url:scope})},
     skipWaiting:()=>state.skips++,addEventListener:(k,f)=>{listeners[k]=f;}};
-  const fetch=async r=>{
+  // A published snapshot arrives piece by piece, and stops when the app hangs up.
+  const published=signal=>{
+    const {text,stamp,status=200,drop}=state.snapshot,bytes=Buffer.from(text),download={sent:0,cut:false};state.downloads.push(download);
+    const body=new ReadableStream({
+      start:c=>signal.addEventListener('abort',()=>{download.cut=true;c.error(Error('aborted'));}),
+      pull:c=>{
+        if(drop&&download.sent>2000)return c.error(Error('connection lost'));
+        const piece=bytes.subarray(download.sent,download.sent+1000);download.sent+=piece.length;
+        if(piece.length)c.enqueue(new Uint8Array(piece));else c.close();
+      }
+    });
+    return new Response(body,{status,headers:{'Content-Type':'application/json','Last-Modified':new Date(stamp).toUTCString()}});
+  };
+  const fetch=async(r,init={})=>{
     if(state.offline)throw Error('offline');
     const path=new URL(resolveURL(r)).pathname.split('/').pop();
+    if(path==='data.json'&&state.snapshot)return published(init.signal);
     if(!Object.hasOwn(files,path))return new Response('missing',{status:404});
     return new Response(files[path],{headers:{'Content-Type':path.endsWith('.html')?'text/html':'text/javascript'}});
   };
@@ -132,4 +146,56 @@ test('multi-megabyte encrypted snapshots remain available offline',async()=>{
   const response=await f.get('./data.json');
   assert.equal(response.status,200);
   assert.equal((await response.json()).ct.length,ct.length);
+});
+
+// Same shape as producer/emit.mjs: each snapshot opens with its own salt and iv.
+const encrypted=seed=>JSON.stringify({enc:1,v:1,iter:150000,salt:Buffer.alloc(16,seed).toString('base64'),iv:Buffer.alloc(12,seed).toString('base64'),ct:Buffer.alloc(60000,seed).toString('base64')});
+const at=minute=>Date.UTC(2026,0,5,15,minute);
+async function opened(text){
+  const f=await fixture();f.state.snapshot={text,stamp:at(0)};
+  f.read=async()=>{f.state.downloads.length=0;const r=await f.get('./data.json');return {status:r.status,text:await r.text(),stamp:Date.parse(r.headers.get('last-modified')),downloads:[...f.state.downloads]};};
+  const first=await f.read();
+  assert.equal(first.text,text);assert.deepEqual(first.downloads,[{sent:text.length,cut:false}],'a first open downloads the whole file once');
+  return f;
+}
+
+test('a snapshot already on the device is not downloaded again',async()=>{
+  const text=encrypted(1),f=await opened(text);
+  for(const minute of [0,15]){ // nothing published since, then published again without new numbers
+    f.state.snapshot.stamp=at(minute);
+    const again=await f.read(),[download]=again.downloads;
+    assert.equal(again.status,200);assert.equal(again.text,text);
+    assert.equal(again.stamp,at(minute),'the page still learns the current publish time');
+    assert.equal(again.downloads.length,1);assert.ok(download.cut&&download.sent<=5000,'hangs up early, not after '+download.sent+' of '+text.length);
+  }
+});
+
+test('new numbers are downloaded once, in full, and replace the saved copy',async()=>{
+  const f=await opened(encrypted(1)),next=encrypted(2);
+  f.state.snapshot={text:next,stamp:at(30)};
+  const fresh=await f.read();
+  assert.equal(fresh.text,next);assert.equal(fresh.stamp,at(30));
+  assert.deepEqual(fresh.downloads,[{sent:next.length,cut:false}]);
+  f.state.snapshot={text:encrypted(3),stamp:at(45),drop:true};
+  assert.equal((await f.read()).text,next,'a dropped download keeps the last complete copy');
+  f.state.snapshot={text:'<h1>Outage</h1>',stamp:at(50),status:503};
+  assert.equal((await f.read()).text,next);
+  f.state.offline=true;
+  assert.equal((await f.read()).text,next);
+});
+
+test('a damaged saved copy is replaced even when it opens like the published file',async()=>{
+  const text=encrypted(4),f=await opened(text),name=[...f.stores.keys()].find(key=>key.endsWith(':data'));
+  await f.cache(name).put('./data.json',new Response(text.slice(0,5000)));
+  const repaired=await f.read();
+  assert.equal(repaired.text,text);assert.deepEqual(repaired.downloads,[{sent:text.length,cut:false}]);
+  assert.equal(await (await f.cache(name).match('./data.json')).text(),text);
+});
+
+test('the compared opening always covers what makes a snapshot unique',async()=>{
+  const {encryptEnvelope}=await import('../producer/emit.mjs'),chars=+/const OPENING_CHARS = (\d+);/.exec(source)[1];
+  const files=await Promise.all([1,2].map(()=>encryptEnvelope('{"same":"numbers"}','synthetic-test-only')));
+  const openings=files.map(file=>JSON.stringify(file).slice(0,chars));
+  files.forEach((file,i)=>assert.ok(openings[i].includes(file.salt)&&openings[i].includes(file.iv)));
+  assert.notEqual(openings[0],openings[1],'the same numbers published twice still open differently');
 });
