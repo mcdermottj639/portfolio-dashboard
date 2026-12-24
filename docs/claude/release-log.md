@@ -8,6 +8,7 @@ Not verified: the first no-ping merge by the scheduled run.
 
 ## Notes and tests · Made-up account figures in the examples (Dec 23, 2026, no app change)
 Examples in the code and notes now use made-up account figures (Jack, Dec 23, 2026).
+The Options jump test now waits for drawn frames. A GitHub runner that stopped drawing for a moment had failed it halfway through a scroll.
 
 ## Agentic planner · No outsized last slice (Dec 23, 2026, no app change)
 Follow-up to v338, found in its review before any trade. A deposit that landed on slice day 3 would have gone in whole with the last slice: $396 left over plus $1,500 new as one $1,896 buy.
