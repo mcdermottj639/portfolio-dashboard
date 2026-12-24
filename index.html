@@ -438,6 +438,11 @@ html[data-theme="gold"] .pf-find { border-color: var(--nx-bd); }
   #pf-fresh .pf-find { padding:5px 6px; }
   #pf-fresh .pf-find-word, #pf-fresh .pf-refresh-word, #pf-fresh .pf-fresh-age { display:none; }
 }
+/* A folded Duo is wider than that, but its buttons leave the date as little room: wrap there too, never cut the note off. */
+@media (min-width:481px) and (max-width:799px) {
+  #pf-fresh-left { overflow:visible!important; text-overflow:clip!important; white-space:normal!important; line-height:14px; }
+  #pf-fresh .pf-fresh-actions { gap:8px!important; }
+}
 /* Two wrapped lines (2 × 14px) fit beside the 44px Duo target without the bar growing past 44px (duo-checks). */
 @media (max-width:360px) { #pf-fresh .pf-fresh-actions { gap:4px!important; } #pf-fresh .pf-find { padding:4px; } }
 @media (max-width:340px) { #pf-fresh-left {font-size:11px;} }
@@ -946,7 +951,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
   function loadData(){
     // v171: one automatic retry — a single dropped download on a phone should not strand the app.
     // A 503 JSON body from the service worker (no saved copy) is surfaced as-is via raw.error.
-    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
+    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); window.__pfNewer=!!(r.headers && r.headers.get('x-portfolio-newer')); if(!r.ok && window.__pfNewer) return getSnap(n); /* nothing saved to show, and the file is still on its way */ return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
       .catch(function(e){ if(n<1) return new Promise(function(res){ setTimeout(res,2500); }).then(function(){ return getSnap(n+1); }); throw e; }); }
     return getSnap(0)
       .then(function(raw){
@@ -1086,7 +1091,9 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       // Staleness — recomputed on every repaint (not just once at boot) so a snapshot that ages
       // past 3h while the PWA stays resident tints amber instead of silently looking fresh.
       var nudge=null; // when set (new version / new snapshot), it overrides the left text
-      function paintBar(){
+      var updating=false; // these numbers are the saved ones and newer ones are on their way
+      function paintBar(on){
+        if(typeof on==='boolean') updating=on;
         var ageH=snapAge(), stale=!locked&&!err&&ageH!=null&&ageH>=3;
         var warn=locked||err||stale||!!nudge;
         bar.style.color=warn?'#7c2d12':'#475569'; bar.style.background=warn?'#fff7ed':'#eef2f7'; bar.style.borderColor=warn?'#fed7aa':'#dbe2ea';
@@ -1095,6 +1102,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         l.innerHTML = nudge ? nudge
           : locked ? '🔒 Locked — enter your passphrase to view'
           : err    ? '⚠️ Couldn’t load data ('+err+')'
+          : updating ? (stale?'⚠️ ':'')+displayDate+' · updating…'
           : stale  ? '⚠️ '+displayDate+'<span class="pf-fresh-age"> · '+ageStr(ageH)+' — tap ↻ to refresh</span>'
           :          displayDate+(ageH!=null&&ageH>=1?'<span class="pf-fresh-age"> · '+ageStr(ageH)+'</span>':'');
       }
@@ -1108,7 +1116,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       if(!locked&&!err) watchPublishedAccount(paintBar);
     });
     function watchPublishedAccount(paint){
-      var busy=false, edited=false, lastInput=0, changed=false;
+      var running=null, edited=false, lastInput=0, changed='';
       document.addEventListener('input',function(e){
         if(e.isTrusted) edited=true;
       },true);
@@ -1123,40 +1131,50 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         var guarded=edited || Date.now()-lastInput<15000 ||
           (focused && focused.matches('input,textarea,select,[contenteditable]')) ||
           Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"], #apex-ticket details[open]')).some(function(el){return el.getClientRects().length;});
-        if(window.__pfRemembered && !guarded && (reading || resumed)){
+        // Once for each file: a device that can't keep the new one must not reload for ever.
+        var tried=false; try{ tried=sessionStorage.getItem('pf-reloaded')===changed; }catch(e){}
+        if(window.__pfRemembered && !guarded && !tried && (reading || resumed)){
+          try{ sessionStorage.setItem('pf-reloaded',changed); }catch(e){}
           location.reload();
         }else{
           window.__pfNudge('Portfolio updated · tap ↻');
         }
       }
       async function check(resumed){
-        if(document.hidden || navigator.onLine===false || busy)return;
+        if(document.hidden || navigator.onLine===false || (running && !resumed))return;
         if(changed){ apply(resumed); return; }
-        busy=true;
-        var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},20000);
+        // Coming back starts over. The offline worker keeps a download that is under way.
+        if(running)running.abort();
+        var ctl=running=new AbortController(), began=Date.now(), timer=setTimeout(function(){ctl.abort();},20000);
         try{
           var opts={cache:'no-store',signal:ctl.signal};
           var head=await fetch('./data.json',Object.assign({method:'HEAD'},opts));
           var stamp=Date.parse(head.headers.get('last-modified'));
           if(head.ok && stamp<=window.__pfPublished)return;
           if((!head.ok || !Number.isFinite(stamp)) && !resumed)return;
-          var r=await fetch('./data.json',opts);
+          // The new file can need a minute on a weak signal. The offline worker gives up when it stops arriving.
+          clearTimeout(timer); timer=setTimeout(function(){ctl.abort();},300000);
+          paint(true);
+          var r;
+          do{ r=await fetch('./data.json',Object.assign({headers:{'x-portfolio-wait':'1'}},opts)); }
+          while(r.headers.get('x-portfolio-newer')); // still on its way: keep waiting
           if(!r.ok)return;
           var raw=await r.json();
           if(!raw || raw.error || !(raw.ct || raw.generatedAt))return;
           var fp=raw.ct?String(raw.ct).slice(0,64):JSON.stringify(raw.generatedAt);
           if(window.__PF_SNAP_FP && fp!==window.__PF_SNAP_FP){
-            changed=true;
-            apply(resumed);
+            changed=fp;
+            apply(resumed && lastInput<began); // never under the thumb of someone who started reading
           }else{
             var actual=Date.parse(r.headers.get('last-modified'));
             if(Number.isFinite(actual))window.__pfPublished=actual;
           }
         }catch(e){ /* Offline or interrupted. Keep the last view and retry. */ }
-        finally{clearTimeout(timer);busy=false;}
+        finally{clearTimeout(timer);if(running===ctl){running=null;paint(false);}}
       }
       document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();return check(true);}});
       setInterval(function(){return check(false);},30000);
+      if(window.__pfNewer) check(true); // opened with the saved numbers: wait for the ones on their way
     }
     // SW: register, then actively LOOK for updates (on load and every foregrounding) instead of
     // waiting for the browser's own schedule. A newly-installed version nudges via the freshness
