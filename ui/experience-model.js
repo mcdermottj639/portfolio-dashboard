@@ -39,7 +39,8 @@
   }
   function snapshot(data, main, account) {
     const agentic = account === 'agentic';
-    const source = agentic ? data?.agentic : main?.stats;
+    // A failed load still draws the page, from empty data. Nothing was read, so the balance is unknown, not zero.
+    const source = agentic ? data?.agentic : data?.error ? null : main?.stats;
     const raw = agentic ? data?.agentic?.positions : main?.enriched;
     const positions = (Array.isArray(raw) ? raw : []).filter(p => p && p.symbol).map(p => {
       const qty = number(p.qty ?? p.quantity), px = number(p.px);
