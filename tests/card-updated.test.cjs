@@ -15,9 +15,28 @@ test('each feed uses its ET run and source precision',()=>{
   const monday='2026-12-14T14:40:00Z';
   assert.deepEqual(result('2026-12-14T13:32:00Z','paper',monday),{text:'Updated 8:32 AM ET Dec 14',stale:false});
   assert.equal(result('2026-12-14T13:32:00Z','business',monday).stale,true);
-  for(const value of [null,'bad','2026-12-14T08:32','2026-12-14'])
+  for(const value of [null,'bad','2026-12-14T08:32'])
     assert.equal(result(value,'daily',monday).text,'Updated: unknown');
   assert.equal(result('2026-12-11','daily',monday).stale,true);
+});
+test('a feed that records only the day shows that day, and never a time',()=>{
+  const thursday='2026-12-24T19:00:00Z';
+  assert.deepEqual(result('2026-12-24','daily',thursday),{text:'Updated Dec 24',stale:false});
+  assert.deepEqual(result('2026-12-02','daily',thursday),{text:'Updated Dec 2 · stale',stale:true});
+  assert.equal(result('2025-12-24','daily',thursday).text,'Updated Dec 24 2025 · stale');
+  for (const cadence of ['daily','weekly','held','fortnight'])
+    assert.deepEqual(result('2026-12-25',cadence,thursday),{text:'Updated: unknown',stale:false},'a day still to come is no record');
+  // The 14-day cycle is counted in New York days, so an evening never adds one.
+  assert.deepEqual(result('2026-12-10','fortnight','2026-12-24T21:00:00-05:00'),{text:'Updated Dec 10',stale:false});
+  assert.equal(result('2026-12-10','fortnight','2026-12-25T01:00:00-05:00').stale,true);
+});
+test('no weekday review is overdue on a market holiday',()=>{
+  for (const cadence of ['held','paper']) {
+    assert.equal(result('2026-12-24',cadence,'2026-12-25T10:00:00-05:00').stale,false,cadence+' on Christmas Day');
+    assert.equal(result('2026-12-24',cadence,'2026-12-28T07:51:00-05:00').stale,false,cadence);
+    assert.equal(result('2026-12-24',cadence,'2026-12-28T07:52:00-05:00').stale,true,cadence);
+    assert.equal(result('2026-12-23',cadence,'2026-12-25T10:00:00-05:00').stale,true,cadence+' missed on Dec 24');
+  }
 });
 test('weekly cards follow the Wednesday Apex week, and a backup list on Thursday is not stale',()=>{
   const before='2026-12-30T12:51:00Z', after='2026-12-30T12:52:00Z';
