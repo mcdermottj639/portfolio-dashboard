@@ -34,7 +34,7 @@ test('bind the candidate to the authenticated published account and identical we
 
 test('ordinary parity binds exact encrypted bytes and build time without reading research or disclosing account data',async()=>{
   const pass='fixture',generatedAt='2026-12-15T21:41:00.123Z';
-  const bytes=Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({generatedAt,private:'synthetic canary'}),pass)));
+  const bytes=Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({generatedAt,private:'synthetic canary'}),pass,{zip:false})));
   const snapshots=[bytes,Buffer.from(bytes),Buffer.from(bytes)];
   const input={snapshots,pass,generatedAt};
   const verified=await checkSnapshot(input);

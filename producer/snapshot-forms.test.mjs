@@ -14,7 +14,7 @@ const seal = async (data, options) => encryptEnvelope(JSON.stringify(data), pass
 
 test('a snapshot says which form it is in, and any other form is refused by name', async () => {
   const data = { note: 'naïve café 📈 — “quoted”', rows: Array.from({ length: 400 }, (_, i) => ({ i, price: '101.25' })) };
-  const text = await seal(data), zipped = await seal(data, { zip: true });
+  const text = await seal(data, { zip: false }), zipped = await seal(data, { zip: true });
   assert.deepEqual(Object.keys(text), ['enc', 'v', 'iter', 'salt', 'iv', 'ct']);
   assert.deepEqual(Object.keys(zipped), ['enc', 'v', 'zip', 'iter', 'salt', 'iv', 'ct'], 'one more field, and a higher version');
   assert.deepEqual([snapshotForm(text), snapshotForm(zipped)], ['text', 'gzip']);
@@ -56,7 +56,7 @@ test('every script that opens the snapshot answers the same for both forms', asy
   sample.generatedAt = '2026-12-08T14:50:00.000Z';
   sample.options.incomeHistory = { fullHistoryAt: '2026-12-01T15:00:00.000Z', orders: [] };
   sample.main.orderHistoryRefresh = { lastIncrementalAt: '2026-11-20T15:00:00.000Z' };
-  const forms = { text: await seal(sample), gzip: await seal(sample, { zip: true }) };
+  const forms = { text: await seal(sample, { zip: false }), gzip: await seal(sample, { zip: true }) };
   forms.unknown = { ...forms.gzip, zip: 'unknown' };
 
   // [script, arguments, the file it writes]

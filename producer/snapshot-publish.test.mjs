@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { encryptEnvelope } from './emit.mjs';
 import { assertEncryptedSnapshot, publishSnapshot } from './snapshot-publish.mjs';
 const passphrase = 'synthetic-test-only';
-const bytes = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: true }), passphrase)));
+const bytes = Buffer.from(JSON.stringify(await encryptEnvelope(JSON.stringify({ synthetic: true }), passphrase, { zip: false })));
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
 async function fixture(fn) {
   const temp = mkdtempSync(join(tmpdir(), 'snapshot-test-'));

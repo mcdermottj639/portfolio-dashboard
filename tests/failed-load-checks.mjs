@@ -24,7 +24,7 @@ export async function checkFailedLoad(browser, {base, stub}) {
 // and keeps the saved passphrase. Only a passphrase that doesn't fit brings up the question.
 async function checkUnopenable(browser, {base, stub}) {
   const pass = 'synthetic-dashboard', numbers = JSON.stringify({generatedAtLabel:'Synthetic', recorded:{}, quotes:{}, hist:{}});
-  const text = await encryptEnvelope(numbers, pass), small = await encryptEnvelope(numbers, pass, {zip:true});
+  const text = await encryptEnvelope(numbers, pass, {zip:false}), small = await encryptEnvelope(numbers, pass, {zip:true});
   for (const [file, says, {init, saved = pass, width = 500, height = 720} = {}] of [
     [small, 'this browser is too old', {init:'delete window.DecompressionStream'}],
     [small, 'this browser is too old', {init:'delete window.DecompressionStream', width:960, height:676}],
