@@ -20,6 +20,7 @@ import { liveQuoteSymbols } from './apex-quotes.cjs';
 import { needsResearchRefresh } from './refresh-check.mjs';
 import { decryptEnvelope, snapshotForm } from './emit.mjs';
 import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
+import { earningsSymbols, earningsDirective } from './analyze-earnings.mjs';
 import { isMarketOpen, isWeekday, isHoliday, closeMinutes, etDate, etMinutes } from './market.mjs';
 import { PICKS_DIRECTIVE, picksCatchup, apexRecoveryDirective, apexEvidenceDirective } from './preflight-directives.mjs';
 
@@ -58,6 +59,12 @@ async function decide(mode, code, msg) {
       ' Preserve held protection independently. No orders, simulation substitutes or legacy entries. An entry gap alone must not stop normal publication.');
   }
   if (mode === 'FETCH_ALL') also('daily-picks', PICKS_DIRECTIVE);
+  // Earnings dates for the Analyze page, once a day. Optional: nothing here may stop the run.
+  if (mode === 'FETCH_ALL') {
+    let line = null;
+    try { line = earningsDirective(earningsSymbols(prior), etDate(now)); } catch { /* the bench alone could not be read */ }
+    if (line) also('analyze-earnings', line);
+  }
   if (mode === 'FETCH_LIGHT' && extraDirective) {
     for (const line of extraDirective.split('\n')) also(line.includes('hist-day-spy-') ? 'spy-history' : 'held-history', line);
   }
