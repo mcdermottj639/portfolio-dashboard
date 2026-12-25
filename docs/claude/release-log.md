@@ -3,7 +3,6 @@ Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026
 - `producer/emit.mjs` gzips the account data before it encrypts it and marks the file `v: 2`, `zip: "gzip"`. About a quarter of the size. Made-up data as long as the real file: 6.27 MB over the air became 1.42 MB.
 - What the file holds, the passphrase, the key derivation and the rules for salt and iv are the same. Every script still reads the old form, so the first refresh after this can open the last file from before it.
 - `producer/PRODUCER.md` step 7 names `decryptEnvelope` as the only way to open the file.
-- `tests/true-date-checks.mjs` holds only the date still. With the frozen clock the check failed once on main after v342, in Safari's engine, on the same app code that passed before and after.
 Rollback: revert this commit. The next refresh writes the old form again. Don't roll the app back past v342 while the file is in the new form.
 Not verified: a real data file in the new form until Monday's first refresh, a physical iPhone Duo.
 
