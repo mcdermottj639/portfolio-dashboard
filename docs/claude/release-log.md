@@ -1,3 +1,12 @@
+## Apex scan · Market days to a company report (Dec 25, 2026, draft, no app change)
+Draft for Jack's yes, found while checking the holiday week. No threshold, score, size, list, order or alert changes.
+- `producer/apex-paper.mjs` `tradingDaysBetween` counted weekdays, so a closed day counted as a market day. The rule is no entry inside 3 trading days of a report. Across a holiday the scan let a name through one day too close, and the app's own check (`ApexEntry.withinSessions`) then held it. It now counts NYSE market days from `market.mjs`. Outside 2026 and 2027 it counts weekdays, as before.
+- A paper entry is recorded only with a price and a market day after its list date. Otherwise the pick stays pending and the file's notes name it. A recorded entry is never changed, so one wrong date would have spoiled that week's test for good.
+- This week's list is not affected: none of its four names reports before February. The first list it can change is Wednesday Dec 30: Jan 1 is closed, so a Jan 5 report is 3 market days away, not 4.
+Tests: apex-paper 33/33 (6 holiday counts, 2 holiday-week scans, 6 entry cases are new), apex-paper-paths 17/17, apex-live 9/9, apex 70/70, tests/apex-paper* 39/39, validate-data 9/9.
+- `tests/true-date-checks.mjs` found an Agentic card with no date label 7 times on GitHub on Dec 24 and 25 (6 in Safari's engine, 1 in Chrome's) and never here (0 of 48 rounds alone, 0 of 20 full runs). The cause is not known. Waiting longer or asking the page for a frame changed nothing, so the check waits as before. It now prints what the page was doing, how often the card is replaced and what writes to the page when a label is missing. One idea to test: the card is redrawn over and over. No app change.
+Not verified: a real scan across a holiday. The rules version stays v2.9-paper-1. ChatGPT is asked to confirm that for the locked test.
+
 ## v343 · Five labels you can read again (Dec 25, 2026)
 Jack said yes by tap around midnight ET. Draft #484 at 8bab398, the hourly builder's own pick. Display only: no number, rule, order or alert changes.
 - The Markets shortcut, Find and My view say "Sector Heatmap" and "Holdings Heatmap". They used to add the words of the switch beside the title. A pinned card stays pinned, because pins are still saved under the whole title.
