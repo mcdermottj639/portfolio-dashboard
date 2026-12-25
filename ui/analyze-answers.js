@@ -21,6 +21,7 @@
   var esc=function(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
   var num=function(v){ if(v==null||v===''||v==='None'||v==='-'||v==='—')return null; var n=parseFloat(v); return isFinite(n)?n:null; };
   var sg=function(v,d){ var t=Math.abs(+v).toFixed(d==null?1:d); return (+t===0?'':(v>=0?'+':'\u2212'))+t; };
+  var dayCount=function(n){ return n+(n===1?' day':' days'); };
   var pp=function(v){ return (v>=0?'+':'−')+Math.abs(v).toFixed(2)+' pp'; };
   var rng=function(r){ return (r&&r.length===2)?(r[0]<0?'−':'+')+Math.abs(r[0]).toFixed(2)+' to '+(r[1]<0?'−':'+')+Math.abs(r[1]).toFixed(2):'not measured'; };
   var G=function(n){ try{ return window[n]; }catch(e){ return undefined; } };
@@ -156,7 +157,7 @@
     // 6 Risk and invalidation
     (function(){ var flags=[], mk=market(), S=EV&&EV.stops, st,tone,line, earn=ctx.earn, corr=ctx.corr, vix=null; try{ vix=G('azVix')(); }catch(e){}
       var stopPct=(a.hasTA&&a.stop&&a.price)?(a.stop/a.price-1)*100:null;
-      if(earn&&earn.days!=null&&earn.days>=0&&earn.days<=7)flags.push('earnings in '+earn.days+' day'+(earn.days===1?'':'s'));
+      if(earn&&earn.days!=null&&earn.days>=0&&earn.days<=7)flags.push('earnings '+(earn.days===0?'today':'in '+dayCount(earn.days)));
       if(a.atrPct!=null&&a.atrPct>=4)flags.push('moves '+a.atrPct.toFixed(1)+'% a day on average');
       if(mk&&!mk.above)flags.push('market is below its '+mk.name);
       if(vix!=null&&vix>=22)flags.push('VIX '+(+vix).toFixed(0));
@@ -169,7 +170,7 @@
         body:(a.hasTA?row('Loss limit (stop)','$'+a.stop+' ('+sg(stopPct,1)+'%)','the wider of 2× the daily range and the recent low, kept 3–10% below price')+
             row('Read is wrong below','$'+a.invalid)+row('Typical daily range',a.atrPct!=null?a.atrPct.toFixed(1)+'%':'—'):'')+
           row('Market',mk?(mk.above?'Above':'Below')+' its '+mk.name+' ('+sg(mk.pct,1)+'%)':'Unknown',mk?(mk.above?'':'weak markets are where the uptrend state lost most'):'SPY history too short or stale')+
-          row('Earnings',earn&&earn.days!=null?(earn.days>=0?'in '+earn.days+' days ('+esc(earn.date)+')':'reported '+(-earn.days)+' days ago'):'No date in this snapshot')+
+          row('Earnings',earn&&earn.days!=null?(earn.days<0?'reported '+dayCount(-earn.days)+' ago':(earn.days===0?'today':'in '+dayCount(earn.days))+' ('+esc(earn.date)+')'):'No date in this snapshot')+
           (own?'<p class="azl-note"><b>Owner-managed position: your call.</b> Nothing on this page is a sell or trim signal.</p>':'')+
           (S?'<p class="azl-note">What a stop really does (paper test, identical trades): the worst 1 trade in 20 lost about '+Math.abs(S.worst5WithPct)+'% with a stop like this and '+Math.abs(S.worst5WithoutPct)+'% without. It did not change the average result ('+S.returnDiffPP.map(pp).join(' / ')+' across three periods). '+S.gapFillPct[0]+'–'+S.gapFillPct[1]+'% of stops filled below the stop price at a gap. A stop limits loss; it is not a floor and not a source of return.</p>'
             :'<p class="azl-note">Stop record not available'+(EV_STATE==='loading'?' yet.':'.')+'</p>')}); })();

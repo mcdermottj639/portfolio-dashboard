@@ -261,7 +261,17 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(r.tab==='smartmoney')window.PFSmartMoney?.mount($('smartmoney-app'));
     protect();
   }
-  function queueRefresh() { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{header();renderCustom();wsBlocks();document.dispatchEvent(new Event('pf:render'));},60); }
+  // Halfway through a redraw the page is much shorter. Safari's engine then moves anyone reading lower down up the
+  // page for good, and Chrome 143 creeps down it. Hold the height, and Chrome's anchoring, until the cards have settled.
+  let holdTimer;
+  function holdPlace() {
+    const root=document.documentElement, body=document.body;
+    body.style.minHeight=body.offsetHeight+'px';
+    root.style.overflowAnchor='none';
+    clearTimeout(holdTimer);
+    holdTimer=setTimeout(()=>{body.style.minHeight=root.style.overflowAnchor='';},300);
+  }
+  function queueRefresh() { clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{holdPlace();header();renderCustom();wsBlocks();document.dispatchEvent(new Event('pf:render'));},60); }
   function placeSection(section, token, attempts=0) {
     if(token!==jumpToken)return;
     const root=$(account()==='agentic'?'agentic-app':'app'), target=root?.querySelector('[data-sec="'+section+'"]');
@@ -844,7 +854,11 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
   if(window.__dataReady?.then)window.__dataReady.then(queueRefresh,queueRefresh);
   // Keep ET event countdowns and snapshot age current in a resident PWA.
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&routeKey==='today')queueRefresh();});
-  setInterval(()=>{if(!document.hidden&&routeKey==='today')queueRefresh();},60000);
+  // A redraw replaces the pickers on Today, which closes an open one and loses the choice. Wait for it, for a minute at most.
+  let picking=-Infinity;
+  for(const type of ['pointerdown','keydown'])$('page-ex-today').addEventListener(type,e=>{if(e.target.tagName==='SELECT')picking=Date.now();});
+  $('page-ex-today').addEventListener('focusout',()=>{picking=-Infinity;});
+  setInterval(()=>{if(!document.hidden&&routeKey==='today'&&Date.now()-picking>=60000)queueRefresh();},60000);
   window.__experienceRefresh=queueRefresh;
   window.PFExperience=Object.freeze({navigate,focusHolding,focusPlan,apexEntries,refreshBlocks:wsBlocks,actionsHTML:()=>actionsHTML(),get route(){return routeKey;},get account(){return account();},get origin(){return origin;},get area(){return areaOf(routeKey,account());}});
   navigate(routeKey,{keepScroll:true});

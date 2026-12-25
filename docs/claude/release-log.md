@@ -1,3 +1,13 @@
+## v340 · Opens on a weak signal, true dates on every card, no false $0.00 (Dec 24, 2026)
+Jack said yes at 8:25 PM ET. One release of four checked drafts: #466, #468, #475 and #477 (package #474 at 51a174b).
+- Opening again skips the data file when the phone already has that exact file, and on a weak signal opens the saved numbers first. The date strip says "updating…" and the new numbers load by themselves when they arrive.
+- When the data file cannot load, Today and Overview say so instead of $0.00.
+- Today keeps your place, a tapped chart date and an open picker when it redraws. A holding tapped on the map opens in view.
+- Every card shows the date of its own numbers (Macro stopped on Dec 2), and days to earnings count calendar days in New York.
+Files: `index.html`, `sw.js`, `ui/card-updated.js`, `ui/equity-view.*`, `ui/experience*.js`, `ui/atlas.*`, `ui/today.js`, `ui/analyze-answers.js`, five test files.
+Left for Jack: Apex's own earnings warning for held stocks still counts days the old way (separate draft).
+Not verified: a physical iPhone Duo, real account data.
+
 ## Hosted SEC job switched off (Dec 24, 2026, no app change)
 Jack, 4:56 PM ET, asked if the SEC job is more of a headache than it is worth. It was. He chose "Shut it off" and "Claude, no ping".
 - `sec-refresh.yml` has no schedule and no push trigger. All 14 real attempts since Dec 9 got HTTP 403 and read 0 companies. Manual start stays.

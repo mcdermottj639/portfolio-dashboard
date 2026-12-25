@@ -249,7 +249,7 @@
     let html = '<div class="td-shell"><header class="td-heading ex-brief-heading"><h1>Today</h1><div class="td-heading-tools"><span data-td-freshness>' + esc(data ? age(brief.generatedAt) : 'Snapshot not loaded') + '</span><label><span class="td-label">Theme</span><select id="td-theme" aria-label="Appearance">' + ['light','dark','system'].map(value => '<option value="' + value + '"' + (preference === value ? ' selected' : '') + '>' + value[0].toUpperCase() + value.slice(1) + '</option>').join('') + '</select></label></div></header>';
     if (!data || !brief.available) {
       state.rows = []; state.book = null; state.selected = null;
-      host.innerHTML = html + '<section class="td-panel"><p class="td-empty">Unlock your published snapshot to see both accounts together.</p></section></div>';
+      host.innerHTML = html + '<section class="td-panel"><p class="td-empty">' + (data?.error && !data.locked ? 'Account numbers could not load. Tap Refresh to try again.' : 'Unlock your published snapshot to see both accounts together.') + '</p></section></div>';
       bind(host); return;
     }
     state.rows = T.holdings(brief);

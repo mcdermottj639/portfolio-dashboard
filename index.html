@@ -44,11 +44,11 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=339"></script>
-<script src="ui/experience-model.js?v=339"></script>
-<script src="ui/momentum.js?v=339"></script>
-<script src="ui/options-math.js?v=339"></script>
-<script src="ui/options-view.js?v=339"></script>
+<script src="ui/theme.js?v=340"></script>
+<script src="ui/experience-model.js?v=340"></script>
+<script src="ui/momentum.js?v=340"></script>
+<script src="ui/options-math.js?v=340"></script>
+<script src="ui/options-view.js?v=340"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -438,6 +438,11 @@ html[data-theme="gold"] .pf-find { border-color: var(--nx-bd); }
   #pf-fresh .pf-find { padding:5px 6px; }
   #pf-fresh .pf-find-word, #pf-fresh .pf-refresh-word, #pf-fresh .pf-fresh-age { display:none; }
 }
+/* A folded Duo is wider than that, but its buttons leave the date as little room: wrap there too, never cut the note off. */
+@media (min-width:481px) and (max-width:799px) {
+  #pf-fresh-left { overflow:visible!important; text-overflow:clip!important; white-space:normal!important; line-height:14px; }
+  #pf-fresh .pf-fresh-actions { gap:8px!important; }
+}
 /* Two wrapped lines (2 × 14px) fit beside the 44px Duo target without the bar growing past 44px (duo-checks). */
 @media (max-width:360px) { #pf-fresh .pf-fresh-actions { gap:4px!important; } #pf-fresh .pf-find { padding:4px; } }
 @media (max-width:340px) { #pf-fresh-left {font-size:11px;} }
@@ -804,14 +809,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=339">
-<link rel="stylesheet" href="ui/journey.css?v=339">
-<link rel="stylesheet" href="ui/apex-paper.css?v=339">
-<link rel="stylesheet" href="ui/ticker.css?v=339">
-<link rel="stylesheet" href="ui/today.css?v=339">
-<link rel="stylesheet" href="ui/book.css?v=339">
-<link rel="stylesheet" href="ui/duo.css?v=339">
-<link rel="stylesheet" href="ui/living.css?v=339">
+<link rel="stylesheet" href="ui/experience.css?v=340">
+<link rel="stylesheet" href="ui/journey.css?v=340">
+<link rel="stylesheet" href="ui/apex-paper.css?v=340">
+<link rel="stylesheet" href="ui/ticker.css?v=340">
+<link rel="stylesheet" href="ui/today.css?v=340">
+<link rel="stylesheet" href="ui/book.css?v=340">
+<link rel="stylesheet" href="ui/duo.css?v=340">
+<link rel="stylesheet" href="ui/living.css?v=340">
 <style>
 [data-card-updated]::before {content:attr(data-card-updated);display:block;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
@@ -887,25 +892,25 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=339"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=339">
-<link rel="stylesheet" href="ui/apex-top.css?v=339">
-<script src="ui/price-alerts.js?v=339"></script>
-<script src="ui/apex-live.js?v=339"></script>
-<script src="ui/apex-held.js?v=339"></script>
-<script src="ui/apex.js?v=339"></script>
-<script src="ui/apex-entry.js?v=339"></script>
-<script src="ui/apex-alternatives.js?v=339"></script>
-<script src="ui/apex-review.js?v=339"></script>
-<script src="ui/apex-reference.js?v=339"></script>
-<script src="ui/apex-reference-view.js?v=339"></script>
-<script src="ui/apex-stock-results.js?v=339"></script>
-<script src="ui/apex-performance.js?v=339"></script>
-<script src="ui/apex-benchmark.js?v=339"></script>
-<script src="ui/business.js?v=339"></script>
-<script src="ui/apex-paper.js?v=339"></script>
-<script src="ui/apex-week.js?v=339"></script>
-<script src="ui/paper-comparison.js?v=339"></script>
+<script src="ui/sd-rules.js?v=340"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=340">
+<link rel="stylesheet" href="ui/apex-top.css?v=340">
+<script src="ui/price-alerts.js?v=340"></script>
+<script src="ui/apex-live.js?v=340"></script>
+<script src="ui/apex-held.js?v=340"></script>
+<script src="ui/apex.js?v=340"></script>
+<script src="ui/apex-entry.js?v=340"></script>
+<script src="ui/apex-alternatives.js?v=340"></script>
+<script src="ui/apex-review.js?v=340"></script>
+<script src="ui/apex-reference.js?v=340"></script>
+<script src="ui/apex-reference-view.js?v=340"></script>
+<script src="ui/apex-stock-results.js?v=340"></script>
+<script src="ui/apex-performance.js?v=340"></script>
+<script src="ui/apex-benchmark.js?v=340"></script>
+<script src="ui/business.js?v=340"></script>
+<script src="ui/apex-paper.js?v=340"></script>
+<script src="ui/apex-week.js?v=340"></script>
+<script src="ui/paper-comparison.js?v=340"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -946,7 +951,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
   function loadData(){
     // v171: one automatic retry — a single dropped download on a phone should not strand the app.
     // A 503 JSON body from the service worker (no saved copy) is surfaced as-is via raw.error.
-    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
+    function getSnap(n){ return fetch('./data.json',{cache:'no-store'}).then(function(r){ window.__pfPublished=Date.parse(r.headers && r.headers.get('last-modified')); window.__pfNewer=!!(r.headers && r.headers.get('x-portfolio-newer')); if(!r.ok && window.__pfNewer) return getSnap(n); /* nothing saved to show, and the file is still on its way */ return r.json().then(function(j){ if(!r.ok&&!(j&&j.error))throw new Error('data.json '+r.status); return j; }); })
       .catch(function(e){ if(n<1) return new Promise(function(res){ setTimeout(res,2500); }).then(function(){ return getSnap(n+1); }); throw e; }); }
     return getSnap(0)
       .then(function(raw){
@@ -1038,7 +1043,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v339'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v340'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -1086,7 +1091,9 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       // Staleness — recomputed on every repaint (not just once at boot) so a snapshot that ages
       // past 3h while the PWA stays resident tints amber instead of silently looking fresh.
       var nudge=null; // when set (new version / new snapshot), it overrides the left text
-      function paintBar(){
+      var updating=false; // these numbers are the saved ones and newer ones are on their way
+      function paintBar(on){
+        if(typeof on==='boolean') updating=on;
         var ageH=snapAge(), stale=!locked&&!err&&ageH!=null&&ageH>=3;
         var warn=locked||err||stale||!!nudge;
         bar.style.color=warn?'#7c2d12':'#475569'; bar.style.background=warn?'#fff7ed':'#eef2f7'; bar.style.borderColor=warn?'#fed7aa':'#dbe2ea';
@@ -1095,6 +1102,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         l.innerHTML = nudge ? nudge
           : locked ? '🔒 Locked — enter your passphrase to view'
           : err    ? '⚠️ Couldn’t load data ('+err+')'
+          : updating ? (stale?'⚠️ ':'')+displayDate+' · updating…'
           : stale  ? '⚠️ '+displayDate+'<span class="pf-fresh-age"> · '+ageStr(ageH)+' — tap ↻ to refresh</span>'
           :          displayDate+(ageH!=null&&ageH>=1?'<span class="pf-fresh-age"> · '+ageStr(ageH)+'</span>':'');
       }
@@ -1108,7 +1116,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       if(!locked&&!err) watchPublishedAccount(paintBar);
     });
     function watchPublishedAccount(paint){
-      var busy=false, edited=false, lastInput=0, changed=false;
+      var running=null, edited=false, lastInput=0, changed='';
       document.addEventListener('input',function(e){
         if(e.isTrusted) edited=true;
       },true);
@@ -1123,40 +1131,50 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         var guarded=edited || Date.now()-lastInput<15000 ||
           (focused && focused.matches('input,textarea,select,[contenteditable]')) ||
           Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"], #apex-ticket details[open]')).some(function(el){return el.getClientRects().length;});
-        if(window.__pfRemembered && !guarded && (reading || resumed)){
+        // Once for each file: a device that can't keep the new one must not reload for ever.
+        var tried=false; try{ tried=sessionStorage.getItem('pf-reloaded')===changed; }catch(e){}
+        if(window.__pfRemembered && !guarded && !tried && (reading || resumed)){
+          try{ sessionStorage.setItem('pf-reloaded',changed); }catch(e){}
           location.reload();
         }else{
           window.__pfNudge('Portfolio updated · tap ↻');
         }
       }
       async function check(resumed){
-        if(document.hidden || navigator.onLine===false || busy)return;
+        if(document.hidden || navigator.onLine===false || (running && !resumed))return;
         if(changed){ apply(resumed); return; }
-        busy=true;
-        var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},20000);
+        // Coming back starts over. The offline worker keeps a download that is under way.
+        if(running)running.abort();
+        var ctl=running=new AbortController(), began=Date.now(), timer=setTimeout(function(){ctl.abort();},20000);
         try{
           var opts={cache:'no-store',signal:ctl.signal};
           var head=await fetch('./data.json',Object.assign({method:'HEAD'},opts));
           var stamp=Date.parse(head.headers.get('last-modified'));
           if(head.ok && stamp<=window.__pfPublished)return;
           if((!head.ok || !Number.isFinite(stamp)) && !resumed)return;
-          var r=await fetch('./data.json',opts);
+          // The new file can need a minute on a weak signal. The offline worker gives up when it stops arriving.
+          clearTimeout(timer); timer=setTimeout(function(){ctl.abort();},300000);
+          paint(true);
+          var r;
+          do{ r=await fetch('./data.json',Object.assign({headers:{'x-portfolio-wait':'1'}},opts)); }
+          while(r.headers.get('x-portfolio-newer')); // still on its way: keep waiting
           if(!r.ok)return;
           var raw=await r.json();
           if(!raw || raw.error || !(raw.ct || raw.generatedAt))return;
           var fp=raw.ct?String(raw.ct).slice(0,64):JSON.stringify(raw.generatedAt);
           if(window.__PF_SNAP_FP && fp!==window.__PF_SNAP_FP){
-            changed=true;
-            apply(resumed);
+            changed=fp;
+            apply(resumed && lastInput<began); // never under the thumb of someone who started reading
           }else{
             var actual=Date.parse(r.headers.get('last-modified'));
             if(Number.isFinite(actual))window.__pfPublished=actual;
           }
         }catch(e){ /* Offline or interrupted. Keep the last view and retry. */ }
-        finally{clearTimeout(timer);busy=false;}
+        finally{clearTimeout(timer);if(running===ctl){running=null;paint(false);}}
       }
       document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();return check(true);}});
       setInterval(function(){return check(false);},30000);
+      if(window.__pfNewer) check(true); // opened with the saved numbers: wait for the ones on their way
     }
     // SW: register, then actively LOOK for updates (on load and every foregrounding) instead of
     // waiting for the browser's own schedule. A newly-installed version nudges via the freshness
@@ -1821,6 +1839,7 @@ window.pushToKyle=pushToKyle;
 function renderSnapshot(stats, betaInfo, opts){
   const O=opts||{};
   const el=document.getElementById('snap-content'+(O.sfx||'')); if(!el)return;
+  if(window.__DATA?.error){ el.textContent='Account numbers could not load.'; return; } // Unknown, not zero.
   const {totalVal,equityVal,cashVal,bpVal,dayPnL,dayPnLP,totalPnL,totalRet,marginPct}=stats;
   /* See load(): `equityVal` is GROSS long market value, `netEq` is what you actually own. Margin is
      a fraction of the latter — the two diverge by the whole loan on a levered book. */
@@ -5397,7 +5416,7 @@ async function load(){
         const over=(_M.util!=null)?_M.util>SD_UTIL_MAX:(netEq>0&&equityVal/netEq>SD_LEV_FALLBACK);
         return `<div class="margin-banner${over?'':' calm'}"><div style="font-size:20px">${over?'⚠️':'📊'}</div><div><div class="mb-text">${over?`Over your ${fmt(SD_UTIL_MAX*100,0)}% ceiling: ${fmtD(cashVal)} (${fmt(marginPct,1)}% of equity)`:`Margin in use: ${fmtD(cashVal)} (${fmt(marginPct,1)}% of equity)`}</div><div class="mb-sub">Borrowing ${fmtD(Math.abs(cashVal))} against ${fmtD(netEq)} of your own money — ${fmt(leverage,2)}× leverage${lineTxt}. ${over?`Above the ${fmt(SD_UTIL_MAX*100,0)}% line ceiling you set — the Plan tab sizes the paydown.`:(_M.util!=null?`Inside your band (cruise ≤${fmt(SD_UTIL_CRUISE*100,0)}% · max ${fmt(SD_UTIL_MAX*100,0)}%). Amplifies both gains and losses — see Risk below.`:`No buying-power figure this snapshot, so your credit line — and the band — can't be derived; this falls back to a ${fmt(SD_LEV_FALLBACK,2)}× exposure/equity check. Amplifies both gains and losses — see Risk below.`)}</div></div></div>`;
       })():''}
-      <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="h-label">Total Portfolio Value</div><div class="h-value">${fmtD(totalVal)}</div><div class="h-tag">Robinhood · Individual Margin</div></div><button id="kyle-btn" class="kyle-btn" onclick="pushToKyle()">📲 Push to Kyle</button></div></div>
+      <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="h-label">Total Portfolio Value</div><div class="h-value">${window.__DATA?.error?'—':fmtD(totalVal)}</div><div class="h-tag">Robinhood · Individual Margin</div></div><button id="kyle-btn" class="kyle-btn" onclick="pushToKyle()">📲 Push to Kyle</button></div></div>
       <div class="card" data-sec="snapshot"><div id="snap-content"></div></div>
       <div class="card" data-sec="holdings"><div class="card-title collapsible" data-toggle="b-pos" onclick="toggleSection('b-pos')"><span>📊 All Positions <span class="card-hint">(click headers to sort)</span></span><span class="chevron">▼</span></div><div id="b-pos"><div id="pos-table"></div></div></div>
       <div class="card" data-sec="performance"><div class="card-title collapsible" data-toggle="b-perf" onclick="toggleSection('b-perf')"><span>📈 Performance vs Benchmark <span class="card-hint">(stocks, account and benchmarks)</span></span><span class="chevron">▼</span></div><div id="b-perf"><div id="perf-content"><div style="display:flex;align-items:center;gap:8px;color:#9ca3af;font-size:13px;padding:16px 0"><span class="spin-sm"></span> Loading benchmark history…</div></div></div></div>
@@ -5466,7 +5485,7 @@ async function load(){
    DAILY PICKS PAGE  (page 2)
 ═══════════════════════════════════════════ */
 let ANALYSIS_DATE="June 18, 2026";
-let ANALYSIS_TS=new Date("2026-06-18T00:00:00").getTime();
+let ANALYSIS_DAY='2026-06-18';
 
 let PICK_CANDIDATES=[
   { rank:1,  ticker:"NFLX",  company:"Netflix Inc.",      price:76.54,  rsi:26, tech:10, revGrowth:"16.2%", fwdPE:"24.0",  fund:8, rr:"2.1:1", rrScore:7, composite:8.55, flag:"ok"   },
@@ -7313,6 +7332,8 @@ const AZ_SPLICE_MAX_DAYS=5, AZ_FRESH_DAYS=3, AZ_AGING_DAYS=10;
 function _azDayAge(fromISO,toISO){ if(!fromISO||!toISO)return null;
   const a=new Date(String(fromISO).slice(0,10)+'T00:00:00Z'), b=new Date(String(toISO).slice(0,10)+'T00:00:00Z');
   if(isNaN(a)||isNaN(b))return null; return Math.round((b-a)/864e5); }
+// Calendar days from today in New York to a date: 0 today, 1 tomorrow, -1 yesterday, at any hour.
+function daysFromToday(iso){ return _azDayAge(new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}),iso); }
 function azHist(sym){
   _azMemoCheck(); if(_azMemo.hist[sym])return _azMemo.hist[sym];
   const h=(window.__DATA&&window.__DATA.hist&&window.__DATA.hist.day)||{}, raw=h[sym]||[];
@@ -8327,7 +8348,7 @@ function azScenarios(a,ivInfo,dteIn){ const s=(a.setup-50)/100;
 function _estPrem(px,strike,dte,cp,iv){ const t=Math.sqrt(Math.max(dte,1)/365), atm=px*iv*t*0.4, otm=cp==='call'?strike-px:px-strike, adj=Math.exp(-Math.max(0,otm)/(px*iv*t+1e-6)); return Math.max(0.05,+(atm*_cl(adj,0.12,1.4)).toFixed(2)); }
 function _monthlyExp(days){ const t=new Date(Date.now()+days*864e5), d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)), fri=1+((5-d.getUTCDay()+7)%7); d.setUTCDate(fri+14); return d.toISOString().slice(0,10); }
 // Concrete (estimated) options structure that fits the read.
-function azOptionPlay(a,x,ivInfo){ const exp=_monthlyExp(35), dte=Math.max(1,Math.round((new Date(exp+'T00:00:00Z')-Date.now())/864e5));
+function azOptionPlay(a,x,ivInfo){ const exp=_monthlyExp(35), dte=Math.max(1,daysFromToday(exp));
   const iv=(ivInfo&&ivInfo.iv)?_cl(ivInfo.iv,0.1,1.5):(x.atrPct!=null?_cl(x.atrPct/100*Math.sqrt(252),0.25,1.2):0.5), held=x.held&&x.held.qty>=100;
   if(held&&(a.rsi!=null&&a.rsi>72||a.tone==='neg')){ const strike=Math.round(a.price*1.1), prem=_estPrem(a.price,strike,dte,'call',iv);
     return {kind:'covered',exp,dte,strike,prem,income:Math.round(prem*100),annYield:Math.round(prem/a.price*(365/dte)*100),cap:Math.round((strike/a.price-1)*100),iv:Math.round(iv*100)}; }
@@ -8377,8 +8398,7 @@ function azEarn(sym){ try{
   const e=(window.__DATA&&window.__DATA.earnings)||{}; let r=e[sym]; // richer producer-supplied form (optional)
   if(!r||!r.date)r=_earnMap()[sym];
   if(!r||!r.date)return null;
-  const d=Math.round((new Date(r.date+'T00:00:00Z')-Date.now())/864e5);
-  return {date:r.date, days:d, when:r.when||null, eps:(r.eps_est!=null?r.eps_est:(r.eps!=null?r.eps:null))}; }catch(e){return null;} }
+  return {date:r.date, days:daysFromToday(r.date), when:r.when||null, eps:(r.eps_est!=null?r.eps_est:(r.eps!=null?r.eps:null))}; }catch(e){return null;} }
 function azCorr(a){ _azMemoCheck(); if(a&&a.sym&&(a.sym in _azMemo.corr))return _azMemo.corr[a.sym]; const r=_azCorrRaw(a); if(a&&a.sym)_azMemo.corr[a.sym]=r; return r; }
 function _azCorrRaw(a){ const all=_bookCorrAll(a.sym); return all?all.slice(0,3):null; }
 function azNews(sym){ try{ const nw=(window.__DATA&&window.__DATA.news)||{}; return nw[sym]||null; }catch(e){return null;} }
@@ -8460,7 +8480,7 @@ function azRec(a,x){
   if(a.fund)meta.push('fundamentals '+a.fund.score+'/100'); else if(a.hasTA)meta.push('no fundamentals — technical-only score');
   if(a.hasTA&&!(pk&&pk.tp1)&&a.tp1Basis==='assumed')meta.push('target 1 assumed (+6%, no resistance found)');
   if(a.quality==='aging')meta.push('⏳ bars '+a.dataAge+'d old');
-  if(a.earnRisk)meta.push('⚠️ earnings in '+a.earnRisk.days+'d');
+  if(a.earnRisk)meta.push('⚠️ earnings '+(a.earnRisk.days===0?'today':'in '+a.earnRisk.days+'d'));
   if(a.regime)meta.push('🌪 VIX '+a.regime.vix);
   if(a.corrDrag)meta.push('🔗 correlated w/ '+a.corrDrag.sym);
   // WHY — the two inputs that actually moved the call, in plain English.
@@ -8603,7 +8623,7 @@ function runAnalysis(sym){
   // "Why this signal" — the plain-English read of the call + dampeners; rendered under the Setup gauge
   // (v86: the standalone "Understanding This Analysis" card was retired — its Trend/Momentum/RSI rows just
   // re-stated the Indicators grid + gauge bars; this one teaching blurb is what carried weight).
-  const whyTxt=a.hasTA?(a.label+' — '+((a.drivers&&a.drivers.length)?a.drivers.slice(0,2).join(', and ')+', ':'')+'net'+(a.fund?' (with a '+a.fund.score+'/100 fundamentals read)':'')+' to a '+a.setup+'/100 setup at ~'+a.conf+'% confidence'+((a.earnRisk||a.regime||a.corrDrag||a.quality==='aging')?' (trimmed for '+[a.quality==='aging'?'bars '+a.dataAge+' days old':null,a.earnRisk?'earnings in '+a.earnRisk.days+'d — IV-crush/gap risk':null,a.regime?'a '+a.regime.level+'-vol regime (VIX '+a.regime.vix+')':null,a.corrDrag?'tight correlation (+'+a.corrDrag.r.toFixed(2)+') with '+a.corrDrag.sym+' already in your book':null].filter(Boolean).join('; ')+')':'')+'. '+(a.tone==='neg'?'Wait for confirmation or keep size small.':a.label==='Extended — Wait for Pullback'?'The trend is fine; the price is not — wait for the pullback.':'Favour pullbacks toward the entry zone.')):'';
+  const whyTxt=a.hasTA?(a.label+' — '+((a.drivers&&a.drivers.length)?a.drivers.slice(0,2).join(', and ')+', ':'')+'net'+(a.fund?' (with a '+a.fund.score+'/100 fundamentals read)':'')+' to a '+a.setup+'/100 setup at ~'+a.conf+'% confidence'+((a.earnRisk||a.regime||a.corrDrag||a.quality==='aging')?' (trimmed for '+[a.quality==='aging'?'bars '+a.dataAge+' days old':null,a.earnRisk?'earnings '+(a.earnRisk.days===0?'today':'in '+a.earnRisk.days+'d')+' — IV-crush/gap risk':null,a.regime?'a '+a.regime.level+'-vol regime (VIX '+a.regime.vix+')':null,a.corrDrag?'tight correlation (+'+a.corrDrag.r.toFixed(2)+') with '+a.corrDrag.sym+' already in your book':null].filter(Boolean).join('; ')+')':'')+'. '+(a.tone==='neg'?'Wait for confirmation or keep size small.':a.label==='Extended — Wait for Pullback'?'The trend is fine; the price is not — wait for the pullback.':'Favour pullbacks toward the entry zone.')):'';
   // ⏳ amber age badge beside the ticker — every card below reads the same bars, so the disclosure belongs at the top.
   const ageBadge=(a.quality==='aging')?' <span style="font-size:11px;font-weight:700;color:#b45309;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);border-radius:999px;padding:2px 7px;vertical-align:middle" title="Daily bars end '+a.lastBar+'; the price is live">⏳ bars '+a.dataAge+'d old</span>'
     :(a.stale&&a.dataAge!=null)?' <span style="font-size:11px;font-weight:700;color:#b91c1c;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);border-radius:999px;padding:2px 7px;vertical-align:middle" title="Daily bars end '+(a.lastBar||'—')+'">⏳ bars '+a.dataAge+'d old — technicals withheld</span>':'';
@@ -8656,7 +8676,7 @@ function runAnalysis(sym){
         '<div style="text-align:left;margin-top:12px;padding:10px 12px;background:var(--surface-2);border-radius:10px;border-left:3px solid '+tc+'"><div style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">💡 Why this signal</div><div style="font-size:12px;line-height:1.5;color:var(--text);opacity:.9">'+whyTxt+'</div></div></div>':'')+
     (a.stale&&a.hasTA===false&&a.dataAge!=null?'<div class="card" style="border-left:4px solid #f59e0b"><div class="card-title"><span>⏳ Stale History</span></div><div style="font-size:13px;font-weight:700">Bars end '+(a.lastBar||'an unknown date')+' · '+a.dataAge+' days old · technical call withheld</div><details class="lab-more"><summary>Why, and what happens next</summary><div style="font-size:12.5px;line-height:1.6">The daily bars this snapshot holds for <b>'+a.sym+'</b> end on <b>'+(a.lastBar||'an unknown date')+'</b> — <b>'+a.dataAge+' days</b> before the snapshot itself. The price above is live; the bars are not, so every moving average, momentum reading, level and pattern would be measured from a series that stopped moving. Measured over this snapshot’s own history a read that stale points the WRONG WAY 11–15% of the time, so the technical call is <b>withheld rather than shaded</b>. The producer refreshes daily bars on its next full run and this name comes back on its own — nothing is broken and nothing needs doing. Price, '+(a.pick?'today’s Picks call, ':'')+'fundamentals and your position are shown below.</div></details></div>':!a.hasTA?'<div class="card" style="border-left:4px solid #9ca3af"><div class="card-title"><span>🔒 Limited Snapshot Data</span></div><div style="font-size:13px;font-weight:700">Not enough price history yet · technical read locked until the next run</div><details class="lab-more"><summary>What is locked</summary><div style="font-size:12.5px;line-height:1.6">This snapshot doesn’t have enough daily price history for <b>'+a.sym+'</b> to run the full technical read. <b>Locked until the next producer run captures its bars:</b> price &amp; RSI chart, indicators, multi-timeframe, scenarios, historical edge, support/resistance and the options play. Showing price, '+(a.pick?'today’s Picks call ':'')+'recommendation and fundamentals in the meantime — holdings &amp; screened picks get full history on the next run.</div></details></div>':'')+
     (x.held?'<div class="card" data-priv="on" style="border-left:4px solid #6366f1"><div class="card-title"><span>📦 Your Position <span class="badge" data-az-pos-acct="'+(x.acct||'main')+'">'+(x.acct==='agentic'?'Agentic':'Apex')+'</span></span></div>'+mGrid([['Shares','<span data-priv="val">'+fmt(x.held.qty,x.held.qty<10?2:0)+'</span>'],['Avg cost','$'+fmt(x.held.avg)],['Value','<span class="money">'+fmtD(x.held.val)+'</span>'],['Unrl. P&L','<span class="money" style="color:'+(x.held.pnlD>=0?'#10b981':'#ef4444')+'">'+(x.held.pnlD>=0?'+':'')+fmtD(x.held.pnlD)+'</span>'],['Return','<span style="color:'+(x.held.pnlP>=0?'#10b981':'#ef4444')+'">'+(x.held.pnlP>=0?'+':'')+fmt(x.held.pnlP,1)+'%</span>'],['% of book',fmt(x.held.pct,1)+'%']])+'</div>':'')+
-    (earn?'<div class="card" style="border-left:4px solid '+(earn.days>=0&&earn.days<=10?'#f59e0b':'#6366f1')+'"><div class="card-title"><span>📅 Earnings</span></div><div style="font-size:12.5px;line-height:1.6">'+(earn.days<0?('Last reported '+(-earn.days)+'d ago ('+earn.date+').'):earn.days===0?('Reports <b>today</b> ('+earn.date+')'+(earn.when&&_whenTxt[earn.when]?' '+_whenTxt[earn.when]:'')+'.'):('Next earnings in <b>'+earn.days+' days</b> — '+earn.date+(earn.when&&_whenTxt[earn.when]?', '+_whenTxt[earn.when]:'')+'.'))+(earn.eps!=null?' Est. EPS $'+earn.eps+'.':'')+(earn.days>=0&&earn.days<=10?' <b style="color:#f59e0b">Elevated IV / gap risk into the print — size accordingly.</b>':'')+'</div></div>':'')+
+    (earn?'<div class="card" style="border-left:4px solid '+(earn.days>=0&&earn.days<=10?'#f59e0b':'#6366f1')+'"><div class="card-title"><span>📅 Earnings</span></div><div style="font-size:12.5px;line-height:1.6">'+(earn.days<0?('Last reported '+(-earn.days)+'d ago ('+earn.date+').'):earn.days===0?('Reports <b>today</b> ('+earn.date+')'+(earn.when&&_whenTxt[earn.when]?' '+_whenTxt[earn.when]:'')+'.'):('Next earnings in <b>'+earn.days+' day'+(earn.days===1?'':'s')+'</b> — '+earn.date+(earn.when&&_whenTxt[earn.when]?', '+_whenTxt[earn.when]:'')+'.'))+(earn.eps!=null?' Est. EPS $'+earn.eps+'.':'')+(earn.days>=0&&earn.days<=10?' <b style="color:#f59e0b">Elevated IV / gap risk into the print — size accordingly.</b>':'')+'</div></div>':'')+
     (a.hasTA?'<div class="card" data-refresh-feed="technical"><div class="card-title"><span>📊 Indicators</span></div>'+mGrid([['RSI(14)',a.rsi!=null?a.rsi:'—'],['SMA50',x.sma50?'$'+x.sma50.toFixed(2):'—'],['SMA200',x.sma200?'$'+x.sma200.toFixed(2):'—'],['ATR',x.atrPct!=null?x.atrPct.toFixed(1)+'%':'—'],['Volume',x.volRatio!=null?x.volRatio.toFixed(2)+'×':'—'],['Beta',x.beta!=null?x.beta.toFixed(2):'—'],['vs SPY',x.relStr!=null?(x.relStr>=0?'+':'')+x.relStr.toFixed(1)+'%':'—'],['Trend',a.trendUp?'Up':a.trendUp===false?'Down':'Flat'],['MA cross',x.cross?({golden:'🌟 Golden',death:'💀 Death',above:'50&gt;200',below:'50&lt;200'})[x.cross]:'—']])+
       (mtf?'<div style="font-size:11.5px;color:var(--text);opacity:.9;margin-top:11px;line-height:1.6"><b style="color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;font-size:11px">🕒 Timeframes</b> &nbsp;'+mtf.rows.map(o=>o.tf+' '+(o.up===true?'<span style="color:#10b981">▲</span>':o.up===false?'<span style="color:#ef4444">▼</span>':'<span style="color:#9ca3af">–</span>')).join(' &nbsp;·&nbsp; ')+' &nbsp;—&nbsp; <span style="color:'+mtf.align.c+';font-weight:700">'+mtf.align.t+'</span></div>':'')+'</div>':'')+
     (edge?'<div class="card" data-refresh-feed="technical"><div class="card-title"><span>🔬 Historical Edge <span class="card-hint">this stock, similar RSI</span></span></div><div style="font-size:12.5px;line-height:1.6">Across <b>'+edge.n+'</b> past day'+(edge.n===1?'':'s')+' this year when '+a.sym+'’s RSI was near <b>'+a.rsi+'</b> (±'+edge.band+'), the next <b>'+edge.horizon+' sessions</b> were positive <b style="color:'+(edge.winRate>=55?'#10b981':edge.winRate<=45?'#ef4444':'#9ca3af')+'">'+edge.winRate+'%</b> of the time, averaging <b style="color:'+(edge.avg>=0?'#10b981':'#ef4444')+'">'+(edge.avg>=0?'+':'')+edge.avg+'%</b> (best +'+edge.best+'%, worst '+edge.worst+'%).</div><div style="font-size:11px;color:#9ca3af;margin-top:6px">Small in-sample stat from this year’s history — a tendency, not a guarantee.</div></div>':'')+
@@ -8726,7 +8746,7 @@ async function loadPicksData(){
     const d=(data&&data.picks)||null;
     if(d){
       if(d.date)ANALYSIS_DATE=d.date;
-      if(d.ts)ANALYSIS_TS=new Date(d.ts+'T00:00:00').getTime();
+      if(d.ts)ANALYSIS_DAY=d.ts;
       if(Array.isArray(d.candidates)&&(d.candidates.length||d.ts))PICK_CANDIDATES=d.candidates; /* v275: a dated scan with zero matches shows zero, never the built-in sample */
       if(Array.isArray(d.picks)&&(d.picks.length||d.ts))PICK_PICKS=d.picks;
       if(Array.isArray(d.trim))PICK_TRIM=d.trim;
@@ -8749,9 +8769,9 @@ try{ loadPicksData(); }catch(e){}
 /* v203 — the oversold daily screen lives on its own Research page ("Screens"). These pieces are shared by
    renderScreensPage() and the legacy (SD_APEX_RUNS=false) Plan page, which still renders them inline. */
 function screensHeroHtml(){
-  const daysOld=Math.round((Date.now()-ANALYSIS_TS)/86400000);
-  const staleTxt=daysOld<=0?'fresh today':daysOld+' day'+(daysOld===1?'':'s')+' old';
-  const staleColor=daysOld>=2?'#fca5a5':'rgba(255,255,255,0.9)';
+  const away=daysFromToday(ANALYSIS_DAY), daysOld=away===null?null:-away; // null: a date nobody can read is never "fresh"
+  const staleTxt=daysOld===null?'date unknown':daysOld<=0?'fresh today':daysOld+' day'+(daysOld===1?'':'s')+' old';
+  const staleColor=daysOld===null||daysOld>=2?'#fca5a5':'rgba(255,255,255,0.9)';
   return `
     <div class="picks-hero">
       <div>
@@ -9698,18 +9718,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=339"></script>
-<script src="ui/equity-view.js?v=339"></script>
-<script src="ui/atlas.js?v=339"></script>
-<script src="ui/pulse-live.js?v=339"></script>
-<script src="ui/today.js?v=339"></script>
-<script src="ui/experience.js?v=339"></script>
-<script src="ui/ticker.js?v=339"></script>
-<script src="ui/duo.js?v=339"></script>
-<script src="ui/compact.js?v=339"></script>
-<script src="ui/journey.js?v=339"></script>
-<script src="ui/book.js?v=339"></script>
-<script src="ui/living.js?v=339"></script>
+<script src="ui/today-model.js?v=340"></script>
+<script src="ui/equity-view.js?v=340"></script>
+<script src="ui/atlas.js?v=340"></script>
+<script src="ui/pulse-live.js?v=340"></script>
+<script src="ui/today.js?v=340"></script>
+<script src="ui/experience.js?v=340"></script>
+<script src="ui/ticker.js?v=340"></script>
+<script src="ui/duo.js?v=340"></script>
+<script src="ui/compact.js?v=340"></script>
+<script src="ui/journey.js?v=340"></script>
+<script src="ui/book.js?v=340"></script>
+<script src="ui/living.js?v=340"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -10086,20 +10106,20 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=339">
-<script src="ui/cleanup.js?v=339"></script>
-<link rel="stylesheet" href="ui/layout.css?v=339">
-<script src="ui/layout.js?v=339"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=339">
-<script src="ui/analyze-answers.js?v=339"></script>
-<script src="ui/card-updated.js?v=339"></script>
-<script src="ui/holding-comparison.js?v=339"></script>
-<link rel="stylesheet" href="ui/pulse.css?v=339">
-<link rel="stylesheet" href="ui/equity-view.css?v=339">
-<link rel="stylesheet" href="ui/atlas.css?v=339">
-<link rel="stylesheet" href="ui/holding-comparison.css?v=339">
-<link rel="stylesheet" href="ui/pulse-live.css?v=339">
-<link rel="stylesheet" href="ui/full.css?v=339">
-<link rel="stylesheet" href="ui/options-view.css?v=339">
+<link rel="stylesheet" href="ui/cleanup.css?v=340">
+<script src="ui/cleanup.js?v=340"></script>
+<link rel="stylesheet" href="ui/layout.css?v=340">
+<script src="ui/layout.js?v=340"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=340">
+<script src="ui/analyze-answers.js?v=340"></script>
+<script src="ui/card-updated.js?v=340"></script>
+<script src="ui/holding-comparison.js?v=340"></script>
+<link rel="stylesheet" href="ui/pulse.css?v=340">
+<link rel="stylesheet" href="ui/equity-view.css?v=340">
+<link rel="stylesheet" href="ui/atlas.css?v=340">
+<link rel="stylesheet" href="ui/holding-comparison.css?v=340">
+<link rel="stylesheet" href="ui/pulse-live.css?v=340">
+<link rel="stylesheet" href="ui/full.css?v=340">
+<link rel="stylesheet" href="ui/options-view.css?v=340">
 </body>
 </html>

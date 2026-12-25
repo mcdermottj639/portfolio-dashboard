@@ -7,6 +7,10 @@
   const names = {main:'Apex', agentic:'Agentic', both:'Combined'};
   const periods = ['1W','1M','3M','YTD','All'];
   const selection = new Map();
+  // The date being read, by account. Today redraws every minute, which used to
+  // close the reader. Leaving the page or the account still closes it.
+  const reading = new Map();
+  for (const left of ['pf:before-route','pf:before-account']) document.addEventListener(left, () => reading.clear());
   const usd = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
   const day = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
   const money = n => Number.isFinite(n) ? usd.format(n) : 'Unavailable';
@@ -101,7 +105,7 @@
     }).join('')}</div>`;
   }
 
-  function bind(plot, rows, coords) {
+  function bind(plot, rows, coords, account) {
     const reader = plot.parentElement.querySelector('.eqv-reader');
     const chosen = reader.querySelector('time');
     const total = reader.querySelector('.eqv-total');
@@ -129,18 +133,20 @@
     }
     // The selected point uses the exact plotted observation, never today's
     // cards or a second date lookup. Solo charts have no component fields.
-    function pin(i) {
+    function pin(i, redrawn=false) {
       select(i,false);
 
       pinned = cursor;
       prev.disabled = cursor === 0;
       next.disabled = cursor === rows.length-1;
       const row = rows[cursor];
+      reading.set(account,row.stamp);
       chosen.textContent = day.format(row.stamp);
       total.textContent = money(row.value);
       for (const part of parts) part.textContent = money(row[part.dataset.eqvPart]);
       reader.hidden = false;
       plot.setAttribute('aria-describedby',reader.id);
+      if (redrawn) return; // Nobody tapped, so the page must not move.
       // Folded Duo has a fixed upper pane and a bottom navigation bar.
       // Keep the point and its reader together in the usable viewport.
       w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
@@ -156,6 +162,7 @@
     }
     function close() {
       pinned = null;
+      reading.delete(account);
       reader.hidden = true;
       plot.setAttribute('aria-describedby',label.id);
       plot.focus({preventScroll:true});
@@ -189,7 +196,9 @@
       e.preventDefault();
       pin(cursor+delta[e.key]);
     };
-    reset();
+    const kept = rows.findIndex(r=>r.stamp===reading.get(account));
+    if (kept < 0) reset();
+    else pin(kept,true);
   }
 
   function render(host, {account='both', compact=false, cards:withCards=!compact, brief}={}) {
@@ -241,10 +250,11 @@
       </div>
       ${both && withCards ? cards(brief,rows) : ''}
     </section>`;
-    if (enough) bind(host.querySelector('.eqv-plot'),rows,coords);
+    if (enough) bind(host.querySelector('.eqv-plot'),rows,coords,account);
     for (const btn of host.querySelectorAll('[data-eqv-period]')) btn.onclick=()=>{
       if (period===btn.dataset.eqvPeriod) return;
       selection.set(account,btn.dataset.eqvPeriod);
+      reading.delete(account);
       render(host,{account,compact,cards:withCards});
       host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     };

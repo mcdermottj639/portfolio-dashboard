@@ -4,6 +4,10 @@
 import {legacyFixture,mockApexFeeds} from './apex-live-fixture.mjs';
 import assert from 'node:assert/strict';
 import {checkRejectedStocks} from './rejected-stocks-checks.mjs';
+import {checkTodayRedraw} from './today-redraw-checks.mjs';
+import {checkFailedLoad} from './failed-load-checks.mjs';
+import {checkWeakSignal} from './weak-signal-checks.mjs';
+import {checkTrueDates} from './true-date-checks.mjs';
 import fs from 'node:fs';
 const runtime=await import(process.env.PF_PLAYWRIGHT||'playwright');
 const engine=process.env.PF_BROWSER||'chromium';
@@ -275,6 +279,10 @@ try {
  await assertClock('Stale · Refreshed 8:52 AM ET Dec 17 · Next 10:35 AM ET Dec 17',true);
  await page.evaluate(()=>{window.__DATA.options.asOf=window.__DATA.generatedAt;window.dispatchEvent(new Event('pageshow'));});
  await assertClock('Refreshed 9:41 AM ET Dec 17 · Next 10:35 AM ET Dec 17',false);
+ await checkTodayRedraw(browser,{base,sample,stub});
+ await checkFailedLoad(browser,{base,stub});
+ await checkWeakSignal(browser,{base,sample,stub});
+ await checkTrueDates(browser,{base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
  fs.writeFileSync(`${out}/${base.startsWith('https:')?'live-':''}today-content-${engine}.json`,JSON.stringify(evidence,null,2));
  console.log(`today-viewport-browser PASS (${engine}): actual content widths, first-screen action visibility, touch targets, themes/reload, account links/Back, privacy and Classic; synthetic data, no writes.`);
