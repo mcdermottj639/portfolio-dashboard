@@ -481,6 +481,11 @@ try{
   const {runAnalyzeAccountChecks}=await import('./analyze-account-checks.mjs');
   await runAnalyzeAccountChecks({browser,base,sample,stub,writes});
  }
+ // ── v344: Analyze company numbers come from filings (Jack, Dec 25 2026) ──
+ if(!live){
+  const {runCompanyNumberChecks}=await import('./company-numbers-checks.mjs');
+  await runCompanyNumberChecks({browser,base,sample,stub,writes});
+ }
  const {runLayoutChecks}=await import('./layout-checks.mjs');
  await runLayoutChecks({browser,base,sample,stub});
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);

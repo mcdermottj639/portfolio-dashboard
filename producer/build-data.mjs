@@ -1,3 +1,4 @@
+import { refreshKept } from './overview-merge.mjs';
 import { selectionMatches } from './refresh-research.mjs';
 import { readBrokerPages } from './broker-pages.mjs';
 import { equityPositions } from './refresh-inputs.mjs';
@@ -367,6 +368,7 @@ for (const hfFile of filesMatching(/^(?:holdings-fund|picks-screen-fund)(?:-\d+)
       DividendPerShare: annDps ? annDps.toFixed(4) : '0',
       DividendYield: r.dividend_yield != null ? (parseFloat(r.dividend_yield) / 100).toFixed(4) : '0',
       ExDividendDate: r.ex_dividend_date || 'None',
+      _rhAsOf: extDayET, // the day Robinhood supplied these; Analyze dates its P/E from it
     } };
     rhOvCount++;
   }
@@ -409,7 +411,7 @@ if (prior && prior.recorded) {
   let keptOv = 0, keptStamp = 0;
   for (const k of Object.keys(recorded)) {
     const cur = recorded[k], pri = prior.recorded[k];
-    if (ovObj(cur) && ovObj(pri) && !ovRich(cur) && ovRich(pri)) { recordedOut[k] = pri; keptOv++; continue; }
+    if (ovObj(cur) && ovObj(pri) && !ovRich(cur) && ovRich(pri)) { recordedOut[k] = { structuredContent: refreshKept(ovObj(pri), ovObj(cur)) }; keptOv++; continue; }
     // Carry `_extAsOf` across a fresh overview that has none. A FETCH_ALL run where AV (or the RH
     // synth) rebuilds an overview but the ext providers did not cover that name this run would
     // otherwise ERASE the stamp — which reads as "never refreshed", sorts the name to the FRONT of

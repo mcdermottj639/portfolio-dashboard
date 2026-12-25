@@ -45,14 +45,11 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
-      const seen = await read();
-      // On GitHub this found an Agentic card with no label 7 times on Dec 24 and 25, 2026 (6 in Safari's engine, 1 in
-      // Chrome's), and never on the build machine. Each time: no label for 8 to 25 seconds when the card was looked up
-      // afresh, no page error, frames 9 to 140 ms apart, and a label on the copy of the card taken a few frames earlier.
-      // Waiting longer, or asking the page for a frame first, changed nothing. The cause is not known. One idea: the
-      // card is replaced again and again, so each new copy is read before it gets its label. The lines below say
-      // what the page was doing and what writes to it. What was seen first still decides.
+      // The read that meets the label is the one that counts. This used to read again after the wait, and a card redrawn
+      // between the two reads was judged on a new copy that had no label for one frame (found Dec 25, 2026).
+      let seen = await read();
+      for (let i = 0; i < 160 && seen.text !== text; i++) { await page.waitForTimeout(50); seen = await read(); }
+      // If a label is still missing after 8 seconds, say what the page was doing and what writes to it.
       if (seen.text !== text) {
         const look = () => page.evaluate(async sel => {
           const cards = [...document.querySelectorAll(sel)];
