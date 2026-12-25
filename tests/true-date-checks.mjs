@@ -45,11 +45,12 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      // The app writes a label on the next drawn frame. On GitHub a page can go seconds without drawing one: 5 runs
-      // on Dec 24 and 25, 2026 gave up after 8 seconds, and each time the label was there within the next second.
-      // So look on a timer, not once per frame, and give it 25 seconds.
-      await page.waitForFunction(([sel, want]) => (document.querySelector(sel)?.dataset.cardUpdated || '').replaceAll('\u00a0', ' ') === want,
-        [selector, text], {timeout: 25000, polling: 250}).catch(() => {});
+      // The app writes a label on the next drawn frame. On GitHub that frame sometimes never came by itself: 6 runs
+      // on Dec 24 and 25, 2026 waited 8 to 25 seconds with no label and no page error, and each time the label was
+      // there as soon as this check asked the page for a frame. A page on a phone draws all the time, so ask for
+      // one before each look. Why the app's own request can go unanswered here is not known yet.
+      const drawn = () => page.evaluate(() => new Promise(done => { requestAnimationFrame(() => done()); setTimeout(done, 500); }));
+      for (let i = 0; i < 40 && (await read()).text !== text; i++) await drawn();
       const seen = await read();
       // If it still isn't there, say what the page was doing. What was seen first still decides.
       if (seen.text !== text) {
