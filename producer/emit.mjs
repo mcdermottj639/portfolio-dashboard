@@ -3,6 +3,7 @@
 // otherwise it's written as plaintext (handy for local dev with the fake sample).
 // The PWA shim in index.html decrypts with the identical scheme — keep them in sync.
 import { writeFileSync } from 'node:fs';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -17,18 +18,31 @@ async function deriveKey(pass, salt, usage) {
     km, { name: 'AES-GCM', length: 256 }, false, usage);
 }
 
-export async function encryptEnvelope(plaintext, pass) {
+// data.json has two forms. v 1 is the encrypted text. v 2 says zip "gzip": the same text, gzipped before it was
+// encrypted, which makes the file several times smaller. Returns 'text' or 'gzip', and null for anything else:
+// a reader never guesses. The number goes up with the new field because an app or script from before it checks
+// only the number. It then keeps what it has, where the field alone would look like a wrong passphrase.
+export function snapshotForm(env) {
+  if (env?.enc !== 1 || env.iter !== ITER) return null;
+  return env.v === 1 && env.zip === undefined ? 'text' : env.v === 2 && env.zip === 'gzip' ? 'gzip' : null;
+}
+
+// Published snapshots are v 1 until the app that reads both forms has been live for a day. Only tests ask for zip.
+export async function encryptEnvelope(plaintext, pass, { zip = false } = {}) {
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(pass, salt, ['encrypt']);
-  const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
-  return { enc: 1, v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+  const text = new TextEncoder().encode(plaintext);
+  const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, zip ? gzipSync(text, { level: 9 }) : text);
+  return { enc: 1, ...(zip ? { v: 2, zip: 'gzip' } : { v: 1 }), iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) };
 }
 
 export async function decryptEnvelope(env, pass) {
+  const form = snapshotForm(env);
+  if (!form) throw new Error('Unsupported snapshot form');
   const key = await deriveKey(pass, b64d(env.salt), ['decrypt']);
   const pt = await subtle.decrypt({ name: 'AES-GCM', iv: b64d(env.iv) }, key, b64d(env.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
+  return JSON.parse(new TextDecoder().decode(form === 'gzip' ? gunzipSync(new Uint8Array(pt)) : pt));
 }
 
 export async function emit(dataObj) {

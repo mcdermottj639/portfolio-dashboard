@@ -3,12 +3,14 @@
 
 No arguments checks data.json and every JSON file under data/, including the
 three required public feeds. Explicit paths validate only those selected files.
+data.json must be the encrypted snapshot. Only its wrapping is checked.
 --paper-baseline compares frozen live controls against an earlier or unmerged paper file.
 This is a publication gate, not a freshness, research, or trading approval.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 import re
@@ -82,6 +84,27 @@ def validate_file(path: Path) -> dict | list:
     if path.name == 'perf-public.json':
         check_perf_public(value)
     return value
+
+
+# The two forms of the encrypted snapshot, as snapshotForm in producer/emit.mjs describes them: the encrypted text,
+# and the same text gzipped before it was encrypted. Anything else, a readable file above all, is refused.
+SNAPSHOT_FORMS = [json.dumps(form, sort_keys=True) for form in (
+    {'enc': 1, 'v': 1, 'iter': 150000}, {'enc': 1, 'v': 2, 'iter': 150000, 'zip': 'gzip'})]
+SEALED_BYTES = {'salt': 16, 'iv': 12, 'ct': None}
+
+
+def check_snapshot(doc: Any) -> None:
+    # One extra key of any kind makes another form, so nothing readable can travel beside the encrypted part.
+    if not isinstance(doc, dict) or json.dumps({key: value for key, value in doc.items() if key not in SEALED_BYTES},
+                                               sort_keys=True) not in SNAPSHOT_FORMS:
+        raise DataError('not the encrypted snapshot in a supported form')
+    for key, size in SEALED_BYTES.items():
+        try:
+            length = len(base64.b64decode(doc.get(key) or '', validate=True))
+        except (TypeError, ValueError):
+            length = 0
+        if length < 16 if size is None else length != size:
+            raise DataError(f'invalid encrypted snapshot field: {key}')
 
 
 # Public widget file (owner 2026-12-15: "Yes, % only."). Mirrors validatePerfPublic in
@@ -280,7 +303,9 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     for path in paths:
         try:
-            validate_file(path)
+            value = validate_file(path)
+            if path == ROOT / 'data.json':
+                check_snapshot(value)
         except DataError as exc:
             # Do not log filenames from untrusted payloads or the payload itself.
             print(f'Data validation failed: {json.dumps(path.relative_to(ROOT).as_posix())}: {exc}', file=sys.stderr)

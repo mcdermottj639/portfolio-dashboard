@@ -21,7 +21,7 @@ const fixtures = {
   'agentic-portfolio.json': {structuredContent:{data:{cash:'20', buying_power:'20'}}},
   'agentic-positions.json': {content:[{type:'text', text:JSON.stringify({data:{positions:[]}})}]}
 };
-async function scenario({ pass = passphrase, valid = true, missing, staleHead, badOutput, fast, denied, widget, noPush, picksMode } = {}) {
+async function scenario({ pass = passphrase, valid = true, missing, staleHead, badOutput, fast, denied, widget, noPush, picksMode, zip = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'run-regression-'));
   try {
     const producer = join(root, 'producer'), remote = join(root, 'remote.git');
@@ -66,7 +66,7 @@ async function scenario({ pass = passphrase, valid = true, missing, staleHead, b
         writeFileSync('producer/raw/perf-public.json', JSON.stringify(doc));
       }
     `);
-    const prior = JSON.stringify(await encryptEnvelope(JSON.stringify(replay), passphrase));
+    const prior = JSON.stringify(await encryptEnvelope(JSON.stringify(replay), passphrase, { zip }));
     writeFileSync(join(root, 'data.json'), prior);
     git(root, ['init', '--initial-branch=main']);
     git(root, ['config', 'user.name', 'Synthetic Test']); git(root, ['config', 'user.email', 'test@example.invalid']);
@@ -109,6 +109,13 @@ test('valid encrypted replay with empty holdings/historicals publishes and verif
   assert.match(result.stdout, /REFRESH_PARTIAL: options/);
   assert.match(result.stdout, /WARNING: incomplete trade history: main-trades\.json/);
   assert.doesNotMatch(result.stdout, /incomplete trade history: agentic-/);
+});
+
+test('a prior snapshot in the smaller form publishes the same way', async () => {
+  const result = await scenario({ zip: true });
+  assert.equal(result.status, 0, result.stderr); assert.notEqual(result.before, result.after);
+  assert.match(result.stdout, /PUBLISHED [a-f0-9]+/);
+  assert.equal((await scenario({ zip: true, pass: 'wrong' })).untouched, true);
 });
 
 test('fast run enforces the same guards and skips optional fetches', async () => {
