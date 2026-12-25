@@ -45,18 +45,21 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      // The app writes a label on the next drawn frame. On GitHub the page sometimes drew none while this check
-      // looked every 50 ms, so the label never came (4 runs, Dec 24 and 25, 2026: it was there the moment a frame
-      // was asked for). waitForFunction looks once per frame, so it asks for the frames too.
+      // The app writes a label on the next drawn frame. On GitHub a page can go seconds without drawing one: 5 runs
+      // on Dec 24 and 25, 2026 gave up after 8 seconds, and each time the label was there within the next second.
+      // So look on a timer, not once per frame, and give it 25 seconds.
       await page.waitForFunction(([sel, want]) => (document.querySelector(sel)?.dataset.cardUpdated || '').replaceAll('\u00a0', ' ') === want,
-        [selector, text], {timeout: 8000}).catch(() => {});
+        [selector, text], {timeout: 25000, polling: 250}).catch(() => {});
       const seen = await read();
       // If it still isn't there, say what the page was doing. What was seen first still decides.
       if (seen.text !== text) {
         const look = () => page.evaluate(async sel => {
           const cards = [...document.querySelectorAll(sel)];
           const frame = await Promise.race([new Promise(r => requestAnimationFrame(() => r('drawn'))), new Promise(r => setTimeout(() => r('no frame in 1 s'), 1000))]);
-          return {cards: cards.length, label: cards[0]?.dataset.cardUpdated || '', hidden: document.hidden, focus: document.hasFocus(), frame,
+          // How far apart the next three frames are, in milliseconds. About 16 is a page that draws normally.
+          const gaps = await new Promise(done => { const at = [], next = () => { at.push(performance.now()); at.length < 4 ? requestAnimationFrame(next) : done(at.slice(1).map((x, k) => Math.round(x - at[k]))); };
+            requestAnimationFrame(next); setTimeout(() => done(at.slice(1).map((x, k) => Math.round(x - at[k])).concat('stopped at 20 s')), 20000); });
+          return {cards: cards.length, label: cards[0]?.dataset.cardUpdated || '', hidden: document.hidden, focus: document.hasFocus(), frame, gaps,
             account: PFExperience.account, route: PFExperience.route, labelled: document.querySelectorAll('[data-card-updated]').length};
         }, selector).catch(e => 'could not look: ' + e.message);
         console.log('LABEL MISSING', width, why, JSON.stringify(await look()), 'page errors', JSON.stringify(errors));
