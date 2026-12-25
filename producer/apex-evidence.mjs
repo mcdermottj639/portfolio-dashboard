@@ -12,7 +12,7 @@ import A from '../ui/apex.js';
 import {coveredTradeHistory} from './realizedpnl.mjs';
 import Entry from '../ui/apex-entry.js';
 import {readBrokerEvidence,readPositionEvidence} from './broker-pages.mjs';
-import {ALL_ORDERS,reconcileOrders} from './apex-order-coverage.mjs';
+import {ALL_ORDERS,ORDER_GAPS,reconcileOrders} from './apex-order-coverage.mjs';
 
 // A file is saved after its tool result arrives. Read time is taken as the
 // oldest save time of the group, less this allowance. It is a measured clock,
@@ -23,6 +23,16 @@ export const FILES=Object.freeze({
   open:'main-open-orders.json',filled:'main-orders-incremental.json',
   tradability:'apex-tradability.json',earnings:'apex-earnings.json',
   mainTrades:'main-trades.json',agenticTrades:'agentic-trades.json'});
+
+// Why a saved file cannot be used. Fixed words only, so they can be printed and shown in the app.
+export const FILE_GAPS=Object.freeze({...ORDER_GAPS,absent:'not saved',pages:'unreadable or a page is missing',
+  old:'older than five minutes or outside market hours',account:'the account could not be confirmed',
+  names:'does not cover every pick',value:'no usable buying power',ask:'no ask from the last five minutes',
+  history:'the three-month history is incomplete',withdrawal:'not a valid withdrawal'});
+
+const KNOWN=new Set([...Object.values(FILES),ALL_ORDERS,'quotes.json','apex-checks.json']);
+export const gapLines=gaps=>Object.entries(gaps??{}).filter(([f,g])=>KNOWN.has(f)&&Object.hasOwn(FILE_GAPS,g))
+  .map(([f,g])=>f+' ('+FILE_GAPS[g]+')');
 
 const validSymbol=s=>typeof s==='string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(s);
 const partial=x=>!!x && !!(x.next || x.next_cursor || x.next_page_token || x.has_more || x.truncated);
@@ -57,8 +67,9 @@ function tradable(r){
 export function collect(dir,symbols,now=Date.now(),io={}){
   const read=io.read??(f=>JSON.parse(readFileSync(join(dir,f),'utf8')));
   const mtime=io.mtime??(f=>statSync(join(dir,f)).mtimeMs);
-  const missing=[];
-  const mark=name=>{if(!missing.includes(name))missing.push(name);};
+  const missing=[], gaps={};
+  const mark=(name,gap)=>{if(!missing.includes(name))missing.push(name);gaps[name]??=gap;};
+  const saved=name=>{try{return Number.isFinite(mtime(name));}catch{return false;}};
   const sessionOrders=io.codeOnly&&symbols.length>0&&Entry.sameOpenSession(now,now);
   const sources=sessionOrders?{...FILES,all:ALL_ORDERS}:FILES;
   const file=key=>{
@@ -67,12 +78,12 @@ export function collect(dir,symbols,now=Date.now(),io={}){
       if(io.codeOnly&&key==='positions')return readPositionEvidence(dir,name,now);
       if(io.codeOnly&&['open','filled','all','mainTrades','agenticTrades'].includes(key)){
         const result=readBrokerEvidence(dir,name,now,['open','filled','all'].includes(key));
-        if(!Number.isFinite(result.at)||!result.json){mark(name);return null;}
+        if(!Number.isFinite(result.at)||!result.json){mark(name,saved(name)?'pages':'absent');return null;}
         return result;
       }
       const at=mtime(name);
       return {json:read(name),at};
-    }catch{mark(name);return null;}
+    }catch{mark(name,saved(name)?'pages':'absent');return null;}
   };
   const f=Object.fromEntries(Object.keys(sources).map(k=>[k,file(k)]));
   const readAt=(...group)=>{
@@ -82,7 +93,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   const fresh=t=>Number.isFinite(t) && now-t<300000 && Entry.sameOpenSession(t,now);
   if(io.codeOnly){
     for(const k of ['portfolio','positions','open','filled','tradability',...(sessionOrders?['all']:[])]){
-      if(!fresh(readAt(f[k]))) {mark(sources[k]);f[k]=null;}
+      if(!fresh(readAt(f[k]))) {mark(sources[k],'old');f[k]=null;}
     }
     // A carried display quote cannot establish that the required broker read
     // covered the entire selection. Check the raw batch and the normalized trade.
@@ -99,11 +110,11 @@ export function collect(dir,symbols,now=Date.now(),io={}){
           fresh(instant(raw.venue_last_trade_time??raw.last_trade_at));
       });
       if(!observed||!q||q._fetchedAt!==io.data.generatedAt||!(money(q.last_trade_price)>0)||!fresh(instant(q.last_trade_at)))
-        mark('quotes.json');
+        mark('quotes.json',saved('quotes.json')?'names':'absent');
     }
   }
   const ev={accountAt:readAt(f.portfolio,f.positions),ordersAt:readAt(f.open,f.filled),
-    tradableAt:readAt(f.tradability),account:false,buyingPower:null,tradable:{},earnings:{},trades:false,missing};
+    tradableAt:readAt(f.tradability),account:false,buyingPower:null,tradable:{},earnings:{},trades:false,missing,gaps};
 
   // Account identity. Robinhood echoes the account number only in the trade
   // history, so that echo must name the Apex account, and no position row may
@@ -112,29 +123,29 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   const at=new Date(now).toISOString();
   const mainHistory=coveredTradeHistory(f.mainTrades?.json,'0741',at);
   const agenticHistory=coveredTradeHistory(f.agenticTrades?.json,'3900',at);
-  if (f.mainTrades && !mainHistory) missing.push(FILES.mainTrades);
-  if (f.agenticTrades && !agenticHistory) missing.push(FILES.agenticTrades);
+  if (f.mainTrades && !mainHistory) mark(FILES.mainTrades,'history');
+  if (f.agenticTrades && !agenticHistory) mark(FILES.agenticTrades,'history');
   if(sessionOrders){
     // Reconcile all three broker views before using a single order. The oldest
     // page across those views sets the order clock. Trade histories stay on
     // their independent wash-ledger window.
     const account=process.env.PF_ACCOUNT??mainHistory?.account_number??f.all?.json?.request?.account_number;
-    if(mainHistory&&mainHistory.account_number!==account)mark(FILES.mainTrades);
+    if(mainHistory&&mainHistory.account_number!==account)mark(FILES.mainTrades,'account');
     ev.orderCoverage=reconcileOrders({account,now,all:f.all?.json,open:f.open?.json,filled:f.filled?.json});
-    for(const name of ev.orderCoverage.missing)mark(name);
+    for(const name of ev.orderCoverage.missing)mark(name,ev.orderCoverage.gaps[name]);
     ev.ordersAt=ev.orderCoverage.missing.length?NaN:readAt(f.open,f.filled,f.all);
   }
   const pos=unwrap(f.positions?.json,x=>Array.isArray(x.positions))?.positions;
   const validPositions=Array.isArray(pos) && pos.length>0 && pos.every(p=>p && (p.account_number==null||named(p,'0741')));
   ev.account=validPositions && !!mainHistory;
-  if(io.codeOnly&&!validPositions)mark(FILES.positions);
+  if(io.codeOnly&&!validPositions)mark(FILES.positions,'account');
 
   // The broker's own spendable figure. Never derived from balances.
   const pf=unwrap(f.portfolio?.json,x=>x.buying_power!==undefined);
   const bp=money(pf?.buying_power?.buying_power??pf?.buying_power);
   ev.buyingPower=bp!==null && bp>=0?bp:null;
 
-  if(io.codeOnly&&ev.buyingPower===null)mark(FILES.portfolio);
+  if(io.codeOnly&&ev.buyingPower===null)mark(FILES.portfolio,'value');
   const tr=unwrap(f.tradability?.json,x=>Array.isArray(x.results))?.results;
   if(Array.isArray(tr))for(const s of symbols){
     const rows=tr.filter(r=>r?.symbol===s);
@@ -146,7 +157,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
     }
   }
 
-  if(io.codeOnly&&symbols.some(s=>ev.tradable[s]===undefined))mark(FILES.tradability);
+  if(io.codeOnly&&symbols.some(s=>ev.tradable[s]===undefined))mark(FILES.tradability,'names');
 
   // The calendar does not echo what was asked. Only a saved request proves a
   // quiet result covers this name from today. A report inside the earnings
@@ -165,7 +176,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
         !/^\d{4}-\d\d-\d\d$/.test(r.report?.date??'') || Entry.withinSessions(r.report.date,now,A.C.EARN_DAYS));
     }
 
-  if(io.codeOnly&&symbols.some(s=>ev.earnings[s]===undefined))mark(FILES.earnings);
+  if(io.codeOnly&&symbols.some(s=>ev.earnings[s]===undefined))mark(FILES.earnings,'names');
 
   // Realized trades for both taxable accounts feed the existing wash ledger.
   // Without both complete files this run, that ledger cannot clear a name.

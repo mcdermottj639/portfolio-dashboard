@@ -60,7 +60,8 @@ refresh and protective notifications running independently. No second research w
    together, then build at once. The five-minute expiry is unchanged.
 5. Missing, incompletely paged, mislabeled or unreadable evidence never passes. The private
    worksheet reports it as `evidence` (unfinished verification, counted as skipped)
-   and lists the raw file names not found. A restriction the evidence actually
+   and lists each file it could not use with one fixed reason (`unusable`). The
+   app shows the same gap in plain words. A restriction the evidence actually
    shows is a recorded block under its own check name. Read
    `raw/apex-review-private.json` after every build.
 6. Withdrawals persist in the encrypted book. To withdraw a name on confirmed

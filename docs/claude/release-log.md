@@ -1,3 +1,12 @@
+## v341 · Apex holds adds for 3 trading days before a report, and says why an account check stopped (Dec 24, 2026)
+Jack asked for the two fixes at 8:25 PM ET. By tap that night he chose to ship them and to count "Trading days, as in the rule".
+- The no-adds guard and the trim wait for a stock you hold now cover the 3 trading days before a report and all of the report day, in New York time, the same count as for new picks. Before, both ended about 7 AM on the report day, and a Tuesday report was not covered on the Friday before.
+- The account check reads the four order states that used to stop it for every pick (`voided`, `partially_filled_rest_cancelled`, `locate_failed`, `pending_cancelled`). `inactive` and `locate_completed` still stop it.
+- When the check cannot finish, the refresh log, its private worksheet and the app name the file or part that was missing. `producer/apex-precheck.mjs` lists them before the build and never blocks a refresh.
+- The card-date check moves its frozen clock along, so it passes in Safari's engine on the live site. The red mark on v340's live check was this test, not the app.
+Files: `index.html`, `sw.js`, `ui/apex.js`, `ui/apex-review.js`, `producer/apex-*.mjs`, `run.mjs`, `snapshot-publish.mjs`, `preflight-directives.mjs`, their tests, `REFRESH.md`, `APEX-PROACTIVE.md`. No order, price level, size, cap or schedule change.
+Not verified: that the order states stopped the check on Dec 24 (next chance is Monday, Dec 28), a live refresh, a physical iPhone Duo.
+
 ## v340 · Opens on a weak signal, true dates on every card, no false $0.00 (Dec 24, 2026)
 Jack said yes at 8:25 PM ET. One release of four checked drafts: #466, #468, #475 and #477 (package #474 at 51a174b).
 - Opening again skips the data file when the phone already has that exact file, and on a weak signal opens the saved numbers first. The date strip says "updating…" and the new numbers load by themselves when they arrive.

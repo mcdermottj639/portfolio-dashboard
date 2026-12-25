@@ -34,6 +34,9 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
    names. Keep all order pages and advanced legs. Never infer fills from holdings.
    Only code can review. Breakouts remain watch-only. Keep the existing caps,
    sizing, wash exclusions, manual decisions and five-minute expiry.
+   Then run `node producer/apex-precheck.mjs`. It names any saved file the Apex
+   check cannot use and why. Fetch each named file again once, then go on. It
+   never blocks step 5: an entry gap alone does not stop publication.
 5. Immediately run `node producer/run.mjs "<label>" --no-av --no-extfund`.
    Outside flow feeds are disabled in code, even without `--no-flow`.
    Add `--apex-fast` only for an entry deadline. A nonzero exit or denied
@@ -56,7 +59,8 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
 Give one line per mode, printed extra, Daily Picks outcome, account coverage,
 Apex review and publication. Use the plan and post-build observations as a
 cross-check, never as self-certified success. Include elapsed times and gaps.
-Report each in-range check, approved quantity or specific missing input, served
+Report each in-range check, approved quantity or specific missing input (the
+`Apex check could not use` lines, word for word), served
 match, time left, actual ownership and shadow suppression privately. Distinguish
 origin commit, authenticated Pages bytes, observed rendering, dispatch and receipt.
 Never expose private inputs, credentials, balances, order identifiers, payloads or

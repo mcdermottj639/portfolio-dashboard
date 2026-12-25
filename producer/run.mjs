@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMarketOpen, etDate } from './market.mjs';
-import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, gradesMarker } from './snapshot-publish.mjs';
+import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, reviewGaps, gradesMarker } from './snapshot-publish.mjs';
 import { resolveLabel } from './snapshot-label.mjs';
 import { picksStatusNote } from './preflight-directives.mjs';
 import { decryptEnvelope } from './emit.mjs';
@@ -190,6 +190,8 @@ const grades = gradesMarker(RAW);   // Daily Picks grading coverage, counts only
 if (grades) log(`Daily Picks grading: ${grades}`);
 log('Apex marker:', review || 'unknown', '· inspect private review for actual coverage');
 if (review.includes('skipped')) console.error('[run] APEX REVIEW SKIPPED — verification incomplete.');
+// File names and fixed reasons only, so the run's own report can say what stopped the check.
+for (const gap of reviewGaps(RAW)) log('Apex check could not use:', gap);
 
 // 6. Publish from a detached worktree. Keep the caller's branch and edits intact.
 if (!publish) { log('built and validated · --no-push set (not published).'); process.exit(0); }
