@@ -18,7 +18,7 @@ import { savePlan } from './refresh-plan.mjs';
 import { beginRefresh } from './refresh-start.mjs';
 import { liveQuoteSymbols } from './apex-quotes.cjs';
 import { needsResearchRefresh } from './refresh-check.mjs';
-import { decryptEnvelope } from './emit.mjs';
+import { decryptEnvelope, snapshotForm } from './emit.mjs';
 import { heldHistoryDirective, spyHistoryDirective } from './hist-plan.mjs';
 import { isMarketOpen, isWeekday, isHoliday, closeMinutes, etDate, etMinutes } from './market.mjs';
 import { PICKS_DIRECTIVE, picksCatchup, apexRecoveryDirective, apexEvidenceDirective } from './preflight-directives.mjs';
@@ -89,7 +89,7 @@ if (isHoliday(now)) await decide('SKIP', 10, `market holiday (${etDate(now)}) â€
 try {
   priorBytes = readFileSync(DATA);
   const env = JSON.parse(priorBytes.toString('utf8'));
-  if (!process.env.PF_PASSPHRASE || env?.enc !== 1 || env.v !== 1 || env.iter !== 150000)
+  if (!process.env.PF_PASSPHRASE || !snapshotForm(env))
     stop('encrypted history or key unavailable');
   prior = await decryptEnvelope(env, process.env.PF_PASSPHRASE);
 } catch { stop('cannot authenticate prior snapshot'); }

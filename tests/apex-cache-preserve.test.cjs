@@ -158,7 +158,7 @@ test('multi-megabyte encrypted snapshots remain available offline',async()=>{
 });
 
 // Same shape as producer/emit.mjs: each snapshot opens with its own salt and iv.
-const encrypted=seed=>JSON.stringify({enc:1,v:1,iter:150000,salt:Buffer.alloc(16,seed).toString('base64'),iv:Buffer.alloc(12,seed).toString('base64'),ct:Buffer.alloc(60000,seed).toString('base64')});
+const encrypted=(seed,form={v:1})=>JSON.stringify({enc:1,...form,iter:150000,salt:Buffer.alloc(16,seed).toString('base64'),iv:Buffer.alloc(12,seed).toString('base64'),ct:Buffer.alloc(60000,seed).toString('base64')});
 const at=minute=>Date.UTC(2026,0,5,15,minute);
 async function opened(text,limits){
   const f=await fixture(limits);f.state.snapshot={text,stamp:at(0)};
@@ -193,6 +193,21 @@ test('new numbers are downloaded once, in full, and replace the saved copy',asyn
   assert.equal((await f.read()).text,next);
 });
 
+test('both forms of the file are kept, and a form this version cannot open never replaces one it can',async()=>{
+  const small={v:2,zip:'gzip'},f=await opened(encrypted(1)),next=encrypted(2,small);
+  f.state.snapshot={text:next,stamp:at(30)};
+  assert.equal((await f.read()).text,next);
+  const [again]=(await f.read()).downloads;
+  assert.ok(again.cut&&again.sent<=5000,'the smaller form is not downloaded twice either');
+  for(const form of [{v:3},{v:1,zip:'gzip'},{v:2},{v:2,zip:'br'}]){
+    f.state.snapshot={text:encrypted(3,form),stamp:at(45)};
+    const kept=await f.read();
+    assert.equal(kept.text,next,JSON.stringify(form));assert.equal(kept.stamp,at(30),'with the time of the numbers it holds');
+  }
+  f.state.offline=true;
+  assert.equal((await f.read()).text,next);
+});
+
 test('a damaged saved copy is replaced even when it opens like the published file',async()=>{
   const text=encrypted(4),f=await opened(text),name=[...f.stores.keys()].find(key=>key.endsWith(':data'));
   await f.cache(name).put('./data.json',new Response(text.slice(0,5000)));
@@ -203,10 +218,10 @@ test('a damaged saved copy is replaced even when it opens like the published fil
 
 test('the compared opening always covers what makes a snapshot unique',async()=>{
   const {encryptEnvelope}=await import('../producer/emit.mjs'),chars=+/const OPENING_CHARS = (\d+);/.exec(source)[1];
-  const files=await Promise.all([1,2].map(()=>encryptEnvelope('{"same":"numbers"}','synthetic-test-only')));
+  const files=await Promise.all([false,false,true,true].map(zip=>encryptEnvelope('{"same":"numbers"}','synthetic-test-only',{zip})));
   const openings=files.map(file=>JSON.stringify(file).slice(0,chars));
   files.forEach((file,i)=>assert.ok(openings[i].includes(file.salt)&&openings[i].includes(file.iv)));
-  assert.notEqual(openings[0],openings[1],'the same numbers published twice still open differently');
+  assert.equal(new Set(openings).size,4,'the same numbers published twice still open differently');
 });
 
 // Limits short enough to test: judge the pace after 100 ms, wait at most 400 ms, hang up after 300 ms of silence.

@@ -1,3 +1,12 @@
+## v342 · Reads a smaller data file as well as today's (Dec 24, 2026)
+Jack asked for a smaller data file at 8:25 PM ET and said yes to it about 10:40 PM. Draft #481 at e44a450. Part 1 of 2: nothing writes the smaller form yet, so this changes nothing on screen.
+- `data.json` can be the encrypted text (`v: 1`, as today) or the same text gzipped before it is encrypted (`v: 2`, `zip: "gzip"`), about a quarter of the size. The page, the worker, the publisher and every script read both and refuse anything else. `snapshotForm` in `producer/emit.mjs` is the one definition.
+- The published-data check refuses a `data.json` that is not the encrypted snapshot. It let any valid JSON pass before.
+- A file that opens with the passphrase but is damaged inside says so and keeps the saved passphrase. Before, the app blamed the passphrase and forgot it.
+- Part 2 (#482) starts writing the smaller form. It waits until phones have had this version for a day, and goes in on Sunday, December 27, before Monday's first refresh. **Once it is live, don't roll back past v342.**
+Files: `index.html`, `sw.js`, `producer/emit.mjs`, `preflight.mjs`, `snapshot-publish.mjs`, `apex-dispatch-publication.mjs`, `scripts/validate-data.py`, their tests.
+Not verified: a physical iPhone Duo, Safari, a real data file in the new form.
+
 ## v341 · Apex holds adds for 3 trading days before a report, and says why an account check stopped (Dec 24, 2026)
 Jack asked for the two fixes at 8:25 PM ET. By tap that night he chose to ship them and to count "Trading days, as in the rule".
 - The no-adds guard and the trim wait for a stock you hold now cover the 3 trading days before a report and all of the report day, in New York time, the same count as for new picks. Before, both ended about 7 AM on the report day, and a Tuesday report was not covered on the Friday before.

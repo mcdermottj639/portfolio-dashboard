@@ -6,12 +6,13 @@ import {encryptEnvelope} from '../producer/emit.mjs';
 
 export async function checkWeakSignal(browser, {base, sample, stub}) {
   const pass = 'synthetic-dashboard';
-  const numbers = async (label, minute) => ({
+  const numbers = async (label, minute, zip) => ({
     published: new Date(Date.UTC(2026, 0, 5, 15, minute)).toUTCString(),
-    file: await encryptEnvelope(JSON.stringify({...sample, generatedAtLabel: label}), pass)
+    file: await encryptEnvelope(JSON.stringify({...sample, generatedAtLabel: label}), pass, {zip})
   });
-  const saved = await numbers('Saved, 9:41 AM', 0), fresh = await numbers('Fresh, 10:43 AM', 30);
-  for (const [width, height, reads] of [[500, 720, false], [500, 720, true], [960, 676, false], [320, 568, true]]) {
+  // Each file comes in either form: the encrypted text, or the smaller one that was gzipped first.
+  for (const [width, height, reads, before, after] of [[500, 720, false, 'text', 'gzip'], [500, 720, true, 'gzip', 'gzip'], [960, 676, false, 'text', 'text'], [320, 568, true, 'gzip', 'text']]) {
+    const saved = await numbers('Saved, 9:41 AM', 0, before === 'gzip'), fresh = await numbers('Fresh, 10:43 AM', 30, after === 'gzip');
     const page = await browser.newPage({viewport:{width,height}, timezoneId:'America/New_York', serviceWorkers:'block'});
     let arrive, openings = 0, waits = 0;
     const arrived = new Promise(resolve=>{arrive = resolve;});
@@ -39,6 +40,7 @@ export async function checkWeakSignal(browser, {base, sample, stub}) {
     await page.close();
   }
   // Nothing saved on this device: no error while the file is still on its way.
+  const fresh = await numbers('Fresh, 10:43 AM', 30, true);
   const page = await browser.newPage({viewport:{width:500,height:720}, timezoneId:'America/New_York', serviceWorkers:'block'});
   let looks = 0;
   await page.addInitScript(stub);

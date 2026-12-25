@@ -1,9 +1,13 @@
 """Synthetic regressions for the offline publication gate; no owner records."""
+import base64
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location('validate_data', Path(__file__).resolve().parents[1] / 'scripts/validate-data.py')
 VALIDATOR = importlib.util.module_from_spec(SPEC)
@@ -130,6 +134,38 @@ class DataValidationTests(unittest.TestCase):
         with self.assertRaises(VALIDATOR.DataError):
             VALIDATOR.selected_files(self.root, ['data.json'])
 
+
+
+class SnapshotWrappingTests(unittest.TestCase):
+    """data.json is public only as the encrypted snapshot, in one of its two forms. Nothing here is decrypted."""
+
+    def setUp(self):
+        sealed = {'iter': 150000, **{key: base64.b64encode(bytes(size)).decode() for key, size in [('salt', 16), ('iv', 12), ('ct', 64)]}}
+        self.text = {'enc': 1, 'v': 1, **sealed}
+        self.gzip = {'enc': 1, 'v': 2, 'zip': 'gzip', **sealed}
+
+    def test_both_forms_are_accepted(self):
+        for doc in (self.text, self.gzip):
+            VALIDATOR.check_snapshot(doc)
+
+    def test_anything_else_is_refused(self):
+        without = {key: value for key, value in self.text.items() if key != 'ct'}
+        for doc in ({}, [], {'generatedAt': 'made up', 'main': {'positions': []}}, without, {**self.text, 'positions': []},
+                    {**self.gzip, 'positions': []}, {**self.text, 'zip': 'gzip'}, {**self.gzip, 'v': 1}, {**self.gzip, 'zip': 'br'},
+                    {**self.gzip, 'v': 3}, {**self.text, 'v': 2}, {**self.text, 'enc': True}, {**self.text, 'iter': 1},
+                    {**self.text, 'salt': 'AAAA'}, {**self.text, 'iv': None}, {**self.gzip, 'ct': 'not base64!'}, {**self.gzip, 'ct': 'AAAA'}):
+            with self.subTest(doc=str(doc)[:60]), self.assertRaises(VALIDATOR.DataError):
+                VALIDATOR.check_snapshot(doc)
+
+    def test_command_refuses_a_readable_snapshot_without_showing_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for doc, code in ((self.text, 0), (self.gzip, 0), ({'main': {'note': 'private-marker'}}, 1)):
+                (root / 'data.json').write_text(json.dumps(doc))
+                out = io.StringIO()
+                with mock.patch.object(VALIDATOR, 'ROOT', root), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                    self.assertEqual(VALIDATOR.main(['data.json']), code)
+                self.assertNotIn('private-marker', out.getvalue())
 
 
 class AccountIndependenceTests(unittest.TestCase):

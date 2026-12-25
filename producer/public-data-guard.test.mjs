@@ -14,6 +14,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { RESTRICTED_SOURCE } from './edgar.mjs';
+import { encryptEnvelope, snapshotForm } from './emit.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const LEGACY_CAPS = {
@@ -42,6 +43,9 @@ export function restrictedRows(v) {
   return n;
 }
 
+// The account snapshot is public only as the encrypted file, in either of its two forms.
+export const readableSnapshot = (rel, j) => rel === 'data.json' && !snapshotForm(j);
+
 function jsonFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIR.has(name)) continue;
@@ -58,13 +62,17 @@ assert.equal(restrictedRows({ a: [{ source: 'mcp:FMP-statements/income-statement
 assert.equal(restrictedRows({ refClose: { source: 'Alpha Vantage TIME_SERIES_DAILY' }, sources: ['Robinhood scanner', 'alphavantage.co'] }), 2);
 assert.equal(restrictedRows({ fmpDenied: '2026-12-02', note: 'FMP was removed' }), 0, 'a flag or prose mention is not a data row');
 
+for (const zip of [false, true]) assert.equal(readableSnapshot('data.json', await encryptEnvelope('{"made":"up"}', 'synthetic', { zip })), false);
+for (const j of [{ generatedAt: 'made up', main: {} }, {}, [], { enc: 1, v: 3, iter: 150000, ct: 'AAAA' }]) assert.equal(readableSnapshot('data.json', j), true);
+
 const problems = [];
 const seen = {};
 for (const p of jsonFiles(ROOT)) {
   const rel = relative(ROOT, p).split('\\').join('/');
   let j;
   try { j = JSON.parse(readFileSync(p, 'utf8')); } catch { continue; }
-  if (j && j.enc && j.ct) continue;   // encrypted payload (data.json): not readable publicly
+  if (readableSnapshot(rel, j)) problems.push('data.json: a readable snapshot must never be published');
+  if (snapshotForm(j)) continue;   // encrypted payload (data.json): not readable publicly
   const n = restrictedRows(j);
   seen[rel] = n;
   const legacy = rel in LEGACY_CAPS;
