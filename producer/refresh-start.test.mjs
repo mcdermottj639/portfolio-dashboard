@@ -73,6 +73,8 @@ test('preflight keeps the first line, modes, safe public recovery and core work 
     assert.match(r.stdout, /Apex v2.9 only \(data\/apex-live-v29.json\)/);
     assert.match(r.stdout, /Preserve held protection independently\./);
     assert.match(r.stdout, /Robinhood and SEC only/);
+    // Earnings dates for the Analyze page are asked for once a day, on the full run only.
+    assert.equal(/PREFLIGHT ALSO: Analyze earnings dates .*analyze-earnings-1\.json.*analyze-earnings-2\.json/.test(r.stdout), mode === 'FETCH_ALL');
     assert.match(r.stdout, /option order history and live single-leg quotes/);
     assert.match(r.stdout, /Never retype a saved reply: .*raw-intake\.mjs\. Write only a short reply that stays inline/);
     const tradeLines = r.stdout.split('\n').filter(line => line.startsWith('PREFLIGHT ALSO: get_pnl_trade_history'));

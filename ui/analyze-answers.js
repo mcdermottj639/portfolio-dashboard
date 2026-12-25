@@ -197,22 +197,26 @@
     // 6 Risk and invalidation
     safe('risk','Risk & invalidation',function(){ var flags=[], mk=market(), S=EV&&EV.stops, st,tone,line, earn=ctx.earn, corr=ctx.corr, vix=null; try{ vix=G('azVix')(); }catch(e){}
       var stopPct=(a.hasTA&&a.stop&&a.price)?(a.stop/a.price-1)*100:null;
-      var gaps=[], soon=earn&&earn.days!=null&&earn.days>7&&earn.days<=42;
-      if(!isFund&&!(earn&&earn.days!=null&&earn.days>=0))gaps.push('next earnings date'); if(!mk)gaps.push('market trend'); if(vix==null)gaps.push('VIX'); if(!corr||!corr[0])gaps.push('overlap with your book');
-      if(earn&&earn.days!=null&&earn.days>=0&&earn.days<=7)flags.push('earnings '+(earn.days===0?'today':'in '+dayCount(earn.days)));
+      // v345: an upcoming date, or a saved calendar that asked about this name and lists nothing for at least four more weeks.
+      var upcoming=!!(earn&&earn.days!=null&&earn.days>=0), none=ctx.none||null, quiet=!upcoming&&!!none&&none.days>=28;
+      var maybe=upcoming&&earn.tentative?' (date not confirmed)':'', mdy=function(v){ try{ var d=String(v||''); return new Date(d.length===10?d+'T12:00:00Z':d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'}); }catch(e){ return String(v||''); } };
+      var gaps=[], soon=upcoming&&earn.days>7&&earn.days<=42;
+      if(!isFund&&!upcoming&&!quiet)gaps.push('next earnings date'); if(!mk)gaps.push('market trend'); if(vix==null)gaps.push('VIX'); if(!corr||!corr[0])gaps.push('overlap with your book');
+      if(upcoming&&earn.days<=7)flags.push('earnings '+(earn.days===0?'today':'in '+dayCount(earn.days))+maybe);
       if(a.atrPct!=null&&a.atrPct>=4)flags.push('moves '+a.atrPct.toFixed(1)+'% a day on average');
       if(mk&&!mk.above)flags.push('market is below its '+mk.name);
       if(vix!=null&&vix>=22)flags.push('VIX '+(+vix).toFixed(0));
       if(corr&&corr[0]&&corr[0].r>=0.7)flags.push('moves with '+corr[0].sym+' in your book');
       if(!a.hasTA){ st='Unknown'; tone='unknown'; line='No fresh price history, so no loss limit or volatility read.'; }
       else { st=flags.length>=2?'Elevated':flags.length===1?'One flag':gaps.length?'Not fully checked':'No flags'; tone=flags.length>=2?'weak':flags.length===1||gaps.length?'mixed':'plain';
-        line='Loss limit $'+a.stop+' ('+sg(stopPct,1)+'%).'+(flags.length?' Flags: '+flags.join('; ')+'.':'')+(soon?' Earnings in '+dayCount(earn.days)+', inside the 2–6 week window.':'')+(gaps.length?' Not checked: '+gaps.join(', ')+'.':flags.length?'':soon?' No other flag.':' No earnings, volatility, market or overlap flag.'); }
+        line='Loss limit $'+a.stop+' ('+sg(stopPct,1)+'%).'+(flags.length?' Flags: '+flags.join('; ')+'.':'')+(soon?' Earnings in '+dayCount(earn.days)+maybe+', inside the 2–6 week window.':'')+(gaps.length?' Not checked: '+gaps.join(', ')+'.':flags.length?'':soon?' No other flag.':quiet&&!isFund?' No earnings through '+mdy(none.through)+', and no volatility, market or overlap flag.':' No earnings, volatility, market or overlap flag.'); }
       var own=false; try{ own=!!(G('sdOwnerHold')&&G('sdOwnerHold')(a.sym)); }catch(e){}
       out.push({key:'risk',name:'Risk & invalidation',status:st,tone:tone,line:line,proof:a.hasTA?'Measured: limits loss, not return':'No read',slots:[/Earnings/,/Overlap With Your Book/,/When This Analysis Is Wrong/],
         body:(a.hasTA?row('Loss limit (stop)','$'+a.stop+' ('+sg(stopPct,1)+'%)','the wider of 2× the daily range and the recent low, kept 3–10% below price')+
             row('Read is wrong below','$'+a.invalid)+row('Typical daily range',a.atrPct!=null?a.atrPct.toFixed(1)+'%':'—'):'')+
           row('Market',mk?(mk.above?'Above':'Below')+' its '+mk.name+' ('+sg(mk.pct,1)+'%)':'Unknown',mk?(mk.above?'':'weak markets are where the uptrend state lost most'):'SPY history too short or stale')+
-          row('Earnings',earn&&earn.days!=null?(earn.days<0?'reported '+dayCount(-earn.days)+' ago':(earn.days===0?'today':'in '+dayCount(earn.days))+' ('+esc(earn.date)+')'):'No date in this snapshot')+
+          row('Earnings',upcoming?(earn.days===0?'today':'in '+dayCount(earn.days))+' ('+esc(earn.date)+')':none?'None through '+esc(mdy(none.through)):earn&&earn.days!=null?'reported '+dayCount(-earn.days)+' ago':'No date in this snapshot',
+            upcoming?(earn.tentative?'the company has not confirmed this date':''):none?'calendar checked '+esc(mdy(none.asOf))+(quiet?'':'; too near its end to cover a 2–6 week hold'):'')+
           (own?'<p class="azl-note"><b>Owner-managed position: your call.</b> Nothing on this page is a sell or trim signal.</p>':'')+
           (S?'<p class="azl-note">What a stop really does (paper test, identical trades): the worst 1 trade in 20 lost about '+Math.abs(S.worst5WithPct)+'% with a stop like this and '+Math.abs(S.worst5WithoutPct)+'% without. It did not change the average result ('+S.returnDiffPP.map(pp).join(' / ')+' across three periods). '+S.gapFillPct[0]+'–'+S.gapFillPct[1]+'% of stops filled below the stop price at a gap. A stop limits loss; it is not a floor and not a source of return.</p>'
             :'<p class="azl-note">Stop record not available'+(EV_STATE==='loading'?' yet.':'.')+'</p>')}); });
@@ -306,7 +310,7 @@
     return o&&o.tone!=='unknown'?' Long-term: '+o.status+'.':''; }
   function build(a,el,again){
     var x={}; try{ x=G('azExtra')(a)||{}; }catch(e){}
-    var ctx={earn:null,corr:null}; try{ ctx.earn=G('azEarn')(a.sym); }catch(e){} try{ ctx.corr=G('azCorr')(a); }catch(e){}
+    var ctx={earn:null,corr:null,none:null}; try{ ctx.earn=G('azEarn')(a.sym); }catch(e){} try{ ctx.corr=G('azCorr')(a); }catch(e){} try{ ctx.none=G('azEarnNone')(a.sym); }catch(e){}
     var A=answers(a,x,ctx), old=el.querySelector('.azl-wrap'), openKey=null;
     try{ openKey=localStorage.getItem('lab_az_open'); }catch(e){}
     if(old){ var op=old.querySelector('.azl-row[aria-expanded="true"]'); openKey=op?op.getAttribute('data-k'):''; }
@@ -384,7 +388,7 @@
       card.innerHTML=h; find.parentNode.insertBefore(card,find.nextSibling); }catch(e){} }
   try{ loadEvidence(); new MutationObserver(function(){ paperLanding(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   window.PFAnalyzeLab={ ratable:ratable, load:loadNumbers, enhance:function(a,el){ try{ if(!a||!el)return; loadEvidence(); if(!isSample())loadNumbers(); build(a,el,false); }catch(e){ try{ console.error('[analyze-lab]',e); }catch(_){} } },
-    _answers:function(sym){ var a=G('analyzeStock')(sym); if(!a)return null; var x=G('azExtra')(a)||{}; return answers(a,x,{earn:G('azEarn')(sym),corr:G('azCorr')(a)}); },
+    _answers:function(sym){ var a=G('analyzeStock')(sym); if(!a)return null; var x=G('azExtra')(a)||{}; var none=null; try{ none=G('azEarnNone')(sym); }catch(e){} return answers(a,x,{earn:G('azEarn')(sym),corr:G('azCorr')(a),none:none}); },
     _evidence:function(){ return {state:EV_STATE,ev:EV}; } };
   // if Analyze painted before this file loaded, paint it again so the board appears
   try{ var el0=document.getElementById('az-result'), t0=document.getElementById('az-ticker');

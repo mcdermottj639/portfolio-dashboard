@@ -352,6 +352,15 @@ try {
     option_id:'exact-long-contract', type:'expiration', state:'confirmed', date:expiryStamp,
     quantity:1, realized_gain:-100, total_cash_amount:0, equity_components:[]}]}};
   for (const [f, obj] of Object.entries(FIXTURES)) writeFileSync(join(RAW, f), JSON.stringify(obj));
+  // Earnings dates for the Analyze page: this run's saved calendar, 31 days and then 14 more.
+  const earnDay = n => { const d = new Date(etDate(new Date()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const earnFiles = [join(RAW, 'analyze-earnings-1.json'), join(RAW, 'analyze-earnings-2.json')];
+  const earnRow = (symbol, date, verified) => ({ symbol, year: 2027, quarter: 1, eps: { estimate: '2.500000', actual: null }, report: { date, timing: 'am', verified } });
+  writeFileSync(earnFiles[0], JSON.stringify({ request: { symbols: ['AAA', 'BBB', 'CCC'], start_date: earnDay(0), days: 31 },
+    payload: { data: { results: [earnRow('AAA', earnDay(9), true)] }, guide: 'text' } }));
+  writeFileSync(earnFiles[1], JSON.stringify({ request: { symbols: ['AAA', 'BBB', 'CCC'], start_date: earnDay(31), days: 14 },
+    payload: { data: { results: [earnRow('BBB', earnDay(35), false)] }, guide: 'text' } }));
+  fixturePaths.push(...earnFiles);
   mkdirSync(FLOWDIR, { recursive: true });
   writeFileSync(join(FLOWDIR, 'AAA.json'), JSON.stringify(FLOW_FIXTURE));
   writeFileSync(join(FLOWDIR, '_polflow.json'), JSON.stringify(POLFLOW_FIXTURE));
@@ -371,6 +380,11 @@ try {
 
   const out = JSON.parse(readFileSync(DATA, 'utf8'));
   eq('explicit Predict account is normalized into the account snapshot', out.predictions.balance.value, 21);
+  eq('saved earnings calendar gives each name its next report date', out.earnings,
+    { AAA: { date: earnDay(9), when: 'am', eps_est: 2.5, verified: true }, BBB: { date: earnDay(35), when: 'am', eps_est: 2.5, verified: false } });
+  eq('the calendar records which names were asked and through which day',
+    [out.earningsWindow.from, out.earningsWindow.through, out.earningsWindow.symbols, out.earningsWindow.asOf === out.generatedAt],
+    [earnDay(0), earnDay(44), ['AAA', 'BBB', 'CCC'], true]);
   eq('Predict capture timestamp is not the build timestamp', out.predictions.asOf, '2026-09-01T12:00:00Z');
   eq('payout email reaches the encrypted Settled ledger as one combo, gross only',
     [out.predictionSettlements.summary.payouts, out.predictionSettlements.summary.grossReceived, out.predictionSettlements.records[0].legs.length,
@@ -607,10 +621,13 @@ try {
   }
   unlinkSync(join(RAW, 'prediction-account.json'));
   unlinkSync(join(RAW, 'predict-mail-search.json')); unlinkSync(join(RAW, 'predict-mail-synthmail01.json'));
+  for (const f of earnFiles) unlinkSync(f); // a later run of the day saves no calendar
   writeFileSync(join(RAW, 'main-orders.json'), JSON.stringify({ data: { orders: [], next: null } }));
   execFileSync(process.execPath, [join(__dirname, 'build-data.mjs'), 'empty orders regression'],
     { env: { ...process.env, PF_PASSPHRASE: '' }, cwd: ROOT, encoding: 'utf8', stderr: 'pipe' });
   const refreshed = JSON.parse(readFileSync(DATA, 'utf8'));
+  eq('a run without a calendar keeps the last good one, with its own time',
+    [refreshed.earnings, refreshed.earningsWindow], [out.earnings, out.earningsWindow]);
   eq('partial histories add observed losses and retain earlier guards',
     refreshed.agentic.recentLosses.map(e=>e.account+'-'+e.sym).sort(), ['agentic-ANEW','agentic-CCC','main-MMM','main-MNEW']);
   eq('observed losses never certify coverage',refreshed.agentic.lossCoverage,{main:false,agentic:false});

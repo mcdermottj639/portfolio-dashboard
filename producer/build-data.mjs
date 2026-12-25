@@ -49,6 +49,7 @@ import { compactHist, histBytes, mergeHist, mergeBars } from './histbars.mjs';
 import { heldHistoryGaps } from './hist-plan.mjs';
 import { gradeAll, gradingUniverse, gradingFirstTs, quoteCloseBars, addQuoteCloses, gradeStats, gradingMarker } from './pickgrade.mjs';
 import { buildPerfPublic } from './perf-public.mjs';
+import { earningsFor } from './analyze-earnings.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAWDIR = join(__dirname, 'raw');
@@ -433,6 +434,17 @@ const data = {
   // sectors from here and prices each from data.quotes (the producer quotes LEADER_SYMBOLS every run).
   leaders: LEADERS,
 };
+
+// Earnings dates for the Analyze page (analyze-earnings.mjs). This run's saved calendar, else the
+// last good one. data.earnings[SYM] = { date, when, eps_est, verified }; data.earningsWindow says
+// which names were asked and through which day, so "no report before then" is a checked answer.
+{
+  const cal = earningsFor(RAWDIR, etDate(new Date(RUN_AT)), RUN_AT, prior);
+  if (cal) { data.earnings = cal.earnings; data.earningsWindow = cal.earningsWindow; }
+  const tried = filesMatching(/^analyze-earnings-[12]\.json$/).length > 0;
+  if (cal?.state === 'fresh') console.log(`earnings dates: ${Object.keys(cal.earnings).length} of ${cal.earningsWindow.symbols.length} names report by ${cal.earningsWindow.through}`);
+  else if (tried) console.warn('earnings dates: the saved calendar is not usable' + (cal ? ', keeping the last good one' : ''));
+}
 
 // --- Agentic account (the "Agentic Portfolio" card's ACTUAL holdings + cash) ---
 // The recommended portfolio is no longer a restructuring of the margin book — it's the blueprint for

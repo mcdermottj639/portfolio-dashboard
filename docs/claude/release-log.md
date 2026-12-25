@@ -1,3 +1,13 @@
+## v345 · Earnings dates are back (Dec 25, 2026)
+Jack, 2:43 PM ET, by tap: "Yes, build it". Analyze's Risk row said "Not checked: next earnings date" on every stock.
+- Cause: the page's earnings dates came from Alpha Vantage, removed Dec 2. Nothing in the refresh had supplied one since.
+- The first refresh of a trading day now prints one more `PREFLIGHT ALSO` line: two read-only `get_earnings_calendar` calls for the names the page can open (31 days from today, then 14 more), saved as `analyze-earnings-1.json` and `-2.json` with their exact request.
+- `producer/analyze-earnings.mjs` + `build-data.mjs`: `data.earnings[SYM] = { date, when, eps_est, verified }` and `data.earningsWindow = { asOf, from, through, symbols }`, inside the encrypted snapshot only. A later run, or an unusable file, keeps the last good calendar. Optional input: it never stops a build.
+- App: `_earnMap` reads those dates first, so Today, the strip, Picks and Analyze agree. Risk shows "Earnings in N days", adds "(date not confirmed)" when the company has not confirmed it, and says "No earnings through <day>" when the calendar asked about the name and lists nothing. A name it never asked about, or a calendar with under four weeks left, is still "Not checked".
+- The refresh task's saved instructions were not changed: they require every `PREFLIGHT ALSO` line (Nov 30 entry). They were not re-read today.
+Files: `index.html`, `sw.js`, `ui/analyze-answers.js`, `producer/analyze-earnings.mjs`, `preflight.mjs`, `raw-intake.mjs`, `refresh-plan.mjs`, `build-data.mjs`, `PRODUCER.md`, tests. No order, size, target, pick or Apex/Agentic rule changes.
+Tests: analyze-earnings 10/10, build-data 155, raw-intake, refresh-start, browser check. Not verified: a real refresh saving the calendar (first one is Monday Dec 28), Jack's data file, a physical iPhone Duo.
+
 ## Company numbers · nightly upkeep (Dec 25, 2026, no app change)
 Jack, 2:11 PM ET, said yes to the nightly Analyze lab task keeping `data/company-numbers.json` current. Tool code only.
 - `plan` lists the names worth asking about: new ones first, then the longest unchecked, `--max N`. A name checked in the last 7 days waits; a fund or foreign filer waits 30.

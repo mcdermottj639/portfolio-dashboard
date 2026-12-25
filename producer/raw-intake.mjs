@@ -48,7 +48,7 @@ const stockOrder = r => text(r.id) && text(r.symbol);
 
 // The list name, or a field in `row`, tells one tool's reply from another's. A run sees about
 // twenty look-alike paths and not their content, so a slip in matching them must be caught here.
-// `request` says how the exact request is recorded: 'all', 'filled', 'earnings' or 'options'.
+// `request` says how the exact request is recorded: 'all', 'filled', 'earnings', 'calendar' or 'options'.
 // Only `paged` streams may have another page, whose request repeats those filters. Everything else
 // must arrive whole, except the optional popularity list, a display rank that is useful from its
 // `first` page alone.
@@ -66,6 +66,7 @@ const KINDS = [
   { file: /^picks-screen-rsi-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) && Array.isArray(r.indicators) },
   { file: /^apex-tradability\.json$/, rows: ['results'], some: true, unique: true, row: r => text(r.symbol) && typeof r.tradeable === 'boolean' },
   { file: /^apex-earnings\.json$/, rows: ['results'], row: r => text(r.symbol) && object(r.report), request: 'earnings' },
+  { file: /^analyze-earnings-[12]\.json$/, rows: ['results'], row: r => text(r.symbol) && object(r.report), request: 'calendar' },
   { file: /^realized-(?:main|main-opt|agentic)\.json$/, rows: ['data_points'] },
   { file: /^popular\.json$/, rows: ['items', 'results'], some: true, first: true, row: r => !has(r, 'quote', 'last_trade_price', 'bars', 'report', 'market_cap', 'tradeable', 'indicators') },
   { file: /^options-orders\.json$/, rows: ['orders'], row: r => text(r.id) && Array.isArray(r.legs), request: 'options' },
@@ -176,7 +177,7 @@ function stored(kind, reply, request, account, issued) {
     return reply;
   }
   need(object(request), 'add the exact request sent for this file');
-  if (kind.request !== 'earnings') request = forAccount(kind, request, account);
+  if (kind.request !== 'earnings' && kind.request !== 'calendar') request = forAccount(kind, request, account);
   if (kind.page > 1) {
     // The builder checks this chain too, but there a wrong line costs the whole run.
     const { account_number, cursor, created_at_gte, ...filters } = request;
@@ -192,6 +193,13 @@ function stored(kind, reply, request, account, issued) {
   if (kind.request === 'earnings') {
     need(only(request, ['symbols', 'days']) && request.days === 14 && Array.isArray(request.symbols) &&
       request.symbols.length && request.symbols.every(text), 'the earnings request must be the printed tickers and 14 days');
+    return '{"request":' + JSON.stringify(request) + ',"payload":' + reply + '}';
+  }
+  if (kind.request === 'calendar') {
+    // Analyze earnings dates: 31 days from the printed start, then 14 more. Same tickers in both.
+    need(only(request, ['symbols', 'start_date', 'days']) && DATE.test(request.start_date ?? '') &&
+      request.days === (kind.name === 'analyze-earnings-1.json' ? 31 : 14) && Array.isArray(request.symbols) &&
+      request.symbols.length && request.symbols.every(text), 'the calendar request must be the printed tickers, start date and days');
     return '{"request":' + JSON.stringify(request) + ',"payload":' + reply + '}';
   }
   const since = request.created_at_gte;
