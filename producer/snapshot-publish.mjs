@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { decryptEnvelope } from './emit.mjs';
+import { decryptEnvelope, snapshotForm } from './emit.mjs';
 import { validatePerfPublic } from './perf-public.mjs';
 
 // The only other file a snapshot commit may carry: the percent-only widget file.
@@ -15,9 +15,9 @@ export const GRADES_MARKER_RE = /^grades \d{1,3}\/\d{1,3}( \d{1,3} pending)?( wa
 export async function assertEncryptedSnapshot(bytes, passphrase) {
   if (!passphrase) throw new Error('PF_PASSPHRASE is required; refusing to publish.');
   const envelope = JSON.parse(bytes.toString());
-  const keys = ['enc', 'v', 'iter', 'salt', 'iv', 'ct'];
-  if (envelope?.enc !== 1 || envelope.v !== 1 || envelope.iter !== 150000
-      || Object.keys(envelope).some(k => !keys.includes(k))) {
+  const form = snapshotForm(envelope);
+  const keys = ['enc', 'v', 'iter', 'salt', 'iv', 'ct', ...(form === 'gzip' ? ['zip'] : [])];
+  if (!form || Object.keys(envelope).some(k => !keys.includes(k))) {
     throw new Error('Snapshot must contain only the supported encrypted envelope.');
   }
   for (const [key, size] of [['salt', 16], ['iv', 12], ['ct', null]]) {

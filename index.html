@@ -927,15 +927,22 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
      the app uses resolves regardless of how the producer fetched them. */
   function makeKey(server, args){ return server+'|'+stable(args||{}); }
   window.__pfKey=makeKey;
-  /* ── decryption (matches producer/emit.mjs) ── */
+  /* ── decryption (matches producer/emit.mjs) ──
+     The file has two forms and says which it is: v 1 is the encrypted text, v 2 with zip "gzip" is the same text
+     gzipped first, several times smaller. Any other form is refused by name, never guessed at. */
+  function knownForm(env){ return env.v===1 ? env.zip===undefined : env.v===2 && env.zip==='gzip'; }
   function b64d(s){ var bin=atob(s); var u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u; }
   function decryptEnvelope(env, pass){
     return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
       .then(function(km){ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(env.salt),iterations:env.iter||150000,hash:'SHA-256'}, km, {name:'AES-GCM',length:256}, false, ['decrypt']); })
-      .then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)}, key, b64d(env.ct)); })
-      .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
+      .then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)}, key, b64d(env.ct)); });
+  }
+  function readText(env, bytes){
+    return env.zip ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+      : Promise.resolve(new TextDecoder().decode(bytes));
   }
   var EMPTY={recorded:{},quotes:{},hist:{}};
+  var CORRUPT='snapshot looks corrupt — tap ↻ to re-download';
   /* The made-up preview file only (producer/make-sample-data.mjs): it alone carries both fields, and live snapshots are
      encrypted, so they never reach openSample. A sample whose generatedAt was edited counts as an ordinary snapshot. */
   window.__pfSample=function(d){ return !!d && d.sample===true && !!d.sampleStamp && d.sampleStamp===d.generatedAt; };
@@ -965,7 +972,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
         // mean corruption. Bail with an honest message instead of blaming the passphrase.
         function b64ok(s){ if(!s)return false; try{ return atob(String(s)).length>0; }catch(e){ return false; } }
         if(!(b64ok(raw.salt)&&b64ok(raw.iv)&&b64ok(raw.ct)))
-          return Object.assign({error:'snapshot looks corrupt — tap ↻ to re-download'},EMPTY);
+          return Object.assign({error:CORRUPT},EMPTY);
+        // Neither of these is a wrong passphrase, so don't ask for one: it would forget the saved one for nothing.
+        if(!knownForm(raw)) return Object.assign({error:'this app is out of date — close all Portfolio tabs and reopen it'},EMPTY);
+        if(raw.zip&&!window.DecompressionStream) return Object.assign({error:'this browser is too old — update it, then open Portfolio again'},EMPTY);
         // Normalize: trim, and convert "smart" dashes/minus back to a plain hyphen so a
         // mobile keyboard can't silently break an otherwise-correct passphrase.
         function norm(p){ return p==null?p:String(p).trim().replace(/[‐-―−⁃]/g,'-'); }
@@ -1008,8 +1018,10 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
           return get.then(function(entered){
             var p=norm(entered);
             if(!p){ pass=null; return attempt(n); }
-            return decryptEnvelope(raw, p).then(function(obj){ var rm=document.getElementById('pf-pass-keep'); if(!rm||rm.checked){ keepPass(p); window.__pfRemembered=true; } closeAsk(); window.dispatchEvent(new Event('pf-dashboard-unlocked')); return obj; })
-              .catch(function(){ dropPass(); pass=null; return attempt(n+1); });
+            return decryptEnvelope(raw, p).then(function(bytes){ var rm=document.getElementById('pf-pass-keep'); if(!rm||rm.checked){ keepPass(p); window.__pfRemembered=true; } closeAsk(); window.dispatchEvent(new Event('pf-dashboard-unlocked'));
+                // The passphrase fits. Whatever goes wrong from here on is the file.
+                return readText(raw, bytes).then(JSON.parse).catch(function(){ return Object.assign({error:CORRUPT},EMPTY); }); },
+              function(){ dropPass(); pass=null; return attempt(n+1); });
           });
         }
         return passReady.then(function(){ return attempt(0); });

@@ -49,6 +49,15 @@ test('reject plaintext, extra plaintext fields, missing passphrase and wrong key
   await assert.rejects(assertEncryptedSnapshot(bytes, ''));
   await assert.rejects(assertEncryptedSnapshot(bytes, 'wrong-key'));
 });
+test('the smaller form is accepted on the same terms, and nothing in between', async () => {
+  const zipped = await encryptEnvelope(JSON.stringify({ synthetic: true }), passphrase, { zip: true });
+  const check = (envelope, key = passphrase) => assertEncryptedSnapshot(Buffer.from(JSON.stringify(envelope)), key);
+  await check(JSON.parse(bytes)); await check(zipped);
+  await assert.rejects(check(zipped, 'wrong-key'));
+  for (const extra of [{ holdings: [] }, { v: 1 }, { zip: undefined }, { zip: 'br' }, { iter: 1 }, { salt: 'AAAA' }])
+    await assert.rejects(check({ ...zipped, ...extra }), JSON.stringify(extra));
+  await assert.rejects(check({ ...JSON.parse(bytes), zip: 'gzip' }));
+});
 test('newer remote data cannot be overwritten by a stale build', async () => fixture(async ({ root, sourceBlob, fresh }) => {
   await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'first', review: 'apex review ok; SONY 42' });
   assert.equal(git(root, ['ls-remote', 'origin', 'refs/heads/main']).length > 0, true);

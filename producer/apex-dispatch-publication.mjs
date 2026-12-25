@@ -9,7 +9,7 @@ import R from '../ui/apex-review.js';
 import ApexLive from '../ui/apex-live.js';
 import {manifestPath,setupIdentity} from './apex-alert-source.mjs';
 import {heldAvailable} from './apex-ready.mjs';
-import {decryptEnvelope} from './emit.mjs';
+import {decryptEnvelope,snapshotForm} from './emit.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const requireMatch=ok=>{if(!ok)throw Error('Unverified Apex publication');};
@@ -18,7 +18,7 @@ const same=xs=>Array.isArray(xs) && xs.length===3 && [0,1,2].every(i=>Buffer.isB
 async function authenticate(snapshots,pass,generatedAt){
   requireMatch(pass && same(snapshots) && typeof generatedAt==='string' && Number.isFinite(Date.parse(generatedAt)));
   const envelope=JSON.parse(snapshots[0]);
-  requireMatch(envelope.enc===1 && envelope.v===1 && envelope.iter===150000);
+  requireMatch(snapshotForm(envelope));
   const data=await decryptEnvelope(envelope,pass);
   requireMatch(data.generatedAt===generatedAt);
   return data;

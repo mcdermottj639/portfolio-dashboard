@@ -13,16 +13,16 @@ import { encryptEnvelope } from './emit.mjs';
 const monday = '2026-12-07T08:35:00-05:00';
 const prior = { generatedAt: monday, refreshInputs: {}, picks: { ts: '2026-12-07' }, notes: 'SECRET' };
 const scan = { asOf: '2026-12-07T07:13:00-05:00', rulesVersion: 'v2.8', targets: {}, top5: [] };
-const seal = async snapshot => JSON.stringify(await encryptEnvelope(JSON.stringify(snapshot), 'fixture'));
+const seal = async (snapshot, zip) => JSON.stringify(await encryptEnvelope(JSON.stringify(snapshot), 'fixture', { zip }));
 
-async function setup(t, snapshot = prior, publicData = '{}') {
+async function setup(t, snapshot = prior, publicData = '{}', zip = false) {
   const tmp = mkdtempSync(join(tmpdir(), 'refresh-start-'));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const remote = join(tmp, 'remote.git'), root = join(tmp, 'checkout');
   const env = { PATH: process.env.PATH, HOME: tmp, GIT_CONFIG_NOSYSTEM: '1' };
   const git = (cwd, args, input) => execFileSync('git', args, { cwd, env, input, encoding: 'utf8', stdio: 'pipe' }).trim();
   git(tmp, ['init', '--bare', '--initial-branch=main', remote]);
-  const blob = git(remote, ['hash-object', '-w', '--stdin'], await seal(snapshot));
+  const blob = git(remote, ['hash-object', '-w', '--stdin'], await seal(snapshot, zip));
   const tree = git(remote, ['mktree'], '100644 blob ' + blob + '\tdata.json\n');
   function advance(message) {
     const commit = git(remote, ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
@@ -87,6 +87,13 @@ test('preflight keeps the first line, modes, safe public recovery and core work 
     assert.deepEqual(JSON.parse(readFileSync(f.marker)), { schema: 1, mode, head: f.head, snapshot: f.blob });
     check(f.run(), 'STOP', 1); // cannot share the first run's private workspace
   }
+});
+
+test('a snapshot in the smaller form starts the same refresh, and a wrong key still stops it', async t => {
+  const f = await setup(t, prior, JSON.stringify(scan), true);
+  assert.equal(JSON.parse(readFileSync(join(f.root, 'data.json'), 'utf8')).zip, 'gzip');
+  check(f.run(monday, 'wrong'), 'STOP', 1);
+  check(f.run(), 'FETCH_LIGHT', 11);
 });
 
 test('after-close SKIP, holidays and weekends never need a remote or create a marker', async t => {

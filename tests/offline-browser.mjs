@@ -3,13 +3,15 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
+import {randomBytes} from 'node:crypto';
 import {buildManifest, embedManifest} from '../scripts/generate-shell.mjs';
 import {encryptEnvelope} from '../producer/emit.mjs';
 
 const {chromium} = await import(process.env.PF_PLAYWRIGHT || 'playwright');
 const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;')
   .replace('const LOOK_MS = 3000;', 'const LOOK_MS = 300;').replace('const NEAR_MS = 12000;', 'const NEAR_MS = 1200;').replace('const ANSWER_MS = 45000;', 'const ANSWER_MS = 900;');
-const synthetic = async (note, filler = '') => JSON.stringify(await encryptEnvelope(JSON.stringify({sample: note, filler}), 'synthetic-test-only'));
+const synthetic = async (note, filler = '', zip = false) => JSON.stringify(await encryptEnvelope(JSON.stringify({sample: note, filler}), 'synthetic-test-only', {zip}));
+const noise = size => randomBytes(size).toString('base64'); // stays long when it is gzipped
 const encrypted = await synthetic('synthetic offline fixture');
 const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0, data: encrypted, published: 0, hold: false, drip: 0, downloads: 0};
 const versions = new Map();
@@ -124,7 +126,7 @@ try {
   // Published again without new numbers. The first piece is enough: the saved copy opens, with the current publish time.
   state.hold = true; state.published = 2;
   assert.deepEqual(await read(), [200, true, 2, 1], 'a file already on the device is not downloaded again');
-  state.hold = false; state.published = 3; state.data = await synthetic('newer numbers', 'y'.repeat(200000));
+  state.hold = false; state.published = 3; state.data = await synthetic('newer numbers, in the smaller form', noise(150000), true);
   assert.deepEqual(await read(), [200, true, 3, 1], 'newer numbers replace it');
   await context.setOffline(true);
   assert.equal(await page.evaluate(() => fetch('data.json').then(response => response.text())), state.data, 'and are the copy kept for offline');
@@ -136,7 +138,7 @@ try {
     const began = performance.now(), response = await fetch('data.json', {cache: 'no-store', headers});
     return {newer: response.headers.get('x-portfolio-newer'), ms: performance.now() - began, text: await response.text()};
   }, headers);
-  const before = state.data; state.data = await synthetic('on a weak signal', 'z'.repeat(200000)); state.published = 4; state.drip = 75; state.downloads = 0;
+  const before = state.data; state.data = await synthetic('on a weak signal', noise(150000), true); state.published = 4; state.drip = 75; state.downloads = 0;
   const opening = await ask({});
   assert.equal(opening.text, before, 'a weak signal opens the saved numbers'); assert.equal(opening.newer, 'arriving');
   assert.ok(opening.ms < 1500, 'soon, not after ' + Math.round(opening.ms) + ' ms');

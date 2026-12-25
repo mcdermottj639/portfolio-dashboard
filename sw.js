@@ -3,7 +3,7 @@
 const CACHE_VERSION = 'pf-v340';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "87c7fe931de8cdc73dfdb7a30e86f0eb2dffb1f501680d1074b4c93ed62917de",
+  "build": "2247b96f90efb6e4224d1ea1e347954e8f2b7e20a286e30561c98481af049795",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-rtD+5g8Ij5Dcz1Ga6GZ1sgLCZCDeZFAzV7KJI1Yf3g0=",
+      "integrity": "sha256-JiFPmO5fh08poqkThETteoAFJZ6HcPV01j78wWDSO9k=",
       "kind": "html"
     },
     {
@@ -432,7 +432,9 @@ async function envelope(response) {
     const value = await response.clone().json();
     // One character-class scan avoids regex stack exhaustion on multi-megabyte snapshots.
     const bytes = text => typeof text === 'string' && text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(text) ? atob(text).length : 0;
-    return value?.enc === 1 && value.v === 1 && Number.isSafeInteger(value.iter) && value.iter > 0 &&
+    // The two forms producer/emit.mjs describes. A form this version can't open must not replace one it can.
+    const known = value?.v === 1 ? value.zip === undefined : value?.v === 2 && value.zip === 'gzip';
+    return value?.enc === 1 && known && Number.isSafeInteger(value.iter) && value.iter > 0 &&
       bytes(value.salt) === 16 && bytes(value.iv) === 12 && bytes(value.ct) >= 16;
   } catch { return false; }
 }
