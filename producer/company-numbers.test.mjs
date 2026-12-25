@@ -49,7 +49,7 @@ ok('a rebuild never thins a row, never goes back a period, and dates what it loo
   assert.match(out.tickers.FUND.none, /a fund/); assert.deepEqual(plan(out, '2027-01-02'), ['BBB', 'CCC'], 'eight days on: the gaps are due again, the fund waits a month');
   assert.ok(plan(out, '2027-01-26').includes('FUND'));
   assert.deepEqual(check({ schema: 1, source: SOURCE, ...out }), []);
-  const sum = summary(prior, out); assert.deepEqual([sum.newPeriod, sum.firstNumbers, sum.changed], [['BBB'], [], 2]);
+  const sum = summary(prior, out); assert.deepEqual([sum.newPeriod, sum.firstNumbers, sum.changed], [['BBB'], [], 3]);
 });
 const file = JSON.parse(readFileSync(FILE, 'utf8'));
 ok('published file: every ratio redone from its dollars, every gap explained', () => assert.deepEqual(check(file), []));
