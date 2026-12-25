@@ -7,6 +7,15 @@ Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026
 Rollback: revert this commit. The next refresh writes the old form again. Don't roll the app back past v342 while the file is in the new form.
 Not verified: a real data file in the new form until Monday's first refresh, a physical iPhone Duo.
 
+## v343 · Five labels you can read again (Dec 25, 2026)
+Jack said yes by tap around midnight ET. Draft #484 at 8bab398, the hourly builder's own pick. Display only: no number, rule, order or alert changes.
+- The Markets shortcut, Find and My view say "Sector Heatmap" and "Holdings Heatmap". They used to add the words of the switch beside the title. A pinned card stays pinned, because pins are still saved under the whole title.
+- On Markets the CPI box stays inside its card, and a percentage in Leaders and Laggards stays in one piece.
+- Two links under Decision evidence no longer run together. On the folded Duo an account's whole name has its own line in Income & Tax.
+- The card date check holds only the date still. With the frozen clock it failed once on main after v342, in Safari's engine, on the same app code that passed before and after (#486: 3 of 30 rounds waited over 20 seconds, none of 30 with the browser's own timers).
+Files: `index.html`, `sw.js`, `ui/experience.css`, `tests/label-checks.mjs`, `today-viewport-browser.mjs`, `true-date-checks.mjs`, `journey.test.cjs`.
+Not verified: a physical iPhone Duo.
+
 ## v342 · Reads a smaller data file as well as today's (Dec 24, 2026)
 Jack asked for a smaller data file at 8:25 PM ET and said yes to it about 10:40 PM. Draft #481 at e44a450. Part 1 of 2: nothing writes the smaller form yet, so this changes nothing on screen.
 - `data.json` can be the encrypted text (`v: 1`, as today) or the same text gzipped before it is encrypted (`v: 2`, `zip: "gzip"`), about a quarter of the size. The page, the worker, the publisher and every script read both and refuse anything else. `snapshotForm` in `producer/emit.mjs` is the one definition.
