@@ -26,10 +26,10 @@ async function checkUnopenable(browser, {base, stub}) {
   const pass = 'synthetic-dashboard', numbers = JSON.stringify({generatedAtLabel:'Synthetic', recorded:{}, quotes:{}, hist:{}});
   const text = await encryptEnvelope(numbers, pass, {zip:false}), small = await encryptEnvelope(numbers, pass, {zip:true});
   for (const [file, says, {init, saved = pass, width = 500, height = 720} = {}] of [
-    [small, 'this browser is too old', {init:'delete window.DecompressionStream'}],
-    [small, 'this browser is too old', {init:'delete window.DecompressionStream', width:960, height:676}],
-    [{...small, v:3, zip:'new'}, 'this app is out of date', {width:960, height:676}],
-    [{...small, zip:undefined}, 'this app is out of date'],
+    [small, 'browser too old — please update it', {init:'delete window.DecompressionStream'}],
+    [small, 'browser too old — please update it', {init:'delete window.DecompressionStream', width:960, height:676}],
+    [{...small, v:3, zip:'new'}, 'app out of date — close all tabs and reopen it', {width:960, height:676}],
+    [{...small, zip:undefined}, 'app out of date — close all tabs and reopen it'],
     [{...text, v:2, zip:'gzip'}, 'snapshot looks corrupt'], // opens with the passphrase, then can't be unpacked
     [text, null, {saved:'something else'}], [small, null, {saved:'something else'}]
   ]) {
