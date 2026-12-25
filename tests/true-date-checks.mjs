@@ -46,7 +46,24 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
       for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
-      assert.deepEqual(await read(), {text, stale}, width + ': ' + why);
+      const seen = await read();
+      // On GitHub an Agentic card had no label after 8 seconds in 3 runs of Dec 24 and 25, 2026, and never here.
+      // Say what the page was doing, so the next one explains itself. What was seen first still decides.
+      if (seen.text !== text) {
+        const look = () => page.evaluate(async sel => {
+          const cards = [...document.querySelectorAll(sel)];
+          const frame = await Promise.race([new Promise(r => requestAnimationFrame(() => r('drawn'))), new Promise(r => setTimeout(() => r('no frame in 1 s'), 1000))]);
+          return {cards: cards.length, label: cards[0]?.dataset.cardUpdated || '', hidden: document.hidden, focus: document.hasFocus(), frame,
+            account: PFExperience.account, route: PFExperience.route, labelled: document.querySelectorAll('[data-card-updated]').length};
+        }, selector).catch(e => 'could not look: ' + e.message);
+        console.log('LABEL MISSING', width, why, JSON.stringify(await look()), 'page errors', JSON.stringify(errors));
+        await page.evaluate(() => { const nudge = document.createElement('i'); document.body.append(nudge); nudge.remove(); });
+        await page.waitForTimeout(400);
+        console.log('after a change to the page', JSON.stringify(await look()));
+        await page.bringToFront(); await page.waitForTimeout(400);
+        console.log('after bringing the page to the front', JSON.stringify(await look()));
+      }
+      assert.deepEqual(seen, {text, stale}, width + ': ' + why);
     };
     const next = ' · Next 8:35 AM ET Dec 28';
 

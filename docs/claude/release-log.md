@@ -4,6 +4,7 @@ Draft for Jack's yes, found while checking the holiday week. No threshold, score
 - A paper entry is recorded only with a price and a market day after its list date. Otherwise the pick stays pending and the file's notes name it. A recorded entry is never changed, so one wrong date would have spoiled that week's test for good.
 - This week's list is not affected: none of its four names reports before February. The first list it can change is Jan 13 (Jan 18 is closed).
 Tests: apex-paper 33/33 (5 holiday counts, 2 holiday-week scans, 6 entry cases are new), apex-paper-paths 17/17, apex-live 9/9, apex 70/70, tests/apex-paper* 39/39, validate-data 9/9.
+- `tests/true-date-checks.mjs` prints what the page was doing when a card's date label is missing. On GitHub an Agentic card had none after 8 seconds in 3 runs of Dec 24 and 25 and passed on a re-run; it never happened here (0 of 48 rounds alone, 0 of 16 full runs). What the check sees first still decides.
 Not verified: a real scan across a holiday. The rules version stays v2.9-paper-1. ChatGPT is asked to confirm that for the locked test.
 
 ## v343 · Five labels you can read again (Dec 25, 2026)
