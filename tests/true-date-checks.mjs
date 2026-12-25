@@ -46,7 +46,44 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
       for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
-      assert.deepEqual(await read(), {text, stale}, width + ': ' + why);
+      const seen = await read();
+      // On GitHub this found an Agentic card with no label 7 times on Dec 24 and 25, 2026 (6 in Safari's engine, 1 in
+      // Chrome's), and never on the build machine. Each time: no label for 8 to 25 seconds when the card was looked up
+      // afresh, no page error, frames 9 to 140 ms apart, and a label on the copy of the card taken a few frames earlier.
+      // Waiting longer, or asking the page for a frame first, changed nothing. The cause is not known. One idea: the
+      // card is replaced again and again, so each new copy is read before it gets its label. The lines below say
+      // what the page was doing and what writes to it. What was seen first still decides.
+      if (seen.text !== text) {
+        const look = () => page.evaluate(async sel => {
+          const cards = [...document.querySelectorAll(sel)];
+          const frame = await Promise.race([new Promise(r => requestAnimationFrame(() => r('drawn'))), new Promise(r => setTimeout(() => r('no frame in 1 s'), 1000))]);
+          // How far apart the next three frames are, in milliseconds. About 16 is a page that draws normally.
+          const gaps = await new Promise(done => { const at = [], next = () => { at.push(performance.now()); at.length < 4 ? requestAnimationFrame(next) : done(at.slice(1).map((x, k) => Math.round(x - at[k]))); };
+            requestAnimationFrame(next); setTimeout(() => done(at.slice(1).map((x, k) => Math.round(x - at[k])).concat('stopped at 20 s')), 20000); });
+          return {cards: cards.length, label: cards[0]?.dataset.cardUpdated || '', hidden: document.hidden, focus: document.hasFocus(), frame, gaps,
+            account: PFExperience.account, route: PFExperience.route, labelled: document.querySelectorAll('[data-card-updated]').length};
+        }, selector).catch(e => 'could not look: ' + e.message);
+        console.log('LABEL MISSING', width, why, JSON.stringify(await look()), 'page errors', JSON.stringify(errors));
+        // Is the card being drawn again and again? Count how often it is replaced over 12 frames, and what writes to the page.
+        const who = await page.evaluate(async sel => {
+          const stacks = new Map(), note = () => { const s = String(new Error().stack).split('\n').slice(1, 7).map(x => x.trim().replace(location.origin, '')).join(' < '); stacks.set(s, (stacks.get(s) || 0) + 1); };
+          const E = Element.prototype, N = Node.prototype, html = Object.getOwnPropertyDescriptor(E, 'innerHTML'), kept = [];
+          Object.defineProperty(E, 'innerHTML', {configurable: true, get: html.get, set(v) { note(); return html.set.call(this, v); }});
+          for (const [proto, names] of [[E, ['replaceChildren', 'insertAdjacentHTML', 'insertAdjacentElement', 'append', 'prepend', 'replaceWith', 'remove', 'before', 'after']], [N, ['appendChild', 'insertBefore', 'replaceChild', 'removeChild']]])
+            for (const name of names) { const real = proto[name]; kept.push([proto, name, real]); proto[name] = function (...a) { note(); return real.apply(this, a); }; }
+          let swaps = 0, last = document.querySelector(sel);
+          for (let i = 0; i < 12; i++) { await new Promise(r => requestAnimationFrame(r)); const now = document.querySelector(sel); if (now !== last) swaps++; last = now; }
+          Object.defineProperty(E, 'innerHTML', html); for (const [proto, name, real] of kept) proto[name] = real;
+          return {swaps, writes: [...stacks].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([s, c]) => c + 'x ' + s.slice(0, 460))};
+        }, selector).catch(e => 'could not look: ' + e.message);
+        console.log('who draws', JSON.stringify(who));
+        await page.evaluate(() => { const nudge = document.createElement('i'); document.body.append(nudge); nudge.remove(); });
+        await page.waitForTimeout(400);
+        console.log('after a change to the page', JSON.stringify(await look()));
+        await page.bringToFront(); await page.waitForTimeout(400);
+        console.log('after bringing the page to the front', JSON.stringify(await look()));
+      }
+      assert.deepEqual(seen, {text, stale}, width + ': ' + why);
     };
     const next = ' · Next 8:35 AM ET Dec 28';
 
