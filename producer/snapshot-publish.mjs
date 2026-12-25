@@ -106,6 +106,15 @@ export function reviewMarker(raw){
   }catch{return '';}
 }
 
+// Why the check above could not finish: raw file names with one fixed reason each, for the run's
+// private log only. Anything that is not exactly that shape is dropped, never printed.
+export function reviewGaps(raw){
+  try{
+    const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
+    return (Array.isArray(a.unusable)?a.unusable:[]).filter(s=>typeof s==='string'&&/^[a-z-]{1,40}\.json \([a-z ,-]{1,60}\)$/.test(s));
+  }catch{return [];}
+}
+
 // Daily Picks grading coverage (Dec 9 2026): counts only, written by build-data. Missing → no marker.
 export function gradesMarker(raw){
   try{ const m=JSON.parse(readFileSync(join(raw,'picks-grades-marker.json'),'utf8')).marker;

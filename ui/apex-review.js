@@ -88,8 +88,14 @@
     noConflict:'Order conflict check did not pass.', exposure:'Exposure check did not pass.',
     buyingPower:'Buying power unverified or insufficient.', earnings:'Earnings check did not pass.',
     wash:'Wash sale check did not pass.', thesis:'Investment thesis needs review.',
-    tradable:'Robinhood tradability unverified.', exits:'Exit coverage unverified.'
+    tradable:'Robinhood tradability unverified.', exits:'Exit coverage unverified.',
+    evidence:'The account check did not finish.'
   };
+  // What an unfinished check could not read, by the refresh's own fixed file names.
+  const unread={portfolio:'buying power',positions:'holdings','main-open-orders':'open orders',
+    'main-orders-incremental':'recent fills','main-all-orders':'full order history',quotes:'live prices',
+    'apex-tradability':'Robinhood tradability','apex-earnings':'earnings dates',
+    'main-trades':'trade history','agentic-trades':'trade history of the other account'};
   function explain(scan,row,data,now){
     const d=data.main?.apexDiagnostics, a=data.main?.apexChecks?.[row.sym];
     // Reconstruct only the expiry of evidence that would have passed at publication.
@@ -104,7 +110,9 @@
     }
     if(d?.scan!==scan.asOf||d.at!==data.generatedAt)return {};
     const key=d.symbols?.[row.sym]||d.reason;
-    return typeof key==='string'&&Object.hasOwn(reasons,key)?{issue:reasons[key]}:{};
+    if(typeof key!=='string'||!Object.hasOwn(reasons,key))return {};
+    const gaps=key==='evidence'&&Array.isArray(d.missing)?d.missing.filter(f=>Object.hasOwn(unread,f)).map(f=>unread[f]):[];
+    return {issue:reasons[key]+(gaps.length?' Not confirmed: '+gaps.join(', ')+'.':'')};
   }
   function context(scan,data,cfg,st,out,earn,now=Date.now()){
     const entryReviews={};

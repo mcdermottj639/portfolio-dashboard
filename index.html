@@ -1442,8 +1442,9 @@ async function loadFundFeed(){
 }
 async function fetchEarningsCalendar(){
   const data=await avCall('EARNINGS_CALENDAR',{horizon:'3month'},`earn_cal`,TTL.EARN);
-  if(!data)return{}; const rows=typeof data==='string'?parseCSV(data):[]; const map={}; const now=Date.now();
-  for(const row of rows){ const sym=row.symbol,dt=row.reportDate; if(!sym||!dt)continue; const ms=new Date(dt).getTime(); const da=Math.round((ms-now)/(86400*1000)); if(da>=0&&da<=21){ if(!map[sym]||da<map[sym].daysAway)map[sym]={reportDate:dt,daysAway:da,estimate:row.estimate||null}; } }
+  if(!data)return{}; const rows=typeof data==='string'?parseCSV(data):[]; const map={};
+  // Calendar days in New York. Clock hours dropped a report from the list at about 7 AM on its own day, and the Apex no-adds guard with it.
+  for(const row of rows){ const sym=row.symbol,dt=row.reportDate; if(!sym||!dt)continue; const da=daysFromToday(dt); if(da!=null&&da>=0&&da<=21){ if(!map[sym]||da<map[sym].daysAway)map[sym]={reportDate:dt,daysAway:da,estimate:row.estimate||null}; } }
   return map;
 }
 async function fetchMacro(){

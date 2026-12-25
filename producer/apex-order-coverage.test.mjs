@@ -60,6 +60,37 @@ test('partial executions on open and cancelled GTCs remain visible, only open ba
   assert.ok(Math.abs(pendingBuys(result.pending)-174.6)<1e-9);
 });
 
+test('every closed state Robinhood lists is read, and a pending cancel stays an open commitment',()=>{
+  const some={cumulative_quantity:'4',executions:[{quantity:'4',timestamp:at}]};
+  const closed=[row('v',{state:'voided'}),row('vf',{state:'voided',...some}),row('l',{state:'locate_failed'}),
+    row('p',{state:'partially_filled_rest_cancelled',...some})];
+  const read=reconcileOrders(inputs(closed));
+  assert.deepEqual(read.missing,[]);
+  assert.deepEqual(read.pending,[]);
+  assert.deepEqual(read.done.map(o=>o.id),['vf','p']); // their fills still count against a new buy
+  for(const o of [row('c',{state:'pending_cancelled'}),row('c',{state:'pending_cancelled',...some})]){
+    const result=reconcileOrders(inputs([o],[o]));
+    assert.deepEqual(result.pending,[o]);
+    assert.equal(pendingBuys(result.pending),(10-Number(o.cumulative_quantity))*18);
+  }
+  for(const o of [row('x',{state:'partially_filled_rest_cancelled'}),row('x',{state:'locate_failed',...some})])
+    invalid(inputs([o]),ALL_ORDERS);
+});
+
+test('a stopped check names one fixed reason per file and nothing from the broker',()=>{
+  const why=(all,pending=[],recent=[])=>reconcileOrders(inputs(all,pending,recent)).gaps;
+  assert.deepEqual(why([fill('ok',{created_at:'2026-09-18T19:00:00Z'})]),{});
+  assert.equal(why([row('a',{state:'inactive'})])[ALL_ORDERS],'inactive');
+  assert.equal(why([row('a',{state:'brand_new_state'})])[ALL_ORDERS],'state');
+  assert.equal(why([fill('a',{executions:[]})])[ALL_ORDERS],'fills');
+  assert.equal(why([row('a',{state:'cancelled',quantity:null})])[ALL_ORDERS],'quantity');
+  assert.equal(why([row('a',{type:'market',price:null})])[ALL_ORDERS],'unbounded');
+  assert.equal(why([row('a',{advanced_order_id:'g'})],[row('a',{advanced_order_id:'g'})])[ALL_ORDERS],'linked');
+  assert.deepEqual(why([],[row('open')]),{[ALL_ORDERS]:'mismatch'});
+  const text=JSON.stringify(why([row('private-id',{state:'secret_state',symbol:'ZZZZ',price:'18.00'})]));
+  assert.doesNotMatch(text,/private-id|secret_state|ZZZZ|18/);
+});
+
 test('unknown state, incomplete or impossible executions and unbounded buys cannot clear coverage',()=>{
   for(const o of [
     row('a',{state:'unknown'}), row('a',{state:'partially_filled'}),

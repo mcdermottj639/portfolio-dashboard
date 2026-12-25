@@ -4,10 +4,19 @@ import {isDeepStrictEqual} from 'node:util';
 
 export const ALL_ORDERS='main-all-orders.json';
 const OPEN='main-open-orders.json', FILLED='main-orders-incremental.json';
-const active=new Set(['new','queued','confirmed','unconfirmed','partially_filled']);
-const closed=new Set(['filled','cancelled','canceled','rejected','failed','expired']);
+// The states Robinhood lists for get_equity_orders. An order with a cancel request pending
+// can still fill, so its open balance stays committed. 'inactive' and 'locate_completed' are
+// listed without saying whether they can still fill, so they stop the check by name.
+const active=new Set(['new','queued','confirmed','unconfirmed','partially_filled','pending_cancelled']);
+const closed=new Set(['filled','cancelled','canceled','rejected','failed','expired','voided','partially_filled_rest_cancelled','locate_failed']);
+const unclear=new Set(['inactive','locate_completed']);
+// One short, fixed reason per file. Never an order, symbol, price or share count.
+export const ORDER_GAPS=Object.freeze({request:'request or page envelope',details:'order details',state:'an unlisted order state',
+  inactive:'an inactive order',locate_completed:'a short sale being located',quantity:'share counts do not add up',
+  fills:'fills or their times do not add up',unbounded:'an open buy without a limit',linked:'a linked order is missing',
+  mismatch:'the order lists disagree'});
 const validId=s=>typeof s==='string'&&s.length>0&&s===s.trim();
-const requireThat=ok=>{if(!ok)throw Error('Incomplete order evidence');};
+const requireThat=(ok,gap='details')=>{if(!ok)throw Object.assign(Error('Incomplete order evidence'),{gap});};
 const day=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&
   new Date(s).toISOString().slice(0,10)===s;
 const instant=s=>typeof s==='string'&&day(s.slice(0,10))&&/T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s)?Date.parse(s):NaN;
@@ -15,7 +24,7 @@ const accountMatches=(r,number)=>[r?.account_number,r?.accountNumber].every(n=>n
 
 // Use exact decimals to compare fractional executions and outstanding shares.
 function amount(v){
-  requireThat(['string','number'].includes(typeof v)&&/^\d{1,18}(?:\.\d{1,18})?$/.test(String(v)));
+  requireThat(['string','number'].includes(typeof v)&&/^\d{1,18}(?:\.\d{1,18})?$/.test(String(v)),'quantity');
   const [whole,fraction='']=String(v).split('.');
   return BigInt(whole+fraction.padEnd(18,'0'));
 }
@@ -24,37 +33,41 @@ function amount(v){
 function rows(payload,account){
   const data=payload?.data;
   requireThat(data&&Object.keys(payload).length===1&&Object.keys(data).every(k=>['orders','account_number'].includes(k))&&
-    accountMatches(data,account)&&Array.isArray(data.orders));
+    accountMatches(data,account)&&Array.isArray(data.orders),'request');
   return data.orders;
 }
 
 function validate(o,account,now){
   requireThat(validId(o?.id)&&typeof o.symbol==='string'&&/^[A-Z][A-Z0-9.-]{0,9}$/.test(o.symbol)&&
-    accountMatches(o,account)&&['buy','sell'].includes(o.side)&&(active.has(o.state)||closed.has(o.state)));
+    accountMatches(o,account)&&['buy','sell'].includes(o.side));
+  requireThat(active.has(o.state)||closed.has(o.state),unclear.has(o.state)?o.state:'state');
   const qty=amount(o.quantity),done=amount(o.cumulative_quantity),remaining=qty-done;
   const created=instant(o.created_at);
-  requireThat(created<=now&&qty>0n&&remaining>=0n&&Array.isArray(o.executions));
+  requireThat(qty>0n&&remaining>=0n,'quantity');
+  requireThat(created<=now&&Array.isArray(o.executions),'fills');
   for(const t of [o.last_transaction_at,o.updated_at])if(t!=null)
-    requireThat(created<=instant(t)&&instant(t)<=now);
+    requireThat(created<=instant(t)&&instant(t)<=now,'fills');
   const seen=new Set();
   let total=0n;
   for(const e of o.executions){
     const q=amount(e?.quantity),time=instant(e.timestamp);
     requireThat(q>0n&&accountMatches(e,account)&&created<=time&&time<=now&&
-      (e.order_id==null||e.order_id===o.id)&&(e.side==null||e.side===o.side)&&(e.symbol==null||e.symbol===o.symbol));
-    if(e.id!=null){requireThat(validId(e.id)&&!seen.has(e.id));seen.add(e.id);}
+      (e.order_id==null||e.order_id===o.id)&&(e.side==null||e.side===o.side)&&(e.symbol==null||e.symbol===o.symbol),'fills');
+    if(e.id!=null){requireThat(validId(e.id)&&!seen.has(e.id),'fills');seen.add(e.id);}
     total+=q;
   }
-  requireThat(total===done);
-  for(const v of [o.filled_quantity,o.executed_quantity])if(v!=null)requireThat(amount(v)===done);
+  requireThat(total===done,'fills');
+  for(const v of [o.filled_quantity,o.executed_quantity])if(v!=null)requireThat(amount(v)===done,'quantity');
   for(const v of [o.remaining_quantity,o.remaining_qty,o.unfilled_quantity,o.leaves_quantity])if(v!=null)
-    requireThat(amount(v)===remaining||(!active.has(o.state)&&amount(v)===0n));
+    requireThat(amount(v)===remaining||(!active.has(o.state)&&amount(v)===0n),'quantity');
   if(active.has(o.state)){
-    requireThat(remaining>0n&&(o.state==='partially_filled')===(done>0n));
+    requireThat(remaining>0n&&(o.state==='pending_cancelled'||(o.state==='partially_filled')===(done>0n)),'quantity');
     // A stop is a trigger, never an upper bound on an open market buy.
-    if(o.side==='buy')requireThat(o.type==='limit'&&amount(o.price)>0n&&o.dollar_based_amount?.amount==null);
-  }else if(o.state==='filled')requireThat(remaining===0n);
-  else requireThat(remaining>0n&&(!['rejected','failed'].includes(o.state)||done===0n));
+    if(o.side==='buy')requireThat(o.type==='limit'&&amount(o.price)>0n&&o.dollar_based_amount?.amount==null,'unbounded');
+  }else if(o.state==='filled')requireThat(remaining===0n,'quantity');
+  else if(o.state==='partially_filled_rest_cancelled')requireThat(remaining>0n&&done>0n,'quantity');
+  // A voided order is closed. Whatever it reports as filled still counts as a fill.
+  else if(o.state!=='voided')requireThat(remaining>0n&&(!['rejected','failed','locate_failed'].includes(o.state)||done===0n),'quantity');
 }
 
 // No implied OCO netting. Each referenced leg needs its own independently
@@ -63,11 +76,11 @@ function verifyLegs(o,index){
   const refs=[];
   for(const holder of [o,o.advanced_order]){
     if(holder==null)continue;
-    requireThat(typeof holder==='object'&&!Array.isArray(holder));
+    requireThat(typeof holder==='object'&&!Array.isArray(holder),'linked');
     for(const key of ['legs','leg_ids','child_orders','child_order_ids','linked_orders','linked_order_ids',
       'order_legs','advanced_order_legs','oco_legs','related_orders',...(holder===o?[]:['orders','order_ids'])]){
       if(holder[key]==null)continue;
-      requireThat(Array.isArray(holder[key]));
+      requireThat(Array.isArray(holder[key]),'linked');
       refs.push(...holder[key]);
     }
     for(const key of ['parent_order_id','child_order_id','linked_order_id','oco_order_id','other_order_id',
@@ -82,53 +95,54 @@ function verifyLegs(o,index){
   const distinct=new Set();
   for(const ref of refs){
     const id=typeof ref==='string'?ref:ref?.order_id??ref?.id,leg=index.get(id);
-    requireThat(leg);
+    requireThat(leg,'linked');
     distinct.add(id);
     if(typeof ref==='object'){
       for(const k of ['side','symbol','state','account_number','quantity','cumulative_quantity','remaining_quantity',
-        'price','stop_price','executions'])if(ref[k]!=null)requireThat(isDeepStrictEqual(ref[k],leg[k]));
+        'price','stop_price','executions'])if(ref[k]!=null)requireThat(isDeepStrictEqual(ref[k],leg[k]),'linked');
     }
   }
-  if(advanced||refs.length)requireThat([...distinct].some(id=>id!==o.id));
+  if(advanced||refs.length)requireThat([...distinct].some(id=>id!==o.id),'linked');
   for(const expected of [o.leg_count,o.advanced_order?.leg_count])
-    if(expected!=null)requireThat(Number.isSafeInteger(expected)&&expected===distinct.size);
+    if(expected!=null)requireThat(Number.isSafeInteger(expected)&&expected===distinct.size,'linked');
 }
 
-// Failure returns file names only. No broker identifiers leave this module
-// except in the transient order arrays consumed by the private rule engine.
+// Failure returns file names and one fixed reason each. No broker identifiers leave this
+// module except in the transient order arrays consumed by the private rule engine.
 export function reconcileOrders({all,open,filled,account,now}){
-  const missing=new Set();
+  const missing=new Set(), gaps={};
+  const stop=(name,gap)=>{missing.add(name);gaps[name]??=Object.hasOwn(ORDER_GAPS,gap)?gap:'details';};
   function index(raw,name){
     const result=new Map();
     try{
       if(name===ALL_ORDERS){
         requireThat(typeof account==='string'&&/^\d+0741$/.test(account)&&
-          Object.keys(raw).length===2&&Object.keys(raw.request).length===1&&raw.request.account_number===account&&raw.payload);
+          Object.keys(raw).length===2&&Object.keys(raw.request).length===1&&raw.request.account_number===account&&raw.payload,'request');
       }
       if(name===FILLED)requireThat(Object.keys(raw).length===3&&raw.mode==='incremental'&&day(raw.createdAtGte)&&
-        raw.createdAtGte<=new Date(now).toISOString().slice(0,10)&&raw.payload);
+        raw.createdAtGte<=new Date(now).toISOString().slice(0,10)&&raw.payload,'request');
       for(const o of rows(name===OPEN?raw:raw.payload,account)){
         validate(o,account,now);
-        if(name===OPEN)requireThat(active.has(o.state));
-        if(name===FILLED)requireThat(o.state==='filled'&&o.created_at.slice(0,10)>=raw.createdAtGte);
-        requireThat(!result.has(o.id)||isDeepStrictEqual(o,result.get(o.id)));
+        if(name===OPEN)requireThat(active.has(o.state),'mismatch');
+        if(name===FILLED)requireThat(o.state==='filled'&&o.created_at.slice(0,10)>=raw.createdAtGte,'mismatch');
+        requireThat(!result.has(o.id)||isDeepStrictEqual(o,result.get(o.id)),'mismatch');
         result.set(o.id,o);
       }
       return result;
-    }catch{missing.add(name);return null;}
+    }catch(e){stop(name,e.gap??'request');return null;}
   }
   const book=index(all,ALL_ORDERS),pending=index(open,OPEN),recent=index(filled,FILLED);
   function compare(subset,name,expected){
     if(!subset||!book)return;
     for(const [id,o] of subset){
-      if(!book.has(id))missing.add(ALL_ORDERS);
-      else if(!isDeepStrictEqual(o,book.get(id))){missing.add(name);missing.add(ALL_ORDERS);}
+      if(!book.has(id))stop(ALL_ORDERS,'mismatch');
+      else if(!isDeepStrictEqual(o,book.get(id))){stop(name,'mismatch');stop(ALL_ORDERS,'mismatch');}
     }
-    for(const o of book.values())if(expected(o)&&!subset.has(o.id))missing.add(name);
+    for(const o of book.values())if(expected(o)&&!subset.has(o.id))stop(name,'mismatch');
   }
   compare(pending,OPEN,o=>active.has(o.state));
   compare(recent,FILLED,o=>o.state==='filled'&&o.created_at.slice(0,10)>=filled.createdAtGte);
-  if(book)try{for(const o of book.values())verifyLegs(o,book);}catch{missing.add(ALL_ORDERS);}
-  if(missing.size)return {missing:[...missing],pending:null,done:null};
-  return {missing:[],pending:[...pending.values()],done:[...book.values()].filter(o=>o.executions.length)};
+  if(book)try{for(const o of book.values())verifyLegs(o,book);}catch(e){stop(ALL_ORDERS,e.gap??'linked');}
+  if(missing.size)return {missing:[...missing],gaps,pending:null,done:null};
+  return {missing:[],gaps:{},pending:[...pending.values()],done:[...book.values()].filter(o=>o.executions.length)};
 }

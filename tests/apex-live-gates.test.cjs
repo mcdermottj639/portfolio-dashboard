@@ -178,5 +178,11 @@ test('private failure reasons are bound to the current publication and cannot gr
   assert.doesNotMatch(why(run(f)),/Order history was incomplete/);
   d.at=at;d.reason='private arbitrary text';
   assert.doesNotMatch(why(run(f)),/private arbitrary text/);
+  // A check that never finished says so, and names what it could not read by fixed labels only.
+  d.reason='evidence';d.missing=['main-all-orders','apex-earnings','private arbitrary text'];
+  assert.match(why(run(f)),/The account check did not finish\. Not confirmed: full order history, earnings dates\./);
+  assert.doesNotMatch(why(run(f)),/private arbitrary text/);
+  delete d.missing;
+  assert.match(why(run(f)),/The account check did not finish\./);
   assert.deepEqual(run(f).actions(),[]);
 });
