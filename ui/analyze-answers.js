@@ -35,6 +35,33 @@
       .then(function(j){ if(!j||!j.states)throw new Error('shape'); EV=j; EV_STATE='ok'; redraw(); try{ paperLanding(); }catch(e){} })
       .catch(function(){ EV_STATE='missing'; redraw(); }); }catch(e){ EV_STATE='missing'; }
   }
+  /* ── company numbers (Jack, Dec 25 2026) ────────────────────────────────────────────────
+     data/company-numbers.json: SEC filings only, with the reported dollars beside each ratio (producer/company-numbers.mjs).
+     The snapshot still carries margins, growth, PEG, forward P/E and targets from services Jack dropped on Dec 2. They are never
+     rated or shown here. The made-up sample keeps its own figures. */
+  var CN=null, CN_STATE='loading', CN_FRESH=150; // a quarter, the time to file the next one, and some slack
+  function loadNumbers(){
+    if(loadNumbers.started)return; loadNumbers.started=true;
+    try{ fetch('data/company-numbers.json',{cache:'no-store'}).then(function(r){ if(!r.ok)throw new Error('http '+r.status); return r.json(); })
+      .then(function(j){ if(!j||!j.tickers)throw new Error('shape'); CN=j; CN_STATE='ok'; redraw(); try{ G('azBrowsePaint')(); }catch(e){} })
+      .catch(function(){ CN_STATE='missing'; redraw(); }); }catch(e){ CN_STATE='missing'; }
+  }
+  function isSample(){ return !!(window.__pfSample&&window.__pfSample(window.__DATA)); }
+  // A P/E counts only when Robinhood supplied it. An overview with forward or growth fields came from a dropped service unless a later refresh stamped it.
+  function snapPE(ov){ var old=('ForwardPE' in ov)||('EPS' in ov)||('QuarterlyRevenueGrowthYOY' in ov); return !old||ov._rhAsOf?{v:num(ov.PERatio),asOf:ov._rhAsOf||null}:null; }
+  function numbersFor(sym,ov){
+    if(isSample())return null;
+    var F=function(v,state,why){ return {v:v==null?null:v,state:state,why:why||null}; }, KEYS=['pm','om','roe','rg','eg'], f={}, out={f:f,cls:'general'};
+    var ind=String(ov.Industry||''); if(/^investment trusts|mutual funds/i.test(ind)||/ETF|FUND/i.test(String(ov.AssetType||''))){ out.cls='fund'; KEYS.concat('pe').forEach(function(k){ f[k]=F(null,'na','a fund has no company numbers'); }); return out; }
+    var t=CN&&CN.tickers[String(sym).replace('-','.')], none=CN_STATE==='loading'?'loading':CN_STATE!=='ok'?'the company numbers did not load':!t?'not collected for this ticker yet':t.none||null;
+    if(none)KEYS.forEach(function(k){ f[k]=F(null,CN_STATE==='missing'?'failed':'unavailable',none); });
+    else { out.cls=/real estate investment trusts/i.test(ind)?'reit':t.cls; out.end=t.end; out.filing=t.filing; out.caution=t.caution; out.notes=t.notes||[]; out.dollars=t;
+      var age=ageDays(t.end), old=age!=null&&age>CN_FRESH;
+      KEYS.forEach(function(k){ var w=(t.why||{})[k]||''; f[k]=t[k]!=null?F(t[k],old?'stale':'ok',old?'the quarter ended '+pDay(t.end)+' and a newer report should be out':null):F(null,/^na:/.test(w)?'na':'unavailable',w.replace(/^na:/,'')); }); }
+    var pe=snapPE(ov); f.pe=pe&&pe.v!=null?F(pe.v,'ok'):F(null,'unavailable',pe?'Robinhood shows none, usually because the company lost money':'the saved one came from a service you dropped; the next refresh replaces it'); if(pe)f.pe.asOf=pe.asOf;
+    return out;
+  }
+  function ratable(sym,ov){ var n=numbersFor(sym,ov||{}); return n?n.cls!=='reit'&&n.cls!=='fund'&&['pm','om','roe'].filter(function(k){ return n.f[k].state==='ok'; }).length>=2:null; }
   // The made-up sample carries its own record, for test copies without the data folder. A live snapshot has none.
   function sampleRecord(){ var d=window.__DATA, s=window.__pfSample&&window.__pfSample(d)&&d.sampleFeeds?d.sampleFeeds.research:null;
     if(EV_STATE==='missing'&&s){ EV=s; EV_STATE='ok'; } else if(EV&&EV.sample&&!s){ EV=null; EV_STATE='missing'; } }
@@ -71,60 +98,73 @@
     var out=[], row=function(l,v,n){ return '<div class="azl-kv"><span>'+l+'</span><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div>'; };
     var untested='<p class="azl-note">Rule of thumb on today’s numbers. Not tested: past fundamentals as they were known at the time are not in the data.</p>';
 
-    // F-1 (Dec 2 2026): real tickers carry statement/filing fundamentals under ov._labF with a state per field.
-    // Only state "ok" rates. Stale, unavailable, failed and not-applicable are shown as such and never rate.
-    var LF=ov._labF||null, Ff=LF?LF.f:{}; if(LF&&LF.cls==='fund')isFund=true;
-    var SW={ok:'',stale:'Stale',unavailable:'Unavailable',failed:'Retrieval failed',na:'Not applicable'};
+    // Every answer is computed on its own: if one throws, that row says so and the others still show.
+    var safe=function(key,name,fn){ try{ fn(); }catch(e){ try{ console.error('[analyze] '+key,e); }catch(_){}
+      out=out.filter(function(o){ return o.key!==key; });
+      out.push({key:key,name:name,status:'Could not be read',tone:'unknown',line:'This answer failed to compute. The others are not affected.',proof:'Error',body:'<p class="azl-note">'+esc(String((e&&e.message)||e))+'</p>'}); } };
+
+    // Real tickers: filing numbers with a state per field. Only "ok" rates. Stale, missing and not-applicable say so and never rate.
+    var LF=numbersFor(a.sym,ov), Ff=LF?LF.f:{}; if(LF&&LF.cls==='fund')isFund=true;
+    var SW={ok:'',stale:'Old',unavailable:'Not available',failed:'Did not load',na:'Not applicable'};
     var okv=function(k){ var x=Ff[k]; return x&&x.state==='ok'&&x.v!=null?x.v:null; };
-    var prow=function(label,k,fmt){ var x=Ff[k]; if(!x)return ''; var val=x.v!=null?fmt(x.v)+(x.state==='stale'?' (stale)':''):SW[x.state]||x.state;
-      return row(label,esc(val),esc([x.asOf?'as of '+x.asOf:null,x.src,x.why,x.filing?'filing '+String(x.filing).slice(0,8):null].filter(Boolean).join(' · '))); };
-    var miss=function(pairs){ return pairs.filter(function(p){ var x=Ff[p[1]]; return x&&x.state!=='ok'&&x.state!=='na'; }).map(function(p){ var x=Ff[p[1]]; return p[0]+': '+(SW[x.state]||x.state).toLowerCase(); }); };
-    var pc=function(v){ return (v*100).toFixed(1)+'%'; }, pcs=function(v){ return sg(v*100,1)+'%'; };
-    var srcNote=LF?'<p class="azl-note">Sources: Robinhood company statements and SEC filings only. Each line shows its date, source and, when missing, why. Built '+esc(LF.builtAt||'')+'.'+(LF.notes&&LF.notes.length?' '+esc(LF.notes.join('. '))+'.':'')+(LF.extra&&LF.extra.note?' '+esc(LF.extra.note)+'.':'')+'</p>':'';
+    var prow=function(label,k,fmt){ var x=Ff[k]; if(!x)return ''; return row(label,esc(x.v!=null?fmt(x.v)+(x.state==='stale'?' (old)':''):SW[x.state]),x.why?esc(x.why):''); };
+    var miss=function(pairs){ return pairs.filter(function(p){ var x=Ff[p[1]]; return x&&x.state!=='ok'&&x.state!=='na'; }).map(function(p){ return p[0]; }); };
+    var pc=function(v){ return (v*100).toFixed(1)+'%'; }, pcs=function(v){ return sg(v*100,1)+'%'; }, big=function(v){ var x=Math.abs(v); return (v<0?'−':'')+'$'+(x>=1e12?(x/1e12).toFixed(2)+'T':x>=1e9?(x/1e9).toFixed(1)+'B':(x/1e6).toFixed(0)+'M'); };
+    var D=LF&&LF.dollars||null, filed=LF&&LF.filing?'<a href="https://www.sec.gov/Archives/edgar/data/'+encodeURIComponent(LF.filing.cik)+'/'+esc(String(LF.filing.acc).replace(/-/g,''))+'/" target="_blank" rel="noopener">'+esc(LF.filing.form)+' filed '+esc(pDay(LF.filing.filed))+'</a>':'';
+    var srcNote=!LF||isFund?'':'<p class="azl-note">'+(filed?'From the company’s SEC filings, through the quarter ended '+esc(pDay(LF.end))+' ('+filed+').':CN_STATE==='ok'?'No filing numbers for this ticker yet.':'')+((LF.notes||[]).length?' Note: '+esc(LF.notes.join('; '))+'.':'')+(LF.caution?' <b>Filing warning:</b> '+esc(LF.caution):'')+'</p>';
+    var waiting=LF&&!isFund&&CN_STATE==='loading';
 
     // 1 Business quality
-    (function(){ var mg=LF?okv('pm'):num(ov.ProfitMargin), om=LF?okv('om'):num(ov.OperatingMarginTTM), roe=LF?okv('roe'):num(ov.ReturnOnEquityTTM); if(mg!=null)mg*=100; if(om!=null)om*=100; if(roe!=null)roe*=100;
-      var have=[mg,om,roe].filter(function(v){return v!=null;}).length, st, tone, line, M=LF?miss([['profit margin','pm'],['operating margin','om'],['return on equity','roe']]):[];
+    safe('business','Business quality',function(){ var mg=LF?okv('pm'):num(ov.ProfitMargin), om=LF?okv('om'):num(ov.OperatingMarginTTM), roe=LF?okv('roe'):num(ov.ReturnOnEquityTTM); if(mg!=null)mg*=100; if(om!=null)om*=100; if(roe!=null)roe*=100;
+      var have=[mg,om,roe].filter(function(v){return v!=null;}).length, st, tone, line, M=LF?miss([['profit margin','pm'],['operating margin','om'],['return on equity','roe']]):[], why=(Ff.pm&&Ff.pm.why)||(Ff.roe&&Ff.roe.why)||(Ff.om&&Ff.om.why)||'';
       if(isFund){ st='Not applicable'; tone='unknown'; line='A fund has no margins or returns of its own.'; }
-      else if(LF&&LF.cls==='reit'){ st='Unknown'; tone='unknown'; line='REIT: needs funds from operations (FFO), which no authorized source carries. Not rated on GAAP figures.'; }
-      else if(have<2){ st='Unknown'; tone='unknown'; line=have?('Only '+have+' of 3 inputs'+(LF?'':' in this snapshot')+(mg!=null?' (profit margin '+mg.toFixed(0)+'%)':'')+'. '+(M.length?'Missing: '+M.join('; ')+'. ':'')+'Not rated.'):(LF&&M.length?'No usable company numbers ('+M.join('; ')+'). Not rated.':'No company numbers in this snapshot. Not rated.'); }
+      else if(waiting){ st='Loading'; tone='unknown'; line='Company numbers are loading.'; }
+      else if(LF&&LF.cls==='reit'){ st='Not rated'; tone='unknown'; line='A property trust is judged on funds from operations, which its reports do not give as a standard line.'; }
+      else if(have<2){ st='Unknown'; tone='unknown'; line=(have?'Only '+have+' of 3 inputs'+(LF?'':' in this snapshot')+(mg!=null?' (profit margin '+mg.toFixed(0)+'%)':'')+'. ':'')+(LF&&why?why.charAt(0).toUpperCase()+why.slice(1)+'. ':have?'':'No company numbers in this snapshot. ')+'Not rated.'; }
       else { var m=mg!=null?mg:om; if((m!=null&&m>=20)&&(roe==null||roe>=15)){ st='Strong'; tone='good'; } else if((m!=null&&m<5)||(roe!=null&&roe<5)){ st='Weak'; tone='weak'; } else { st='Mixed'; tone='mixed'; }
-        line=[mg!=null?'Profit margin '+mg.toFixed(0)+'%':null,roe!=null?'return on equity '+roe.toFixed(0)+'%':null,om!=null&&mg==null?'operating margin '+om.toFixed(0)+'%':null].filter(Boolean).join(', ')+'.'+(M.length?' Missing: '+M.join('; ')+'.':''); }
+        line=[mg!=null?'Profit margin '+mg.toFixed(0)+'%':null,om!=null?(mg!=null?'operating ':'Operating margin ')+om.toFixed(0)+'%':null,roe!=null?'return on equity '+roe.toFixed(0)+'%':null].filter(Boolean).join(', ')+'.'+(M.length?' Missing: '+M.join(', ')+'.':''); }
       out.push({key:'business',name:'Business quality',status:st,tone:tone,line:line,proof:'Rule of thumb',
-        body:(LF&&!isFund?prow('Profit margin (12 months)','pm',pc)+prow('Operating margin (12 months)','om',pc)+prow('Return on equity','roe',pc)
-            +(LF.extra&&LF.extra.roa!=null?row('Return on assets (bank)',(LF.extra.roa*100).toFixed(2)+'%','reference only'):'')+(LF.extra&&LF.extra.efficiency!=null?row('Efficiency ratio (bank)',(LF.extra.efficiency*100).toFixed(0)+'%','reference only; lower is better'):'')
+        body:(LF&&!isFund?prow('Profit margin (12 months)','pm',pc)+prow('Operating margin (12 months)','om',pc)+prow('Return on equity (12 months)','roe',pc)+
+            (D?'<p class="azl-note">'+[D.rev!=null?'Sales '+big(D.rev):null,D.oi!=null?'operating profit '+big(D.oi):null,D.ni!=null?'net profit '+big(D.ni):null].filter(Boolean).concat(D.eq!=null?['equity '+big(D.eq)+' at quarter end']:[]).join(' · ')+'</p>':'')
           :row('Profit margin',mg!=null?mg.toFixed(1)+'%':'—')+row('Operating margin',om!=null?om.toFixed(1)+'%':'—')+row('Return on equity',roe!=null?roe.toFixed(1)+'%':'—'))+
-          '<p class="azl-note">Strong = margin 20%+ and return on equity 15%+ (when known). Weak = either under 5%. Fewer than 2 inputs = not rated.</p>'+srcNote+untested}); })();
+          '<p class="azl-note">Strong = margin 20%+ and return on equity 15%+ (when known). Weak = either under 5%. Fewer than 2 inputs = not rated.</p>'+srcNote+untested}); });
 
     // 2 Growth
-    (function(){ var rg=LF?(okv('rg')!=null?okv('rg')*100:null):(a.revGrowth!=null&&isFinite(a.revGrowth)?a.revGrowth:null), eg=LF?okv('eg'):num(ov.QuarterlyEarningsGrowthYOY); if(eg!=null)eg*=100; var st,tone,line, X=Ff.rg;
+    safe('growth','Growth',function(){ var rg=LF?(okv('rg')!=null?okv('rg')*100:null):(a.revGrowth!=null&&isFinite(a.revGrowth)?a.revGrowth:null), eg=LF?okv('eg'):num(ov.QuarterlyEarningsGrowthYOY); if(eg!=null)eg*=100; var st,tone,line, X=Ff.rg;
       if(isFund){ st='Not applicable'; tone='unknown'; line='A fund has no sales growth of its own.'; }
-      else if(rg==null){ st='Unknown'; tone='unknown'; line=LF&&X?('Sales growth '+(SW[X.state]||X.state).toLowerCase()+(X.v!=null?' ('+pcs(X.v)+' as of '+X.asOf+')':'')+': '+(X.why||'')+'. Not rated.'):'No sales growth figure in this snapshot. Not rated.'; }
+      else if(waiting){ st='Loading'; tone='unknown'; line='Company numbers are loading.'; }
+      else if(rg==null){ st='Unknown'; tone='unknown'; line=X?(X.v!=null?'Sales '+pcs(X.v)+' vs a year ago, but it is old: ':'No sales growth: ')+(X.why||'')+'. Not rated.':'No sales growth figure in this snapshot. Not rated.'; }
       else { if(rg>=20){st='Fast';tone='good';} else if(rg>=5){st='Moderate';tone='mixed';} else if(rg>=0){st='Slow';tone='mixed';} else {st='Shrinking';tone='weak';}
-        line='Sales '+sg(rg,0)+'% vs a year ago'+(eg!=null?', '+(LF?'net income':'earnings')+' '+sg(eg,0)+'%':'')+'.'; }
+        // A profit swing above 100% usually says more about a weak year-ago quarter than about growth, so it stays in the detail.
+        line='Sales '+sg(rg,0)+'% vs a year ago'+(eg!=null&&Math.abs(eg)<=100?', '+(LF?'net profit':'earnings')+' '+sg(eg,0)+'%':'')+'.'; }
       out.push({key:'growth',name:'Growth',status:st,tone:tone,line:line,proof:'Rule of thumb',
-        body:(LF&&!isFund?prow('Sales growth, latest quarter vs a year ago','rg',pcs)+prow('Net income growth, same basis','eg',pcs)
+        body:(LF&&!isFund?prow('Sales, latest quarter vs a year ago','rg',pcs)+prow('Net profit, same basis','eg',pcs)+(D&&D.q&&D.q.rev!=null&&D.q.revAgo!=null?'<p class="azl-note">Sales '+big(D.q.revAgo)+' → '+big(D.q.rev)+(D.q.ni!=null&&D.q.niAgo!=null?' · net profit '+big(D.q.niAgo)+' → '+big(D.q.ni):'')+(eg!=null&&Math.abs(eg)>100?'. A profit swing this large often reflects an unusual quarter a year ago':'')+'.</p>':'')
           :row('Sales growth, latest quarter vs a year ago',rg!=null?sg(rg,1)+'%':'—')+row('Earnings growth, same basis',eg!=null?sg(eg,1)+'%':'—'))+
-          '<p class="azl-note">Fast = sales up 20%+. Moderate 5–20%. Slow 0–5%. One quarter can mislead.</p>'+srcNote+untested}); })();
+          '<p class="azl-note">Fast = sales up 20%+. Moderate 5–20%. Slow 0–5%. One quarter can mislead.</p>'+srcNote+untested}); });
 
-    // 3 Valuation
-    (function(){ var pe=num(a.pe), fp=a.fwdPE!=null?num(a.fwdPE):null, peg=x&&x.peg!=null?num(x.peg):null, up=x&&x.targetUpside!=null?x.targetUpside:null, st,tone,line;
-      if(LF&&!isFund){ fp=null; peg=null; if(pe==null&&Ff.pe&&Ff.pe.state==='ok')pe=Ff.pe.v; } // real tickers: no estimate-based figure exists in the authorized sources
+    // 3 Valuation. Real tickers: a fact, not a rating. The lab tested seven valuation measures on past filings (Dec 7 2026) and none ranked later
+    // returns, and the price/earnings-to-growth figure behind "Cheap for its growth" came from a dropped service.
+    safe('valuation','Valuation',function(){ var pe=LF?okv('pe'):num(a.pe), fp=!LF&&a.fwdPE!=null?num(a.fwdPE):null, peg=!LF&&x&&x.peg!=null?num(x.peg):null, up=!LF&&x&&x.targetUpside!=null?x.targetUpside:null, VT=(EV&&EV.valuationTest)||null, st,tone,line,proof='Rule of thumb';
       if(isFund){ st='Not applicable'; tone='unknown'; line='Earnings multiples do not apply to a fund.'; }
+      else if(LF){ proof='Fact, not a rating';
+        if(pe!=null&&pe>0){ st='P/E '+pe.toFixed(pe>=100?0:1); tone='plain'; line=pe.toFixed(pe>=100?0:1)+' times yearly profit. Not rated: no valuation rule we tested held up.'; }
+        else { st='No P/E yet'; tone='unknown'; line='No price/earnings figure: '+((Ff.pe&&Ff.pe.why)||'')+'.'; } }
       else if(peg!=null&&peg>0&&peg<10){ if(peg<=1){st='Cheap for its growth';tone='good';} else if(peg<=2){st='Fair for its growth';tone='mixed';} else {st='Rich for its growth';tone='weak';}
         line='Price/earnings-to-growth '+peg.toFixed(2)+(fp!=null?', '+(a.fwdPEBasis==='ttm'?'trailing':'forward')+' P/E '+fp.toFixed(1):'')+'.'; }
-      else if(pe!=null||fp!=null){ st='Unknown'; tone='unknown'; line='P/E '+(fp!=null?fp.toFixed(1):pe.toFixed(1))+' is known, but not the growth it is paying for'+(LF?' (PEG unavailable: no authorized source carries analysts’ estimates)':'')+'. Not rated.'; }
-      else { st='Unknown'; tone='unknown'; line=LF?'No P/E for this ticker yet, and PEG is unavailable (no authorized source carries analysts’ estimates). Not rated.':'No valuation figures in this snapshot. Not rated.'; }
-      out.push({key:'valuation',name:'Valuation',status:st,tone:tone,line:line,proof:'Rule of thumb',slots:[/Valuation/],
-        body:(LF&&!isFund?prow('P/E (trailing)','pe',function(v){return v.toFixed(1);})+prow('Forward P/E','fpe',function(v){return v.toFixed(1);})+prow('P/E to growth (PEG)','peg',function(v){return v.toFixed(2);})
+      else if(pe!=null||fp!=null){ st='Unknown'; tone='unknown'; line='P/E '+(fp!=null?fp.toFixed(1):pe.toFixed(1))+' is known, but not the growth it is paying for. Not rated.'; }
+      else { st='Unknown'; tone='unknown'; line='No valuation figures in this snapshot. Not rated.'; }
+      out.push({key:'valuation',name:'Valuation',status:st,tone:tone,line:line,proof:proof,slots:[/Valuation/],
+        body:(LF&&!isFund?row('P/E (last 12 months)',pe!=null?pe.toFixed(1):'—',pe!=null?'Robinhood'+(Ff.pe.asOf?', '+esc(pDay(Ff.pe.asOf)):''):'')+
+            (VT?'<div class="azl-tblwrap"><table class="azl-tbl"><thead><tr><th>Measure tested</th><th>Cheap minus dear</th><th>t</th></tr></thead><tbody>'+VT.measures.map(function(m){ return '<tr><td>'+esc(m.name)+'</td><td>'+pp(m.pp)+'</td><td>'+sg(m.t,1)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+              '<p class="azl-note"><b>Why no Cheap or Rich.</b> Tested '+esc(pDay(VT.date))+' on '+VT.companies+' companies and '+VT.filings+' annual filings, '+VT.horizon+' sessions ahead. A lead needed t of '+VT.leadT.toFixed(1)+' or more and none of the '+VT.measures.length+' got there. Limits: '+esc((VT.limits||[]).join('; '))+'.</p>':'')
           :row('P/E',pe!=null?pe.toFixed(1):'—')+row(a.fwdPEBasis==='ttm'?'P/E (trailing)':'Forward P/E',fp!=null?fp.toFixed(1):'—')+row('P/E to growth (PEG)',peg!=null?peg.toFixed(2):'—')+
-          row('Analysts’ average target',up!=null?'$'+x.targetPrice.toFixed(0)+' ('+sg(up,0)+'%)':'—','an opinion, not a forecast'))+
-          '<p class="azl-note">Cheap = PEG 1 or less. Fair 1–2. Rich above 2. Without PEG there is no rating.</p>'+srcNote+untested}); })();
+          row('Analysts’ average target',up!=null?'$'+x.targetPrice.toFixed(0)+' ('+sg(up,0)+'%)':'—','an opinion, not a forecast')+
+          '<p class="azl-note">Cheap = PEG 1 or less. Fair 1–2. Rich above 2. Without PEG there is no rating.</p>'+untested)}); });
 
     // 4 Swing (2-6 weeks)
     var stName=a.hasTA?(STATE[a.label]||a.label):(a.stale?'Stale history':'Limited data');
     var evS=(EV&&a.hasTA&&EV.states&&EV.states[a.label])||null;
-    (function(){ var st,tone,line,body='';
+    safe('swing','Swing entry',function(){ var st,tone,line,body='';
       if(!a.hasTA){ st='Unknown'; tone='unknown'; line=a.stale?'Price history is '+(a.dataAge!=null?a.dataAge+' days':'too')+' old. No swing read.':'Not enough price history for a swing read.'; }
       else { st='No proven edge'; tone='mixed';
         line=stName+'. '+(evS&&evS.n>0?'This state made '+pp(evS.vsSame)+' vs the same stocks over 20 sessions (range '+rng(evS.range)+').':EV_STATE==='loading'?'Record loading…':'Its record is not available.');
@@ -134,11 +174,11 @@
           (EV&&EV.earnCall?'<p class="azl-note"><b>Tested '+esc(EV.earnCall.date)+':</b> '+EV.earnCall.sellBeatHolding+' of '+EV.earnCall.sellTested+' Sell tests beat holding. The strongest-10 Buy rule leaned on '+EV.earnCall.lead60.top5.length+' names. Not proven, so no call.</p>':''); }
       if(a.pick)body+=row('Daily Picks screen',a.pick.isFinal?'On today’s list'+(a.pick.rank?' · rank #'+esc(a.pick.rank):''):'Screen candidate','a separate screen with its own rules');
       out.push({key:'swing',name:'Swing entry',sub:'2–6 weeks',status:st,tone:tone,line:line,proof:a.hasTA?'Tested: no edge':'No read',body:body,
-        slots:[/Chart read/,/Swing plan/,/Setup breakdown/,/Indicators/,/Levels (&|&amp;) Scenarios/,/Options Play/]}); })();
+        slots:[/Chart read/,/Swing plan/,/Setup breakdown/,/Indicators/,/Levels (&|&amp;) Scenarios/,/Options Play/]}); });
 
     // 5 Long-term (6-24 months)
     var lead=null;
-    (function(){ var T=strengthTable(), i=-1; for(var k=0;k<T.length;k++)if(T[k].sym===a.sym){i=k;break;}
+    safe('long','Long-term',function(){ var T=strengthTable(), i=-1; for(var k=0;k<T.length;k++)if(T[k].sym===a.sym){i=k;break;}
       var m121=ret(a.sym,11,1), la=longAvg(a.sym,a.price), st,tone,line;
       if(i<0){ st='Unknown'; tone='unknown'; line='Needs 6 months of fresh history for this name and SPY. Not available.'; }
       else { var r=T[i], third=(i+1)/T.length; lead={rank:i+1,of:T.length,v:r.v,cls:third<=1/3?'leader':third>2/3?'laggard':'middle'};
@@ -152,19 +192,21 @@
           (EV&&EV.earnCall?row('Strongest-10 rule, 60 sessions',pp(EV.earnCall.lead60.pp)+' on paper',EV.earnCall.lead60.top5SharePct+'% of it from 5 names · without the big winners '+rng(EV.earnCall.lead60.withoutWinnersRange)+' · no call'):'')+
           (EV&&EV.paper?(function(){ var hit=paperFor(a.sym); return row('Experimental Paper Buy',hit?'Yes · week of '+pDay(hit.c.entryPlanned):'Not in an open cohort',EV.paper.records+' selections in '+EV.paper.cohorts+' weekly cohort'+(EV.paper.cohorts===1?'':'s')+' · '+EV.paper.checkpointsFrozen+' checks recorded · unproven'); })():'')+
           '<p class="azl-note">This is a description, not a rating. No long-term model has been validated: business, growth and valuation could not be tested on past data.'+
-          (L?' The one lead from the price tests: the 10 strongest names over 6 months made '+L.pp.map(pp).join(' / ')+' vs the same stocks in the three test periods, but the held-back range was '+rng(L.testRange)+' and the worst drop was '+L.worstDropPct+'% (same stocks '+L.sameStocksDropPct+'%). Not proven.':'')+'</p>'}); })();
+          (L?' The one lead from the price tests: the 10 strongest names over 6 months made '+L.pp.map(pp).join(' / ')+' vs the same stocks in the three test periods, but the held-back range was '+rng(L.testRange)+' and the worst drop was '+L.worstDropPct+'% (same stocks '+L.sameStocksDropPct+'%). Not proven.':'')+'</p>'}); });
 
     // 6 Risk and invalidation
-    (function(){ var flags=[], mk=market(), S=EV&&EV.stops, st,tone,line, earn=ctx.earn, corr=ctx.corr, vix=null; try{ vix=G('azVix')(); }catch(e){}
+    safe('risk','Risk & invalidation',function(){ var flags=[], mk=market(), S=EV&&EV.stops, st,tone,line, earn=ctx.earn, corr=ctx.corr, vix=null; try{ vix=G('azVix')(); }catch(e){}
       var stopPct=(a.hasTA&&a.stop&&a.price)?(a.stop/a.price-1)*100:null;
+      var gaps=[], soon=earn&&earn.days!=null&&earn.days>7&&earn.days<=42;
+      if(!isFund&&!(earn&&earn.days!=null&&earn.days>=0))gaps.push('next earnings date'); if(!mk)gaps.push('market trend'); if(vix==null)gaps.push('VIX'); if(!corr||!corr[0])gaps.push('overlap with your book');
       if(earn&&earn.days!=null&&earn.days>=0&&earn.days<=7)flags.push('earnings '+(earn.days===0?'today':'in '+dayCount(earn.days)));
       if(a.atrPct!=null&&a.atrPct>=4)flags.push('moves '+a.atrPct.toFixed(1)+'% a day on average');
       if(mk&&!mk.above)flags.push('market is below its '+mk.name);
       if(vix!=null&&vix>=22)flags.push('VIX '+(+vix).toFixed(0));
       if(corr&&corr[0]&&corr[0].r>=0.7)flags.push('moves with '+corr[0].sym+' in your book');
       if(!a.hasTA){ st='Unknown'; tone='unknown'; line='No fresh price history, so no loss limit or volatility read.'; }
-      else { st=flags.length>=2?'Elevated':flags.length===1?'One flag':'No flags'; tone=flags.length>=2?'weak':flags.length===1?'mixed':'plain';
-        line='Loss limit $'+a.stop+' ('+sg(stopPct,1)+'%). '+(flags.length?'Flags: '+flags.join('; ')+'.':'No earnings, volatility, market or overlap flag.'); }
+      else { st=flags.length>=2?'Elevated':flags.length===1?'One flag':gaps.length?'Not fully checked':'No flags'; tone=flags.length>=2?'weak':flags.length===1||gaps.length?'mixed':'plain';
+        line='Loss limit $'+a.stop+' ('+sg(stopPct,1)+'%).'+(flags.length?' Flags: '+flags.join('; ')+'.':'')+(soon?' Earnings in '+dayCount(earn.days)+', inside the 2–6 week window.':'')+(gaps.length?' Not checked: '+gaps.join(', ')+'.':flags.length?'':soon?' No other flag.':' No earnings, volatility, market or overlap flag.'); }
       var own=false; try{ own=!!(G('sdOwnerHold')&&G('sdOwnerHold')(a.sym)); }catch(e){}
       out.push({key:'risk',name:'Risk & invalidation',status:st,tone:tone,line:line,proof:a.hasTA?'Measured: limits loss, not return':'No read',slots:[/Earnings/,/Overlap With Your Book/,/When This Analysis Is Wrong/],
         body:(a.hasTA?row('Loss limit (stop)','$'+a.stop+' ('+sg(stopPct,1)+'%)','the wider of 2× the daily range and the recent low, kept 3–10% below price')+
@@ -173,31 +215,34 @@
           row('Earnings',earn&&earn.days!=null?(earn.days<0?'reported '+dayCount(-earn.days)+' ago':(earn.days===0?'today':'in '+dayCount(earn.days))+' ('+esc(earn.date)+')'):'No date in this snapshot')+
           (own?'<p class="azl-note"><b>Owner-managed position: your call.</b> Nothing on this page is a sell or trim signal.</p>':'')+
           (S?'<p class="azl-note">What a stop really does (paper test, identical trades): the worst 1 trade in 20 lost about '+Math.abs(S.worst5WithPct)+'% with a stop like this and '+Math.abs(S.worst5WithoutPct)+'% without. It did not change the average result ('+S.returnDiffPP.map(pp).join(' / ')+' across three periods). '+S.gapFillPct[0]+'–'+S.gapFillPct[1]+'% of stops filled below the stop price at a gap. A stop limits loss; it is not a floor and not a source of return.</p>'
-            :'<p class="azl-note">Stop record not available'+(EV_STATE==='loading'?' yet.':'.')+'</p>')}); })();
+            :'<p class="azl-note">Stop record not available'+(EV_STATE==='loading'?' yet.':'.')+'</p>')}); });
 
     // 7 Data integrity and freshness
-    (function(){ var bars=daily(a.sym).length, fN=a.fund?a.fund.n:0, st,tone,line, probs=[];
+    safe('data','Data & freshness',function(){ var bars=daily(a.sym).length, fN=a.fund?a.fund.n:0, st,tone,line, probs=[];
       var BLT=null; try{ BLT=((window.__DATA.marketReal||{}).built||{})[a.sym]||null; }catch(e){} /* az7: last bar built from intraday (plan item 9a) */
       if(a.stale)probs.push('daily bars are '+(a.dataAge!=null?a.dataAge+' days':'too')+' old'); else if(!a.hasTA)probs.push('only '+bars+' daily bars (20 needed)'); else if(a.quality==='aging')probs.push('daily bars are '+a.dataAge+' days old');
       if(a.hasTA&&bars<200)probs.push(bars+' daily bars: no 200-day average');
-      var FK=['pm','om','roe','rg','eg','pe','fpe','peg'], fOK=LF?FK.filter(function(k){ return Ff[k]&&(Ff[k].state==='ok'||Ff[k].state==='na'); }).length:0, fTal=LF?['stale','failed','unavailable'].map(function(z){ var n=FK.filter(function(k){ return Ff[k]&&Ff[k].state===z; }).length; return n?n+' '+(z==='failed'?'retrieval failed':z):null; }).filter(Boolean).join(', '):'';
-      if(!isFund&&LF){ if(fOK<8)probs.push('fundamentals '+fOK+' of 8 fields usable'); } else if(!isFund&&fN<3)probs.push('fundamentals '+fN+' of 5 inputs');
+      var FK=['pm','om','roe','rg','eg','pe'], fOK=LF?FK.filter(function(k){ return Ff[k]&&(Ff[k].state==='ok'||Ff[k].state==='na'); }).length:0, fTal=LF?['stale','failed','unavailable'].map(function(z){ var n=FK.filter(function(k){ return Ff[k]&&Ff[k].state===z; }).length; return n?n+' '+SW[z].toLowerCase():null; }).filter(Boolean).join(', '):'';
+      if(!isFund&&LF){ if(waiting)probs.push('company numbers are loading'); else if(fOK<6)probs.push(fOK+' of 6 company numbers usable'); } else if(!isFund&&fN<3)probs.push('fundamentals '+fN+' of 5 inputs');
       if(a.quoteAge!=null&&a.quoteAge>=24)probs.push('quote is '+Math.round(a.quoteAge)+' hours old');
       var hard=a.stale||!a.hasTA; st=hard?'Incomplete':probs.length?'Usable, with gaps':'Complete'; tone=hard?'weak':probs.length?'mixed':'good';
-      line=probs.length?probs.join('; ').replace(/^./,function(c){return c.toUpperCase();})+'.':'Fresh bars, fresh quote, fundamentals present.';
+      line=probs.length?probs.join('; ').replace(/^./,function(c){return c.toUpperCase();})+'.':(a.quoteAge!=null&&a.quoteAge>=1?'Last quote '+Math.round(a.quoteAge)+' hour'+(Math.round(a.quoteAge)===1?'':'s')+' ago. ':'Fresh quote. ')+'Daily bars'+(isFund?' are':' and company numbers are')+' current.';
+      // A row above that could not answer means the picture is not complete, whatever the feeds say.
+      var blank=out.filter(function(o){ return o.tone==='unknown'&&!/^(Not applicable|Loading)$/.test(o.status); }).map(function(o){ return o.name; });
+      if(blank.length){ line=(probs.length?line+' ':'')+'No answer for '+blank.join(', ')+'.'; if(!hard){ st='Usable, with gaps'; tone='mixed'; } }
       var gen=''; try{ gen=new Date(window.__DATA.generatedAt).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' ET'; }catch(e){}
       var unk=out.filter(function(o){return o.tone==='unknown';}).map(function(o){return o.name;});
       out.push({key:'data',name:'Data & freshness',status:st,tone:tone,line:line,proof:'Checked',slots:[/Stale History|Limited Snapshot Data/],
         body:row('Snapshot',esc(gen||'—'))+row('Daily bars',bars+(a.lastBar?' · last '+esc(a.lastBar):''),a.dataAge!=null?(a.dataAge<=0?'today':a.dataAge+' days old'):'')+
           (BLT?row('Last bar',esc(BLT.date)+' · built from intraday bars','real 30-minute bars · high and low from the session · close: '+esc(BLT.close)+' · volume unknown · replaced when the daily bar posts'):'')+
           row('Quote',a.quoteAge==null?'from this snapshot':a.quoteAge<1?'under an hour old':Math.round(a.quoteAge)+' hours old',a.spliced?'live quote added to the bars':'')+
-          row('Fundamentals',isFund?'not applicable (fund)':LF?fOK+' of 8 fields usable':fN+' of 5 inputs'+(a.fwdPEBasis==='ttm'?' · P/E is trailing':''),LF&&!isFund?(fTal||'all fresh')+' · Robinhood statements + SEC filings':'')+
+          row('Fundamentals',isFund?'not applicable (fund)':LF?fOK+' of 6 usable':fN+' of 5 inputs'+(a.fwdPEBasis==='ttm'?' · P/E is trailing':''),LF&&!isFund?(fTal||'all current')+' · SEC filings, P/E from Robinhood':'')+
           row('Answers without data',unk.length?esc(unk.join(', ')):'none')+
           row('Research record',EV_STATE==='ok'?'loaded · '+esc(EV.updated):EV_STATE==='loading'?'loading':'not available')+
-          covHtml()+'<p class="azl-note">A missing input makes an answer Unknown. It never raises a status.</p>'}); })();
+          covHtml()+'<p class="azl-note">A missing input makes an answer Unknown. It never raises a status.</p>'}); });
 
     // 8 Historical statistical edge
-    (function(){ var st,tone,line,body='';
+    safe('edge','Historical edge',function(){ var st,tone,line,body='';
       if(EV_STATE!=='ok'){ st='Unknown'; tone='unknown'; line=EV_STATE==='loading'?'Research record loading…':'Research record did not load. No edge is claimed.'; }
       else if(!a.hasTA||!evS||!(evS.n>0)){ st='Unknown'; tone='unknown'; line=a.hasTA?'This state has no measured record.':'No state to measure without fresh price history.'; }
       else { var lo=evS.range?evS.range[0]:null, hi=evS.range?evS.range[1]:null;
@@ -211,7 +256,7 @@
           '<p class="azl-note"><b>Limits:</b> '+esc((EV.limits||[]).join('; '))+'.</p>'; }
       if(a.edge&&!a.edge.thin&&a.edge.alpha20!=null)body+=row('In this snapshot',sg(a.edge.fwd20,2)+'% over 20 sessions, '+sg(a.edge.alpha20,2)+' pp vs SPY',Number(a.edge.n).toLocaleString('en-US')+' overlapping reads on '+a.edge.syms+' names; SPY is an easier bar than the same stocks');
       else if(a.edge&&a.edge.thin)body+=row('In this snapshot','too few reads to measure',a.edge.n+' reads');
-      out.push({key:'edge',name:'Historical edge',status:st,tone:tone,line:line,proof:EV_STATE==='ok'?(EV.sample?'Made-up sample':'Measured on real prices'):'No record',body:body,slots:[/Historical Edge/]}); })();
+      out.push({key:'edge',name:'Historical edge',status:st,tone:tone,line:line,proof:EV_STATE==='ok'?(EV.sample?'Made-up sample':'Measured on real prices'):'No record',body:body,slots:[/Historical Edge/]}); });
 
     // disagreements between answers (shown, never averaged away)
     var by={}; out.forEach(function(o){ by[o.key]=o; }); var dis=[];
@@ -338,7 +383,7 @@
       open.slice(1).forEach(function(o){ var ks=Object.keys(o.checkpoints), k=ks[ks.length-1], v=k?o.checkpoints[k]:null; h+='<div class="azl-paper-old"><span>Week of '+pDay(o.entryPlanned)+'</span><b>'+(v?pSigned(v.avgPct)+' at '+k+' sessions':'no check yet')+'</b><i>'+(v&&v.vsSamePP!=null?pSigned(v.vsSamePP,' pp')+' vs same stocks':'')+'</i></div>'; });
       card.innerHTML=h; find.parentNode.insertBefore(card,find.nextSibling); }catch(e){} }
   try{ loadEvidence(); new MutationObserver(function(){ paperLanding(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
-  window.PFAnalyzeLab={ enhance:function(a,el){ try{ if(!a||!el)return; loadEvidence(); build(a,el,false); }catch(e){ try{ console.error('[analyze-lab]',e); }catch(_){} } },
+  window.PFAnalyzeLab={ ratable:ratable, load:loadNumbers, enhance:function(a,el){ try{ if(!a||!el)return; loadEvidence(); if(!isSample())loadNumbers(); build(a,el,false); }catch(e){ try{ console.error('[analyze-lab]',e); }catch(_){} } },
     _answers:function(sym){ var a=G('analyzeStock')(sym); if(!a)return null; var x=G('azExtra')(a)||{}; return answers(a,x,{earn:G('azEarn')(sym),corr:G('azCorr')(a)}); },
     _evidence:function(){ return {state:EV_STATE,ev:EV}; } };
   // if Analyze painted before this file loaded, paint it again so the board appears

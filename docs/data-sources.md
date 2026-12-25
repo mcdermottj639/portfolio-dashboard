@@ -37,6 +37,10 @@ Status words: **APPROVED** (terms read, use fits them) · **REMOVED** (do not ca
 - Never estimate missing fields or treat missing as zero. Review annual fourth-quarter calculations
   and foreign issuer exhibits against the underlying filing before publication.
 
+- `data/company-numbers.json` (Dec 25 2026) holds filing facts only: `node producer/company-numbers.mjs plan` lists the names that are due,
+  `build` merges saved `get_sec_filing_facts` / `get_sec_filing_index` replies, `check` redoes every ratio. Reading a filing page on sec.gov is
+  fine when it opens normally (Jack, Dec 25 2026). Stop at a denial; the blocked daily job stays off.
+
 ## FMP — REMOVED
 
 Terms effective Nov 17 2026 <https://site.financialmodelingprep.com/terms-of-service>: no publishing or

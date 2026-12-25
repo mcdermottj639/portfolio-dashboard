@@ -1,3 +1,13 @@
+## v344 · Analyze gets its missing company numbers (Dec 25, 2026)
+Jack, 1:05 PM ET, on "Business quality: Unknown": one search finds the operating margin, so why can't the app? "Clearly I want all these fixes." Draft for his Merge.
+- Cause: the live data never held an operating margin or a return on equity. The lab collected both by Dec 18 (item F-1) but never listed them for release.
+- New `data/company-numbers.json` + `producer/company-numbers.mjs`: SEC filings only, reported dollars beside each ratio, a reason for each gap. 200 companies, 143 with enough to rate (4 of those are an old quarter, so 139 show a rating today); 47 have no numbers in the Robinhood filing feed yet. 13 filings were read on sec.gov (Jack, Dec 25: fine when it opens easily). A quarter older than 150 days shows as old and is not rated.
+- Growth, margins and valuation stop using figures from the services dropped Dec 2, which were still on screen with no date. Valuation shows P/E as a fact: the lab's Dec 7 test found no valuation measure that ranked later returns, so "Cheap for its growth" is gone.
+- Risk names what it could not check and an earnings date inside 2–6 weeks. Data says "Usable, with gaps" when any row has no answer. One failing row no longer blanks the rest.
+- `producer/overview-merge.mjs`: an old record kept for its extra fields also kept its old P/E, market value and 52-week range over that day's Robinhood figures. Now the new ones win and are dated.
+Files: `index.html`, `sw.js`, `ui/analyze-answers.js`, `data/analyze-evidence.json` (+ valuation test), `producer/build-data.mjs`, tests. No order, size, target, pick or Apex/Agentic rule changes.
+Not changed: the chart setup score, Overview's Fundamentals card and Daily Picks still read the old growth and forward P/E. Not verified: Jack's real data file, a physical iPhone Duo.
+
 ## Apex scan · Market days to a company report (Dec 25, 2026, draft, no app change)
 Draft for Jack's yes, found while checking the holiday week. No threshold, score, size, list, order or alert changes.
 - `producer/apex-paper.mjs` `tradingDaysBetween` counted weekdays, so a closed day counted as a market day. The rule is no entry inside 3 trading days of a report. Across a holiday the scan let a name through one day too close, and the app's own check (`ApexEntry.withinSessions`) then held it. It now counts NYSE market days from `market.mjs`. Outside 2026 and 2027 it counts weekdays, as before.
