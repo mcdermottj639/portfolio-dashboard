@@ -112,6 +112,7 @@ t('score helpers', () => {
   // Closed days are not market days: Thanksgiving, Christmas (Dec 24 is a half day and counts), New Year's Day.
   assert.equal(tradingDaysBetween('2026-11-25', '2026-11-30'), 2); assert.equal(tradingDaysBetween('2026-12-24', '2026-12-30'), 3);
   assert.equal(tradingDaysBetween('2026-12-23', '2026-12-24'), 1); assert.equal(tradingDaysBetween('2026-12-31', '2027-01-04'), 1);
+  assert.equal(tradingDaysBetween('2026-12-30', '2027-01-05'), 3, 'the Dec 30 list: a Jan 5 report is inside the window');
   assert.equal(tradingDaysBetween('2027-12-31', '2028-01-05'), 3, 'outside the verified calendar a weekday counts, as before');
 });
 const Q = (sym, o) => ({ sym, sector: 'Energy', theme: 'Energy', setup: 'B', composite: 8, atr: 2, last: 100, entry: 100.3, entryType: 'limit', ...o });
