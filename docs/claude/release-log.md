@@ -6,8 +6,8 @@ Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026
 Rollback: revert this commit. The next refresh writes the old form again. Don't roll the app back past v342 while the file is in the new form.
 Not verified: a real data file in the new form until Monday's first refresh, a physical iPhone Duo.
 
-## Apex scan · Market days to a company report (Dec 25, 2026, draft, no app change)
-Draft for Jack's yes, found while checking the holiday week. No threshold, score, size, list, order or alert changes.
+## Apex scan · Market days to a company report (Dec 25, 2026, no app change)
+Found while checking the holiday week. Jack said yes by tap at 12:50 AM ET ("Yes, when checks pass"); #488 → 48729da at 1:41 AM. No threshold, score, size, list, order or alert changes.
 - `producer/apex-paper.mjs` `tradingDaysBetween` counted weekdays, so a closed day counted as a market day. The rule is no entry inside 3 trading days of a report. Across a holiday the scan let a name through one day too close, and the app's own check (`ApexEntry.withinSessions`) then held it. It now counts NYSE market days from `market.mjs`. Outside 2026 and 2027 it counts weekdays, as before.
 - A paper entry is recorded only with a price and a market day after its list date. Otherwise the pick stays pending and the file's notes name it. A recorded entry is never changed, so one wrong date would have spoiled that week's test for good.
 - This week's list is not affected: none of its four names reports before February. The first list it can change is Wednesday Dec 30: Jan 1 is closed, so a Jan 5 report is 3 market days away, not 4.
