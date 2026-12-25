@@ -52,7 +52,7 @@ test('every script that opens the snapshot answers the same for both forms', asy
     { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, PF_PASSPHRASE: pass, PF_SAMPLE_AT: '2026-12-08T09:50:00-05:00' } });
   assert.equal(run('make-sample-data.mjs').status, 0);
   const written = JSON.parse(readFileSync(snapshot, 'utf8')), sample = await decryptEnvelope(written, pass);
-  assert.equal(snapshotForm(written), 'text', 'nothing writes the smaller form before every phone can read it');
+  assert.equal(snapshotForm(written), 'gzip', 'the producer writes the smaller form');
   sample.generatedAt = '2026-12-08T14:50:00.000Z';
   sample.options.incomeHistory = { fullHistoryAt: '2026-12-01T15:00:00.000Z', orders: [] };
   sample.main.orderHistoryRefresh = { lastIncrementalAt: '2026-11-20T15:00:00.000Z' };

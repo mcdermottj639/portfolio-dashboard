@@ -1,3 +1,10 @@
+## Data file · Written in the smaller form (Dec 27, 2026, no app change)
+Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026, about 10:40 PM ET. It went in after phones had v342 for three days.
+- `producer/emit.mjs` gzips the account data before it encrypts it and marks the file `v: 2`, `zip: "gzip"`. About a quarter of the size. Made-up data as long as the real file: 6.27 MB over the air became 1.42 MB.
+- What the file holds, the passphrase, the key derivation and the rules for salt and iv are the same. Every script still reads the old form, so the first refresh after this can open the last file from before it.
+Rollback: revert this commit. The next refresh writes the old form again. Don't roll the app back past v342 while the file is in the new form.
+Not verified: a real data file in the new form until Monday's first refresh, a physical iPhone Duo.
+
 ## v342 · Reads a smaller data file as well as today's (Dec 24, 2026)
 Jack asked for a smaller data file at 8:25 PM ET and said yes to it about 10:40 PM. Draft #481 at e44a450. Part 1 of 2: nothing writes the smaller form yet, so this changes nothing on screen.
 - `data.json` can be the encrypted text (`v: 1`, as today) or the same text gzipped before it is encrypted (`v: 2`, `zip: "gzip"`), about a quarter of the size. The page, the worker, the publisher and every script read both and refuse anything else. `snapshotForm` in `producer/emit.mjs` is the one definition.
