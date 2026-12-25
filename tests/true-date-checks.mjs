@@ -3,6 +3,19 @@
 import assert from 'node:assert/strict';
 import {legacyFixture, mockApexFeeds} from './apex-live-fixture.mjs';
 
+// Only the date stands still. Playwright's own frozen clock also takes over the page's timers. In Safari's engine
+// 3 of 30 runs then waited over 20 seconds for a card's date, and one release check failed. With the browser's own
+// timers none of 30 did (Dec 24, 2026).
+function standStill(ms) {
+  const Real = Date;
+  window.__standsAt = ms;
+  window.Date = new Proxy(Real, {
+    construct: (target, args) => args.length ? new target(...args) : new target(window.__standsAt),
+    apply: () => new Real(window.__standsAt).toString(),
+    get: (target, key) => key === 'now' ? () => window.__standsAt : Reflect.get(target, key)
+  });
+}
+
 export async function checkTrueDates(browser, {base, sample, stub}) {
   const day = '2026-12-24', latest = '2026-12-24T18:41:00Z', earlier = '2026-12-24T14:41:00Z';
   const data = structuredClone(sample);
@@ -19,7 +32,7 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
   for (const [width, height] of [[500, 720], [960, 676]]) {
     const page = await browser.newPage({viewport:{width, height}, timezoneId:'America/New_York', serviceWorkers:'block'}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.clock.setFixedTime(new Date('2026-12-24T19:00:00Z'));
+    await page.addInitScript(standStill, Date.parse('2026-12-24T19:00:00Z'));
     await page.addInitScript(stub);
     await page.route('https://**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
     await page.route(/\/data\.json(?:\?.*)?$/, r => r.fulfill({json:data}));
@@ -32,8 +45,7 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      // Safari's engine can leave a frozen clock's timers waiting while it is asked over and over, so move them along.
-      for (let i = 0; i < 160 && (await read()).text !== text; i++) { await page.waitForTimeout(50); await page.clock.runFor(50); }
+      for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
       assert.deepEqual(await read(), {text, stale}, width + ': ' + why);
     };
     const next = ' · Next 8:35 AM ET Dec 28';
@@ -69,7 +81,7 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
 
     // The same answers from breakfast to bedtime.
     for (const [clock, at] of [['8 AM', '2026-12-24T13:00:00Z'], ['2 PM', '2026-12-24T19:00:00Z'], ['11 PM', '2026-12-25T04:00:00Z']]) {
-      await page.clock.setFixedTime(new Date(at));
+      await page.evaluate(ms => { window.__standsAt = ms; }, Date.parse(at));
       assert.deepEqual(await page.evaluate(() => ['MSFT', 'AAPL', 'IREN', 'NVDA'].map(s => azEarn(s).days)), [-1, 0, 1, 7], width + ': days to earnings at ' + clock);
       assert.match(await page.evaluate(() => screensHeroHtml()), />fresh today</, width + ': the scan was today at ' + clock);
       await go('analyze');
