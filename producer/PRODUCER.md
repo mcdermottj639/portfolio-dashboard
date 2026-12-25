@@ -308,6 +308,8 @@ worksheets or `apex-clock.mjs`. Breakouts are watch-only.
    3. Run the authorized `agentic-research` workflow under [AGENTIC.md](AGENTIC.md).
       Use current private book and holding weights, prior target, universe, momentum
       and required evidence inputs. Preserve provenance, incumbency and stale-feed gates.
+      Read `flow.symbols` from the snapshot with `decryptEnvelope` in `producer/emit.mjs`.
+      The file has two forms and that function opens both. Never open it another way.
    4. Pass the whole evidence-v1 output to `finalize-target.mjs` under
       [CORRECTNESS.md](CORRECTNESS.md). Respect cluster, volatility, index and rounding
       limits, two-strike phase-out and retained drop reasons. Recheck `target.dropped`.
