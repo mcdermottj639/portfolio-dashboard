@@ -1,7 +1,10 @@
 // Company numbers for Analyze: the arithmetic, the gaps, and the published file. Made-up filings except the last block.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { company, ttm, quarter, ratable, check, plan, FILE, SOURCE } from './company-numbers.mjs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { company, ttm, quarter, ratable, check, plan, build, summary, FILE, SOURCE } from './company-numbers.mjs';
 let n = 0; const ok = (name, fn) => { fn(); n++; };
 const f = (concept, start, end, m, axises = []) => ({ filing_id: 'q3', concept, start_date: start || undefined, end_date: end, period: `${start}/${end}`, axises, unit: 'iso4217:USD', value: String(m * 1e6) });
 const flow = (c, fy, ytd, prior, q, qAgo) => [f(c, '2025-01-01', '2025-12-31', fy), f(c, '2026-01-01', '2026-09-30', ytd), f(c, '2025-01-01', '2025-09-30', prior), f(c, '2026-07-01', '2026-09-30', q), f(c, '2025-07-01', '2025-09-30', qAgo)];
@@ -27,7 +30,27 @@ ok('profit including minority holders stands in only when the two agree within 3
   assert.equal(company([...noYear, ...flow('ProfitLoss', 400, 420, 280, 160, 100)]).pm, null, 'a large minority share is not passed off as shareholders\' profit');
 });
 ok('a fiscal fourth quarter = the year minus nine months', () => { const l = [{ s: '2025-10-01', e: '2026-09-30', v: 100 }, { s: '2025-10-01', e: '2026-06-30', v: 70 }]; assert.equal(quarter(l, '2026-09-30'), 30); assert.equal(ttm(l).v, 100); });
-ok('names that need a newer report are listed', () => { const file = { tickers: { NEW: { ...company(base) }, OLD: { ...company(base), end: '2026-06-30' }, NONE: { none: 'x' } } }; assert.deepEqual(plan(file, '2026-12-25'), ['OLD', 'NONE']); });
+ok('due names: new first, then longest unchecked; a name checked this week waits', () => {
+  const row = company(base), file = { tickers: { FULL: row, OLD: { ...row, end: '2026-06-30', checked: '2026-12-01' }, NONE: { none: 'x', checked: '2026-12-10' }, WAIT: { none: 'x', checked: '2026-12-20' }, GAP: { ...row, pm: null, why: { pm: 'the filings read do not cover a full 12 months' } } } };
+  assert.deepEqual(plan(file, '2026-12-25', ['NEW', 'FULL']), ['NEW', 'GAP', 'OLD', 'NONE']);
+  assert.deepEqual(plan(file, '2026-12-25', ['NEW'], 2), ['NEW', 'GAP']);
+});
+ok('a rebuild never thins a row, never goes back a period, and dates what it looked at', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cn-')), put = (n, o) => writeFileSync(join(dir, n), JSON.stringify({ data: o }));
+  const filing = { filing_id: 'q3', form_type: '10-Q', date_filed: '2026-10-30', accession_number: '0000000001-26-000001', cik: '1' };
+  for (const s of ['AAA', 'BBB', 'CCC']) put('idx-' + s + '.json', { symbol: s, filings: [{ ...filing, filing_id: s === 'CCC' ? 'empty' : 'q3' }] });
+  put('idx-FUND.json', { symbol: 'FUND', filings: [] });
+  put('facts.json', { facts: base.filter((x) => x.end_date !== '2025-12-31') });           // tonight the feed has no annual report
+  const full = { ...company(base), filing: { form: '10-Q', filed: '2026-10-30', acc: filing.accession_number, cik: '1' } };
+  const prior = { tickers: { AAA: full, BBB: { ...full, end: '2026-06-30' }, KEEP: full } }, out = build(dir, '2026-12-25', prior);
+  assert.equal(out.tickers.AAA.pm, 0.225, 'same quarter, fewer ratios: the fuller row stays'); assert.equal(out.tickers.AAA.checked, '2026-12-25');
+  assert.equal(out.tickers.BBB.end, '2026-09-30', 'a newer quarter replaces an older one, gaps and all'); assert.equal(out.tickers.BBB.pm, null);
+  assert.deepEqual(out.tickers.CCC, { none: out.tickers.CCC.none, checked: '2026-12-25' }); assert.equal(out.tickers.KEEP.checked, undefined, 'a name not looked at is untouched');
+  assert.match(out.tickers.FUND.none, /a fund/); assert.deepEqual(plan(out, '2027-01-02'), ['BBB', 'CCC'], 'eight days on: the gaps are due again, the fund waits a month');
+  assert.ok(plan(out, '2027-01-26').includes('FUND'));
+  assert.deepEqual(check({ schema: 1, source: SOURCE, ...out }), []);
+  const sum = summary(prior, out); assert.deepEqual([sum.newPeriod, sum.firstNumbers, sum.changed], [['BBB'], [], 2]);
+});
 const file = JSON.parse(readFileSync(FILE, 'utf8'));
 ok('published file: every ratio redone from its dollars, every gap explained', () => assert.deepEqual(check(file), []));
 ok('published file: a wrong ratio, a missing reason or a missing filing number is caught', () => {

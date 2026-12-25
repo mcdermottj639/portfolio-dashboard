@@ -8,7 +8,7 @@
 // saved replies of get_sec_filing_facts and get_sec_filing_index. Never add Robinhood statements, prices or P/E here.
 //
 //   node producer/company-numbers.mjs build --raw <dir> --asof YYYY-MM-DD [--universe A,B,C]   merge into the file
-//   node producer/company-numbers.mjs plan  --asof YYYY-MM-DD [--universe A,B,C]               which names are due
+//   node producer/company-numbers.mjs plan  --asof YYYY-MM-DD [--universe A,B,C] [--max N]     which names are due
 //   node producer/company-numbers.mjs check                                                    recompute every ratio
 //
 // Every row keeps the reported dollars beside the ratio, so anyone can redo the division. A missing figure is null with
@@ -24,6 +24,9 @@ const REVENUE = ['Revenues', 'RevenuesNetOfInterestExpense', 'RegulatedAndUnregu
 export const CONCEPTS = [...REVENUE, 'NetIncomeLoss', 'ProfitLoss', 'OperatingIncomeLoss',
   'StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'InterestIncomeExpenseNet', 'NoninterestExpense', 'RealEstateInvestmentPropertyNet'];
 const DUE_DAYS = 100; // a quarter end older than this should have a newer filing by now
+const RECHECK_DAYS = 7, NO_REPORT_DAYS = 30; // a name looked at this recently is not asked for again; a fund or foreign filer waits a month
+const NO_REPORT = 'our filing source lists no annual or quarterly report for it (a fund, or a company that files abroad)';
+const RATIOS = ['pm', 'om', 'roe', 'rg', 'eg'], filled = (t) => RATIOS.filter((k) => t[k] != null).length;
 const num = (v) => { const n = typeof v === 'number' ? v : parseFloat(v); return Number.isFinite(n) ? n : null; };
 const day = (s) => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
 const span = (r) => day(r.e) - day(r.s);
@@ -110,25 +113,28 @@ const unwrap = (j) => { if (Array.isArray(j) && j[0] && typeof j[0].text === 'st
 function walk(dir) { return readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.json') ? [p] : []; }); }
 
 export function build(dir, asOf, prior, universe, cautions = {}) {
-  const facts = {}, filing = {}, seen = new Set();
+  const facts = {}, filing = {}, seen = new Set(), asked = new Set();
   for (const p of walk(dir)) {
     let j; try { j = unwrap(JSON.parse(readFileSync(p, 'utf8'))); } catch { continue; }
     if (!j || typeof j !== 'object') continue;
     if (Array.isArray(j.facts)) for (const f of j.facts) { const k = [f.filing_id, f.concept, f.period, (f.axises || []).join('|')].join('~'); if (!seen.has(k)) { seen.add(k); (facts[f.filing_id] ||= []).push(f); } }
-    else if (Array.isArray(j.filings) && j.symbol) for (const x of j.filings) { const m = (filing[x.filing_id] ||= { syms: new Set(), form: x.form_type, filed: x.date_filed, acc: x.accession_number, cik: x.cik }); m.syms.add(String(j.symbol).toUpperCase()); }
+    else if (Array.isArray(j.filings) && j.symbol) { asked.add(String(j.symbol).toUpperCase()); for (const x of j.filings) { if (!/^10-[KQ]/.test(x.form_type || '')) continue; const m = (filing[x.filing_id] ||= { syms: new Set(), form: x.form_type, filed: x.date_filed, acc: x.accession_number, cik: x.cik }); m.syms.add(String(j.symbol).toUpperCase()); } }
   }
   const by = {}; for (const [id, rows] of Object.entries(facts)) for (const s of filing[id]?.syms || []) (by[s] ||= []).push(...rows);
   const out = { schema: 1, source: SOURCE, builtAt: asOf, tickers: { ...(prior?.tickers || {}) } };
-  const names = new Set([...Object.keys(by), ...[...Object.values(filing)].flatMap((m) => [...m.syms])]);
+  const listed = new Set([...Object.values(filing)].flatMap((m) => [...m.syms]));
+  const names = new Set([...Object.keys(by), ...listed, ...asked]);
   for (const s of names) {
     if (universe && !universe.has(s)) continue;
     const t = by[s] ? company(by[s]) : null, old = out.tickers[s];
-    if (!t) { if (!old) out.tickers[s] = { none: 'our filing source lists the report but returns no numbers for it' }; continue; }
+    if (!t) { out.tickers[s] = old && old.end ? { ...old, checked: asOf } : !listed.has(s) ? { none: NO_REPORT, checked: asOf } : { none: 'our filing source lists the report but returns no numbers for it', checked: asOf }; continue; }
     const m = filing[t.id]; delete t.id;
     if (m) t.filing = { form: m.form, filed: m.filed, acc: m.acc, cik: m.cik };
     if (cautions[s]?.[t.end]) t.caution = cautions[s][t.end];
-    if (old && old.end && old.end > t.end) continue; // never replace a later period with an earlier one
-    out.tickers[s] = t;
+    // Never replace a later period with an earlier one, or a fuller row with a thinner one for the same period
+    // (the filing feed sometimes returns less than it did before).
+    if (old && old.end && (old.end > t.end || (old.end === t.end && filled(old) > filled(t)))) { out.tickers[s] = { ...old, checked: asOf }; continue; }
+    out.tickers[s] = { ...t, checked: asOf };
   }
   out.tickers = Object.fromEntries(Object.entries(out.tickers).sort(([a], [b]) => (a < b ? -1 : 1)));
   return out;
@@ -138,7 +144,8 @@ export function check(file) {
   const bad = [], near = (a, b) => Math.abs(a - b) <= 1.5e-6;
   if (file.schema !== 1 || file.source !== SOURCE || !/^\d{4}-\d{2}-\d{2}$/.test(file.builtAt || '')) bad.push('header');
   for (const [s, t] of Object.entries(file.tickers || {})) {
-    if (t.none) { if (Object.keys(t).length !== 1) bad.push(s + ' mixes a reason with numbers'); continue; }
+    if (t.checked != null && !(/^\d{4}-\d{2}-\d{2}$/.test(t.checked) && t.checked <= file.builtAt)) bad.push(s + ' checked date');
+    if (t.none) { if (Object.keys(t).some((k) => k !== 'none' && k !== 'checked')) bad.push(s + ' mixes a reason with numbers'); continue; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.end || '') || t.end > file.builtAt) bad.push(s + ' period end');
     if (!/^\d{10}-\d{2}-\d{6}$/.test(t.filing?.acc || '')) bad.push(s + ' has no filing number');
     const want = { pm: [t.ni, t.rev], om: [t.oi, t.rev], roe: [t.niAll ?? t.ni, t.eq] };
@@ -148,9 +155,22 @@ export function check(file) {
   }
   return bad;
 }
-export function plan(file, asOf, universe) {
-  const names = universe ? [...universe] : Object.keys(file.tickers);
-  return names.filter((s) => { const t = file.tickers[s]; return !t || t.none || day(asOf) - day(t.end) > DUE_DAYS || ['pm', 'om', 'roe', 'rg'].some((k) => t[k] == null && !/^na:|does not report/.test(t.why?.[k] || '')); });
+// The names worth asking the filing source about tonight: new ones first, then the longest unchecked. A name is due when it
+// has no numbers, its quarter is old, or it has a gap a filing could fill. One looked at in the last week waits.
+export function plan(file, asOf, universe, max = Infinity) {
+  const names = [...new Set([...Object.keys(file.tickers), ...(universe || [])])];
+  const due = names.filter((s) => { const t = file.tickers[s]; if (!t) return true;
+    if (t.checked && day(asOf) - day(t.checked) < (t.none === NO_REPORT ? NO_REPORT_DAYS : RECHECK_DAYS)) return false;
+    return !!t.none || day(asOf) - day(t.end) > DUE_DAYS || ['pm', 'om', 'roe', 'rg'].some((k) => t[k] == null && !/^na:|does not report/.test(t.why?.[k] || '')); });
+  const at = (s) => file.tickers[s]?.checked || (file.tickers[s] ? '0001' : '0000');
+  return due.sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : a < b ? -1 : 1)).slice(0, max);
+}
+// What changed between two files, in counts a person can read.
+export function summary(before, after) {
+  const B = before?.tickers || {}, A = after.tickers, rows = Object.entries(A);
+  return { companies: rows.length, ratable: rows.filter(([, t]) => ratable(t)).length, none: rows.filter(([, t]) => t.none).length,
+    newPeriod: rows.filter(([s, t]) => t.end && B[s]?.end && t.end > B[s].end).map(([s]) => s), firstNumbers: rows.filter(([s, t]) => t.end && !B[s]?.end).map(([s]) => s),
+    changed: rows.filter(([s, t]) => { const { checked: _a, ...x } = t, { checked: _b, ...y } = B[s] || {}; return JSON.stringify(x) !== JSON.stringify(y); }).length };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -165,8 +185,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const out = build(arg('raw'), asOf, prior, universe, cautions), bad = check(out);
     if (bad.length) { console.error('not written: ' + bad.join('; ')); process.exit(1); }
     writeFileSync(FILE, JSON.stringify(out, null, 0).replace(/("tickers":\{)/, '$1\n').replace(/\},("[A-Z][A-Z0-9.-]*":\{)/g, '},\n$1') + '\n');
-    const T = Object.values(out.tickers); console.log(JSON.stringify({ companies: T.length, ratable: T.filter(ratable).length, om: T.filter((t) => t.om != null).length, roe: T.filter((t) => t.roe != null).length, pm: T.filter((t) => t.pm != null).length, rg: T.filter((t) => t.rg != null).length, none: T.filter((t) => t.none).length }));
-  } else if (cmd === 'plan') console.log(plan(prior || { tickers: {} }, asOf, universe).join(','));
+    console.log(JSON.stringify(summary(prior, out)));
+  } else if (cmd === 'plan') console.log(plan(prior || { tickers: {} }, asOf, universe, arg('max') ? +arg('max') : Infinity).join(','));
   else if (cmd === 'check') { const bad = check(prior); console.log(bad.length ? bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0); }
   else { console.error('build | plan | check'); process.exit(2); }
 }

@@ -38,7 +38,9 @@ Status words: **APPROVED** (terms read, use fits them) · **REMOVED** (do not ca
   and foreign issuer exhibits against the underlying filing before publication.
 
 - `data/company-numbers.json` (Dec 25 2026) holds filing facts only: `node producer/company-numbers.mjs plan` lists the names that are due,
-  `build` merges saved `get_sec_filing_facts` / `get_sec_filing_index` replies, `check` redoes every ratio. Reading a filing page on sec.gov is
+  `build` merges saved `get_sec_filing_facts` / `get_sec_filing_index` replies, `check` redoes every ratio. The nightly Analyze lab task keeps
+  it current (Jack, Dec 25 2026): it asks the filing source about the due names, at most 40 a night, and publishes the file in a pull request
+  that changes nothing else. A rebuild never swaps a row for a thinner one of the same quarter, and each name carries the day it was last checked. Reading a filing page on sec.gov is
   fine when it opens normally (Jack, Dec 25 2026). Stop at a denial; the blocked daily job stays off.
 
 ## FMP — REMOVED
