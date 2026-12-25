@@ -45,10 +45,13 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
+      // The app writes a label on the next drawn frame. On GitHub the page sometimes drew none while this check
+      // looked every 50 ms, so the label never came (4 runs, Dec 24 and 25, 2026: it was there the moment a frame
+      // was asked for). waitForFunction looks once per frame, so it asks for the frames too.
+      await page.waitForFunction(([sel, want]) => (document.querySelector(sel)?.dataset.cardUpdated || '').replaceAll('\u00a0', ' ') === want,
+        [selector, text], {timeout: 8000}).catch(() => {});
       const seen = await read();
-      // On GitHub an Agentic card had no label after 8 seconds in 3 runs of Dec 24 and 25, 2026, and never here.
-      // Say what the page was doing, so the next one explains itself. What was seen first still decides.
+      // If it still isn't there, say what the page was doing. What was seen first still decides.
       if (seen.text !== text) {
         const look = () => page.evaluate(async sel => {
           const cards = [...document.querySelectorAll(sel)];
