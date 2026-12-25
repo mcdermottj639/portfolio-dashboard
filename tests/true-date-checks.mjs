@@ -32,7 +32,8 @@ export async function checkTrueDates(browser, {base, sample, stub}) {
     const shows = async (selector, text, stale, why) => {
       const read = () => page.locator(selector).first().evaluate(e => ({text:(e.dataset.cardUpdated || '').replaceAll('\u00a0', ' '), stale:e.hasAttribute('data-card-stale')}));
       await page.locator(selector).first().waitFor({state:'visible'});
-      for (let i = 0; i < 160 && (await read()).text !== text; i++) await page.waitForTimeout(50);
+      // Safari's engine can leave a frozen clock's timers waiting while it is asked over and over, so move them along.
+      for (let i = 0; i < 160 && (await read()).text !== text; i++) { await page.waitForTimeout(50); await page.clock.runFor(50); }
       assert.deepEqual(await read(), {text, stale}, width + ': ' + why);
     };
     const next = ' · Next 8:35 AM ET Dec 28';
