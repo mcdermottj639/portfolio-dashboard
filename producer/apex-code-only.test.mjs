@@ -3,10 +3,12 @@
 import {selection,legacyPlans} from './apex-alert-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,writeFileSync,rmSync,utimesSync} from 'node:fs';
+import {mkdtempSync,readFileSync,readdirSync,writeFileSync,rmSync,utimesSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPrivate} from './apex-ready.mjs';
+import {precheck} from './apex-precheck.mjs';
+import {reviewGaps} from './snapshot-publish.mjs';
 import R from '../ui/apex-review.js';
 
 test.beforeEach(t=>{
@@ -226,4 +228,57 @@ test('local research without matching deployed bytes never qualifies',t=>{
   assert.equal(audit.researchUnavailable,true);
   assert.equal(audit.researchMatched,false);
   assert.deepEqual(x.data.main.apexChecks,{});
+});
+
+// Dec 24 2026: three refreshes in a row could not finish this check, and nothing said why.
+const past=(id,extra)=>({id,side:'buy',symbol:'Z',type:'limit',price:'18.00',state:'confirmed',created_at:'2026-09-18T19:00:00Z',
+  last_transaction_at:'2026-09-18T19:05:00Z',quantity:'10',cumulative_quantity:'0',executions:[],...extra});
+const part={cumulative_quantity:'4',executions:[{quantity:'4',timestamp:'2026-09-18T19:05:00Z'}]};
+test('an old voided or part-filled order in the full history no longer stops the whole check',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const {audit,ready}=run(t,x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'voided'}),
+    past('b',{state:'partially_filled_rest_cancelled',...part}),past('c',{state:'locate_failed'})]);
+  assert.equal(ready.length,1);
+  assert.deepEqual([audit.missingFiles,audit.unusable,audit.skipped],[[],[],0]);
+  // A fill since the pick still blocks a second buy of the same name.
+  const again=run(t,x=>x.files['main-all-orders.json'].payload.data.orders=[past('d',{state:'partially_filled_rest_cancelled',symbol:'Y',
+    price:'100.00',created_at:'2026-12-07T15:40:00Z',last_transaction_at:'2026-12-07T15:41:00Z',cumulative_quantity:'4',
+    executions:[{quantity:'4',timestamp:'2026-12-07T15:41:00Z'}]})]);
+  assert.deepEqual(again.ready,[]);
+});
+
+test('an unfinished check records the file and one fixed reason, for the log and for the app',t=>{
+  t.mock.method(Date,'now',()=>now);
+  for(const [change,file,why] of [
+    [x=>x.files['main-all-orders.json']=undefined,'main-all-orders','not saved'],
+    [x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'inactive'})],'main-all-orders','an inactive order'],
+    [x=>x.files['main-all-orders.json'].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing'],
+    [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick'],
+    [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours'],
+    [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete']
+  ]){
+    const {x,raw,audit,ready}=run(t,change);
+    assert.deepEqual(ready,[],file);
+    assert.equal(audit.skipped,1,file);
+    assert.ok(audit.unusable.includes(file+'.json ('+why+')'),file+': '+audit.unusable.join(' '));
+    assert.ok(x.data.main.apexDiagnostics.missing.includes(file));
+    assert.deepEqual(reviewGaps(raw),audit.unusable);
+    assert.doesNotMatch(JSON.stringify([audit.unusable,x.data.main.apexDiagnostics.missing]),/900000741|Z\b|18\.00/);
+  }
+  // Only the exact printable shape reaches a log.
+  const {raw}=run(t);
+  writeFileSync(join(raw,'apex-review-private.json'),JSON.stringify({unusable:['quotes.json (not saved)','x.json (account 900000741)',7,'BUY 10 Y']}));
+  assert.deepEqual(reviewGaps(raw),['quotes.json (not saved)']);
+});
+
+test('the check before the build names the same files and changes nothing',t=>{
+  t.mock.method(Date,'now',()=>now);
+  const {raw}=run(t);
+  const before=readdirSync(raw).sort();
+  assert.deepEqual(precheck(raw,['Y'],now),[]);
+  assert.deepEqual(precheck(raw,['Y','W'],now).map(s=>s.split(' ')[0]).sort(),['apex-earnings.json','apex-tradability.json','quotes.json']);
+  rmSync(join(raw,'main-all-orders.json'));
+  assert.deepEqual(precheck(raw,['Y'],now),['main-all-orders.json (not saved)']);
+  assert.ok(precheck(raw,['Y'],now+400000).includes('portfolio.json (older than five minutes or outside market hours)'));
+  assert.deepEqual(readdirSync(raw).sort(),before.filter(f=>f!=='main-all-orders.json'));
 });

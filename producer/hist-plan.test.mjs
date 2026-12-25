@@ -213,7 +213,7 @@ ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH 
   ok2(estBars('2026-01-01', '2026-12-31') <= HIST_CALL_BARS, 'one whole-year series is inside the per-call bar budget');
   eq2(symbolsPerCall('2027-01-01', '2026-11-18'), 3, 'a start after today cannot divide by zero');
   // A holding that is on no static bench (the DXCM case) enters the plan from the snapshot alone.
-  const snap = { main: { positions: [{ symbol: 'DXCM', qty: 40 }, { symbol: 'IREN', qty: 500 }, { symbol: 'OLD', qty: 0 }] }, agentic: { positions: [{ symbol: 'spy', qty: 1.2 }] } };
+  const snap = { main: { positions: [{ symbol: 'DXCM', qty: 55 }, { symbol: 'IREN', qty: 420 }, { symbol: 'OLD', qty: 0 }] }, agentic: { positions: [{ symbol: 'spy', qty: 1.2 }] } };
   eq2(heldFromSnapshot(snap), ['DXCM', 'IREN', 'SPY'], 'holdings come from both accounts of the snapshot; a zero lot is not held');
   eq2(heldFromSnapshot(null), [], 'no snapshot yields no holdings, never a throw');
   ok2(!ANALYZE_BENCH.includes('DXCM'), 'DXCM is on no static bench (the premise of the fix)');

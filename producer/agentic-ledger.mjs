@@ -366,12 +366,12 @@ export function makeDecision({ date, kind = 'deploy', targetAsOf, book, equity, 
 
 // SNAPSHOT IDENTITY GUARD (2026-08-31). Does the snapshot's agentic book agree with what THIS system's
 // own committed records say ••••3900 owns? On 2026-08-31 a producer run published the SELF-DIRECTED
-// account's holdings into `data.agentic` — book $31,800 instead of $11,551, positions IREN/PLTR/TSM/CIFR
+// account's holdings into `data.agentic` — book $42,300 instead of $11,551, positions IREN/PLTR/TSM/CIFR
 // instead of the twelve names actually held — and the deploy planner, doing exactly its job on the data it
-// was handed, produced a $61,962 ticket that would have liquidated the wrong account. 350 of those IREN
+// was handed, produced a $71,900 ticket that would have liquidated the wrong account. 460 of those IREN
 // shares back short calls in the margin book, so a one-tap approval would have written naked calls.
 //
-// The executor's live 5%-book-move abort WOULD have caught it (175% off), but that check runs only in the
+// The executor's live 5%-book-move abort WOULD have caught it (266% off), but that check runs only in the
 // EXEC_AUTO/EXEC_TRADE placement path — EXEC_PROPOSE writes its ticket and pushes the owner a one-tap
 // BEFORE any live account call. So the check has to happen here, before a mode is ever printed, and it has
 // to be CODE: the executor Routine is bound to a persistent session, so its prompt cannot be edited and

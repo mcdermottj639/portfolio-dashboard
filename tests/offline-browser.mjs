@@ -3,13 +3,17 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
+import {randomBytes} from 'node:crypto';
 import {buildManifest, embedManifest} from '../scripts/generate-shell.mjs';
 import {encryptEnvelope} from '../producer/emit.mjs';
 
 const {chromium} = await import(process.env.PF_PLAYWRIGHT || 'playwright');
-const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;');
-const encrypted = JSON.stringify(await encryptEnvelope(JSON.stringify({sample: 'synthetic offline fixture'}), 'synthetic-test-only'));
-const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0};
+const runtime = (await readFile(new URL('../sw.js', import.meta.url), 'utf8')).replace('const FETCH_TIMEOUT_MS = 20000;', 'const FETCH_TIMEOUT_MS = 400;')
+  .replace('const LOOK_MS = 3000;', 'const LOOK_MS = 300;').replace('const NEAR_MS = 12000;', 'const NEAR_MS = 1200;').replace('const ANSWER_MS = 45000;', 'const ANSWER_MS = 900;');
+const synthetic = async (note, filler = '', zip = false) => JSON.stringify(await encryptEnvelope(JSON.stringify({sample: note, filler}), 'synthetic-test-only', {zip}));
+const noise = size => randomBytes(size).toString('base64'); // stays long when it is gzipped
+const encrypted = await synthetic('synthetic offline fixture');
+const state = {version: 1, attempt: 0, fault: '', dataFault: '', aborted: 0, data: encrypted, published: 0, hold: false, drip: 0, downloads: 0};
 const versions = new Map();
 function fixture(version) {
   if (versions.has(version)) return versions.get(version);
@@ -40,7 +44,20 @@ const server = createServer((request, response) => {
   }
   if (fault === '503') {response.writeHead(503).end('synthetic outage'); return;}
   if (fault === 'invalid200') {response.setHeader('Content-Type', 'text/html'); response.end('<h1>Synthetic error page</h1>'); return;}
-  if (part === 'data.json') {response.setHeader('Content-Type', 'application/json'); response.end(encrypted); return;}
+  if (part === 'data.json') {
+    response.setHeader('Content-Type', 'application/json'); response.setHeader('Last-Modified', new Date(Date.UTC(2026, 0, 5, 15, state.published)).toUTCString());
+    state.downloads++;
+    if (state.drip) { // A weak signal: forty pieces, one after the other.
+      const text = state.data, size = Math.ceil(text.length / 40); let at = 0;
+      const timer = setInterval(() => {
+        response.write(text.slice(at, at += size)); if (at >= text.length) {clearInterval(timer); response.end();}
+      }, state.drip);
+      response.on('close', () => clearInterval(timer)); return;
+    }
+    if (!state.hold) {response.end(state.data); return;}
+    // Send only the first piece. An app that wants the whole file waits here until it gives up.
+    response.write(state.data.slice(0, 65536)); const timer = setTimeout(() => response.destroy(), 6000); response.on('close', () => clearTimeout(timer)); return;
+  }
   const path = part || 'index.html', body = current.files[path];
   if (body === undefined) {response.writeHead(404).end(); return;}
   response.setHeader('Content-Type', path.endsWith('.html') ? 'text/html' : path.endsWith('.css') ? 'text/css' : 'text/javascript');
@@ -98,6 +115,43 @@ try {
   assert.equal(await page.evaluate(() => fetch('data.json').then(response => response.text())), encrypted, 'HTTP-200 HTML cannot overwrite encrypted data');
   state.dataFault = '';
   console.log('PASS: offline exact-scope encrypted migration, lab isolation, invalid-data preservation');
+
+  const read = async () => {
+    state.downloads = 0;
+    const got = await page.evaluate(() => fetch('data.json', {cache: 'no-store'}).then(async response => ({status: response.status, published: response.headers.get('last-modified'), text: await response.text()})));
+    return [got.status, got.text === state.data, new Date(got.published).getUTCMinutes(), state.downloads];
+  };
+  state.data = await synthetic('several pieces long', 'x'.repeat(200000)); state.published = 1;
+  assert.deepEqual(await read(), [200, true, 1, 1], 'new numbers arrive in full');
+  // Published again without new numbers. The first piece is enough: the saved copy opens, with the current publish time.
+  state.hold = true; state.published = 2;
+  assert.deepEqual(await read(), [200, true, 2, 1], 'a file already on the device is not downloaded again');
+  state.hold = false; state.published = 3; state.data = await synthetic('newer numbers, in the smaller form', noise(150000), true);
+  assert.deepEqual(await read(), [200, true, 3, 1], 'newer numbers replace it');
+  await context.setOffline(true);
+  assert.equal(await page.evaluate(() => fetch('data.json').then(response => response.text())), state.data, 'and are the copy kept for offline');
+  await context.setOffline(false);
+  console.log('PASS: a snapshot already on the device is not downloaded again, and new numbers always are');
+
+  // Steady but slow: about three seconds in all, when a request may be quiet for 0.4 and 1.2 is soon enough to wait for.
+  const ask = headers => page.evaluate(async headers => {
+    const began = performance.now(), response = await fetch('data.json', {cache: 'no-store', headers});
+    return {newer: response.headers.get('x-portfolio-newer'), ms: performance.now() - began, text: await response.text()};
+  }, headers);
+  const before = state.data; state.data = await synthetic('on a weak signal', noise(150000), true); state.published = 4; state.drip = 75; state.downloads = 0;
+  const opening = await ask({});
+  assert.equal(opening.text, before, 'a weak signal opens the saved numbers'); assert.equal(opening.newer, 'arriving');
+  assert.ok(opening.ms < 1500, 'soon, not after ' + Math.round(opening.ms) + ' ms');
+  await page.reload();
+  let waited, held = -1; // A request is held for 0.9 seconds, then the page asks again.
+  do { waited = await ask({'x-portfolio-wait': '1'}); held++; assert.ok(!waited.newer || waited.ms > 700, 'not in a rush'); } while (waited.newer);
+  assert.ok(held > 0, 'answered before the file was here');
+  assert.equal(waited.text, state.data, 'and the new ones still arrive in full');
+  assert.equal(state.downloads, 1, 'from one download, even when the page is opened again meanwhile');
+  state.drip = 0;
+  assert.deepEqual(await read(), [200, true, 4, 1]);
+  state.data = encrypted; await read();
+  console.log('PASS: a weak signal opens the saved numbers and one download brings the new ones');
 
   state.version = 2;
   for (const fault of ['503', 'invalid200', 'digest', 'quota', 'stall']) {

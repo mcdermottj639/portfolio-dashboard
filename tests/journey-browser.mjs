@@ -236,7 +236,7 @@ try{
   const T=(sym,date,net,opened,exp,strike)=>({symbol:sym,date,net,opening:Math.abs(net)+80,closing:-80,status:'Closed',opened,expiration:exp,strike,type:'call',quantity:1});
   const rich=()=>{sample.options.rolls=[{symbol:'IREN',date:'2026-10-20',contracts:2,old:{strike:45,expiration:'2026-10-23'},new:{strike:50,expiration:'2026-11-20'},netCredit:0.35,dteAtRoll:3,grade:{verdict:'green',reasons:['Net credit.']},settle:{rollVsDoNothingPerSh:0.12}}];
    sample.options.rollSummary={vsDoNothing:24,estimated:true,forCredit:1,forDebit:0,settled:1,green:1};
-   sample.options.incomeHistory={version:2,asOf:'2026-11-16',premiumYTD:2498,trades:[T('IREN','2026-11-10',212,'2026-10-20','2026-11-20',50),T('AAPL','2026-10-14',-61,'2026-09-30','2026-10-18',230),T('MSFT','2026-10-02',140,'2026-09-12','2026-10-16',450)],unresolved:0,pendingResolution:0,coverage:'Synthetic ledger.'};};
+   sample.options.incomeHistory={version:2,asOf:'2026-11-16',premiumYTD:3015,trades:[T('IREN','2026-11-10',212,'2026-10-20','2026-11-20',50),T('AAPL','2026-10-14',-61,'2026-09-30','2026-10-18',230),T('MSFT','2026-10-02',140,'2026-09-12','2026-10-16',450)],unresolved:0,pendingResolution:0,coverage:'Synthetic ledger.'};};
   const plain=()=>{delete sample.options.rolls;delete sample.options.rollSummary;delete sample.options.incomeHistory;};
   const reload=async(keep)=>{await page.evaluate(k=>{if(!k)localStorage.removeItem('pf_card_fold_v1');},keep);await page.reload();await page.waitForFunction(()=>window.__SNAP&&window.PFJourney);await settle();await nav('options');await settle();};
   const seed=async(...names)=>{await page.evaluate(([k,m])=>localStorage.setItem(k,JSON.stringify(m)),[KEY,Object.fromEntries(names.map(n=>['options:'+SEC[n],0]))]);await reload(true);};
@@ -276,7 +276,8 @@ try{
   await reload(false);
   const chip=async label=>{await page.locator('#page-options .card-nav-chip',{hasText:label}).first().click();await settle();};
   // v255: History now starts open above Roll Scorecard, so a jump's smooth scroll runs further; let it come to rest, then check where it landed.
-  const rest=async()=>{for(let i=0,last=-1;i<20;i++){const y=await page.evaluate(()=>scrollY);if(y===last)return;last=y;await page.waitForTimeout(250);}};
+  // At rest means 15 drawn frames in a row at one position. Two equal readings a moment apart are not enough: when a busy runner stops drawing, the position also stands still halfway.
+  const rest=()=>page.evaluate(()=>new Promise(done=>{let last=-1,same=0;setTimeout(done,20000);const f=()=>{same=scrollY===last?same+1:0;last=scrollY;same<15?requestAnimationFrame(f):done();};requestAnimationFrame(f);}));
   const seen=async name=>{await rest();const x=by(await opt(),name);assert.equal(x.folded,false,name+' open after navigation');assert.equal(x.aria,'true');
    const r=await page.evaluate(n=>{const c=[...document.querySelectorAll('#options-app>.card')].find(k=>(k.querySelector('.card-title')?.textContent||'').includes(n));const b=c.getBoundingClientRect();return [b.top,b.bottom];},name);assert.ok(r[0]<844&&r[1]>0,name+' scrolled into view (card top '+Math.round(r[0])+', bottom '+Math.round(r[1])+')');};
   await chip('Covered-Call Income');await seen('Covered-Call Income');

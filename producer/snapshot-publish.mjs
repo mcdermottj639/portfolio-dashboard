@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { decryptEnvelope } from './emit.mjs';
+import { decryptEnvelope, snapshotForm } from './emit.mjs';
 import { validatePerfPublic } from './perf-public.mjs';
 
 // The only other file a snapshot commit may carry: the percent-only widget file.
@@ -15,9 +15,9 @@ export const GRADES_MARKER_RE = /^grades \d{1,3}\/\d{1,3}( \d{1,3} pending)?( wa
 export async function assertEncryptedSnapshot(bytes, passphrase) {
   if (!passphrase) throw new Error('PF_PASSPHRASE is required; refusing to publish.');
   const envelope = JSON.parse(bytes.toString());
-  const keys = ['enc', 'v', 'iter', 'salt', 'iv', 'ct'];
-  if (envelope?.enc !== 1 || envelope.v !== 1 || envelope.iter !== 150000
-      || Object.keys(envelope).some(k => !keys.includes(k))) {
+  const form = snapshotForm(envelope);
+  const keys = ['enc', 'v', 'iter', 'salt', 'iv', 'ct', ...(form === 'gzip' ? ['zip'] : [])];
+  if (!form || Object.keys(envelope).some(k => !keys.includes(k))) {
     throw new Error('Snapshot must contain only the supported encrypted envelope.');
   }
   for (const [key, size] of [['salt', 16], ['iv', 12], ['ct', null]]) {
@@ -104,6 +104,15 @@ export function reviewMarker(raw){
     if (a.coverageIncomplete || a.researchUnavailable || a.outsideSession) return '';
     return 'apex review ok';
   }catch{return '';}
+}
+
+// Why the check above could not finish: raw file names with one fixed reason each, for the run's
+// private log only. Anything that is not exactly that shape is dropped, never printed.
+export function reviewGaps(raw){
+  try{
+    const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
+    return (Array.isArray(a.unusable)?a.unusable:[]).filter(s=>typeof s==='string'&&/^[a-z-]{1,40}\.json \([a-z ,-]{1,60}\)$/.test(s));
+  }catch{return [];}
 }
 
 // Daily Picks grading coverage (Dec 9 2026): counts only, written by build-data. Missing → no marker.

@@ -10,7 +10,7 @@ import {dirname,join} from 'node:path';
 import ApexLive from '../ui/apex-live.js';
 import ApexHeld from '../ui/apex-held.js';
 import {setupIdentity} from './apex-alert-source.mjs';
-import {collect,FILES,instruments as codeInstruments,rows as codeRows} from './apex-evidence.mjs';
+import {collect,FILES,gapLines,instruments as codeInstruments,rows as codeRows} from './apex-evidence.mjs';
 
 const localTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 export const expiryLine=until=>'Check expires by '+localTime.format(until)+'. Recheck before placing. No order sent.';
@@ -123,8 +123,10 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
       const lv=cfg.levels[s], last=Number(data.quotes?.[s]?.last_trade_price);
       if(lv?.orderType!=='limit'||!(last>lv.stop&&last<=lv.limit))continue;
       const askAt=Date.parse(code.rows.find(a=>a.symbol===s)?.askAt);
-      if((!Entry.sameOpenSession(askAt,now)||now-askAt>=300000)&&!evidence.missing.includes('quotes.json'))
+      if((!Entry.sameOpenSession(askAt,now)||now-askAt>=300000)&&!evidence.missing.includes('quotes.json')){
         evidence.missing.push('quotes.json');
+        (evidence.gaps??={})['quotes.json']='ask';
+      }
     }
   }
   diag.reason='missing';
@@ -240,6 +242,9 @@ export function buildPrivate(raw,feed,data,positions,prior,{codeOnly=false,resea
   const researchUnavailable=(codeOnly&&!outsideSession&&!researchMatched)||!d||d.reason==='research'||!manifest?.top5?.length;
   const missingFiles=codeOnly&&(researchUnavailable||outsideSession||!active.length)?[]:evidence?.missing??[];
   if(invalidProof)missingFiles.push('apex-checks.json');
+  // One fixed reason per file, for the run's report and for the app. Never broker content.
+  const unusable=gapLines(Object.fromEntries(missingFiles.map(f=>[f,f==='apex-checks.json'?'withdrawal':evidence?.gaps?.[f]??'pages'])));
+  if(d&&missingFiles.length)d.missing=missingFiles.map(f=>f.replace(/\.json$/,''));
   // Sizing is for the full book. A partial batch cannot approve a subset.
   if(codeOnly&&missingFiles.length){
     for(const c of candidates)d.symbols[c.symbol]='evidence';
@@ -280,7 +285,7 @@ export function buildPrivate(raw,feed,data,positions,prior,{codeOnly=false,resea
     (missingFiles.length>0||skipped>0||d.reason!=='missing'));
   const flags=codeOnly?{coverageIncomplete,researchUnavailable,outsideSession,researchMatched}:{};
   const needsReview=codeOnly?coverageIncomplete||researchUnavailable:!rows.length||rows.some(r=>r.inRange&&r.status!=='candidate');
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,...flags,missingFiles,needsReview,skipped,reasons,rows}),{mode:0o600});
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,...flags,missingFiles,unusable,needsReview,skipped,reasons,rows}),{mode:0o600});
   if(codeOnly)console.log('[apex] code-run review · '+(researchUnavailable?'selection unavailable':coverageIncomplete?'coverage incomplete':outsideSession?'outside session':'coverage complete'));
   else if(evidence)console.log('[apex] code-run review'+(missingFiles.length?' · raw files not found: '+missingFiles.join(', '):' · all raw files read'));
   const fmt=o=>Object.entries(o).map(([k,v])=>k+' '+v).join(', ')||'none';

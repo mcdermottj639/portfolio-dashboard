@@ -214,16 +214,20 @@
     return Math.max(0, st.exposure - levT * st.equity);
   }
 
+  // Inside 3 open sessions of a report, the report day included (owner, 2026-12-24: "Trading days, as in the rule").
+  // The page counts them into `guard`. A map without it falls back to calendar days.
+  const nearEarnings = (e) => !!e && (typeof e.guard === 'boolean' ? e.guard : e.daysAway != null && e.daysAway >= 0 && e.daysAway <= C.EARN_DAYS);
+
   /* ── rules ─────────────────────────────────────────────────────────────── */
   function rules(st, opt) {
     opt = opt || {};
     const cfg = Object.assign({}, DEFAULT_CFG, opt.cfg || {});
     const sma = opt.smaMap || {};        // sym → {s50}
-    const earn = opt.earningsMap || {};  // sym → {daysAway}
+    const earn = opt.earningsMap || {};  // sym → {daysAway, guard}
     const review = opt.review === true || opt.friday === true;   // v194: weekly review day (Monday since Nov 6); `friday` kept for old callers
     const out = [];
     const byName = (s) => st.positions.find((p) => p.symbol === s);
-    const nearEarn = (s) => earn[s] && earn[s].daysAway != null && earn[s].daysAway >= 0 && earn[s].daysAway <= C.EARN_DAYS;
+    const nearEarn = (s) => nearEarnings(earn[s]);
 
     // A1 Risk guard — first, always. v195: the line and the target follow the maintenance requirement.
     if (st.exposure > 0 && st.eqPct < st.guardPct) {
@@ -718,7 +722,7 @@
   }
   // bookLines retains the sized research plan. Use actionLines for all
   // action counts, proposals and confirmation. Held exits remain independent.
-  /* v214 (Jack, Nov 11 2026 05:02 ET, on "Sell 4 SNPS · limit $457.62 · Day" built from a 12-hour-old close while the
+  /* v214 (Jack, Nov 11 2026 05:02 ET, on "Sell SNPS · limit $457.62 · Day" built from a 12-hour-old close while the
      stock traded $466 pre-market: "U want me to sell at this limit price" · "Fix the app!"). The page cannot fetch a
      live quote, so it must not present a stale figure as an order. cfg.snapAgeMin = minutes since the snapshot; older
      than C.PRICE_FRESH_MIN (or unknown) ⇒ every line is an ESTIMATE ("≈ $457.62", est: true, no "limit", no
@@ -830,7 +834,7 @@
     return lines;
   }
   /* v215 (Jack, Nov 11 2026 05:15 ET, screenshots of Plan step 1 "✓ Nothing is broken · ≈ $0.00 freed" above a
-     Recommended trade "Sell 4 SNPS": "Rec sells but nothing broken. Where's the disconnect"). Two different tests:
+     Recommended trade "Sell SNPS": "Rec sells but nothing broken. Where's the disconnect"). Two different tests:
      step 1 is a trend / −25% stop test; the Apex list also shows research target/stop and maintenance rule sells. planSellNote() is the one line step 1 shows so the two cards stop reading as a contradiction. It
      names the SAME sell lines the Confirm button sends (bookLines), minus names step 1 already lists (skip).
      Tickers and reasons only — no share counts or dollars. */
@@ -1506,5 +1510,5 @@
 
   // v255 (Jack, Nov 18 2026): the What if sliders (renderWhatIf) were removed; the tripwire line and the stress test stay.
 
-  return { C, DEFAULT_CFG, researchStatus, state, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, selectionBlock, sameEntry, buyBlock, portfolioPrompt, bookGaps, bookLines, actionLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities, formatRR, displayEntryRR, displayReason };
+  return { C, DEFAULT_CFG, researchStatus, state, nearEarnings, rules, tripwire, guardPlan, sellToLev, render, levelsFor, exitLevelsFor, selectionBlock, sameEntry, buyBlock, portfolioPrompt, bookGaps, bookLines, actionLines, bookReviews, planSellNote, priceIsFresh, ticket, ticketHtml, themeOf, classOf, themeShare, themeRoom, THEME_MAP_VERSION, opportunities, formatRR, displayEntryRR, displayReason };
 });

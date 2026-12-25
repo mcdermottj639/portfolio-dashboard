@@ -1,9 +1,9 @@
 /* Complete, immutable shells; normal waiting protects open tabs during updates.
    Cache ownership includes the exact registration scope. Legacy/sibling caches are read-only. */
-const CACHE_VERSION = 'pf-v340';
+const CACHE_VERSION = 'pf-v344';
 // BEGIN GENERATED SHELL INTEGRITY
 const SHELL_MANIFEST = {
-  "build": "ad060b282e2c8431eb59ca01e3bd0c925250528306025db93b889e2493ab74fe",
+  "build": "0248e63248eb955af04858600abc26ecfd11f46a03eab8f7f522a20f2718abd1",
   "assets": [
     {
       "url": "./icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ const SHELL_MANIFEST = {
     },
     {
       "url": "./index.html",
-      "integrity": "sha256-F3v3SCL218d38pXyyA95DQ1rLS3C65s1QNvaFzD6dfQ=",
+      "integrity": "sha256-jQOkP7d0Oje7ArELxGtd07cIOcVoRb98GXVX/Q2DuZk=",
       "kind": "html"
     },
     {
@@ -36,298 +36,298 @@ const SHELL_MANIFEST = {
       "kind": "json"
     },
     {
-      "url": "./ui/analyze-answers.css?v=340",
+      "url": "./ui/analyze-answers.css?v=344",
       "integrity": "sha256-0mkVHlD4jjnkAC9x5qqYHN6Sgc01Rst9WGz11/gRM70=",
       "kind": "style"
     },
     {
-      "url": "./ui/analyze-answers.js?v=340",
-      "integrity": "sha256-iwK4iat/s1DXw3ze2qACOPy7PKTCtDw6gjJRn7Tt70w=",
+      "url": "./ui/analyze-answers.js?v=344",
+      "integrity": "sha256-kNexnOtBtAcBvPkxU5QRWu8knPnJA+p1r3S1bwZE8bY=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-alternatives.js?v=340",
+      "url": "./ui/apex-alternatives.js?v=344",
       "integrity": "sha256-VURwcsUU2Y49Hr6YqEFP4ix7QLxm73Co5t7B2KtYvow=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-benchmark.js?v=340",
+      "url": "./ui/apex-benchmark.js?v=344",
       "integrity": "sha256-18NO/Yksi09IxtsKsxDg+3ZEAJsOtYKmd94Y+BoAZ74=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-entry.js?v=340",
+      "url": "./ui/apex-entry.js?v=344",
       "integrity": "sha256-+sHJKY5yWyeYDzTbFWatLRtXTzJN5mVzXkiGJPfAfE8=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-held.js?v=340",
+      "url": "./ui/apex-held.js?v=344",
       "integrity": "sha256-J9zxHdSyPUPwMp5ecW5ul+N7iAOYgnLPakSd2HbrVnc=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-live.js?v=340",
+      "url": "./ui/apex-live.js?v=344",
       "integrity": "sha256-mGE6+EHyqXr9jjz2VmDNZFvTl4dWdpVHdcKzRVgiZp8=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-paper.css?v=340",
+      "url": "./ui/apex-paper.css?v=344",
       "integrity": "sha256-AlGlxdC0oauHZO5FNXZyTs2nJUp3Di9xUNGaIMnhi/c=",
       "kind": "style"
     },
     {
-      "url": "./ui/apex-paper.js?v=340",
+      "url": "./ui/apex-paper.js?v=344",
       "integrity": "sha256-YJPscXn+gwIQ3mmfWn8LLdS9q96PEjk6LzRiHilJmZM=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-performance.js?v=340",
+      "url": "./ui/apex-performance.js?v=344",
       "integrity": "sha256-png3ffcOa7TapKzBe4GBIBED2Thylla6EniakO4oye4=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference-view.js?v=340",
+      "url": "./ui/apex-reference-view.js?v=344",
       "integrity": "sha256-Sy3UoMa1VFUrnrYCjM2sKfy9hJ7D+HKxTeS9QUfNA+A=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-reference.js?v=340",
+      "url": "./ui/apex-reference.js?v=344",
       "integrity": "sha256-INJahq7WEgc7Z53oDiptTLqGlREIFqkSdwNbY5jd8jg=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-review.js?v=340",
-      "integrity": "sha256-C8Rdfp8AwG6ahfHmEEGGN12Icp7I00xEq4PU40kA4tw=",
+      "url": "./ui/apex-review.js?v=344",
+      "integrity": "sha256-bbenSfRTJFKLAhm6zL6nDJTXZCEEoVHGYAStbaNMErE=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-stock-results.js?v=340",
+      "url": "./ui/apex-stock-results.js?v=344",
       "integrity": "sha256-Ou/f6/z9aLqQTumcv8T6XjEXkkZBwKL3n+0fOQ8mi1E=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex-top.css?v=340",
+      "url": "./ui/apex-top.css?v=344",
       "integrity": "sha256-B1mXijJaT8/q8G6qwfQwTgfj3ImyYrqRv0TXepS7Kiw=",
       "kind": "style"
     },
     {
-      "url": "./ui/apex-week.js?v=340",
+      "url": "./ui/apex-week.js?v=344",
       "integrity": "sha256-241LTLPTWHORhxuD1NCyvXGkcEmWXEa44Fk9U2/wTRk=",
       "kind": "script"
     },
     {
-      "url": "./ui/apex.js?v=340",
-      "integrity": "sha256-TxcMUfjtHI+pEZhtCGWufQ/Xpe3aKmajGXxEKpG7zHg=",
+      "url": "./ui/apex.js?v=344",
+      "integrity": "sha256-9UJu7teFwLLigOkdva1GPnAwTkCYISXgaWBCm12MYQs=",
       "kind": "script"
     },
     {
-      "url": "./ui/atlas.css?v=340",
-      "integrity": "sha256-u4PMBeUK8TgUuLyciP3NdmyHPbbGpX9GluWf3OrtxPU=",
+      "url": "./ui/atlas.css?v=344",
+      "integrity": "sha256-CGERPrmEoXINENjjP/GToYOV5X113AAHY+Betk6WGFI=",
       "kind": "style"
     },
     {
-      "url": "./ui/atlas.js?v=340",
-      "integrity": "sha256-sNImpdZMCw/HmaBsZizMzpEu8sQoBTDRtvirnVMzEek=",
+      "url": "./ui/atlas.js?v=344",
+      "integrity": "sha256-ghbjefLox0R9m6HrrHWN18gAz4nqS/Lg+IAYm4xoWO0=",
       "kind": "script"
     },
     {
-      "url": "./ui/book.css?v=340",
+      "url": "./ui/book.css?v=344",
       "integrity": "sha256-wqRZ9ylwd9lQ0YKfu9JZlFTcipvGZoEovUVUqtQTNNM=",
       "kind": "style"
     },
     {
-      "url": "./ui/book.js?v=340",
+      "url": "./ui/book.js?v=344",
       "integrity": "sha256-FSiwzREuepfPu4+GyAQdBX0Jf3Rtf981RuJjwvOsIgM=",
       "kind": "script"
     },
     {
-      "url": "./ui/business.js?v=340",
+      "url": "./ui/business.js?v=344",
       "integrity": "sha256-bjkIVpxp6vL1twVQXGsI5vNqHm8Py16ba6nBeF8Hp0Q=",
       "kind": "script"
     },
     {
-      "url": "./ui/card-updated.js?v=340",
-      "integrity": "sha256-Rivqn6Ya35y0n1+5UM7GTlse5L4IoJj3kqqTYHyxoio=",
+      "url": "./ui/card-updated.js?v=344",
+      "integrity": "sha256-LaqnTApa+0xxGRSrz4ziKcV4Q+Ut1E89XhkOx+c0ceY=",
       "kind": "script"
     },
     {
-      "url": "./ui/cleanup.css?v=340",
+      "url": "./ui/cleanup.css?v=344",
       "integrity": "sha256-9P8F42FvLyniIFB3cBqD2WkqpbcIjUYXpUZp7ZJbtgY=",
       "kind": "style"
     },
     {
-      "url": "./ui/cleanup.js?v=340",
+      "url": "./ui/cleanup.js?v=344",
       "integrity": "sha256-eKZHpEaFSavaMC8HULHESKx4/kZFL95IuMBedlMeeNo=",
       "kind": "script"
     },
     {
-      "url": "./ui/compact.js?v=340",
+      "url": "./ui/compact.js?v=344",
       "integrity": "sha256-GECRSqABzWP6OV88oH20k/YdlYl5QbPEaAWX5nwUwCI=",
       "kind": "script"
     },
     {
-      "url": "./ui/duo.css?v=340",
+      "url": "./ui/duo.css?v=344",
       "integrity": "sha256-teB7gYZKdgcF28o2cR3qeYmxAZbdHqOjnZ3CCmiiQ7M=",
       "kind": "style"
     },
     {
-      "url": "./ui/duo.js?v=340",
+      "url": "./ui/duo.js?v=344",
       "integrity": "sha256-4Gz3RA9QHxrbklzTbNjLjWkdHbejm23Pg1wn/aHeqOQ=",
       "kind": "script"
     },
     {
-      "url": "./ui/equity-view.css?v=340",
-      "integrity": "sha256-CUgOkZNYZZ9wty5vFtD4yWOOaeJJXsJQF+p2+HoTHI8=",
+      "url": "./ui/equity-view.css?v=344",
+      "integrity": "sha256-WyseZhfT/pfJMrcAXgyU01ox71DiB5n8hx7na07POUw=",
       "kind": "style"
     },
     {
-      "url": "./ui/equity-view.js?v=340",
-      "integrity": "sha256-wxr0TYR4rexQrf5o1xPpv5zR2t8eZtm0dNbg09p8rGM=",
+      "url": "./ui/equity-view.js?v=344",
+      "integrity": "sha256-iGTRX8Up9QBq2k/+mh+44ZPT8fTaSBg81eL5J05ecmA=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience-model.js?v=340",
-      "integrity": "sha256-TRb5cp8sQdWPxd7Ljlw9MswnW/3LBfbYkHsMyZ1q9+4=",
+      "url": "./ui/experience-model.js?v=344",
+      "integrity": "sha256-85h/c/o6lgsKMGXlMuMUd9weROkgwvUanrSp//LhXws=",
       "kind": "script"
     },
     {
-      "url": "./ui/experience.css?v=340",
-      "integrity": "sha256-YFz7j6LteD6VUoZbfCAuG4w1R+CRimkBSOsatDkVU/o=",
+      "url": "./ui/experience.css?v=344",
+      "integrity": "sha256-CA767JISGjlHJjoNuqoDcVxSC24jaBOFfD+LpVYOzhY=",
       "kind": "style"
     },
     {
-      "url": "./ui/experience.js?v=340",
-      "integrity": "sha256-AlxwdhvBosyR4NWAvC3giU5GiTj7A/vN/IENgGxgXgQ=",
+      "url": "./ui/experience.js?v=344",
+      "integrity": "sha256-QSZ1c/inr1HoZDrrLwHLTLshfbjry4WpAtk1zOWX8EA=",
       "kind": "script"
     },
     {
-      "url": "./ui/full.css?v=340",
+      "url": "./ui/full.css?v=344",
       "integrity": "sha256-DI0yib52zWdr4NacWgsMyTsYNxOW5Bwb1K9cvnVM5mE=",
       "kind": "style"
     },
     {
-      "url": "./ui/holding-comparison.css?v=340",
+      "url": "./ui/holding-comparison.css?v=344",
       "integrity": "sha256-x4MH3dVM+U3UiK8lDd2jIceJqKvjQA6aSsiW2toUEnA=",
       "kind": "style"
     },
     {
-      "url": "./ui/holding-comparison.js?v=340",
+      "url": "./ui/holding-comparison.js?v=344",
       "integrity": "sha256-s5QJSlkuYMuRF2g16JTQfHDLciMEGzwhdAmK83jgpQI=",
       "kind": "script"
     },
     {
-      "url": "./ui/journey.css?v=340",
+      "url": "./ui/journey.css?v=344",
       "integrity": "sha256-alItXIwqlZxagxK+dTdYlDQ2DJO/BHQNXSaEZ1gLh3U=",
       "kind": "style"
     },
     {
-      "url": "./ui/journey.js?v=340",
+      "url": "./ui/journey.js?v=344",
       "integrity": "sha256-FMRTpi86DTcqUPeA0bTP6Tfam8c1QLpN5M9fOqq6Ey8=",
       "kind": "script"
     },
     {
-      "url": "./ui/layout.css?v=340",
+      "url": "./ui/layout.css?v=344",
       "integrity": "sha256-ogNLs/9DF3isz0domPeEHw6bdU1uMCoCg5piYmCrzcY=",
       "kind": "style"
     },
     {
-      "url": "./ui/layout.js?v=340",
+      "url": "./ui/layout.js?v=344",
       "integrity": "sha256-u3lCD2TTL3d5ewwMsu6URNlKYAtr9d3nOdzaT4fU0Fs=",
       "kind": "script"
     },
     {
-      "url": "./ui/living.css?v=340",
+      "url": "./ui/living.css?v=344",
       "integrity": "sha256-6/LknqAOyS0AIjByD2JhEolqJynPEciEaXPaNkoQPRg=",
       "kind": "style"
     },
     {
-      "url": "./ui/living.js?v=340",
+      "url": "./ui/living.js?v=344",
       "integrity": "sha256-iWOEihUVPRbP8IHlxoLWessdBCOL0+/ukXddxq+bgZE=",
       "kind": "script"
     },
     {
-      "url": "./ui/momentum.js?v=340",
+      "url": "./ui/momentum.js?v=344",
       "integrity": "sha256-CNJCv6KGcwU2Fa/ZVPdjD2gquc0k5A8XJSlcE7grwzw=",
       "kind": "script"
     },
     {
-      "url": "./ui/options-math.js?v=340",
+      "url": "./ui/options-math.js?v=344",
       "integrity": "sha256-cAhcLOXkzp4/4GWIXmMcvomwYCWVK+SmPVF78vsuxEo=",
       "kind": "script"
     },
     {
-      "url": "./ui/options-view.css?v=340",
+      "url": "./ui/options-view.css?v=344",
       "integrity": "sha256-SZCeEFa8ULLC07Ki2wYfgexKlDz+cvx0+zT8VArcfAY=",
       "kind": "style"
     },
     {
-      "url": "./ui/options-view.js?v=340",
+      "url": "./ui/options-view.js?v=344",
       "integrity": "sha256-FaWEFWUPWzcgQurUj45GFVinLmlujtcp2/LZEG1CdY8=",
       "kind": "script"
     },
     {
-      "url": "./ui/paper-comparison.js?v=340",
+      "url": "./ui/paper-comparison.js?v=344",
       "integrity": "sha256-cfZNnazYu/pid+cQ7eadMxO1f9xEtV6rTx2uD1zADHI=",
       "kind": "script"
     },
     {
-      "url": "./ui/price-alerts.css?v=340",
+      "url": "./ui/price-alerts.css?v=344",
       "integrity": "sha256-SxgnT6+X9xq1rryoJmeDrhB3zgFuFIq/L1Lh+CYEvaU=",
       "kind": "style"
     },
     {
-      "url": "./ui/price-alerts.js?v=340",
+      "url": "./ui/price-alerts.js?v=344",
       "integrity": "sha256-lW3aOuB0C1mDlhfwlOm5Z/4iBZDTggUfR0DVLZtbUEQ=",
       "kind": "script"
     },
     {
-      "url": "./ui/pulse-live.css?v=340",
+      "url": "./ui/pulse-live.css?v=344",
       "integrity": "sha256-tIB3daHebDqQL3CM8uFISnHsNa6m6LJdZBvPSuGSvKE=",
       "kind": "style"
     },
     {
-      "url": "./ui/pulse-live.js?v=340",
+      "url": "./ui/pulse-live.js?v=344",
       "integrity": "sha256-11eatxffQy1c/TFeN0lh1pP3iS457sMcdysm2cGG+Fg=",
       "kind": "script"
     },
     {
-      "url": "./ui/pulse.css?v=340",
+      "url": "./ui/pulse.css?v=344",
       "integrity": "sha256-2u23jt8PBddqj/7t8HfDI2kaSL9L4aV9ujJeAJ087Nk=",
       "kind": "style"
     },
     {
-      "url": "./ui/sd-rules.js?v=340",
+      "url": "./ui/sd-rules.js?v=344",
       "integrity": "sha256-g79F4dbzgDYWSlAZBPzhuL0JPz0IV+kMi8kfuHOTGCE=",
       "kind": "script"
     },
     {
-      "url": "./ui/theme.js?v=340",
+      "url": "./ui/theme.js?v=344",
       "integrity": "sha256-l/guvFAIsvqH1sZniaP9BvGx35SRS5vUM2NT7jAU8Wk=",
       "kind": "script"
     },
     {
-      "url": "./ui/ticker.css?v=340",
+      "url": "./ui/ticker.css?v=344",
       "integrity": "sha256-IAjWq8u/0i06Ck3Zw51DmuonD0I74xTOljF//8ygXKc=",
       "kind": "style"
     },
     {
-      "url": "./ui/ticker.js?v=340",
+      "url": "./ui/ticker.js?v=344",
       "integrity": "sha256-uoZEnx9JrLdyXo+EVDtlLtYjdXZc25dGEHrNrLG8BsE=",
       "kind": "script"
     },
     {
-      "url": "./ui/today-model.js?v=340",
+      "url": "./ui/today-model.js?v=344",
       "integrity": "sha256-je/jrhP4BMul7m6Ae/UOjQ8im1hQNzugkwlESzg9xb8=",
       "kind": "script"
     },
     {
-      "url": "./ui/today.css?v=340",
+      "url": "./ui/today.css?v=344",
       "integrity": "sha256-cw67L1iJRfeWODFsTm/h3xA094hnt31yjv5VU4t6dsU=",
       "kind": "style"
     },
     {
-      "url": "./ui/today.js?v=340",
-      "integrity": "sha256-UBgINgmwm+SvEOxOwAuILSFDUzdX6uQEp6e3uHv/yD0=",
+      "url": "./ui/today.js?v=344",
+      "integrity": "sha256-o6SNhAFtuAAJxEtKKABVq2MPhwwi5TZOTHAOmjvYZW4=",
       "kind": "script"
     },
     {
@@ -347,6 +347,12 @@ const COMPLETE = new URL('./__shell-complete__', SCOPE).href;
 const HOME = new URL('./index.html', SCOPE).href;
 const DATA = new URL('./data.json', SCOPE).href;
 const FETCH_TIMEOUT_MS = 20000;
+// New numbers that will be here within NEAR_MS are worth the wait. After LOOK_MS their pace can be judged.
+const LOOK_MS = 3000;
+const NEAR_MS = 12000;
+// Safari shuts the whole worker down when a request is left without an answer for 70 seconds.
+const ANSWER_MS = 45000;
+const OPENING_CHARS = 256;
 const ASSETS = new Map(SHELL_MANIFEST.assets.map(asset => [new URL(asset.url, SCOPE).href, asset]));
 
 function mimeMatches(response, kind) {
@@ -426,7 +432,9 @@ async function envelope(response) {
     const value = await response.clone().json();
     // One character-class scan avoids regex stack exhaustion on multi-megabyte snapshots.
     const bytes = text => typeof text === 'string' && text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(text) ? atob(text).length : 0;
-    return value?.enc === 1 && value.v === 1 && Number.isSafeInteger(value.iter) && value.iter > 0 &&
+    // The two forms producer/emit.mjs describes. A form this version can't open must not replace one it can.
+    const known = value?.v === 1 ? value.zip === undefined : value?.v === 2 && value.zip === 'gzip';
+    return value?.enc === 1 && known && Number.isSafeInteger(value.iter) && value.iter > 0 &&
       bytes(value.salt) === 16 && bytes(value.iv) === 12 && bytes(value.ct) >= 16;
   } catch { return false; }
 }
@@ -448,16 +456,83 @@ async function savedSnapshot() {
   return null;
 }
 
-async function snapshot(request) {
-  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+// A snapshot opens with its own random salt and iv, so the same opening means the same file.
+async function opening(response) {
+  const reader = response.clone().body.getReader();
+  let text = '', part = {};
+  while (text.length < OPENING_CHARS && !part.done) {
+    part = await reader.read();
+    if (part.value) text += String.fromCharCode(...part.value.subarray(0, OPENING_CHARS - text.length));
+  }
+  reader.cancel().catch(() => {});
+  return text;
+}
+
+// Every request shares the download that is under way, so a weak signal carries one file, not several cut short.
+let arriving = null;
+
+async function download(progress) {
+  const controller = new AbortController();
+  let quiet; // Give up when nothing arrives for a while, never because a weak signal needs longer for the whole file.
+  const listen = () => { clearTimeout(quiet); quiet = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS); };
   try {
-    const response = await fetch(request, {cache: 'no-store', signal: controller.signal});
-    if (!await envelope(response)) throw new Error('Invalid snapshot envelope');
-    await caches.open(DATA_CACHE).then(cache => cache.put(DATA, response.clone())).catch(() => {});
-    return response;
-  } catch {
-    return await savedSnapshot() || new Response('{"error":"offline — no saved snapshot on this device yet"}', {status: 503, headers: {'Content-Type': 'application/json'}});
-  } finally { clearTimeout(timer); }
+    listen();
+    const [response, saved] = await Promise.all([
+      fetch(DATA, {cache: 'no-store', signal: controller.signal}),
+      caches.open(DATA_CACHE).then(cache => cache.match(DATA)).catch(() => null)
+    ]);
+    // The file is several megabytes. Stop the download when this device already has that exact file.
+    if (saved && response.status === 200 && await opening(response) === await opening(saved) && await envelope(saved)) {
+      const copy = new Response(saved.body, saved), stamp = response.headers.get('last-modified');
+      if (stamp) copy.headers.set('last-modified', stamp); // The page compares publication times.
+      controller.abort();
+      return copy;
+    }
+    const parts = [], reader = response.body.getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      parts.push(part.value); progress.received += part.value.length; listen();
+    }
+    progress.received = Infinity;
+    const whole = new Response(new Blob(parts), response);
+    if (!await envelope(whole)) throw new Error('Invalid snapshot envelope');
+    await caches.open(DATA_CACHE).then(cache => cache.put(DATA, whole.clone())).catch(() => {});
+    return whole;
+  } finally { clearTimeout(quiet); }
+}
+
+function arrival() {
+  const began = Date.now(), progress = {received: 0};
+  const file = download(progress).finally(() => { arriving = null; });
+  // Null means: open the saved numbers now. The published file is about as long as the saved one, so its pace tells.
+  const soon = new Promise((resolve, reject) => {
+    let expected = 0;
+    caches.open(DATA_CACHE).then(cache => cache.match(DATA)).then(saved => saved.blob()).then(blob => { expected = blob.size; }).catch(() => {});
+    const look = setInterval(() => {
+      const spent = Date.now() - began;
+      if (spent >= LOOK_MS && progress.received < expected * spent / NEAR_MS) resolve(null);
+    }, 250);
+    file.then(resolve, reject).finally(() => clearInterval(look));
+  });
+  soon.catch(() => {});
+  return {file, soon};
+}
+
+async function snapshot(event) {
+  const latest = arriving || (arriving = arrival());
+  // The download outlives the answer: the numbers are here for the next look, whatever this page does.
+  event.waitUntil(latest.file.catch(() => {}));
+  let timer, saved, coming = true;
+  const enough = new Promise(resolve => { timer = setTimeout(resolve, ANSWER_MS); });
+  try {
+    // A page that already shows its saved numbers waits for the file. One that is opening waits only when nothing is saved.
+    let response = await Promise.race([event.request.headers.has('x-portfolio-wait') ? latest.file : latest.soon, enough]);
+    if (!response && !(saved = await savedSnapshot())) response = await Promise.race([latest.file, enough]);
+    if (response) return response.clone();
+  } catch { coming = false; saved = await savedSnapshot(); } finally { clearTimeout(timer); }
+  const answer = saved ? new Response(saved.body, saved)
+    : new Response('{"error":"' + (coming ? 'weak signal — still downloading' : 'offline — no saved snapshot on this device yet') + '"}', {status: 503, headers: {'Content-Type': 'application/json'}});
+  if (coming) answer.headers.set('x-portfolio-newer', 'arriving'); // The page can ask again and join the download.
+  return answer;
 }
 
 async function shellResponse(url) {
@@ -484,7 +559,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url), page = url.origin + url.pathname;
-  if (page === DATA) { event.respondWith(snapshot(request)); return; }
+  if (page === DATA) { event.respondWith(snapshot(event)); return; }
   if (page === SCOPE || page === HOME) { event.respondWith(shellResponse(HOME)); return; }
   if (!ASSETS.has(url.href)) return; // Includes /lab/, sibling apps and fresh research feeds.
   if (url.origin !== self.location.origin) {

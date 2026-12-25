@@ -82,18 +82,18 @@ t('settleRolls is idempotent and retains prior records (raw/ is wiped every run)
 });
 
 console.log('tiers');
-const base = { side: 'short', type: 'call', strike: 32, dte: 32, expiration: '2026-11-20', underlyingPx: 28.37, perShare: 2.25, mark: 1.71, costBasis: 29.42, contracts: 2, covered: true };
+const base = { side: 'short', type: 'call', strike: 32, dte: 32, expiration: '2026-11-20', underlyingPx: 28.37, perShare: 2.25, mark: 1.71, costBasis: 24.9, contracts: 3, covered: true };
 t('healthy OTM call with 32 DTE and 24% captured → HOLD', () => {
   const g = guardrail(base, {});
-  assert.equal(g.tier, 'HOLD'); assert.equal(g.profitCaptured, 0.24); assert.equal(g.ifAssignedPerSh, 4.83);
+  assert.equal(g.tier, 'HOLD'); assert.equal(g.profitCaptured, 0.24); assert.equal(g.ifAssignedPerSh, 9.35);
 });
-t('IREN: strike $12 under a $40.99 basis → STRIKE_UNDER_BASIS, loss stated per share', () => {
-  const g = guardrail({ ...base, strike: 29, dte: 60, underlyingPx: 27.72, perShare: 4.10, mark: 4.00, costBasis: 40.99 }, {});
-  assert.equal(g.tier, 'STRIKE_UNDER_BASIS'); assert.equal(g.ifAssignedPerSh, -7.89);
+t('IREN: strike $20 under a $48.60 basis → STRIKE_UNDER_BASIS, loss stated per share', () => {
+  const g = guardrail({ ...base, strike: 29, dte: 60, underlyingPx: 27.72, perShare: 4.10, mark: 4.00, costBasis: 48.6 }, {});
+  assert.equal(g.tier, 'STRIKE_UNDER_BASIS'); assert.equal(g.ifAssignedPerSh, -15.5);
   assert.ok(/realizes a loss/.test(g.text));
 });
 t('STRIKE_UNDER_BASIS outranks every other tier (a loss on assignment is the thing to decide)', () => {
-  const g = guardrail({ ...base, strike: 29, dte: 3, underlyingPx: 31, costBasis: 40.99 }, {});
+  const g = guardrail({ ...base, strike: 29, dte: 3, underlyingPx: 31, costBasis: 48.6 }, {});
   assert.equal(g.tier, 'STRIKE_UNDER_BASIS');
 });
 t('OTM inside the final week → LET_IT_RIDE', () => {

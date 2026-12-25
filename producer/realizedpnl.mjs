@@ -113,7 +113,7 @@ export function buildRealized({ accounts = {}, year, asOf } = {}) {
 // `account` tags which taxable account booked the loss ('agentic' | 'main'). The IRS wash-sale window
 // is PER TAXPAYER, not per account — a loss realized in the self-directed margin book is disallowed by
 // an agentic rebuy just the same. The ledger therefore merges BOTH taxable accounts' losses (the 2026
-// NVDA case: the owner sold 35 NVDA at a −$431.76 loss in ••••0741 on Jul 29 and the agentic executor,
+// NVDA case: the owner sold NVDA at a loss in ••••0741 on Jul 29 and the agentic executor,
 // whose ledger only read ••••3900's empty trade history, bought NVDA back on Aug 11 inside the window).
 //
 // DE-MINIMIS FLOOR (`WASH_MIN_LOSS`, owner-set $25 on 2026-09-03). A loss under the floor does not
@@ -231,8 +231,8 @@ function shiftDays(day, delta) {
    `get_realized_pnl`, which is per ASSET CLASS (equity/option) — so a winning bet shows up in no
    realized figure anywhere on the dashboard. `get_pnl_trade_history` DOES report them, mixed in with
    equity trades and identified only by an EMPTY `symbol` and `side`:
-     {"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1245","price":"1",
-      "realized_gain":"1008.45"}
+     {"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1680","price":"1",
+      "realized_gain":"1334.65"}
 
    `isDerivativeTrade` is the ONE definition of that shape. `equityseries.mjs` imports it too, so the
    flow inference and this ledger can never disagree about what counts as a settlement. */
@@ -249,7 +249,7 @@ export const EVENT_CAP = 500;
    `options.ivHistory` and the congressional `polEvents` ledger.
 
    De-duped on `timestamp|quantity|realized` because the same settlement is re-delivered on every run
-   for three months; counting it once per run would multiply a $1,008 win into five figures by
+   for three months; counting it once per run would multiply a $1,335 win into five figures by
    November. Retention is TIME-based (`EVENT_RETAIN_YEARS`), with `EVENT_CAP` only as a runaway
    backstop — the `maindecisions.mjs` lesson that a flat count silently starts discarding real
    history the moment the account gets busier than the cap assumed.
@@ -264,10 +264,10 @@ export function mergeEventTrades(prior, raw, { asOf } = {}) {
   // ROUND FIRST, THEN KEY. The key has to be built from the SAME value that is stored, or a prior
   // entry and the raw row it was derived from hash differently and the ledger keeps BOTH. Robinhood
   // returns sub-cent precision on some settlements — a live 2026-06-26 row came back
-  // `realized_gain: "127.542"` — so run 1 stored 127.54 under key `...|127.542`, run 2 re-added the
-  // stored 127.54 under key `...|127.54`, and that $127.54 win was counted TWICE for as long as the
+  // `realized_gain: "168.362"` — so run 1 stored 168.36 under key `...|168.362`, run 2 re-added the
+  // stored 168.36 under key `...|168.36`, and that $168.36 win was counted TWICE for as long as the
   // raw row stayed inside the rolling 3-month fetch window. Measured on the live 2026-09-10
-  // snapshot: prediction-market YTD read $223.05 against a true $95.51. Keying on the rounded value
+  // snapshot: prediction-market YTD read $294.46 against a true $126.10. Keying on the rounded value
   // also RETIRES the damage — the two stored rows collapse onto one key on the next run — which is
   // why no migration is needed here, unlike the cumFlow repair.
   const add = (t, qty, realized) => {

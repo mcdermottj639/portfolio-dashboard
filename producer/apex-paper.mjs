@@ -94,12 +94,17 @@ export function mergeBatches(batches) {
 }
 
 function ymdToDate(ymd) { if (ymd == null) return null; const s = String(Math.round(ymd)); if (s.length !== 8) return null; return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`; }
-/** Weekdays from `from` (exclusive) to `to` (inclusive); negative when `to` is earlier. Market holidays are not modelled. */
+/** Market days from `from` (exclusive) to `to` (inclusive); negative when `to` is earlier. NYSE calendar from
+ *  market.mjs, the same days the app counts in ApexEntry.withinSessions. Outside its verified years a weekday counts. */
 export function tradingDaysBetween(from, to) {
   const a = new Date(from + 'T12:00:00Z'), b = new Date(to + 'T12:00:00Z');
   if (!(a < b)) return a.getTime() === b.getTime() ? 0 : -1;
   let n = 0; const d = new Date(a);
-  while (d < b) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  while (d < b) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const session = strictSession(d.toISOString().slice(0, 10)), w = d.getUTCDay();
+    if (session === undefined ? w !== 0 && w !== 6 : !!session) n++;
+  }
   return n;
 }
 
@@ -729,15 +734,20 @@ function assemble({ batches, bench, today, asOf, nextRun, themeMap, checks, v28,
   // Cohort log. A cohort is frozen only by a complete run on a list day, once per Apex week; old cohorts are
   // never edited except to record a pending pick's paper fill.
   const lockable = !!cohort && !!today && ApexLive.listDay(today);
-  const cohorts = ((prior && prior.cohorts) || []).map(c => ({ ...c, picks: (c.picks || []).map(p => {
-    const f = fills && fills[c.asOf] && fills[c.asOf][p.sym];
-    return f && p.status === 'pending' ? { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status } : p;
-  }) }));
+  // A paper entry is kept for good, so it needs a price and a market day after the list's own date.
+  // Anything else leaves the pick pending and is named in the notes.
+  const badFills = [];
+  const fill = (c, p, f) => {
+    if (!f || p.status !== 'pending') return p;
+    const next = { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status };
+    if (next.status !== 'entered') return next;
+    if (positive(next.entryPx) && isDate(next.entryDate) && next.entryDate > dayOf(c) && strictSession(next.entryDate) !== null) return next;
+    badFills.push(`${p.sym} ${next.entryDate || 'no date'}`);
+    return p;
+  };
+  const cohorts = ((prior && prior.cohorts) || []).map(c => ({ ...c, picks: (c.picks || []).map(p => fill(c, p, fills && fills[c.asOf] && fills[c.asOf][p.sym])) }));
   const pShadow = (prior && prior.shadow) || {};
-  const shadowCohorts = (Array.isArray(pShadow.cohorts) ? pShadow.cohorts : []).map(c => ({ ...c, picks: (c.picks || []).map(p => {
-    const f = shadowFills && shadowFills[c.asOf] && shadowFills[c.asOf][p.sym];
-    return f && p.status === 'pending' ? { ...p, entryPx: f.entryPx ?? p.entryPx, entryDate: f.entryDate ?? p.entryDate, status: f.status || p.status } : p;
-  }) }));
+  const shadowCohorts = (Array.isArray(pShadow.cohorts) ? pShadow.cohorts : []).map(c => ({ ...c, picks: (c.picks || []).map(p => fill(c, p, shadowFills && shadowFills[c.asOf] && shadowFills[c.asOf][p.sym])) }));
   if (lockable && !refused && status === 'ok' && !inWeek(shadowCohorts, today)) {
     const sp = shadowPicks(near, v28, today);
     const c = { asOf, rulesVersion: RULES_VERSION, liveRulesVersion: sp.liveFresh ? (v28.rulesVersion || null) : null, liveIncluded: sp.liveFresh, liveStatus: sp.liveFresh ? 'included' : 'pending', spyAt: bench.last, picks: sp.picks };
@@ -817,9 +827,10 @@ function assemble({ batches, bench, today, asOf, nextRun, themeMap, checks, v28,
       'Scores come from Robinhood scanner columns for every stock in the universe: price, 20/50/70/100/200-day averages, 3- and 6-month closes and ranges, RSI-14, ATR-14, latest-quarter revenue growth (year over year), trailing P/E, next earnings date.',
       'Revenue growth is the latest reported quarter vs the same quarter a year earlier. A stock with no figure fails closed.',
       'A reversal (setup C) also needs growth improving quarter over quarter; that is checked from company financials only for names that pass every other test, and fails closed when unchecked.',
-      'The earnings window counts weekdays; market holidays are not modelled.',
+      'The earnings window counts market days on the NYSE calendar. Outside its verified years (2026 and 2027) it counts weekdays.',
       'Near and Emerging lists show the top 25 by score; the funnel carries the full counts.',
       ...extraNotes,
+      ...(badFills.length ? [`${badFills.length} paper entr${badFills.length === 1 ? 'y was' : 'ies were'} not recorded: an entry needs a price and a market day after its list date (${badFills.slice(0, 5).join(', ')}${badFills.length > 5 ? ', …' : ''}). The pick stays pending.`] : []),
     ],
     sources,
   };

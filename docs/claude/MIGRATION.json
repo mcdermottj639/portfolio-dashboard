@@ -1,5 +1,5 @@
 {
- "about": "Verbatim migration of the root CLAUDE.md into docs/claude/ (PR #248). Each block is a run of original lines that must stay unchanged; tests/claude-docs.test.cjs re-hashes them. Verify the source with: git show c57f072:CLAUDE.md | sha256sum",
+ "about": "Verbatim migration of the root CLAUDE.md into docs/claude/ (PR #248). Each block is a run of original lines that must stay unchanged; tests/claude-docs.test.cjs re-hashes them. Verify the source with: git show c57f072:CLAUDE.md | sha256sum. On Dec 23, 2026 the account figures used as examples were swapped for made-up ones, line for line, in five of the files below, and the hashes of those blocks were taken again.",
  "sourceCommit": "c57f072",
  "sourceFile": "CLAUDE.md",
  "sourceLines": 4316,
@@ -12,7 +12,7 @@
     2171
    ],
    "lines": 2171,
-   "sha256": "b15ceac4d4073fcb0c689db40f2394613289931b8e03ba5e6be461b590a1d696"
+   "sha256": "d661ed8fce8bb9b58092f63d6e156056a551b834a76ad7e40b698263709c79b8"
   },
   {
    "file": "docs/claude/architecture.md",
@@ -48,7 +48,7 @@
     2439
    ],
    "lines": 60,
-   "sha256": "f453d0568c0e27ee4af47479fa1106b7bd9cd4b004b2c1d36f3d792b250a68a3"
+   "sha256": "b46b1061f652fb6f412c911933f83fd1148d31bd2245c0e05c65be347dab598a"
   },
   {
    "file": "docs/claude/process.md",
@@ -57,7 +57,7 @@
     2678
    ],
    "lines": 239,
-   "sha256": "ba605a3aad35706d187ccc02aa7a19c3a3be59c1ef728f8c75b5d33dc75190e9"
+   "sha256": "ac46f7fc3c6f61e035f92289eee614edac64e93da1156dd88bd5bd7b5f156642"
   },
   {
    "file": "docs/claude/gotchas.md",
@@ -66,7 +66,7 @@
     3703
    ],
    "lines": 1025,
-   "sha256": "0c4b492bc8cac24a59b4bbe845b8c1256ac947ec668f515515f2e801bcaca692"
+   "sha256": "64862910e3a22c7f8e5d590adb5ed9fe5fb690ea6ca35b75e2df3a7f75a3ad3f"
   },
   {
    "file": "docs/claude/features.md",
@@ -75,7 +75,7 @@
     4316
    ],
    "lines": 613,
-   "sha256": "0346859f4ae859120c52470f45d4edb1a606e1aba8690737fd559f909253daf7"
+   "sha256": "ba5a084bdefc26e28ac3945b7214da6934e30b20b9b72adc6c085a8ef1edfd2a"
   }
  ]
 }

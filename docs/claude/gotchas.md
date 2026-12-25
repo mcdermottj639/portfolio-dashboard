@@ -161,9 +161,9 @@
   **carry forward per-symbol** (v88), so a pre-market run reuses last night's prices while `total_value` already
   reflects the broker's live marks. The whole gap had nowhere to go but `flow`. Traced out of git on the real
   book, 2026-08-28: at **05:07** the stored quote prices were byte-identical to the prior evening while
-  `total_value` had fallen $1,070 → a phantom **withdrawal of $1,070.39**; at **14:39** the quotes caught up and
-  re-booked a move `total_value` had already absorbed → a phantom **deposit of $920.69**. **Cash never moved once
-  all day, and the owner confirmed no transfers.** The same shape produced a +$949.26 "deposit" on 08-24.
+  `total_value` had fallen $1,427 → a phantom **withdrawal of $1,427.20**; at **14:39** the quotes caught up and
+  re-booked a move `total_value` had already absorbed → a phantom **deposit of $1,227.55**. **Cash never moved once
+  all day, and the owner confirmed no transfers.** The same shape produced a +$1,265.60 "deposit" on 08-24.
   This is worse than noise, because the consumer's return is **deposit-IMMUNE by construction**: a phantom
   deposit silently DELETES real return and a phantom withdrawal silently INVENTS it. The self-directed account's
   "since 08-20" figure was showing **−9.71%** against a true **−5.28%** — 4.43pp of loss that never happened.
@@ -188,11 +188,11 @@
   its 7,950.75 reflects real transfers ($5,000 on 08-11, $1,400 on 08-25, both confirmed), and its recorded
   window predates the available git history, so there is no evidence to correct and guessing would be worse.
 - **A PREDICTION-MARKET WIN LOOKS EXACTLY LIKE A DEPOSIT (2026-08-30).** The self-directed book settled a
-  1,245-contract event position ("Will Scottie Scheffler win the 2026 TOUR Championship?") at $1.00 on a $236.55
-  cost — **$1,008.45 of real profit** — and the next producer run would have booked ~$890 of it as an inferred
+  1,680-contract event position ("Will Scottie Scheffler win the 2026 TOUR Championship?") at $1.00 on a $345.35
+  cost — **$1,334.65 of real profit** — and the next producer run would have booked ~$1,178 of it as an inferred
   **deposit**, because the deposit inference's whole definition is *cash that appears with no matching change in
   any equity position*, which is precisely what a settlement payout is. The consumer's return is **time-weighted
-  and deposit-immune**, so it would then have *subtracted* the win: ~5.7pp of genuine return erased on a $17.5k
+  and deposit-immune**, so it would then have *subtracted* the win: ~5.7pp of genuine return erased on a $22.8k
   book, plus a phantom contribution the owner never made on the Account Performance card's 💰 strip. A LOSING bet
   fails the same way sign-flipped — it reads as a withdrawal and **flatters** the return, which is worse.
   **The root cause is that the MEASURED book is the brokerage account only** — `equity_value + options_value +
@@ -202,7 +202,7 @@
   `equityseries.mjs`'s `derivativesRealized`, subtracted as `inferFlow`'s `extraPnl`.
   **Four things are load-bearing.** (a) **A blank `symbol` is the discriminator** — `get_pnl_trade_history` covers
   prediction markets alongside equities and the settlement row comes back with an EMPTY `symbol` AND an empty
-  `side` (`{"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1245","price":"1","realized_gain":"1008.45"}`);
+  `side` (`{"timestamp":"2026-08-30T22:31:15Z","symbol":"","side":"","quantity":"1680","price":"1","realized_gain":"1334.65"}`);
   every equity/option/crypto trade carries a ticker. (b) **The window is the STEP, not the span** — the producer
   fetches 3 months every run but the inference differences ONE step, so it is bounded by the prior snapshot's
   `asOf`; consecutive runs telescope and nothing is subtracted twice. (c) **It needed NO new fetch and NO Routine
@@ -214,8 +214,8 @@
   **THAT DAY HAD ALREADY COME — AND THE "GUARD" WAS TESTING A PREMISE NOBODY HAD EVER MEASURED (2026-09-10).**
   This entry used to assert the sleeves sit outside `total_value`, "verified to 9 decimals on the live payload",
   with a guard for the day Robinhood folded one in. Both halves were wrong. `total_value` was measured against a
-  live OPEN event position and it **includes the sleeve**: `41351.32550084 − 51 − 21146.93 = 20153.39550084`
-  against a `total_value` of `20374.14550084` — a residual of exactly the `220.75` in `event_contracts_value`.
+  live OPEN event position and it **includes the sleeve**: `53620.41552084 − 68 − 27910.35 = 25642.06552084`
+  against a `total_value` of `25930.81552084` — a residual of exactly the `288.75` in `event_contracts_value`.
   Robinhood changed nothing; the premise was false from the start. **The identity is VACUOUS whenever the sleeve
   is empty**, and it was checked moments after the 08-30 settlement closed the position — the agentic account,
   same run, sleeve 0, still reconciles to nine decimals, which is precisely what made it look verified.
@@ -224,8 +224,8 @@
   **What the bug did NOT do is the other half of the lesson.** The obvious fear — `derivativesRealized` now
   double-counting the gain — never happened, because `inferCashFlow` reads `Δcash`, never `total_value`, and the
   payout **does** land in brokerage cash (proved from the recorded series: had it not, the 08-30 step's flow would
-  have been −$1,008.45, cleared the $750 floor and moved `cumFlow`; it stayed 0 because the flow was
-  `1245 − 1008.45 = 236.55`, the COST BASIS). The residual error was ±cost at each end of a round trip,
+  have been −$1,334.65, cleared the $750 floor and moved `cumFlow`; it stayed 0 because the flow was
+  `1680 − 1334.65 = 345.35`, the COST BASIS). The residual error was ±cost at each end of a round trip,
   telescoping to zero and floor-suppressed at this account's position sizes. **Nothing in the recorded series was
   corrupted** — which is why the fix was made calmly rather than as a repair.
   **The fix is to stop asking the question.** `brokerageEquity` derives the recorded basis from the COMPONENTS
@@ -244,7 +244,7 @@
 - **Robinhood's `equity_value` is GROSS long market value — the account's equity is `total_value` (v116).**
   The payload is `total_value = equity_value + options_value + cash`, and on a margin book `cash` is the
   loan (negative), so the two diverge by the whole debt. On 2026-08-18 the self-directed account read
-  `equity_value 29,906.51` / `options_value −591` / `cash −11,282.65` / `total_value 18,032.86`. The
+  `equity_value 39,800.00` / `options_value −840` / `cash −15,000.00` / `total_value 23,960.00`. The
   snapshot **Margin Used** tile, the red margin banner, the Action Center `MARGIN` alert and the Kyle
   export all divided the loan by `equity_value` while *labelling it "% of equity"* — reporting **37.7%**
   where the true debt-to-equity is **62.6%**. It understated leverage by exactly the leverage factor,
@@ -277,8 +277,8 @@
   carrying positive cash — internally inconsistent with the real payload — so the margin banner and the
   Margin Used tile were **never exercised in local preview**, which is how this survived. It now emits
   `total_value = equity_value + cash`, and **`PF_SAMPLE_MARGIN=1`** generates a levered fixture
-  (cash −11,282.65, buying power 16,976.33 — the real account's, so the fixture reproduces the reported
-  screen exactly) so those surfaces can actually be eyeballed.
+  (cash −9,400.00, buying power 14,160.00 — made up, in the same proportions as the reported
+  screen) so those surfaces can actually be eyeballed.
   **v119 — the self-directed YTD tile is now the ACCOUNT's year, not a model of it.** The two sides of
   the Accounts tab were showing two different KINDS of number under the same heading: the agentic side
   reported its real, deposit-adjusted, time-weighted return, while the self-directed side reported the
@@ -300,32 +300,32 @@
   Tuesday, not a mystery deposit, and zeroing it would discard exactly the volatility this account
   exists to take.
   **v118 — the tile is called LEVERAGE, because "Margin Used" was ambiguous, not just miscomputed.**
-  Robinhood's buying-power screen stacks **Margin total $28,258.98** over **Margin used $11,282.65**, so
+  Robinhood's buying-power screen stacks **Margin total $37,600.00** over **Margin used $15,000.00**, so
   that *name* reads as **line utilisation** (loan ÷ credit line = **39.9%**), while the risk number is
   loan ÷ equity (**63.2%**). Both are legitimate; the old tile borrowed RH's label for the other one's
   denominator — and 37.7% landed near 39.9% by coincidence, which is why it never looked obviously
-  broken. The tile now headlines `63.2% · 1.63×` with `39.9% of $28,258.98 line` beneath. **The margin
+  broken. The tile now headlines `63.2% · 1.63×` with `39.9% of $37,600.00 line` beneath. **The margin
   line is not in the payload** — it is exactly `buying_power + loan` (verified to the penny against the
-  app). Corroboration that `netEq` is the right basis: RH's own **margin buffer** (57.74% / $10,258.26)
+  app). Corroboration that `netEq` is the right basis: RH's own **margin buffer** (57.74% / $13,834.50)
   only reproduces against equity ≈ `total_value` — modelling it as `equity − 25% maintenance × LMV`
   gives 58.4% off `total_value` and nothing sane off `equity_value`.
 - **Robinhood's option money units differ between orders and positions — and BOTH call sites had it
-  wrong (v119).** Verified against the live payload for 3 IREN $50 calls sold at $2.92/sh:
-  an **order** carries `price` "2.92" (per share), `premium` "292.00" (**per CONTRACT** = price ×
-  multiplier) and `processed_premium` "876" (the whole filled order); a **position** carries
-  `average_price` "-292.0000" (**per CONTRACT, and SIGNED** — negative = a credit you received) with
-  `quantity` "3" and `trade_value_multiplier` "100". `options-build.mjs` multiplied the
-  already-multiplied `average_price` by 100 *again*, so the covered call reported an **$87,600
-  credit on an $876 trade** — straight into the card's "Credit" line, the payoff diagram, `maxProfit`
+  wrong (v119).** Verified against the live payload (example: 4 IREN $60 calls sold at $2.35/sh):
+  an **order** carries `price` "2.35" (per share), `premium` "235.00" (**per CONTRACT** = price ×
+  multiplier) and `processed_premium` "940" (the whole filled order); a **position** carries
+  `average_price` "-235.0000" (**per CONTRACT, and SIGNED** — negative = a credit you received) with
+  `quantity` "4" and `trade_value_multiplier` "100". `options-build.mjs` multiplied the
+  already-multiplied `average_price` by 100 *again*, so the covered call reported a **$94,000
+  credit on a $940 trade** — straight into the card's "Credit" line, the payoff diagram, `maxProfit`
   and the exposure card's Open-Premium tile. The orders path had the mirror-image error, passing the
   per-contract figure as the order total (understating any multi-contract order by its contract
   count). The sign leaked too: `analyzeLeg` took the negative through and broke the covered call even
-  at **$47.08 instead of $52.92** — i.e. below the strike, which is not how a short call works.
+  at **$57.65 instead of $62.35** — i.e. below the strike, which is not how a short call works.
   Now `positionPremium`/`orderPremium` in `options.mjs` are the ONE place that knows these units,
   they return a MAGNITUDE (direction comes from the leg's side, never the sign), `analyzeLeg`
   defensively `Math.abs`es anyway, and `options.test.mjs` pins every case to the live fixture.
-  Independent confirmation the fix is right: rebuilt `exposure.openPremium` comes out at **$597**,
-  which is exactly Robinhood's own reported `options_value: -597`.
+  Independent confirmation the fix is right: rebuilt `exposure.openPremium` comes out at **$840**,
+  which is exactly Robinhood's own reported `options_value: -840`.
 - **`get_option_quotes` nests `instrument_id` INSIDE `quote` — reading it off the wrapper silently
   dropped every greek (v119).** The response is `results[] = { quote:{instrument_id,…}, close:{…} }`.
   `options-build.mjs` keyed `posQById` off `q.instrument_id` on the *wrapper*, which is `undefined`,
@@ -336,8 +336,8 @@
   step 2b was already correct — the data was arriving and being thrown away. Fixed by reading the id
   from both places. **A zero net delta on a book with open contracts is the tell.**
 - **Never plan a sell of shares that back a short call (v119).** Robinhood does NOT reserve them:
-  `get_equity_positions` reported `shares_held_for_options_events: 0` and the full 350 IREN shares as
-  `shares_available_for_sells` while 300 of them backed three open $50 calls. So nothing but our own
+  `get_equity_positions` reported `shares_held_for_options_events: 0` and the full 460 IREN shares as
+  `shares_available_for_sells` while 400 of them backed four open $60 calls. So nothing but our own
   code stops the plan from recommending a sale that converts a covered call into a **naked** one —
   open-ended risk above the strike, on a levered book, which is the exact failure mode every cap in
   the self-directed mandate exists to prevent. `sharesLockedByShortCalls` (producer) and
@@ -667,11 +667,11 @@
   `get_equity_positions` calls were made with the account numbers the wrong way round, so
   `data.agentic.positions` held ••••0741's five names and `data.main.positions` held ••••3900's twelve.
   **Each account's cash and totals were still correct**, which is why nothing downstream noticed —
-  ••••3900's equity was then re-derived as `cash + Σ(the OTHER book × quotes)` = $31,800 against a real
+  ••••3900's equity was then re-derived as `cash + Σ(the OTHER book × quotes)` = $42,300 against a real
   $11,551. **Three lessons.**
-  **(a) Rank the damage by what can't be republished.** The visible harm (a wrong card, a $61,962 ticket)
+  **(a) Rank the damage by what can't be republished.** The visible harm (a wrong card, a $71,900 ticket)
   is undone by the next good snapshot. The harm that is NOT is `cumFlow`: the deposit inference saw each
-  book replaced wholesale and booked equal-and-opposite phantom transfers of ±$20k, and
+  book replaced wholesale and booked equal-and-opposite phantom transfers of ±$27k, and
   `appendEquityPoint` reads `priorCum` from the point it is REPLACING (equityseries.mjs:220) — so a
   same-day rebuild inherits the bad total instead of recomputing it, and the error becomes the baseline
   for every future point. **A corrupted running total has to be repaired by hand; plan the fix around
@@ -679,9 +679,9 @@
   phantom flow, because the next run differences against them.
   **OUTCOME, and the residual left behind.** The 20:42Z run fetched both accounts correctly, and because
   the positions swapped BACK the inference produced the mirror-image phantom, which very nearly cancelled
-  the first: agentic cumFlow 7,950.75 → 28,218.50 → **7,961.68**, main 0 → −20,247.65 → **+136.70**. What
+  the first: agentic cumFlow 7,950.75 → 34,980.40 → **7,961.68**, main 0 → −27,009.55 → **+182.25**. What
   survives is the difference between the two runs' price moves — a phantom deposit of **$10.93** on
-  ••••3900 and **$136.70** on ••••0741. Those are not cosmetic: the consumer's return is deposit-IMMUNE,
+  ••••3900 and **$182.25** on ••••0741. Those are not cosmetic: the consumer's return is deposit-IMMUNE,
   so a phantom deposit silently DELETES real return (≈0.09pp at the step, and on the headline ≈0.34pp /
   ≈0.71pp once it compounds — measured 2026-09-01: ••••0741 read −2.86% against a true −2.16%). They
   were **CORRECTED on 2026-09-01 by a one-time migration run inside the PRODUCER**, and the reasoning is
@@ -715,11 +715,11 @@
   book that trades); the mirror on the self-directed side is not, since aborting the publish over a
   display-only error trades a real outage for a cosmetic one.
 - **THE PLANNER IS ONLY EVER AS RIGHT AS THE ACCOUNT IT WAS HANDED (2026-08-31).** A producer run
-  published the **self-directed ••••0741 book into `data.agentic`** — equity $31,800 instead of $11,551,
+  published the **self-directed ••••0741 book into `data.agentic`** — equity $42,300 instead of $11,551,
   positions IREN/PLTR/TSM/CIFR instead of the twelve names actually held, and `weightNow: 0` on every
   target name. `agentic-deploy` then did its job perfectly on the data it was given and produced a
-  **$61,962 ticket** (5× the book) to liquidate an account that held none of those names. **350 of those
-  IREN shares back three short $50 calls in the margin book**, so approving it would have written naked
+  **$71,900 ticket** (6× the book) to liquidate an account that held none of those names. **460 of those
+  IREN shares back four short $60 calls in the margin book**, so approving it would have written naked
   calls on a levered account — the exact risk `sharesLockedByShortCalls` exists to prevent, reached by a
   route that guard never sees. This is the wrong-account failure the wash-sale ledger already learned
   once (five phantom losses, 2026-08-03); it recurs because **nothing downstream of the producer ever
@@ -727,7 +727,7 @@
   **Three things generalize.**
   **(a) The one-tap tier needs a validity gate, not just a size gate.** `EXEC_PROPOSE` writes a ticket
   and pushes the owner a one-tap **before making a single live account call** — the live 5%-book-move
-  abort (which would have caught this at 175% off) runs only in the placement path. A confirm step is a
+  abort (which would have caught this at 266% off) runs only in the placement path. A confirm step is a
   control only if what sits behind the tap has been checked; above the auto cap it was checked for SIZE
   and not for SANITY. The identity check now runs before any mode is printed.
   **(b) Check against records you WROTE, not against thresholds.** An equity-jump threshold cannot
@@ -850,8 +850,8 @@
   forgotten attribute over-masks. Over-masking a strike price is cosmetic; leaking a balance is the
   whole failure.
   **(c) The values that hide best are the ones with no punctuation.** Every pattern here keys on `$`
-  or a unit, so a **bare** figure is invisible to all of them — the Shares column renders `350.00`,
-  and 350 shares next to a visible price IS the position value. Hence `data-priv="val"`, and hence
+  or a unit, so a **bare** figure is invisible to all of them — the Shares column renders `460.00`,
+  and 460 shares next to a visible price IS the position value. Hence `data-priv="val"`, and hence
   the audit reading table *headers* rather than only cell text. When adding a masking rule, ask what
   the value looks like with its symbol stripped off.
   **(d) Blur is not redaction.** A blurred `$1,234,567.89` keeps its width, so the magnitude survives
@@ -1045,8 +1045,8 @@
   WHICH name is inside a window — that needs the account-activity dates in the snapshot, which
   `build-data.mjs` doesn't emit.)
 - **The wash-sale ledger must cover BOTH taxable accounts (v105).** The IRS window is per taxpayer, not
-  per account, and the ledger originally read only ••••3900's trade history — so when the owner sold 35
-  NVDA at a **−$431.76 loss in the self-directed ••••0741 book on 2026-07-29**, the agentic executor's
+  per account, and the ledger originally read only ••••3900's trade history — so when the owner sold his
+  NVDA at a **loss in the self-directed ••••0741 book on 2026-07-29**, the agentic executor's
   ledger stayed empty and it **rebought NVDA on 2026-08-11 inside the window**, partially disallowing
   the loss (a real cross-account wash sale; Robinhood's 1099-B won't even report it, since brokers only
   adjust within an account). Hence `main-trades.json` (every run) feeds the same ledger tagged

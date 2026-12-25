@@ -113,5 +113,6 @@ export const apexEvidenceDirective = (names, regular = true) => {
     'then build immediately. The existing five-minute expiry includes collection and publication. ' +
     'main-trades.json, agentic-trades.json and the earnings file may be saved earlier in the same run. ' +
     'Do NOT write rows, times, sizes or pass marks in producer/raw/apex-checks.json, and do not use apex-clock.mjs. ' +
-    'After the build read producer/raw/apex-review-private.json: status "evidence" names a raw file to fetch again.';
+    'Just before the build run node producer/apex-precheck.mjs. Fetch each file it names again once, then build whatever it says. ' +
+    'After the build read producer/raw/apex-review-private.json: status "evidence" is an unfinished check, and `unusable` names each file with its reason.';
 };

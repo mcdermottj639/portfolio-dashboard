@@ -257,11 +257,11 @@ eq('…and keeps its original value', later.decisions[0].marks[5].contribPct, fi
 
 // ── SNAPSHOT IDENTITY GUARD (2026-08-31) ────────────────────────────────────────────────────────────
 // The live incident, pinned: a producer run published the SELF-DIRECTED book into data.agentic, and the
-// deploy planner — correct on its inputs — proposed a $61,962 liquidation of an account holding none of
+// deploy planner — correct on its inputs — proposed a $71,900 liquidation of an account holding none of
 // those names. EXEC_PROPOSE arms a one-tap without any live account call, so this must catch it offline.
-const WRONG_ACCOUNT = [ // ••••0741's book, verbatim from the 2026-08-31 19:44Z snapshot
-  { symbol: 'NVDA', qty: 0.288502 }, { symbol: 'TSM', qty: 0.56322 }, { symbol: 'CIFR', qty: 0.446733 },
-  { symbol: 'IREN', qty: 350.071851 }, { symbol: 'PLTR', qty: 100.006259 }];
+const WRONG_ACCOUNT = [ // the names ••••0741 held in the 2026-08-31 19:44Z snapshot, with made-up share counts
+  { symbol: 'NVDA', qty: 0.41 }, { symbol: 'TSM', qty: 0.75 }, { symbol: 'CIFR', qty: 0.62 },
+  { symbol: 'IREN', qty: 460.05 }, { symbol: 'PLTR', qty: 130.02 }];
 const REAL_BOOK = ['SPY', 'LLY', 'NVDA', 'GOOGL', 'AMZN', 'MSFT', 'SHEL', 'VTI', 'JNJ', 'KO', 'GLDM', 'BKNG']
   .map((symbol) => ({ symbol, qty: 1 }));
 const ACT = { VTI: { lastBuyDate: '2026-08-27' }, BKNG: { lastBuyDate: '2026-08-27' },

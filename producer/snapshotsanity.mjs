@@ -6,10 +6,10 @@
 // the agent had simply passed the account numbers the wrong way round on the two get_equity_positions
 // calls, and build-data faithfully consumed what it was handed.
 //
-// The damage was not the display. `agentic-deploy` planned a $61,962 liquidation of an account holding
-// none of those names (350 of the IREN shares back short calls in the margin book, so a one-tap approval
+// The damage was not the display. `agentic-deploy` planned a $71,900 liquidation of an account holding
+// none of those names (460 of the IREN shares back short calls in the margin book, so a one-tap approval
 // would have written naked calls), and — worse, because it is PERMANENT — the deposit inference saw each
-// book replaced wholesale, booked equal-and-opposite phantom transfers of ±$20k into BOTH accounts'
+// book replaced wholesale, booked equal-and-opposite phantom transfers of ±$27k into BOTH accounts'
 // recorded equity series, and `appendEquityPoint` carries a cumFlow forward as a running total, so the
 // error becomes the baseline for every future point. A snapshot can be republished; a corrupted running
 // total has to be repaired by hand.

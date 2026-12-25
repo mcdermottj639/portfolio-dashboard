@@ -377,7 +377,7 @@
  ],
  "heldLevels": [
   {
-   "asOf": "2026-12-23",
+   "asOf": "2026-12-24",
    "atr": 24.41,
    "carriedForward": true,
    "composite": 7.92,
@@ -398,7 +398,7 @@
    "levelsNote": "Carried research levels kept (set 2026-12-03); Dec 7 research recomputed stop $578.77 / target $779.82, Monday raise not applied"
   },
   {
-   "asOf": "2026-12-23",
+   "asOf": "2026-12-24",
    "atr": 6.08,
    "carriedForward": true,
    "composite": 7.36,
@@ -419,7 +419,7 @@
    "levelsNote": "Carried research levels kept (set 2026-11-27); Dec 7 research recomputed stop $172.45 / target $197.87, Monday raise not applied"
   },
   {
-   "asOf": "2026-12-23",
+   "asOf": "2026-12-24",
    "atr": 49.08,
    "carriedForward": true,
    "composite": 6.65,

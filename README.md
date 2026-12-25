@@ -29,6 +29,9 @@ the producer AES-GCM-encrypts it with a key derived (PBKDF2) from a passphrase. 
 asks for that passphrase once, caches it on the device, and decrypts in the browser —
 anyone else hitting the URL sees only ciphertext. The committed sample is fake plaintext.
 
+- The file has two forms: the encrypted text (`v: 1`), and the same text gzipped before it was encrypted (`v: 2`,
+  `zip: "gzip"`), which is several times smaller. The app, its offline worker and every script read both and refuse
+  anything else. The producer still writes the first (`snapshotForm` in `producer/emit.mjs`).
 - Producer must run with `PF_PASSPHRASE` set (see `producer/PRODUCER.md`).
 - First launch on a device: enter the passphrase at the prompt, or bootstrap by opening
   `…/#key=<passphrase>` once (it's saved and stripped from the URL). Clear it with the

@@ -235,7 +235,7 @@
     if (!host || !Object.hasOwn(accounts,account)) return;
     const state=memory.get(account)||{
       view:setting('view',icons,'bubble'),metric:setting('metric',modes,'value'),
-      scope:account,selected:null,expanded:false
+      scope:account,selected:null,expanded:false,listTop:0
     };
     memory.set(account,state);
     state.observer?.disconnect();
@@ -291,6 +291,12 @@
       <div class="pa-selected" aria-live="polite"></div>
     </div>`;
     host.replaceChildren(root);
+    // The List scrolls inside its own box. Keep the place when Today redraws each minute.
+    const field=root.querySelector('.pa-list');
+    if (field) {
+      field.scrollTop=state.listTop;
+      field.addEventListener('scroll',()=>{state.listTop=field.scrollTop;},{passive:true});
+    }
     const grid=root.querySelector('.pa-grid');
     const selected=root.querySelector('.pa-selected');
 
@@ -328,6 +334,7 @@
 
     function update(key,value) {
       state[key]=value;
+      state.listTop=0;
       if (key==='scope') {
         state.selected=null;
         state.expanded=false;
@@ -423,11 +430,10 @@
         show(d.atlasSymbol||state.selected);
         const close=selected.querySelector('[data-atlas-close]');
         close?.focus({preventScroll:true});
-        const bounds=selected.getBoundingClientRect();
-        if (bounds.bottom>w.innerHeight-85 && bounds.top>115) {
-          const offset=Math.min(bounds.top-(w.__pfTopOffset?.()||90)-12,bounds.bottom-w.innerHeight+90);
-          if (offset>0) w.scrollBy(0,offset);
-        }
+        // Beside a scrolled map the card can start above the visible area, so move either way.
+        const bounds=selected.getBoundingClientRect(), above=bounds.top-(w.__pfTopOffset?.()||90)-12;
+        const offset=above<0?above:Math.max(0,Math.min(above,bounds.bottom-w.innerHeight+90));
+        if (offset) w.scrollBy(0,offset);
       }
     });
   }
