@@ -1,3 +1,11 @@
+## Apex scan · Market days to a company report (Dec 25, 2026, draft, no app change)
+Draft for Jack's yes, found while checking the holiday week. No threshold, score, size, list, order or alert changes.
+- `producer/apex-paper.mjs` `tradingDaysBetween` counted weekdays, so a closed day counted as a market day. The rule is no entry inside 3 trading days of a report. Across a holiday the scan let a name through one day too close, and the app's own check (`ApexEntry.withinSessions`) then held it. It now counts NYSE market days from `market.mjs`. Outside 2026 and 2027 it counts weekdays, as before.
+- A paper entry is recorded only with a price and a market day after its list date. Otherwise the pick stays pending and the file's notes name it. A recorded entry is never changed, so one wrong date would have spoiled that week's test for good.
+- This week's list is not affected: none of its four names reports before February. The first list it can change is Jan 13 (Jan 18 is closed).
+Tests: apex-paper 33/33 (5 holiday counts, 2 holiday-week scans, 6 entry cases are new), apex-paper-paths 17/17, apex-live 9/9, apex 70/70, tests/apex-paper* 39/39, validate-data 9/9.
+Not verified: a real scan across a holiday. The rules version stays v2.9-paper-1. ChatGPT is asked to confirm that for the locked test.
+
 ## v343 · Five labels you can read again (Dec 25, 2026)
 Jack said yes by tap around midnight ET. Draft #484 at 8bab398, the hourly builder's own pick. Display only: no number, rule, order or alert changes.
 - The Markets shortcut, Find and My view say "Sector Heatmap" and "Holdings Heatmap". They used to add the words of the switch beside the title. A pinned card stays pinned, because pins are still saved under the whole title.

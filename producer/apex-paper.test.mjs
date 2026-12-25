@@ -53,6 +53,9 @@ t('thresholds hold: R/R floor, P/E cap, negative growth, pullback growth, earnin
   assert.ok(one({ revG: 0.06 }).failKeys.includes('growth-low'));
   assert.ok(one({ 'Earnings date': 20261119 }).failKeys.includes('earnings'));
   assert.ok(!one({ 'Earnings date': 20261116 }).failKeys.includes('earnings'), 'a past report is not a block');
+  const eve = { ...opts, today: '2026-12-24' };
+  assert.ok(one({ 'Earnings date': 20261230 }, bench, eve).failKeys.includes('earnings'), 'Dec 25 is closed, so Dec 30 is the third market day');
+  assert.ok(!one({ 'Earnings date': 20261231 }, bench, eve).failKeys.includes('earnings'), 'the fourth market day is outside the window');
   assert.equal(C.RR_MIN, 1.5); assert.equal(C.TECH_BATCH_MAX, 0.4); assert.equal(RULES_VERSION, 'v2.9-paper-1');
 });
 t('a single R/R miss with fixed levels shows a conditional ceiling rounded down', () => {
@@ -106,6 +109,10 @@ t('score helpers', () => {
   assert.equal(rrPoints(3.5), 9.5); assert.equal(rrPoints(2), 6); assert.equal(rrPoints(1.5), 4); assert.ok(rrPoints(1) < 3);
   assert.equal(tradingDaysBetween('2026-11-17', '2026-11-20'), 3); assert.equal(tradingDaysBetween('2026-11-20', '2026-11-23'), 1);
   assert.equal(tradingDaysBetween('2026-11-17', '2026-11-16'), -1);
+  // Closed days are not market days: Thanksgiving, Christmas (Dec 24 is a half day and counts), New Year's Day.
+  assert.equal(tradingDaysBetween('2026-11-25', '2026-11-30'), 2); assert.equal(tradingDaysBetween('2026-12-24', '2026-12-30'), 3);
+  assert.equal(tradingDaysBetween('2026-12-23', '2026-12-24'), 1); assert.equal(tradingDaysBetween('2026-12-31', '2027-01-04'), 1);
+  assert.equal(tradingDaysBetween('2027-12-31', '2028-01-05'), 3, 'outside the verified calendar a weekday counts, as before');
 });
 const Q = (sym, o) => ({ sym, sector: 'Energy', theme: 'Energy', setup: 'B', composite: 8, atr: 2, last: 100, entry: 100.3, entryType: 'limit', ...o });
 t('batch: 4 slots, 2 per sector, tech at most 40% of the batch, never others scaled up', () => {
@@ -170,6 +177,15 @@ t('cohort: frozen once a week by a complete run on a list day; never on a partia
   const d3 = mk({ today: '2026-11-24', asOf: '2026-11-24T07:55:00-05:00', prior: d1, fills: { [d1.cohorts[0].asOf]: { AAA: { entryPx: 101, entryDate: '2026-11-24', status: 'entered' } } } });
   assert.equal(d3.cohorts[0].picks.find(p => p.sym === 'AAA').entryPx, 101);
   assert.equal(d3.cohorts[0].picks.find(p => p.sym === 'BBB').status, 'pending');
+  // An entry is kept for good: a closed day, the list's own day or a missing price never becomes one.
+  const key = d1.cohorts[0].asOf, late = { today: '2026-11-27', asOf: '2026-11-27T07:55:00-05:00', prior: d1 };
+  for (const bad of [{ entryPx: 101, entryDate: '2026-11-26' }, { entryPx: 101, entryDate: '2026-11-23' }, { entryPx: 101, entryDate: '2026-11-28' }, { entryPx: null, entryDate: '2026-11-24' }, { entryPx: 101 }]) {
+    const d = mk({ ...late, fills: { [key]: { AAA: { ...bad, status: 'entered' } } } }), pick = d.cohorts[0].picks.find(p => p.sym === 'AAA');
+    assert.equal(pick.status, 'pending', JSON.stringify(bad)); assert.equal(pick.entryPx, null);
+    assert.ok(d.notes.some(n => /1 paper entry was not recorded/.test(n) && n.includes('AAA')), 'and the file says so');
+  }
+  const none = mk({ ...late, fills: { [key]: { AAA: { status: 'no-fill' } } } });
+  assert.equal(none.cohorts[0].picks.find(p => p.sym === 'AAA').status, 'no-fill'); assert.ok(!none.notes.some(n => /not recorded/.test(n)));
   const part = build({ batches: [{ label: 'a', payload: payload([row('AAA')], 300) }], bench, ...mon }); assert.equal(part.cohorts.length, 0);
 });
 t('rejected-names ledger: frozen once with the Monday cohort, live gates only from a same-day live file, graded per gate', () => {
