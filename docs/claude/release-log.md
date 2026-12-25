@@ -5,6 +5,7 @@ Jack, 1:05 PM ET, on "Business quality: Unknown": one search finds the operating
 - Growth, margins and valuation stop using figures from the services dropped Dec 2, which were still on screen with no date. Valuation shows P/E as a fact: the lab's Dec 7 test found no valuation measure that ranked later returns, so "Cheap for its growth" is gone.
 - Risk names what it could not check and an earnings date inside 2–6 weeks. Data says "Usable, with gaps" when any row has no answer. One failing row no longer blanks the rest.
 - `producer/overview-merge.mjs`: an old record kept for its extra fields also kept its old P/E, market value and 52-week range over that day's Robinhood figures. Now the new ones win and are dated.
+- The date-label check that failed now and then since Dec 24 was a test fault: it waited for the label, then read the card again, sometimes in the one frame after a redraw. It now keeps the read that matched.
 Files: `index.html`, `sw.js`, `ui/analyze-answers.js`, `data/analyze-evidence.json` (+ valuation test), `producer/build-data.mjs`, tests. No order, size, target, pick or Apex/Agentic rule changes.
 Not changed: the chart setup score, Overview's Fundamentals card and Daily Picks still read the old growth and forward P/E. Not verified: Jack's real data file, a physical iPhone Duo.
 
