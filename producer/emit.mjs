@@ -27,8 +27,8 @@ export function snapshotForm(env) {
   return env.v === 1 && env.zip === undefined ? 'text' : env.v === 2 && env.zip === 'gzip' ? 'gzip' : null;
 }
 
-// Published snapshots are v 1 until the app that reads both forms has been live for a day. Only tests ask for zip.
-export async function encryptEnvelope(plaintext, pass, { zip = false } = {}) {
+// Everything written is v 2. v 1 is still read: a phone can hold one, and so does the history. Only tests write it.
+export async function encryptEnvelope(plaintext, pass, { zip = true } = {}) {
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(pass, salt, ['encrypt']);
@@ -50,8 +50,9 @@ export async function emit(dataObj) {
   const pass = process.env.PF_PASSPHRASE;
   const plaintext = JSON.stringify(dataObj);
   if (pass) {
-    writeFileSync(out, JSON.stringify(await encryptEnvelope(plaintext, pass)));
-    console.log('emitted ENCRYPTED data.json (' + plaintext.length + ' bytes plaintext → locked)');
+    const file = JSON.stringify(await encryptEnvelope(plaintext, pass));
+    writeFileSync(out, file);
+    console.log('emitted ENCRYPTED data.json (' + plaintext.length + ' characters plaintext → ' + file.length + ' locked)');
   } else {
     writeFileSync(out, plaintext);
     console.log('emitted PLAINTEXT data.json (no PF_PASSPHRASE set — dev mode)');
