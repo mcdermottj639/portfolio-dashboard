@@ -3,7 +3,7 @@ Jack, 2:11 PM ET, said yes to the nightly Analyze lab task keeping `data/company
 - `plan` lists the names worth asking about: new ones first, then the longest unchecked, `--max N`. A name checked in the last 7 days waits; a fund or foreign filer waits 30.
 - `build` stamps each name it looked at with `checked`, never swaps a row for a thinner one of the same quarter, and records a name whose source lists no 10-K or 10-Q.
 - The lab task publishes the file in a pull request that changes only that file, after `check`, `test` and `data-integrity` pass. Its prompt was updated the same day.
-Tests: company-numbers 16/16. Not verified: the first nightly run (Dec 26, 2 AM).
+Tests: company-numbers 15/15. Not verified: the first nightly run (Dec 26, 2 AM).
 
 ## v344 · Analyze gets its missing company numbers (Dec 25, 2026)
 Jack, 1:05 PM ET, on "Business quality: Unknown": one search finds the operating margin, so why can't the app? "Clearly I want all these fixes." Draft for his Merge.
