@@ -193,6 +193,7 @@ html[data-duo-split="on"][data-duo-layout="book"] .snap-grid.sd-snap3>.snap:last
 .risk-line:last-child { border-bottom:none; }
 .risk-name { color:#374151; }
 .risk-val { font-weight:700; }
+.risk-val.mv { flex:none; white-space:nowrap; } /* Markets' movers: the name wraps, the percentage stays whole */
 .scn-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px; }
 .scn { border:1px solid #e5e7eb; border-radius:10px; padding:11px 12px; text-align:center; }
 .scn-lbl { font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; }
@@ -606,6 +607,8 @@ body.pf-private #pf-priv { filter: none; }
 .sec-cell{border-radius:8px;padding:9px;text-align:center}
 .macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media (max-width:760px){.macro-grid{grid-template-columns:repeat(2,1fr)}}
+#mkt-macro{container-type:inline-size} /* half a page on the open Duo */
+@container (max-width:460px){.macro-grid{grid-template-columns:repeat(2,1fr)}}
 .macro-tile{background:#f9fafb;border-radius:10px;padding:11px 14px}
 .macro-label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
 .macro-val{font-size:20px;font-weight:700;color:#1c1c1e}
@@ -5754,6 +5757,10 @@ window.switchTab=switchTab;
     return s||null;
   }
   window.__navTitleOf=titleOf;   // Find and My view index by the same title, so the three agree
+  /* Pins are saved under the title, so titleOf() stays as it is. The label a reader sees leaves out the switch that
+     sits in the same header: two cards read "Sector Heatmap Dayvs S&P YTD" and "Holdings Heatmap DayTotal P&L". */
+  function labelOf(t){ return String(t||'').replace(/(Heatmap) Day(?:vs S&P YTD|Total P&L)$/,'$1'); }
+  window.__navLabelOf=labelOf;
   // Top offset to clear whatever is pinned at the top — the sticky freshness strip and, on the
   // Accounts/Plan tabs, the sticky account switcher — measured live by the shared helper.
   // Delegating matters: once the switcher became sticky (v106), a chip jump computed off the top
@@ -5802,7 +5809,7 @@ window.switchTab=switchTab;
     if(!nav){ nav=document.createElement('div'); nav.className='card-nav'; var sw=pageEl.querySelector(':scope > .acct-seg-wrap'); if(sw)sw.after(nav); else pageEl.insertBefore(nav,pageEl.firstChild); }
     var html='';   // v256: Expand/Collapse all moved out of the rail into the page's card toolbar (.pf-foldbar), one per page
     for(i=0;i<cards.length;i++){ var c=cards[i]; c.card.id='navc-'+(++NAVSEQ); // fresh unique id every build
-      html+='<button class="card-nav-chip" type="button" onclick="__navJump(\''+c.card.id+'\')">'+c.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</button>'; }
+      html+='<button class="card-nav-chip" type="button" onclick="__navJump(\''+c.card.id+'\')">'+labelOf(c.title).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</button>'; }
     nav.innerHTML='<div class="card-nav-chips" role="group" aria-label="Jump to a section on this page">'+html+'</div>';
   }
   /* Expand/collapse every card on the page.
@@ -6691,6 +6698,7 @@ window.switchTab=switchTab;
     for(var n=el.parentElement; n&&n!==root; n=n.parentElement){ if(n.style&&n.style.display==='none')return true; }
     return false;
   }
+  function labelOf(t){ return window.__navLabelOf?window.__navLabelOf(t):t; }
   function rendered(pageEl){ return pageEl.querySelectorAll('.card').length>0; }
 
   /* Live index of every card currently in the DOM, plus the remembered titles of tabs that haven't
@@ -6787,7 +6795,7 @@ window.switchTab=switchTab;
       var on=pinned(b.dataset.t||'');
       b.textContent=on?'★':'☆';
       b.setAttribute('aria-pressed',on?'true':'false');
-      b.setAttribute('aria-label',(on?'Unpin ':'Pin ')+(b.dataset.t||'')+' from My view');
+      b.setAttribute('aria-label',(on?'Unpin ':'Pin ')+labelOf(b.dataset.t||'')+' from My view');
     });
   }
   /* The star goes BEFORE the chevron and after the ? so the three header controls always sit in the
@@ -6802,7 +6810,7 @@ window.switchTab=switchTab;
     var on=pinned(t);
     b.textContent=on?'★':'☆';
     b.setAttribute('aria-pressed',on?'true':'false');
-    b.setAttribute('aria-label',(on?'Unpin ':'Pin ')+t+' from My view');
+    b.setAttribute('aria-label',(on?'Unpin ':'Pin ')+labelOf(t)+' from My view');
     b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); togglePin(t); });
     var chev=title.querySelector(':scope > .chevron');
     if(chev)title.insertBefore(b,chev); else title.appendChild(b);
@@ -6827,7 +6835,7 @@ window.switchTab=switchTab;
       var html='<span class="myview-lbl">★ My view</span>';
       rows.forEach(function(r){
         html+='<button class="myview-chip" type="button" onclick="__pfGoCard(\''+jsq(r.title)+'\',\''+r.tab+'\')">'
-             +esc(r.title)+' <span class="mv-tab">'+esc(r.tabLabel)+'</span></button>';
+             +esc(labelOf(r.title))+' <span class="mv-tab">'+esc(r.tabLabel)+'</span></button>';
       });
       if(mv.innerHTML!==html)mv.innerHTML=html;
     });
@@ -6876,7 +6884,7 @@ window.switchTab=switchTab;
             : 'on '+x.tabLabel;
       return '<button class="find-r" type="button" role="option" onclick="__pfGoCard(\''+jsq(x.title)+'\',\''+x.tab+'\')">'
         +'<span class="fr-tab">'+esc(x.tabLabel)+'</span>'
-        +'<span><span class="fr-t">'+esc(x.title)+'</span><span class="fr-h">'+esc(sub)+'</span></span></button>';
+        +'<span><span class="fr-t">'+esc(labelOf(x.title))+'</span><span class="fr-h">'+esc(sub)+'</span></span></button>';
     }).join('');
   }
   function openFind(){
@@ -9533,13 +9541,13 @@ function renderBreadth(){
     const fc=v=>(v>=0?'+':'')+fmt(v,2)+'%';
     const g=rows.slice(0,4), l=rows.slice(-4).reverse();
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
-    h+='<div><div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">Leaders</div>'+g.map(x=>`<div class="risk-line"><span class="risk-name">${x.t} <span style="color:#9ca3af;font-weight:400;font-size:11px">${x.n}</span></span><span class="risk-val pos">${fc(x.chg)}</span></div>`).join('')+'</div>';
-    h+='<div><div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">Laggards</div>'+l.map(x=>`<div class="risk-line"><span class="risk-name">${x.t} <span style="color:#9ca3af;font-weight:400;font-size:11px">${x.n}</span></span><span class="risk-val neg">${fc(x.chg)}</span></div>`).join('')+'</div></div>';
+    h+='<div><div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">Leaders</div>'+g.map(x=>`<div class="risk-line"><span class="risk-name">${x.t} <span style="color:#9ca3af;font-weight:400;font-size:11px">${x.n}</span></span><span class="risk-val mv pos">${fc(x.chg)}</span></div>`).join('')+'</div>';
+    h+='<div><div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">Laggards</div>'+l.map(x=>`<div class="risk-line"><span class="risk-name">${x.t} <span style="color:#9ca3af;font-weight:400;font-size:11px">${x.n}</span></span><span class="risk-val mv neg">${fc(x.chg)}</span></div>`).join('')+'</div></div>';
     h+='<div class="cov-note">Biggest moves today across the index, sector &amp; risk-gauge ETFs — the market\'s tape, not your book.</div>';
   } else if(m.movers){ // fall back to producer-supplied (your-book) movers if market quotes unavailable
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
-    h+='<div><div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">Your gainers</div>'+((m.movers.gainers||[]).map(x=>`<div class="risk-line"><span class="risk-name">${x.t}</span><span class="risk-val pos">${x.chg}</span></div>`).join(''))+'</div>';
-    h+='<div><div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">Your losers</div>'+((m.movers.losers||[]).map(x=>`<div class="risk-line"><span class="risk-name">${x.t}</span><span class="risk-val neg">${x.chg}</span></div>`).join(''))+'</div></div>';
+    h+='<div><div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">Your gainers</div>'+((m.movers.gainers||[]).map(x=>`<div class="risk-line"><span class="risk-name">${x.t}</span><span class="risk-val mv pos">${x.chg}</span></div>`).join(''))+'</div>';
+    h+='<div><div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">Your losers</div>'+((m.movers.losers||[]).map(x=>`<div class="risk-line"><span class="risk-name">${x.t}</span><span class="risk-val mv neg">${x.chg}</span></div>`).join(''))+'</div></div>';
   }
   if(m.news){ const nb=(m.news.bullish+m.news.neutral+m.news.bearish)||1;
     h+=`<div style="margin-top:14px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">News Sentiment <span style="font-weight:400;color:#9ca3af">(${m.news.bullish} bull · ${m.news.neutral} neu · ${m.news.bearish} bear)</span></div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:8px"><span style="width:${(m.news.bullish/nb*100).toFixed(1)}%;background:#10b981"></span><span style="width:${(m.news.neutral/nb*100).toFixed(1)}%;background:#d1d5db"></span><span style="width:${(m.news.bearish/nb*100).toFixed(1)}%;background:#ef4444"></span></div>`;
