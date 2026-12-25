@@ -425,6 +425,44 @@
    }
   ]
  },
+ "BOX": {
+  "quarters": [
+   {
+    "periodEnd": "2026-10-31",
+    "filingDate": "2026-12-02",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/1372612/000119312526485187/box-20261031.htm",
+    "fetchedAt": "2026-12-25",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 333049000,
+    "netIncome": 30546000,
+    "grossProfit": 263572000
+   }
+  ]
+ },
+ "CART": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/1579091/000157909126000055/cart-20260930.htm",
+    "fetchedAt": "2026-12-25",
+    "tags": {
+     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "netIncome": "NetIncomeLoss",
+     "grossProfit": "GrossProfit"
+    },
+    "revenue": 1095000000,
+    "netIncome": 147000000,
+    "grossProfit": 786000000
+   }
+  ]
+ },
  "CAT": {
   "quarters": [
    {
@@ -1045,6 +1083,21 @@
     },
     "revenue": 8300000000,
     "netIncome": 2429000000
+   }
+  ]
+ },
+ "GMAB": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "fetchedAt": "2026-12-25",
+    "form": "6-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1434265/000143426526000146/genmabinterimreportq32026.htm",
+    "revenue": 1187000000,
+    "netIncome": 342000000,
+    "operatingCashFlow": 520000000,
+    "totalEquity": 6333000000
    }
   ]
  },
@@ -2186,6 +2239,20 @@
     "netIncome": 157927000,
     "periodStart": "2026-07-01",
     "filingUrl": "https://www.sec.gov/Archives/edgar/data/84839/000008483926000045/rol-20260930.htm"
+   }
+  ]
+ },
+ "RRC": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-27",
+    "form": "10-Q",
+    "fetchedAt": "2026-12-25",
+    "revenue": 784442000,
+    "netIncome": 175323000,
+    "revenueBasis": "Note 2 total revenues from contracts with customers, including purchased gas and marketing sales. Excludes derivative fair value income and other income.",
+    "source": "https://www.sec.gov/Archives/edgar/data/315852/000119312526434351/rrc-20260930.htm"
    }
   ]
  },
