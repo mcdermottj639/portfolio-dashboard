@@ -1,5 +1,11 @@
-## v346 · A lost saved copy opens the live page (Dec 25, 2026, draft)
-Draft for Jack's yes. At 9:51 PM ET, opening Portfolio from Operations HQ showed only "Saved app unavailable. Reconnect, close Portfolio and reopen it."
+## v347 · Agentic Rebalance Log shows each day once (Dec 25, 2026, draft)
+Jack, Dec 23, 5:11 PM ET, in an HQ note: the Agentic rebalance log "should not be multiple logs for the same day". ChatGPT finished this on Dec 24 (#469). It was marked Answered in HQ and never put to Jack; no Claude job picks up HQ drafts.
+- One heading per date with every decision of that day under it. The four newest dates show; older days open on tap and stay open when prices refresh.
+- Same code as #469, brought from v343 onto v346. Decisions, grades and trades are unchanged.
+Files: `index.html`, `sw.js`, tests. No order, size, target, pick or Apex/Agentic rule changes. Not verified: a physical iPhone Duo.
+
+## v346 · A lost saved copy opens the live page (Dec 25, 2026)
+Live 10:16 PM ET on Jack's "Yes, ship it" (#495). At 9:51 PM ET, opening Portfolio from Operations HQ showed only "Saved app unavailable. Reconnect, close Portfolio and reopen it."
 - Cause, reproduced in the worker test: an older worker whose saved page is gone fetched the page again, saw a newer release (v343, v344 and v345 all shipped that day) and refused it. The phone's own state was not inspected, so a dropped connection is not ruled out; it shows the same line.
 - `sw.js`: when the saved page is gone and the site has a newer one, that page opens unsaved. Its files carry their own `?v=`, so releases still never mix. A complete saved copy still opens first, and offline is unchanged.
 Files: `sw.js`, `index.html` (version only), tests. No data, order, size, target, pick or Apex/Agentic rule changes.
