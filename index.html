@@ -44,11 +44,11 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=347"></script>
-<script src="ui/experience-model.js?v=347"></script>
-<script src="ui/momentum.js?v=347"></script>
-<script src="ui/options-math.js?v=347"></script>
-<script src="ui/options-view.js?v=347"></script>
+<script src="ui/theme.js?v=348"></script>
+<script src="ui/experience-model.js?v=348"></script>
+<script src="ui/momentum.js?v=348"></script>
+<script src="ui/options-math.js?v=348"></script>
+<script src="ui/options-view.js?v=348"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -423,6 +423,7 @@ html[data-theme="gold"] .find-x { border-color: var(--nx-bd); }
 .find-r { display: flex; gap: 11px; align-items: center; width: 100%; min-height: 48px; text-align: left;
   background: none; border: 0; padding: 9px 14px; cursor: pointer; color: var(--text); font-family: inherit; }
 .find-r:hover { background: var(--surface-2); }
+.find-box :is(button,input):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .find-r .fr-tab { flex: 0 0 68px; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
 .find-r .fr-t { display: block; font-size: 13px; font-weight: 700; }
 .find-r .fr-h { display: block; font-size: 11px; color: #8b8b90; }
@@ -816,14 +817,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=347">
-<link rel="stylesheet" href="ui/journey.css?v=347">
-<link rel="stylesheet" href="ui/apex-paper.css?v=347">
-<link rel="stylesheet" href="ui/ticker.css?v=347">
-<link rel="stylesheet" href="ui/today.css?v=347">
-<link rel="stylesheet" href="ui/book.css?v=347">
-<link rel="stylesheet" href="ui/duo.css?v=347">
-<link rel="stylesheet" href="ui/living.css?v=347">
+<link rel="stylesheet" href="ui/experience.css?v=348">
+<link rel="stylesheet" href="ui/journey.css?v=348">
+<link rel="stylesheet" href="ui/apex-paper.css?v=348">
+<link rel="stylesheet" href="ui/ticker.css?v=348">
+<link rel="stylesheet" href="ui/today.css?v=348">
+<link rel="stylesheet" href="ui/book.css?v=348">
+<link rel="stylesheet" href="ui/duo.css?v=348">
+<link rel="stylesheet" href="ui/living.css?v=348">
 <style>
 [data-card-updated]::before {content:attr(data-card-updated);display:block;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
@@ -899,25 +900,25 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=347"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=347">
-<link rel="stylesheet" href="ui/apex-top.css?v=347">
-<script src="ui/price-alerts.js?v=347"></script>
-<script src="ui/apex-live.js?v=347"></script>
-<script src="ui/apex-held.js?v=347"></script>
-<script src="ui/apex.js?v=347"></script>
-<script src="ui/apex-entry.js?v=347"></script>
-<script src="ui/apex-alternatives.js?v=347"></script>
-<script src="ui/apex-review.js?v=347"></script>
-<script src="ui/apex-reference.js?v=347"></script>
-<script src="ui/apex-reference-view.js?v=347"></script>
-<script src="ui/apex-stock-results.js?v=347"></script>
-<script src="ui/apex-performance.js?v=347"></script>
-<script src="ui/apex-benchmark.js?v=347"></script>
-<script src="ui/business.js?v=347"></script>
-<script src="ui/apex-paper.js?v=347"></script>
-<script src="ui/apex-week.js?v=347"></script>
-<script src="ui/paper-comparison.js?v=347"></script>
+<script src="ui/sd-rules.js?v=348"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=348">
+<link rel="stylesheet" href="ui/apex-top.css?v=348">
+<script src="ui/price-alerts.js?v=348"></script>
+<script src="ui/apex-live.js?v=348"></script>
+<script src="ui/apex-held.js?v=348"></script>
+<script src="ui/apex.js?v=348"></script>
+<script src="ui/apex-entry.js?v=348"></script>
+<script src="ui/apex-alternatives.js?v=348"></script>
+<script src="ui/apex-review.js?v=348"></script>
+<script src="ui/apex-reference.js?v=348"></script>
+<script src="ui/apex-reference-view.js?v=348"></script>
+<script src="ui/apex-stock-results.js?v=348"></script>
+<script src="ui/apex-performance.js?v=348"></script>
+<script src="ui/apex-benchmark.js?v=348"></script>
+<script src="ui/business.js?v=348"></script>
+<script src="ui/apex-paper.js?v=348"></script>
+<script src="ui/apex-week.js?v=348"></script>
+<script src="ui/paper-comparison.js?v=348"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1062,7 +1063,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v347'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v348'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -1105,7 +1106,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
       if(_th==='dark'||_th==='neon')_th='gold';
       var themeIco=themeIcon(_th);
       var privOn=document.body&&document.body.classList.contains('pf-private');
-      bar.innerHTML='<span id="pf-fresh-left" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span class="pf-fresh-actions" style="display:flex;gap:12px;align-items:center;flex:0 0 auto"><button type="button" class="pf-find" onclick="__pfFind()" aria-label="Find any section"><span aria-hidden="true">🔍</span><span class="pf-find-word">Find</span></button><span onclick="pfForceUpdate()" style="cursor:pointer;font-size:11px;color:#94a3b8;font-weight:700" title="App build — tap to force the latest">'+APP_VERSION+'</span><span id="pf-priv" onclick="togglePrivacy()" role="button" tabindex="0" aria-pressed="'+(privOn?'true':'false')+'" style="cursor:pointer;font-size:15px" title="'+(privOn?'Private mode ON — your balances, share counts and account numbers are hidden. Tap to show them.':'Private mode OFF — tap to hide your balances, share counts and account numbers.')+'" aria-label="'+(privOn?'Private mode on. Show my figures.':'Private mode off. Hide my figures.')+'">'+(privOn?'🙈':'👁️')+'</span><button type="button" id="theme-toggle" onclick="toggleTheme()" style="cursor:pointer;font-size:17px;color:inherit;background:transparent;border:0;padding:0;min-width:24px;min-height:28px" title="Appearance: Light / Dark / System" aria-label="Change appearance: Light, Dark or System">'+themeIco+'</button><span id="pf-refresh" role="button" tabindex="0" aria-label="'+(locked?'Unlock dashboard':'Refresh dashboard')+'" style="color:#2563eb;cursor:pointer">'+(locked?'🔓<span class="pf-refresh-word"> Unlock</span>':'↻<span class="pf-refresh-word"> Refresh</span>')+'</span></span>';
+      bar.innerHTML='<span id="pf-fresh-left" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span class="pf-fresh-actions" style="display:flex;gap:12px;align-items:center;flex:0 0 auto"><button type="button" class="pf-find" onclick="__pfFind(this)" aria-label="Find any section"><span aria-hidden="true">🔍</span><span class="pf-find-word">Find</span></button><span onclick="pfForceUpdate()" style="cursor:pointer;font-size:11px;color:#94a3b8;font-weight:700" title="App build — tap to force the latest">'+APP_VERSION+'</span><span id="pf-priv" onclick="togglePrivacy()" role="button" tabindex="0" aria-pressed="'+(privOn?'true':'false')+'" style="cursor:pointer;font-size:15px" title="'+(privOn?'Private mode ON — your balances, share counts and account numbers are hidden. Tap to show them.':'Private mode OFF — tap to hide your balances, share counts and account numbers.')+'" aria-label="'+(privOn?'Private mode on. Show my figures.':'Private mode off. Hide my figures.')+'">'+(privOn?'🙈':'👁️')+'</span><button type="button" id="theme-toggle" onclick="toggleTheme()" style="cursor:pointer;font-size:17px;color:inherit;background:transparent;border:0;padding:0;min-width:24px;min-height:28px" title="Appearance: Light / Dark / System" aria-label="Change appearance: Light, Dark or System">'+themeIco+'</button><span id="pf-refresh" role="button" tabindex="0" aria-label="'+(locked?'Unlock dashboard':'Refresh dashboard')+'" style="color:#2563eb;cursor:pointer">'+(locked?'🔓<span class="pf-refresh-word"> Unlock</span>':'↻<span class="pf-refresh-word"> Refresh</span>')+'</span></span>';
       if(document.body) document.body.insertBefore(bar, document.body.firstChild);
       // Staleness — recomputed on every repaint (not just once at boot) so a snapshot that ages
       // past 3h while the PWA stays resident tints amber instead of silently looking fresh.
@@ -6858,22 +6859,37 @@ window.switchTab=switchTab;
   }
 
   /* ── Find ── */
-  var modal,inp,list;
+  var modal,inp,list,findCloser,findInvoker;
   function buildModal(){
     modal=document.createElement('div'); modal.className='find-modal';
     modal.innerHTML='<div class="find-box" role="dialog" aria-modal="true" aria-label="Find a page or section">'
       +'<div class="find-head"><input id="pf-find-i" type="search" autocomplete="off" '
       +'placeholder="Find a page, card, metric or ticker…" aria-label="Search pages and every card on every tab">'
       +'<button class="find-x" type="button" aria-label="Close search">✕</button></div>'
-      +'<div class="find-list" id="pf-find-l" role="listbox" aria-label="Search results"></div></div>';
+      +'<div class="find-list" id="pf-find-l" role="group" aria-label="Search results"></div></div>';
     document.body.appendChild(modal);
     inp=modal.querySelector('#pf-find-i'); list=modal.querySelector('#pf-find-l');
-    modal.addEventListener('click',function(e){ if(e.target===modal)closeFind(); });
-    modal.querySelector('.find-x').addEventListener('click',closeFind);
+    findCloser=modal.querySelector('.find-x');
+    modal.addEventListener('click',function(e){ if(e.target===modal)closeFind(true); });
+    findCloser.addEventListener('click',function(){ closeFind(true); });
     inp.addEventListener('input',paint);
     // Enter opens the first hit — the fastest path when you know what you want.
-    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=list.querySelector('.find-r'); if(f)f.click(); } });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&modal.classList.contains('open'))closeFind(); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.isComposing){ var f=list.querySelector('.find-r'); if(f){e.preventDefault();f.click();} } });
+    document.addEventListener('keydown',handleFindKeys);
+  }
+  function handleFindKeys(e){
+    if(!modal.classList.contains('open')||e.isComposing)return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      closeFind(true);
+      return;
+    }
+    if(e.key!=='Tab')return;
+    var last=list.querySelector('button:last-child')||findCloser, active=document.activeElement;
+    if(!modal.contains(active)||(e.shiftKey?active===inp:active===last)){
+      e.preventDefault();
+      (e.shiftKey?last:inp).focus();
+    }
   }
   function paint(){
     var q=(inp.value||'').trim().toLowerCase(), idx=index();
@@ -6891,24 +6907,34 @@ window.switchTab=switchTab;
       return;
     }
     list.innerHTML=hits.map(function(x){
-      if(x.page)return '<button class="find-r" type="button" role="option" data-find-page="'+x.page.r+'"'+(x.page.a?' data-find-account="'+x.page.a+'"':'')
+      if(x.page)return '<button class="find-r" type="button" data-find-page="'+x.page.r+'"'+(x.page.a?' data-find-account="'+x.page.a+'"':'')
         +' aria-label="Open the '+esc(x.page.t)+' page" onclick="__pfGoPage(\''+x.page.r+'\',\''+(x.page.a||'')+'\')">'
         +'<span class="fr-tab">Page</span>'
         +'<span><span class="fr-t">'+esc(x.page.t)+'</span><span class="fr-h">Open this page</span></span></button>';
       var sub=!x.live ? 'on '+x.tabLabel+' · not loaded yet'
             : x.off  ? 'on '+x.tabLabel+' · other account'
             : 'on '+x.tabLabel;
-      return '<button class="find-r" type="button" role="option" onclick="__pfGoCard(\''+jsq(x.title)+'\',\''+x.tab+'\')">'
+      return '<button class="find-r" type="button" onclick="__pfGoCard(\''+jsq(x.title)+'\',\''+x.tab+'\')">'
         +'<span class="fr-tab">'+esc(x.tabLabel)+'</span>'
         +'<span><span class="fr-t">'+esc(labelOf(x.title))+'</span><span class="fr-h">'+esc(sub)+'</span></span></button>';
     }).join('');
   }
-  function openFind(){
+  function openFind(invoker){
     if(!modal)buildModal();
+    if(modal.classList.contains('open'))return;
+    findInvoker=invoker||document.activeElement;
     modal.classList.add('open'); inp.value=''; paint();
-    setTimeout(function(){ try{ inp.focus(); }catch(e){} },40);
+    inp.focus({preventScroll:true});
   }
-  function closeFind(){ if(modal)modal.classList.remove('open'); }
+  function closeFind(restoreFocus){
+    if(!modal||!modal.classList.contains('open'))return;
+    modal.classList.remove('open');
+    if(restoreFocus){
+      var target=findInvoker?.isConnected&&findInvoker!==document.body ? findInvoker : document.querySelector('#pf-fresh .pf-find');
+      target?.focus({preventScroll:true});
+    }
+    findInvoker=null;
+  }
   window.__pfFind=openFind;
 
   function scan(root){ try{ (root||document).querySelectorAll('.card').forEach(decorate); }catch(e){} }
@@ -9772,18 +9798,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=347"></script>
-<script src="ui/equity-view.js?v=347"></script>
-<script src="ui/atlas.js?v=347"></script>
-<script src="ui/pulse-live.js?v=347"></script>
-<script src="ui/today.js?v=347"></script>
-<script src="ui/experience.js?v=347"></script>
-<script src="ui/ticker.js?v=347"></script>
-<script src="ui/duo.js?v=347"></script>
-<script src="ui/compact.js?v=347"></script>
-<script src="ui/journey.js?v=347"></script>
-<script src="ui/book.js?v=347"></script>
-<script src="ui/living.js?v=347"></script>
+<script src="ui/today-model.js?v=348"></script>
+<script src="ui/equity-view.js?v=348"></script>
+<script src="ui/atlas.js?v=348"></script>
+<script src="ui/pulse-live.js?v=348"></script>
+<script src="ui/today.js?v=348"></script>
+<script src="ui/experience.js?v=348"></script>
+<script src="ui/ticker.js?v=348"></script>
+<script src="ui/duo.js?v=348"></script>
+<script src="ui/compact.js?v=348"></script>
+<script src="ui/journey.js?v=348"></script>
+<script src="ui/book.js?v=348"></script>
+<script src="ui/living.js?v=348"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -10160,20 +10186,20 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=347">
-<script src="ui/cleanup.js?v=347"></script>
-<link rel="stylesheet" href="ui/layout.css?v=347">
-<script src="ui/layout.js?v=347"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=347">
-<script src="ui/analyze-answers.js?v=347"></script>
-<script src="ui/card-updated.js?v=347"></script>
-<script src="ui/holding-comparison.js?v=347"></script>
-<link rel="stylesheet" href="ui/pulse.css?v=347">
-<link rel="stylesheet" href="ui/equity-view.css?v=347">
-<link rel="stylesheet" href="ui/atlas.css?v=347">
-<link rel="stylesheet" href="ui/holding-comparison.css?v=347">
-<link rel="stylesheet" href="ui/pulse-live.css?v=347">
-<link rel="stylesheet" href="ui/full.css?v=347">
-<link rel="stylesheet" href="ui/options-view.css?v=347">
+<link rel="stylesheet" href="ui/cleanup.css?v=348">
+<script src="ui/cleanup.js?v=348"></script>
+<link rel="stylesheet" href="ui/layout.css?v=348">
+<script src="ui/layout.js?v=348"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=348">
+<script src="ui/analyze-answers.js?v=348"></script>
+<script src="ui/card-updated.js?v=348"></script>
+<script src="ui/holding-comparison.js?v=348"></script>
+<link rel="stylesheet" href="ui/pulse.css?v=348">
+<link rel="stylesheet" href="ui/equity-view.css?v=348">
+<link rel="stylesheet" href="ui/atlas.css?v=348">
+<link rel="stylesheet" href="ui/holding-comparison.css?v=348">
+<link rel="stylesheet" href="ui/pulse-live.css?v=348">
+<link rel="stylesheet" href="ui/full.css?v=348">
+<link rel="stylesheet" href="ui/options-view.css?v=348">
 </body>
 </html>

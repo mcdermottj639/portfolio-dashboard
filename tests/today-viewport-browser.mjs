@@ -188,6 +188,26 @@ try {
  // for both accounts; this changed journey verifies Back after the new layout.
  await page.evaluate(()=>PFDuo.setMode('standard'));await page.setViewportSize({width:390,height:844});
  await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
+ // Use the actual keyboard entry point, including a search with no results.
+ for(const [width,height,mode] of [[320,690,'standard'],[466,677,'folded'],[960,676,'book'],[1280,800,'standard']]) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+  await page.waitForFunction(m=>document.documentElement.dataset.duoLayout===m,mode);
+  const trigger=page.locator('#pf-fresh .pf-find'), input=page.locator('#pf-find-i'), close=page.locator('.find-x');
+  const focused=el=>el.evaluate(e=>e===document.activeElement);
+  await trigger.focus();await page.keyboard.press('Enter');await input.fill('zzzzzx');
+  await page.keyboard.press('Shift+Tab');assert.ok(await focused(close),'reverse Tab wraps to Close with no results');
+  await page.keyboard.press('Tab');assert.ok(await focused(input),'Tab wraps back to search');
+  await input.fill('Analyze');
+  const last=page.locator('.find-r').last();
+  await page.keyboard.press('Shift+Tab');assert.ok(await focused(last),'reverse Tab wraps to the last current result');
+  await page.keyboard.press('Tab');assert.ok(await focused(input),'Tab from the last result stays inside Find');
+  await page.keyboard.press('Escape');assert.ok(await focused(trigger),'Escape restores the original Find button');
+  await page.keyboard.press('Enter');await input.fill('Analyze');await input.press('Enter');
+  await page.waitForFunction(()=>PFJourney.state.route==='analyze');
+  await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow at '+width);
+ }
+ await page.setViewportSize({width:390,height:844});
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>document.querySelector('#ex-combined-equity').textContent.includes('•••'));
  assert.doesNotMatch(await page.locator('.td-hero').innerText(),/\$\d/);
  await page.locator('#pf-priv').click();await page.waitForFunction(()=>!document.body.classList.contains('pf-private'));
