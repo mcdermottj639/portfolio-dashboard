@@ -124,6 +124,22 @@ test('lost entries recover only from verified same-manifest bytes',async()=>{
   assert.equal(await (await f.get(asset)).text(),original);
 });
 
+test('a lost page opens the published release instead of an error',async()=>{
+  const f=await fixture();await f.dispatch('install');await f.dispatch('activate');
+  const saved=f.files['index.html'],newer='<!doctype html><script src="asset.js?v=2"></script>';
+  f.files['index.html']=newer;
+  assert.equal(await (await f.get('./')).text(),saved,'a complete saved copy still opens first');
+  f.stores.get(f.current).clear();
+  const page=await f.get('./?open=1');
+  assert.equal(page.status,200);assert.equal(await page.text(),newer);
+  assert.equal(f.stores.get(f.current).size,0,'and is never saved as the older version');
+  assert.equal(await f.get('./asset.js?v=2'),undefined,'its own files come straight from the site');
+  f.state.offline=true;
+  assert.equal((await f.get('./')).status,503,'with no signal there is nothing to open');
+  f.state.offline=false;delete f.files['index.html'];
+  assert.equal((await f.get('./')).status,503,'an error page from the site is not the app');
+});
+
 test('only the exact encrypted snapshot migrates from legacy caches',async()=>{
   const f=await fixture(),payload=JSON.stringify({enc:1,v:1,iter:150000,salt:Buffer.alloc(16).toString('base64'),iv:Buffer.alloc(12).toString('base64'),ct:Buffer.alloc(16).toString('base64')});
   await f.cache('pf-v1').put('./data.json?old=1',new Response(payload));
