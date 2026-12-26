@@ -334,7 +334,7 @@ const areaOf = (key, acct) => { const r=known(key)&&routes[key]; if(!r)return 't
     if(area)navigate(areaDefault(area),{account:area==='apex'?'main':area==='agentic'?'agentic':undefined});
     else navigate(b.dataset.exRoute,{account:b.dataset.exAccount});
   });
-  $('ex-find').addEventListener('click',()=>{if(window.__pfFind)window.__pfFind();});
+  $('ex-find').addEventListener('click',e=>{if(window.__pfFind)window.__pfFind(e.currentTarget);});
   $('ex-classic').addEventListener('click',goClassic);
   // ── v242 workspace (owner, Nov 17 2026: "I see more navigation than investment information") ─────────────────────────────────
   // Display and organisation only. One compact header, one tab row (Overview · Positions · Research · Actions) for Apex and Agentic,

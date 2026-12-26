@@ -1,3 +1,7 @@
+## v348 candidate · Keep keyboard focus inside Find (Dec 26, 2026)
+Find keeps Tab and Shift+Tab in the search dialog, even when no results match. Closing restores the Find button, and Enter still opens the first result.
+Files: search dialog, Find button, focused browser regression and required shell markers. Physical Duo remains unverified.
+
 ## v347 · Agentic Rebalance Log shows each day once (Dec 25, 2026, draft)
 Jack, Dec 23, 5:11 PM ET, in an HQ note: the Agentic rebalance log "should not be multiple logs for the same day". ChatGPT finished this on Dec 24 (#469). It was marked Answered in HQ and never put to Jack; no Claude job picks up HQ drafts.
 - One heading per date with every decision of that day under it. The four newest dates show; older days open on tap and stay open when prices refresh.
