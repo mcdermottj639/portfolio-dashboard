@@ -44,11 +44,11 @@
 <!-- Set theme before paint (no flash). Ivory Ledger is the default; the retained toggle opens Midnight. -->
 <!-- Resolve the saved appearance before styles and first paint. -->
 <script>/* v258: the morning #apex-ticket link always opens the Apex (self-directed) account */try{if(location.hash==='#apex-ticket')localStorage.setItem('pf_acct','main');}catch(e){}</script>
-<script src="ui/theme.js?v=343"></script>
-<script src="ui/experience-model.js?v=343"></script>
-<script src="ui/momentum.js?v=343"></script>
-<script src="ui/options-math.js?v=343"></script>
-<script src="ui/options-view.js?v=343"></script>
+<script src="ui/theme.js?v=347"></script>
+<script src="ui/experience-model.js?v=347"></script>
+<script src="ui/momentum.js?v=347"></script>
+<script src="ui/options-math.js?v=347"></script>
+<script src="ui/options-view.js?v=347"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
 :root { color-scheme: light; }
@@ -105,6 +105,10 @@ tbody tr { border-bottom: 1px solid #f9fafb; }
 tbody tr:last-child { border-bottom: none; }
 tbody tr:hover { background: #fafafa; }
 tbody td { padding: 8px; }
+.ag-log-table { table-layout: fixed; }
+.ag-log-table :is(th,td) { padding: 6px 4px; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.ag-log-table th[scope="rowgroup"] { background: var(--surface-2); text-align: left; }
+.ag-log-table .badge { padding-inline: 4px; white-space: normal; }
 .sym { font-weight: 700; font-size: 13px; }
 .pos { color: #10b981; }
 .neg { color: #ef4444; }
@@ -812,14 +816,14 @@ html[data-theme="gold"] .box-warn{ background:rgba(124,74,3,.25); border-color:#
 html[data-theme="gold"] .az-gauge-in{ background:#0c0c0d; }
 html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!important; border-color:var(--nx-bd)!important; }
 </style>
-<link rel="stylesheet" href="ui/experience.css?v=343">
-<link rel="stylesheet" href="ui/journey.css?v=343">
-<link rel="stylesheet" href="ui/apex-paper.css?v=343">
-<link rel="stylesheet" href="ui/ticker.css?v=343">
-<link rel="stylesheet" href="ui/today.css?v=343">
-<link rel="stylesheet" href="ui/book.css?v=343">
-<link rel="stylesheet" href="ui/duo.css?v=343">
-<link rel="stylesheet" href="ui/living.css?v=343">
+<link rel="stylesheet" href="ui/experience.css?v=347">
+<link rel="stylesheet" href="ui/journey.css?v=347">
+<link rel="stylesheet" href="ui/apex-paper.css?v=347">
+<link rel="stylesheet" href="ui/ticker.css?v=347">
+<link rel="stylesheet" href="ui/today.css?v=347">
+<link rel="stylesheet" href="ui/book.css?v=347">
+<link rel="stylesheet" href="ui/duo.css?v=347">
+<link rel="stylesheet" href="ui/living.css?v=347">
 <style>
 [data-card-updated]::before {content:attr(data-card-updated);display:block;white-space:normal;overflow-wrap:anywhere;grid-column:1/-1;flex-basis:100%;font:400 10px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:var(--muted,#68717c)}
 [data-card-stale]::before {color:light-dark(#905700,#ffc36b)}
@@ -895,25 +899,25 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
 </div>
 <div class="toast" id="toast">📋 Copied — paste into Claude chat</div>
 
-<script src="ui/sd-rules.js?v=343"></script>
-<link rel="stylesheet" href="ui/price-alerts.css?v=343">
-<link rel="stylesheet" href="ui/apex-top.css?v=343">
-<script src="ui/price-alerts.js?v=343"></script>
-<script src="ui/apex-live.js?v=343"></script>
-<script src="ui/apex-held.js?v=343"></script>
-<script src="ui/apex.js?v=343"></script>
-<script src="ui/apex-entry.js?v=343"></script>
-<script src="ui/apex-alternatives.js?v=343"></script>
-<script src="ui/apex-review.js?v=343"></script>
-<script src="ui/apex-reference.js?v=343"></script>
-<script src="ui/apex-reference-view.js?v=343"></script>
-<script src="ui/apex-stock-results.js?v=343"></script>
-<script src="ui/apex-performance.js?v=343"></script>
-<script src="ui/apex-benchmark.js?v=343"></script>
-<script src="ui/business.js?v=343"></script>
-<script src="ui/apex-paper.js?v=343"></script>
-<script src="ui/apex-week.js?v=343"></script>
-<script src="ui/paper-comparison.js?v=343"></script>
+<script src="ui/sd-rules.js?v=347"></script>
+<link rel="stylesheet" href="ui/price-alerts.css?v=347">
+<link rel="stylesheet" href="ui/apex-top.css?v=347">
+<script src="ui/price-alerts.js?v=347"></script>
+<script src="ui/apex-live.js?v=347"></script>
+<script src="ui/apex-held.js?v=347"></script>
+<script src="ui/apex.js?v=347"></script>
+<script src="ui/apex-entry.js?v=347"></script>
+<script src="ui/apex-alternatives.js?v=347"></script>
+<script src="ui/apex-review.js?v=347"></script>
+<script src="ui/apex-reference.js?v=347"></script>
+<script src="ui/apex-reference-view.js?v=347"></script>
+<script src="ui/apex-stock-results.js?v=347"></script>
+<script src="ui/apex-performance.js?v=347"></script>
+<script src="ui/apex-benchmark.js?v=347"></script>
+<script src="ui/business.js?v=347"></script>
+<script src="ui/apex-paper.js?v=347"></script>
+<script src="ui/apex-week.js?v=347"></script>
+<script src="ui/paper-comparison.js?v=347"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    PWA REPLAY SHIM  (consumer side)
@@ -1058,7 +1062,7 @@ html[data-theme="gold"] #pf-fresh{ background:#0b0b0c!important; color:#9c917b!i
     });
   }};
   function boot(){
-    var APP_VERSION='v343'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
+    var APP_VERSION='v347'; // bump alongside sw.js CACHE_VERSION; shown in the freshness bar
     // Check and stage a complete update. Open tabs keep their existing worker
     // until they close; neither a reload nor deleting shared caches can force safety.
     window.pfForceUpdate=function(){
@@ -4961,12 +4965,16 @@ function agSkillMeter(D){
     <details class="sd-more"><summary>ⓘ How this works</summary><div class="fund-note" style="margin:6px 0 0">Each graded rebalance gives one number: how its buys did vs SPY over the same window. <b>t</b> = average ÷ (spread ÷ √count). Inside ±${bar} the record can't be told apart from coin-flips; it needs ${minN}+ decisions before any verdict. Decisions overlap in time and share names, so they aren't independent — this read is <b>optimistic</b>, and a real edge should hold well past the line. "To know" assumes today's average and spread hold. A record, not a forecast.</div></details>
   </div>`;
 }
-const AG_LOG_ROWS=4; // latest decisions visible by default; older records stay accessible
+const AG_LOG_DAYS=4; // Keep each recorded day together, including across the older-history boundary.
 function renderAgenticLog(){
   const el=document.getElementById('agentic-log-content'); if(!el)return;
   const A=(window.__DATA&&window.__DATA.agentic)||null;
   const D=A&&A.decisions;
   if(!D||!Array.isArray(D.decisions)||!D.decisions.length){ el.innerHTML=`<div class="tech-empty">No rebalance decisions logged yet. Each confirmed deploy/rebalance is recorded here and graded against what happens next (and vs SPY) — the account's own track record.</div>`; return; }
+  // Quote enrichment redraws this card while the user may be reading older days.
+  const olderHistory = el.querySelector('details[data-ag-log-older]');
+  const historyWasOpen = olderHistory?.open;
+  const historyHadFocus = olderHistory?.firstElementChild === document.activeElement && !!olderHistory;
   const chip=(v)=> v==='ahead'?'<span class="badge" style="background:#dcfce7;color:#065f46">✅ ahead</span>':(v==='behind'?'<span class="badge" style="background:#fee2e2;color:#991b1b">🔻 behind</span>':'<span class="badge" style="background:#f3f4f6;color:#6b7280">'+(v==='open'?'• open':'unknown')+'</span>');
   const pct=(v)=> v==null?'<span style="color:#9ca3af">—</span>':`<span style="color:${v>=0?'#065f46':'#991b1b'};font-weight:600">${v>=0?'+':''}${fmt(v,1)}%</span>`;
   const row=(d)=>{
@@ -4975,20 +4983,28 @@ function renderAgenticLog(){
     const days=g.daysSince!=null?g.daysSince+'d':'';
     const rat=d.rationale?(d.rationale.length>96?d.rationale.slice(0,94)+'…':d.rationale):'';
     return `<tr>
-      <td><b>${d.date}</b><br><span style="color:#9ca3af;font-size:11px">${d.kind}${days?' · '+days:''}</span></td>
+      <td><b>${agEsc(d.kind)}</b>${days?`<br><span style="color:#9ca3af;font-size:11px">${agEsc(days)}</span>`:''}</td>
       <td style="font-size:11.5px">${trades}${rat?`<br><span style="color:#9ca3af;font-size:11px">${rat}</span>`:''}</td>
       <td class="tr">${pct(g.buyReturnPct)}<br><span style="font-size:11px;color:#9ca3af">vs SPY ${g.alpha==null?'—':(g.alpha>=0?'+':'')+fmt(g.alpha,1)+'pp'}</span></td>
       <td class="tr">${chip(g.verdict)}${g.rotationPct==null?'':`<br><small>Rotation ${fmt(g.rotationPct,1)}pp</small>`}${g.soldReturnPct==null?'':`<br><small>Sold basket ${fmt(g.soldReturnPct,1)}%</small>`}</td>
     </tr>`;
   };
-  const tbl=(list)=>`<div style="overflow-x:auto"><table><thead><tr><th>When</th><th>Trades</th><th class="tr">Buy return</th><th class="tr">Result</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`;
-  const recent=D.decisions.slice(0,AG_LOG_ROWS), older=D.decisions.slice(AG_LOG_ROWS);
+  const decisionsByDate=new Map();
+  for(const decision of D.decisions){
+    const date=decision.date||'Date unavailable';
+    if(!decisionsByDate.has(date)) decisionsByDate.set(date,[]);
+    decisionsByDate.get(date).push(decision);
+  }
+  const dateGroups=Array.from(decisionsByDate);
+  const tbl=(groups)=>`<div style="overflow-x:auto"><table class="ag-log-table"><thead><tr><th>Decision</th><th>Trades</th><th class="tr">Buy return</th><th class="tr">Result</th></tr></thead>${groups.map(([date,entries])=>`<tbody data-ag-log-day><tr><th colspan="4" scope="rowgroup"><b>${agEsc(date)}</b> · ${entries.length} decision${entries.length===1?'':'s'}</th></tr>${entries.map(row).join('')}</tbody>`).join('')}</table></div>`;
+  const recent=dateGroups.slice(0,AG_LOG_DAYS), older=dateGroups.slice(AG_LOG_DAYS);
   const s=D.gradingVersion===2?(D.stats||{}):{};
   const hdr=`<div style="font-size:11.5px;color:var(--text);opacity:.75;margin:-2px 0 8px;line-height:1.5">Every owner-confirmed deploy/rebalance on <b>••••3900</b>, graded against what happened next — the account's own track record. <b>Buy return</b> is dollar-weighted. <b>vs SPY</b> compares only buys with the benchmark. <b>Rotation</b> is buy-basket return minus sold-basket return on matched dollars; a sold basket’s subsequent return is reported separately. A call &lt;5d old is still <b>open</b>. Monitor/education only.</div>
     <div class="fund-note" style="margin:0 0 8px">${s.resolved||0}/${s.total||0} resolved · <b>${s.ahead||0} ahead</b> / ${s.behind||0} behind${s.avgAlpha!=null?` · avg buy excess <b>${s.avgAlpha>=0?'+':''}${fmt(s.avgAlpha,1)}pp</b> vs SPY`:''}</div>`;
   const versionRows=Object.entries(D.byModelVersion||{}).map(([v,r])=>`<tr><td>${agEsc(v)}</td><td>${r.decisions}</td><td>${r.buys.comparableN}</td><td>${r.buys.avgAlphaPct==null?'—':fmt(r.buys.avgAlphaPct,2)+'pp'}</td></tr>`).join('');
   const versionTable=versionRows?`<details><summary>Compare recorded model versions</summary><p>Different periods and overlapping buys; descriptive results, not a controlled experiment.</p><table><thead><tr><th>Model</th><th>Decisions</th><th>Comparable buys</th><th>Buy excess</th></tr></thead><tbody>${versionRows}</tbody></table></details>`:'';
-  el.innerHTML=(D.gradingVersion===2?'':'<p>Corrected grading will appear after the next producer refresh. Previous mixed buy/sell scores are hidden.</p>')+hdr+agSkillMeter(D)+versionTable+decBuyStrip(D)+decMarkStrip(D,'agentic')+agSleeveStrip(D)+tbl(recent)+(older.length?`<details class="trk-detail" data-ag-log-older><summary>View ${older.length} older decision${older.length===1?'':'s'}</summary>${tbl(older)}</details>`:'');
+  el.innerHTML=(D.gradingVersion===2?'':'<p>Corrected grading will appear after the next producer refresh. Previous mixed buy/sell scores are hidden.</p>')+hdr+agSkillMeter(D)+versionTable+decBuyStrip(D)+decMarkStrip(D,'agentic')+agSleeveStrip(D)+tbl(recent)+(older.length?`<details class="trk-detail" data-ag-log-older${historyWasOpen?' open':''}><summary>View ${older.length} older day${older.length===1?'':'s'}</summary>${tbl(older)}</details>`:'');
+  if(historyHadFocus) el.querySelector('details[data-ag-log-older] > summary')?.focus({preventScroll:true});
 }
 /* Sleeve attribution (v121) — which research sleeve is actually earning its keep. Every target name
    carries `drivers` (the sleeves that scored ≥7) and the ledger stamps them onto each BUY leg AT
@@ -7485,10 +7501,11 @@ function _azBrRows(){
   try{ const o=(window.__DATA&&window.__DATA.options)||null; if(o){ (o.positions||[]).forEach(p=>p.underlying&&opt.add(p.underlying)); ((o.ideas&&o.ideas.ideas)||[]).forEach(i=>i.underlying&&opt.add(i.underlying)); } }catch(e){}
   const qs=(window.__DATA&&window.__DATA.quotes)||{};
   return azUniverse().map(o=>{ const q=qs[o.sym]||null; const px=q?parseFloat(q.last_trade_price||q.last_extended_hours_trade_price||q.mark_price||0)||0:0; const pv=q?parseFloat(q.adjusted_previous_close||q.previous_close||0)||0:0;
-    let co=0; try{ const ov=azOverview(o.sym)||{}; co=['ProfitMargin','OperatingMarginTTM','ReturnOnEquityTTM'].filter(k=>ov[k]!=null&&ov[k]!==''&&ov[k]!=='None'&&isFinite(+ov[k])).length; }catch(e){}
+    let co=0; try{ const ov=azOverview(o.sym)||{}, r=window.PFAnalyzeLab?.ratable?.(o.sym,ov); co=r!=null?(r?3:0):['ProfitMargin','OperatingMarginTTM','ReturnOnEquityTTM'].filter(k=>ov[k]!=null&&ov[k]!==''&&ov[k]!=='None'&&isFinite(+ov[k])).length; }catch(e){}
     return {sym:o.sym,label:o.label||'',px:px||null,chg:(px&&pv)?(px/pv-1)*100:null,held:held.has(o.sym),pick:picks.has(o.sym),scan:scan.has(o.sym),opt:opt.has(o.sym),biz:co>=2}; });
 }
 function azBrowseOpen(){
+  try{ window.PFAnalyzeLab?.load?.(); }catch(e){}
   let ov=document.getElementById('az-browse'); if(ov)ov.remove();
   ov=document.createElement('div'); ov.id='az-browse'; ov.className='cm-ov'; ov.onclick=e=>{ if(e.target===ov)azBrowseClose(); };
   const sorts=[['biz','Company data first'],['held','Held first'],['pick','Picks first'],['up','Day % ▲'],['down','Day % ▼'],['az','A–Z']];
@@ -8408,20 +8425,33 @@ function azMTF(a,x){ const out=[];
   else if(downs===out.length)align={t:'All timeframes down — avoid / wait for a turn',c:'#ef4444'};
   else align={t:'Mixed timeframes — '+ups+' up / '+downs+' down',c:'#f59e0b'};
   return {rows:out, align}; }
-let _azEarnMap=null;
-function _earnMap(){ if(_azEarnMap)return _azEarnMap; _azEarnMap={};
+let _azEarnMap=null, _azEarnMapOf=null;
+function _earnMap(){ if(_azEarnMap&&_azEarnMapOf===window.__DATA)return _azEarnMap; _azEarnMap={}; _azEarnMapOf=window.__DATA;
   try{ const k=makeKey(AV,{tool_name:'EARNINGS_CALENDAR',arguments:JSON.stringify({horizon:'3month'})});
     const raw=parseAV(((window.__DATA&&window.__DATA.recorded)||{})[k]);
     const rows=typeof raw==='string'?parseCSV(raw):(Array.isArray(raw)?raw:[]);
     for(const row of rows){ const s=row.symbol, dt=row.reportDate; if(!s||!dt)continue;
       const ev=parseFloat(row.estimate); if(!_azEarnMap[s]||dt<_azEarnMap[s].date)_azEarnMap[s]={date:dt, eps:isFinite(ev)?ev:null, when:null}; }
   }catch(e){}
+  // v345 (Jack, Dec 25 2026): the day's first refresh saves Robinhood's earnings calendar in data.earnings.
+  // Those dates win over any older record, so Today, the strip, Picks and Analyze all read the same ones.
+  try{ const E=(window.__DATA&&window.__DATA.earnings)||{};
+    for(const s of Object.keys(E)){ const r=E[s]; if(!r||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))continue;
+      const ev=r.eps_est!=null?+r.eps_est:(r.eps!=null?+r.eps:NaN);
+      _azEarnMap[s]={date:r.date, eps:isFinite(ev)?ev:null, when:r.when||null, tentative:r.verified===false}; }
+  }catch(e){}
   return _azEarnMap; }
 function azEarn(sym){ try{
-  const e=(window.__DATA&&window.__DATA.earnings)||{}; let r=e[sym]; // richer producer-supplied form (optional)
-  if(!r||!r.date)r=_earnMap()[sym];
+  const r=_earnMap()[sym];
   if(!r||!r.date)return null;
-  return {date:r.date, days:daysFromToday(r.date), when:r.when||null, eps:(r.eps_est!=null?r.eps_est:(r.eps!=null?r.eps:null))}; }catch(e){return null;} }
+  return {date:r.date, days:daysFromToday(r.date), when:r.when||null, eps:r.eps!=null?r.eps:null, tentative:!!r.tentative}; }catch(e){return null;} }
+/* v345: the saved calendar asked about this name and lists no report through that day. A checked "none", not a gap.
+   Null when the name was not asked, the window has passed, or the name does have an upcoming date. */
+function azEarnNone(sym){ try{
+  const w=window.__DATA&&window.__DATA.earningsWindow;
+  if(!w||!Array.isArray(w.symbols)||!/^\d{4}-\d\d-\d\d$/.test(w.through||'')||w.symbols.indexOf(sym)<0)return null;
+  const e=azEarn(sym); if(e&&e.days!=null&&e.days>=0)return null;
+  const left=daysFromToday(w.through); return left!=null&&left>=0?{through:w.through, days:left, asOf:w.asOf||null}:null; }catch(e){return null;} }
 function azCorr(a){ _azMemoCheck(); if(a&&a.sym&&(a.sym in _azMemo.corr))return _azMemo.corr[a.sym]; const r=_azCorrRaw(a); if(a&&a.sym)_azMemo.corr[a.sym]=r; return r; }
 function _azCorrRaw(a){ const all=_bookCorrAll(a.sym); return all?all.slice(0,3):null; }
 function azNews(sym){ try{ const nw=(window.__DATA&&window.__DATA.news)||{}; return nw[sym]||null; }catch(e){return null;} }
@@ -8628,6 +8658,7 @@ function runAnalysis(sym){
   _azLast=sym;
   const el=document.getElementById('az-result'); const inp=document.getElementById('az-ticker'); if(inp)inp.value=sym;
   if(!el)return;
+  const _smp=!!window.__pfSample?.(window.__DATA); // live: figures from the services dropped Dec 2 2026 are not shown
   try{ localStorage.setItem('pf_az_last',sym); }catch(e){}
   const a=analyzeStock(sym);
   if(!a){
@@ -8711,7 +8742,7 @@ function runAnalysis(sym){
       oplay.kind==='covered'?'<div data-priv="on" style="font-size:12.5px;line-height:1.6"><b style="color:#6366f1">Income — covered call.</b> Against your '+(x.held?fmt(x.held.qty,0)+' sh':'shares')+', sell the <b>$'+oplay.strike+'</b> call exp <b>'+oplay.exp+'</b> (~'+oplay.dte+'d) for ~<b>$'+oplay.income+'</b> ('+oplay.annYield+'% annualized). Caps upside at +'+oplay.cap+'%. Est. IV ~'+oplay.iv+'%.</div>':
       '<div style="font-size:12.5px;line-height:1.6"><b style="color:#9ca3af">No clean options play.</b> The read is cautious/down — wait for a base or trend turn rather than buying calls into weakness. Earliest sensible monthly expiry if you do define risk: '+oplay.exp+'.</div>'
     )+(liveOpt?'<div style="margin-top:10px;padding:9px 11px;background:var(--surface-2);border-radius:9px;border-left:3px solid #6366f1;font-size:12px;line-height:1.5">📌 You already hold <b>'+liveOpt.length+'</b> live '+a.sym+' contract'+(liveOpt.length>1?'s':'')+' ('+liveOpt.map(p=>(p.side||'').toUpperCase()+' '+(p.type||'').toUpperCase()+' $'+p.strike).slice(0,3).join(' · ')+') with real greeks &amp; IV — those beat this estimate. <span class="az-link" onclick="switchTab(\'options\')" style="color:#6366f1;font-weight:700">Open Options →</span></div>':'')+'<div style="font-size:11px;color:#9ca3af;margin-top:6px">Estimated premium (no live chain) — confirm the actual bid/ask &amp; OI before trading. Not advice.</div></div>':'')+
-    ((x.targetUpside!=null||a.pe||a.revGrowth!=null||x.exDiv||a.sector)?'<div class="card" data-refresh-feed="fund"><div class="card-title"><span>🏛️ Valuation &amp; Catalysts</span></div>'+mGrid([a.sector?['Sector',titleCase(a.sector)]:null,x.targetUpside!=null?['Analyst target','$'+x.targetPrice.toFixed(0)+' ('+(x.targetUpside>=0?'+':'')+x.targetUpside.toFixed(0)+'%)']:null,a.pe?['P/E',(+a.pe).toFixed(1)]:null,a.fwdPE?[(a.fwdPEBasis==='ttm'?'P/E (ttm)':'Fwd P/E'),(+a.fwdPE).toFixed(1)]:null,x.peg?['PEG',x.peg.toFixed(2)]:null,a.revGrowth!=null?['Rev growth',(a.revGrowth>=0?'+':'')+a.revGrowth.toFixed(1)+'%']:null,x.margin!=null?['Margin',x.margin.toFixed(0)+'%']:null,a.divYield?['Div yield',a.divYield.toFixed(2)+'%']:null,x.exDiv?['Ex-div',x.exDiv]:null])+'</div>':'')+
+    ((a.sector||x.exDiv||a.divYield||(_smp&&(x.targetUpside!=null||a.pe||a.revGrowth!=null)))?'<div class="card" data-refresh-feed="fund"><div class="card-title"><span>🏛️ Valuation &amp; Catalysts</span></div>'+mGrid([a.sector?['Sector',titleCase(a.sector)]:null,_smp&&x.targetUpside!=null?['Analyst target','$'+x.targetPrice.toFixed(0)+' ('+(x.targetUpside>=0?'+':'')+x.targetUpside.toFixed(0)+'%)']:null,_smp&&a.pe?['P/E',(+a.pe).toFixed(1)]:null,_smp&&a.fwdPE?[(a.fwdPEBasis==='ttm'?'P/E (ttm)':'Fwd P/E'),(+a.fwdPE).toFixed(1)]:null,_smp&&x.peg?['PEG',x.peg.toFixed(2)]:null,_smp&&a.revGrowth!=null?['Rev growth',(a.revGrowth>=0?'+':'')+a.revGrowth.toFixed(1)+'%']:null,_smp&&x.margin!=null?['Margin',x.margin.toFixed(0)+'%']:null,a.divYield?['Div yield',a.divYield.toFixed(2)+'%']:null,x.exDiv?['Ex-div',x.exDiv]:null])+'</div>':'')+
     (function(){  // 🗣️ Sentiment & Buzz — news headlines + retail buzz merged into one card (v85; was two stacked cards)
       const hasN=news&&news.label, hasS=socRead&&(socRead.aw||socRead.rhR!=null);
       if(!hasN&&!hasS)return '';
@@ -9741,18 +9772,18 @@ applyChartTheme();
 
 load();
 </script>
-<script src="ui/today-model.js?v=343"></script>
-<script src="ui/equity-view.js?v=343"></script>
-<script src="ui/atlas.js?v=343"></script>
-<script src="ui/pulse-live.js?v=343"></script>
-<script src="ui/today.js?v=343"></script>
-<script src="ui/experience.js?v=343"></script>
-<script src="ui/ticker.js?v=343"></script>
-<script src="ui/duo.js?v=343"></script>
-<script src="ui/compact.js?v=343"></script>
-<script src="ui/journey.js?v=343"></script>
-<script src="ui/book.js?v=343"></script>
-<script src="ui/living.js?v=343"></script>
+<script src="ui/today-model.js?v=347"></script>
+<script src="ui/equity-view.js?v=347"></script>
+<script src="ui/atlas.js?v=347"></script>
+<script src="ui/pulse-live.js?v=347"></script>
+<script src="ui/today.js?v=347"></script>
+<script src="ui/experience.js?v=347"></script>
+<script src="ui/ticker.js?v=347"></script>
+<script src="ui/duo.js?v=347"></script>
+<script src="ui/compact.js?v=347"></script>
+<script src="ui/journey.js?v=347"></script>
+<script src="ui/book.js?v=347"></script>
+<script src="ui/living.js?v=347"></script>
 <style id="lab-css">
 /* lab6 — Today: each proposed order is one compact block (name + limit + R/R on one row, levels on one row). Layout only. */
 /* lab8: review rows under the orders are one tight block each (title + one-line detail, opens on tap); the review-only fold and the plan link share a row. */
@@ -10129,20 +10160,20 @@ html[data-duo-split="on"][data-duo-layout="book"] .lab-az-headrow{grid-template-
   window.addEventListener('resize',later); later();
 })();
 </script>
-<link rel="stylesheet" href="ui/cleanup.css?v=343">
-<script src="ui/cleanup.js?v=343"></script>
-<link rel="stylesheet" href="ui/layout.css?v=343">
-<script src="ui/layout.js?v=343"></script>
-<link rel="stylesheet" href="ui/analyze-answers.css?v=343">
-<script src="ui/analyze-answers.js?v=343"></script>
-<script src="ui/card-updated.js?v=343"></script>
-<script src="ui/holding-comparison.js?v=343"></script>
-<link rel="stylesheet" href="ui/pulse.css?v=343">
-<link rel="stylesheet" href="ui/equity-view.css?v=343">
-<link rel="stylesheet" href="ui/atlas.css?v=343">
-<link rel="stylesheet" href="ui/holding-comparison.css?v=343">
-<link rel="stylesheet" href="ui/pulse-live.css?v=343">
-<link rel="stylesheet" href="ui/full.css?v=343">
-<link rel="stylesheet" href="ui/options-view.css?v=343">
+<link rel="stylesheet" href="ui/cleanup.css?v=347">
+<script src="ui/cleanup.js?v=347"></script>
+<link rel="stylesheet" href="ui/layout.css?v=347">
+<script src="ui/layout.js?v=347"></script>
+<link rel="stylesheet" href="ui/analyze-answers.css?v=347">
+<script src="ui/analyze-answers.js?v=347"></script>
+<script src="ui/card-updated.js?v=347"></script>
+<script src="ui/holding-comparison.js?v=347"></script>
+<link rel="stylesheet" href="ui/pulse.css?v=347">
+<link rel="stylesheet" href="ui/equity-view.css?v=347">
+<link rel="stylesheet" href="ui/atlas.css?v=347">
+<link rel="stylesheet" href="ui/holding-comparison.css?v=347">
+<link rel="stylesheet" href="ui/pulse-live.css?v=347">
+<link rel="stylesheet" href="ui/full.css?v=347">
+<link rel="stylesheet" href="ui/options-view.css?v=347">
 </body>
 </html>

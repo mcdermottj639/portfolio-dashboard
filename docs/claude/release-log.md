@@ -6,6 +6,46 @@ Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026
 Rollback: revert this commit. The next refresh writes the old form again. Don't roll the app back past v342 while the file is in the new form.
 Not verified: a real data file in the new form until Monday's first refresh, a physical iPhone Duo.
 
+## v347 · Agentic Rebalance Log shows each day once (Dec 25, 2026, draft)
+Jack, Dec 23, 5:11 PM ET, in an HQ note: the Agentic rebalance log "should not be multiple logs for the same day". ChatGPT finished this on Dec 24 (#469). It was marked Answered in HQ and never put to Jack; no Claude job picks up HQ drafts.
+- One heading per date with every decision of that day under it. The four newest dates show; older days open on tap and stay open when prices refresh.
+- Same code as #469, brought from v343 onto v346. Decisions, grades and trades are unchanged.
+Files: `index.html`, `sw.js`, tests. No order, size, target, pick or Apex/Agentic rule changes. Not verified: a physical iPhone Duo.
+
+## v346 · A lost saved copy opens the live page (Dec 25, 2026)
+Live 10:16 PM ET on Jack's "Yes, ship it" (#495). At 9:51 PM ET, opening Portfolio from Operations HQ showed only "Saved app unavailable. Reconnect, close Portfolio and reopen it."
+- Cause, reproduced in the worker test: an older worker whose saved page is gone fetched the page again, saw a newer release (v343, v344 and v345 all shipped that day) and refused it. The phone's own state was not inspected, so a dropped connection is not ruled out; it shows the same line.
+- `sw.js`: when the saved page is gone and the site has a newer one, that page opens unsaved. Its files carry their own `?v=`, so releases still never mix. A complete saved copy still opens first, and offline is unchanged.
+Files: `sw.js`, `index.html` (version only), tests. No data, order, size, target, pick or Apex/Agentic rule changes.
+
+## v345 · Earnings dates are back (Dec 25, 2026)
+Jack, 2:43 PM ET, by tap: "Yes, build it". Analyze's Risk row said "Not checked: next earnings date" on every stock.
+- Cause: the page's earnings dates came from Alpha Vantage, removed Dec 2. Nothing in the refresh had supplied one since.
+- The first refresh of a trading day now prints one more `PREFLIGHT ALSO` line: two read-only `get_earnings_calendar` calls for the names the page can open (31 days from today, then 14 more), saved as `analyze-earnings-1.json` and `-2.json` with their exact request.
+- `producer/analyze-earnings.mjs` + `build-data.mjs`: `data.earnings[SYM] = { date, when, eps_est, verified }` and `data.earningsWindow = { asOf, from, through, symbols }`, inside the encrypted snapshot only. A later run, or an unusable file, keeps the last good calendar. Optional input: it never stops a build.
+- App: `_earnMap` reads those dates first, so Today, the strip, Picks and Analyze agree. Risk shows "Earnings in N days", adds "(date not confirmed)" when the company has not confirmed it, and says "No earnings through <day>" when the calendar asked about the name and lists nothing. A name it never asked about, or a calendar with under four weeks left, is still "Not checked".
+- The refresh task's saved instructions were not changed: they require every `PREFLIGHT ALSO` line (Nov 30 entry). They were not re-read today.
+Files: `index.html`, `sw.js`, `ui/analyze-answers.js`, `producer/analyze-earnings.mjs`, `preflight.mjs`, `raw-intake.mjs`, `refresh-plan.mjs`, `build-data.mjs`, `PRODUCER.md`, tests. No order, size, target, pick or Apex/Agentic rule changes.
+Tests: analyze-earnings 10/10, build-data 155, raw-intake, refresh-start, browser check. Not verified: a real refresh saving the calendar (first one is Monday Dec 28), Jack's data file, a physical iPhone Duo.
+
+## Company numbers · nightly upkeep (Dec 25, 2026, no app change)
+Jack, 2:11 PM ET, said yes to the nightly Analyze lab task keeping `data/company-numbers.json` current. Tool code only.
+- `plan` lists the names worth asking about: new ones first, then the longest unchecked, `--max N`. A name checked in the last 7 days waits; a fund or foreign filer waits 30.
+- `build` stamps each name it looked at with `checked`, never swaps a row for a thinner one of the same quarter, and records a name whose source lists no 10-K or 10-Q.
+- The lab task publishes the file in a pull request that changes only that file, after `check`, `test` and `data-integrity` pass. Its prompt was updated the same day.
+Tests: company-numbers 15/15. Not verified: the first nightly run (Dec 26, 2 AM).
+
+## v344 · Analyze gets its missing company numbers (Dec 25, 2026)
+Jack, 1:05 PM ET, on "Business quality: Unknown": one search finds the operating margin, so why can't the app? "Clearly I want all these fixes." Draft for his Merge.
+- Cause: the live data never held an operating margin or a return on equity. The lab collected both by Dec 18 (item F-1) but never listed them for release.
+- New `data/company-numbers.json` + `producer/company-numbers.mjs`: SEC filings only, reported dollars beside each ratio, a reason for each gap. 200 companies, 143 with enough to rate (4 of those are an old quarter, so 139 show a rating today); 47 have no numbers in the Robinhood filing feed yet. 13 filings were read on sec.gov (Jack, Dec 25: fine when it opens easily). A quarter older than 150 days shows as old and is not rated.
+- Growth, margins and valuation stop using figures from the services dropped Dec 2, which were still on screen with no date. Valuation shows P/E as a fact: the lab's Dec 7 test found no valuation measure that ranked later returns, so "Cheap for its growth" is gone.
+- Risk names what it could not check and an earnings date inside 2–6 weeks. Data says "Usable, with gaps" when any row has no answer. One failing row no longer blanks the rest.
+- `producer/overview-merge.mjs`: an old record kept for its extra fields also kept its old P/E, market value and 52-week range over that day's Robinhood figures. Now the new ones win and are dated.
+- The date-label check that failed now and then since Dec 24 was a test fault: it waited for the label, then read the card again, sometimes in the one frame after a redraw. It now keeps the read that matched.
+Files: `index.html`, `sw.js`, `ui/analyze-answers.js`, `data/analyze-evidence.json` (+ valuation test), `producer/build-data.mjs`, tests. No order, size, target, pick or Apex/Agentic rule changes.
+Not changed: the chart setup score, Overview's Fundamentals card and Daily Picks still read the old growth and forward P/E. Not verified: Jack's real data file, a physical iPhone Duo.
+
 ## Apex scan · Market days to a company report (Dec 25, 2026, no app change)
 Found while checking the holiday week. Jack said yes by tap at 12:50 AM ET ("Yes, when checks pass"); #488 → 48729da at 1:41 AM. No threshold, score, size, list, order or alert changes.
 - `producer/apex-paper.mjs` `tradingDaysBetween` counted weekdays, so a closed day counted as a market day. The rule is no entry inside 3 trading days of a report. Across a holiday the scan let a name through one day too close, and the app's own check (`ApexEntry.withinSessions`) then held it. It now counts NYSE market days from `market.mjs`. Outside 2026 and 2027 it counts weekdays, as before.

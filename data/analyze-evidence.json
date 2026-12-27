@@ -223,5 +223,70 @@
    ]
   }
  },
+ "valuationTest": {
+  "date": "2026-12-07",
+  "companies": 66,
+  "filings": 392,
+  "horizon": 60,
+  "verdict": "no valuation measure earns a rating: 7 of 7 testable, 0 leads, 0 evidence",
+  "leadT": 2.0,
+  "measures": [
+   {
+    "name": "Earnings yield (inverse of P/E)",
+    "pp": -3.76,
+    "t": -1.2,
+    "names": 60,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "Free cash flow yield",
+    "pp": -1.73,
+    "t": -0.63,
+    "names": 56,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "EBITDA / enterprise value",
+    "pp": 1.28,
+    "t": 0.37,
+    "names": 37,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "Earnings growth / P/E",
+    "pp": -0.07,
+    "t": -0.03,
+    "names": 35,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "Sales growth / P/E",
+    "pp": 0.77,
+    "t": 0.61,
+    "names": 48,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "P/E vs its sector",
+    "pp": -3.34,
+    "t": -1.64,
+    "names": 51,
+    "verdict": "no evidence of an edge"
+   },
+   {
+    "name": "P/E vs its own history",
+    "pp": -1.74,
+    "t": -0.5,
+    "names": 57,
+    "verdict": "no evidence of an edge"
+   }
+  ],
+  "limits": [
+   "survivorship bias from the fixed sample",
+   "annual figures only",
+   "price return, dividends excluded",
+   "history starts with 10-Ks filed in 2020-2021 (the source lists nothing older)"
+  ]
+ },
  "note": "Aggregate results from the Analyze lab (lab artifact, analyze-lab/results). Experimental Paper Buys are lab-only and not included."
 }

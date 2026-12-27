@@ -199,6 +199,43 @@ try {
  await page.waitForLoadState("networkidle");
  await page.locator('.ex-classic-return').click();await ready();
  await checkRejectedStocks(page,out,engine);
+ // Group the recorded Agentic decisions for one day without losing any row.
+ await page.evaluate(() => {
+  const dates=['23','23','23','22','21','20','19','20','18'];
+  window.__DATA.agentic.decisions={
+   gradingVersion:2,
+   decisions:dates.map((date,i)=>({
+    date:'2026-11-'+date,kind:'deploy',trades:[{side:'BUY',sym:'DEMO'+i}],
+    grade:{verdict:'open',daysSince:2}
+   }))
+  };
+  PFTheme.set('light');
+  PFExperience.navigate('log',{account:'agentic'});
+ });
+ const rebalance=page.locator('#agentic-log-content');
+ if(!await rebalance.isVisible())await page.locator('#agentic-app [data-sec="rebalance-log"]>.card-title').click();
+ for(const [width,height,mode] of [[320,690,'standard'],[466,677,'folded'],[960,676,'book'],[1280,800,'standard']]) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+  await page.waitForFunction(m=>document.documentElement.dataset.duoLayout===m,mode);
+  const table=rebalance.locator('.ag-log-table').first();
+  const dates=table.locator('tbody th[scope="rowgroup"]');
+  assert.equal(await dates.count(),4);
+  assert.match(await dates.first().innerText(),/2026-11-23 · 3 decisions/);
+  assert.equal(await table.locator('tbody td b').count(),7,'all seven decisions on the four newest dates are visible');
+  assert.ok(await table.evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1),'rebalance table fits at '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits at '+width);
+  const older=rebalance.locator('[data-ag-log-older]>summary');
+  await older.click();
+  assert.deepEqual(await rebalance.locator('[data-ag-log-older] tbody th').allTextContents(),['2026-11-19 · 1 decision','2026-11-18 · 1 decision']);
+  await older.focus();
+  await page.evaluate(()=>window.renderAgenticLog());
+  assert.equal(await older.locator('..').evaluate(el=>el.open),true,'older history stays open when quotes repaint the log');
+  assert.equal(await older.evaluate(el=>el===document.activeElement),true,'keyboard focus stays on the older-history control');
+  await older.click();
+  await page.evaluate(()=>window.renderAgenticLog());
+  assert.equal(await older.locator('..').evaluate(el=>el.open),false,'a closed history stays closed when quotes repaint the log');
+ }
+ await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
  // A Monday scan file can carry a newer, date-only Tuesday holdings review.
  await page.clock.setFixedTime(new Date('2026-12-15T13:00:00Z'));
  const prior='2026-12-07T07:13:00-05:00';

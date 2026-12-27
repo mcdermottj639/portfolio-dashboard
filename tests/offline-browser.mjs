@@ -191,6 +191,19 @@ try {
   assert.ok(shells.some(name => name.endsWith(fixture(2).manifest.build)) && shells.some(name => name.endsWith(fixture(3).manifest.build)));
   for (const name of ['sibling-cache', 'pf-v1', 'pf-data']) assert.ok(final.includes(name));
   assert.equal(await control.evaluate(async () => (await (await caches.open('sibling-cache')).match('/sibling/private')).text()), 'keep sibling');
+  // The device loses this version's saved page after the site has moved on. The published release opens, not an error.
+  const lost = await control.evaluate(async ({scope, build}) => {
+    const name = 'portfolio-cache-v1:' + encodeURIComponent(scope) + ':shell:' + build, cache = await caches.open(name), key = new URL('index.html', scope).href;
+    const kept = await (await cache.match(key)).text(); await cache.delete(key); return {name, key, kept};
+  }, {scope, build: fixture(3).manifest.build});
+  state.version = 4; state.fault = '';
+  await page.reload();
+  assert.equal(await page.getAttribute('body', 'data-version'), '4', 'the published page opens');
+  assert.equal(await page.evaluate(() => window.fixtureVersion), 4, 'with its own files');
+  assert.equal(await control.evaluate(async ({name, key}) => !!(await (await caches.open(name)).match(key)), lost), false, 'and is not saved as the older version');
+  state.version = 3;
+  await control.evaluate(async ({name, key, kept}) => (await caches.open(name)).put(key, new Response(kept, {headers: {'Content-Type': 'text/html'}})), lost);
+  console.log('PASS: a lost saved page opens the published release');
   await context.setOffline(true); await page.reload();
   assert.equal(await page.evaluate(() => window.fixtureVersion), 3);
   assert.equal(await page.evaluate(() => fetch('data.json').then(response => response.text())), encrypted);

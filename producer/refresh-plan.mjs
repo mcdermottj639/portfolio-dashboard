@@ -19,6 +19,7 @@ const files = {
   'full-research': ['hist-day-*.json', 'hist-month-*.json', 'quotes-bench-*.json', 'holdings-fund*.json',
     'realized-main.json', 'realized-main-opt.json', 'realized-agentic.json'],
   'spy-history': ['hist-day-spy-1.json'],
+  'analyze-earnings': ['analyze-earnings-1.json', 'analyze-earnings-2.json'],
   'apex-recovery': [] // Authorized capability check after publication, not observable at build time.
 };
 function expected(id, line, active, regularSession) {
@@ -132,6 +133,8 @@ function inspect(name, body, built, symbols, generated) {
   if (!Array.isArray(rows)) return false;
   if (name === 'apex-earnings.json') return body.request?.days === 14 && Array.isArray(body.request.symbols) &&
     symbols.every(s => body.request.symbols.includes(s)) && rows.every(r => symbol(r.symbol));
+  if (name.startsWith('analyze-earnings-')) return Array.isArray(body.request?.symbols) && body.request.symbols.length > 0 &&
+    /^\d{4}-\d\d-\d\d$/.test(body.request.start_date ?? '') && rows.every(r => symbol(r.symbol));
   if (name === 'apex-tradability.json') return symbols.every(s =>
     rows.filter(r => r.symbol === s && typeof r.tradeable === 'boolean' && typeof r.state === 'string').length === 1);
   if (!rows.length) return false;

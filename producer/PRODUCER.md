@@ -93,6 +93,7 @@ On success, handle protective alerts and private readback promptly before any sl
    | `get_equity_quotes` | Complete quote list below, including all selected unheld names | `quotes.json` |
    | `get_index_quotes` | VIX, `instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"]` | `index-quotes.json` |
    | `get_earnings_calendar` | Apex session check, selected symbols and `days: 14` | `apex-earnings.json` with exact request and response |
+   | `get_earnings_calendar` | Analyze earnings dates, first run of the day, when preflight prints the line: its tickers, 31 days from today, then 14 days from day 32. Optional | `analyze-earnings-1.json`, `analyze-earnings-2.json` with exact request and response |
    | `get_equity_tradability` | Apex session check, main and all selected symbols | `apex-tradability.json` |
    | Option history, positions and quotes | Main only, step 3c | See step 3c |
 

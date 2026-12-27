@@ -257,6 +257,15 @@ test('earnings and option orders record what was asked', t => {
   refused(put('apex-earnings.json', empty, { symbols: ['AAA'], days: 14, filter: 'high_market_cap' }), /14 days/);
   put('apex-earnings.json', empty, { symbols: ['AAA'], days: 14 });
   assert.deepEqual(JSON.parse(read('apex-earnings.json')), { request: { symbols: ['AAA'], days: 14 }, payload: empty });
+  // Analyze earnings dates: the printed tickers and start date, 31 days and then 14.
+  const first = { symbols: ['AAA', 'BBB'], start_date: '2026-12-28', days: 31 };
+  refused(put('analyze-earnings-1.json', empty, { ...first, days: 14 }), /printed tickers, start date and days/);
+  refused(put('analyze-earnings-1.json', empty, { symbols: ['AAA'], days: 31 }), /printed tickers, start date and days/);
+  refused(put('analyze-earnings-2.json', empty, first), /printed tickers, start date and days/);
+  refused(put('analyze-earnings-1.json', empty, { ...first, filter: 'high_market_cap' }), /printed tickers, start date and days/);
+  refused(put('analyze-earnings-3.json', empty, first), /unknown raw file name/);
+  put('analyze-earnings-1.json', empty, first);
+  assert.deepEqual(JSON.parse(read('analyze-earnings-1.json')), { request: first, payload: empty });
 
   const reply = JSON.stringify({ data: { orders: [optionOrder('$1')] }, guide: GUIDE });
   refused(put('options-orders.json', orders([optionOrder('x')], 'c2'), { account_number: MAIN }), /keep the prior option records and report the gap/);
@@ -295,10 +304,10 @@ test('each raw file accepts its own tool and refuses every other', t => {
     'main-orders-incremental.json': ['filledOrders'], 'main-all-orders.json': ['openOrders', 'filledOrders'], 'quotes.json': ['quotes'], 'quotes-bench-1.json': ['quotes'],
     'quotes-picks.json': ['quotes'], 'index-quotes.json': ['index'], 'hist-day-spy-1.json': ['daily'], 'hist-month-1.json': ['monthly'],
     'holdings-fund-1.json': ['fundamentals'], 'picks-fund-1.json': ['fundamentals'], 'picks-screen-fund-1.json': ['fundamentals'], 'picks-screen-rsi-1.json': ['rsi'],
-    'apex-tradability.json': ['tradability'], 'apex-earnings.json': ['earnings'], 'realized-main.json': ['realized'], 'popular.json': ['popular'],
+    'apex-tradability.json': ['tradability'], 'apex-earnings.json': ['earnings'], 'analyze-earnings-1.json': ['earnings'], 'realized-main.json': ['realized'], 'popular.json': ['popular'],
     'options-orders.json': ['optionOrders'], 'options-positions.json': ['optionPositions'], 'option-pos-quotes.json': ['optionQuotes'], 'scan.json': ['scan'] };
   const request = { 'main-orders-incremental.json': filled, 'main-all-orders.json': { account_number: MAIN }, 'options-orders.json': { account_number: MAIN },
-    'apex-earnings.json': { symbols: ['AAA'], days: 14 } };
+    'apex-earnings.json': { symbols: ['AAA'], days: 14 }, 'analyze-earnings-1.json': { symbols: ['AAA'], start_date: '2026-12-28', days: 31 } };
   let age = 500e3;
   for (const [file, own] of Object.entries(files)) {
     const accepted = Object.keys(REPLIES).filter(kind => run([file, save(REPLIES[kind], age -= 100), JSON.stringify(request[file] ?? {})].join(' ')).placed.length);

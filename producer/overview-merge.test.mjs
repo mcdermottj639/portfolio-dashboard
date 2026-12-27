@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { refreshKept } from './overview-merge.mjs';
+const old = { Symbol: 'AAA', Sector: 'TECHNOLOGY', PERatio: '40', ForwardPE: '22.4', ProfitMargin: '0.31', MarketCapitalization: '100', '52WeekHigh': '50', '52WeekLow': '10', DividendYield: '0.01' };
+const today = { Symbol: 'AAA', Sector: 'Electronic Technology', PERatio: '24.9', MarketCapitalization: '130', '52WeekHigh': '61', '52WeekLow': 'None', DividendYield: '0.02', _rhAsOf: '2026-12-28' };
+const r = refreshKept(old, today);
+assert.deepEqual([r.PERatio, r.MarketCapitalization, r['52WeekHigh'], r._rhAsOf], ['24.9', '130', '61', '2026-12-28'], 'today\'s Robinhood figures win and are dated');
+assert.equal(r['52WeekLow'], '10', 'a blank does not erase a figure');
+assert.deepEqual([r.ForwardPE, r.ProfitMargin, r.Sector, r.DividendYield], ['22.4', '0.31', 'TECHNOLOGY', '0.01'], 'the rest of the old record is untouched');
+assert.equal(refreshKept(old, { ...today, PERatio: 'None' }).PERatio, 'None', 'no P/E today replaces an old one');
+assert.equal(old.PERatio, '40', 'the prior snapshot is not changed in place');
+console.log('overview-merge: 5 checks passed');
