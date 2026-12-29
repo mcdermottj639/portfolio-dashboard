@@ -244,7 +244,11 @@
     const opened = [...host.querySelectorAll('details[open][data-td-details]')].map(d => d.dataset.tdDetails);
     const selected = state.selected;
     const focused = document.activeElement;
-    const focusKey = focused && host.contains(focused) ? ['id','data-td-view','data-td-research','data-td-plan','data-td-close','data-td-confirm'].map(a => focused.hasAttribute(a) ? [a,focused.getAttribute(a)] : null).find(Boolean) : null;
+    // Chart IDs are regenerated on redraw. Restore the same control by role
+    // within this Today view, without scrolling away from the recorded date.
+    const focusAttributes = ['data-eqv-focus','data-eqv-period','id','data-td-view','data-td-research','data-td-plan','data-td-close','data-td-confirm'];
+    const focusAttribute = focused && host.contains(focused) && focusAttributes.find(a => focused.hasAttribute(a));
+    const focusValue = focusAttribute && focused.getAttribute(focusAttribute);
     const preference = window.PFTheme?.preference() || 'light';
     let html = '<div class="td-shell"><header class="td-heading ex-brief-heading"><h1>Today</h1><div class="td-heading-tools"><span data-td-freshness>' + esc(data ? age(brief.generatedAt) : 'Snapshot not loaded') + '</span><label><span class="td-label">Theme</span><select id="td-theme" aria-label="Appearance">' + ['light','dark','system'].map(value => '<option value="' + value + '"' + (preference === value ? ' selected' : '') + '>' + value[0].toUpperCase() + value.slice(1) + '</option>').join('') + '</select></label></div></header>';
     if (!data || !brief.available) {
@@ -269,7 +273,7 @@
     window.__privScan?.();
     if (selected && state.rows.some(p => p.symbol === selected)) openSheet(selected);
     else state.selected = null;
-    if (focusKey) [...host.querySelectorAll('[' + focusKey[0] + ']')].find(el => el.getAttribute(focusKey[0]) === focusKey[1])?.focus({preventScroll:true});
+    if (focusAttribute) [...host.querySelectorAll('[' + focusAttribute + ']')].find(el => el.getAttribute(focusAttribute) === focusValue)?.focus({preventScroll:true});
   }
 
   document.addEventListener('pf:route', e => {
