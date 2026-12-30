@@ -5,6 +5,14 @@ Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when
 - Saved-reply mode, full-year seeds, monthly series, pins and quotes are unchanged.
 Files: `producer/hist-plan.mjs`, its test, `gotchas.md`. Tests: hist-plan, raw-intake, build-data, refresh-start, refresh-recovery, histbars.
 Not verified: a scheduled run using it, and whether that run then fetches the history instead of skipping it. Not fixed: full-year seeds and the Analyze earnings calendar are still large replies.
+## Widget returns · Accounts and SPY start on the same day (Dec 30, 2026, no app change)
+Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." Found that morning in `data/perf-public.json`: the Dec 29 file's 1W figure started Dec 18 for both accounts and Dec 22 for SPY and QQQ, and 1M started Nov 25 against Nov 27.
+- Cause: each series took its own last reading before the window. With no account reading on Dec 21 and 22 (the refresh was down) the accounts reached back further than the index.
+- `producer/perf-public.mjs` `commonBases`: one start day per period for every series that can report it, the latest day all of them have, at most 7 days before the window. With no such day the period is blank for all, never mixed.
+- YTD is unchanged: an account recorded from mid-year is a partial year and `from` says when it starts. So Apex YTD (from Aug 20) and SPY YTD (from Jan 2) are still not the same span.
+- Same file shape and keys. The in-app tiles are not touched.
+Files: `producer/perf-public.mjs`, its test. Tests: perf-public, snapshot-publish, run, build-data.
+Not verified: a real refresh writing the file; the Home Screen widget on the phone.
 
 ## Apex check · Each pick brings its own short order history (Dec 30, 2026, no app change, draft)
 Jack, Dec 30, 9:52 AM ET, with the 9:35 run's report: "Fix too." That report gives the cause of every skipped check since Dec 24: `main-all-orders.json (not saved)`. The run could not save the whole-account order history (about 148,000 characters, with more pages); a scheduled session gets replies inline only.
