@@ -6,6 +6,11 @@ import { isDeepStrictEqual as same } from 'node:util';
 
 const OPEN = 'main-open-orders.json', FILLED = 'main-orders-incremental.json', ALL = 'main-all-orders.json';
 const TRADE = ['main-trades.json', 'agentic-trades.json'];
+// The order history of one Apex pick: a short read of that ticker alone (owner, Dec 30 2026).
+// The unfiltered history grew past what a scheduled session can save, so it blocked every check.
+const PICK = /^main-all-orders-([A-Z][A-Z0-9.-]{0,9})\.json$/;
+export const pickOrdersFile = symbol => 'main-all-orders-' + symbol + '.json';
+export const pickOf = name => PICK.exec(name)?.[1] ?? null;
 const object = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const token = x => typeof x === 'string' && x.length > 0 && !/\s/.test(x);
 function check(ok) {
@@ -23,8 +28,9 @@ function context(name, first) {
   const main = name !== 'agentic-trades.json' && name !== 'agentic-positions.json';
   let account = main ? process.env.PF_ACCOUNT : undefined;
   let echo;
+  const pick = pickOf(name);
   const filters = trade ? { span: '3month' } : name === OPEN ? { state_group: 'open' }
-    : name === FILLED ? { state: 'filled', created_at_gte: first.createdAtGte } : {};
+    : name === FILLED ? { state: 'filled', created_at_gte: first.createdAtGte } : pick ? { symbol: pick } : {};
   function identity(x, response = true) {
     for (const id of [x.account_number, x.accountNumber]) if (id != null) {
       check(typeof id === 'string' && /^\d+$/.test(id) && id.endsWith(main ? '0741' : '3900'));
@@ -43,7 +49,7 @@ function context(name, first) {
     }
     check(same(x, { account_number: account, ...filters, ...(cursor == null ? {} : { cursor }) }));
   }
-  if (name === ALL) request(first.request, null);
+  if (name === ALL || pick) request(first.request, null);
   if (name === FILLED) {
     const d = first.createdAtGte;
     check(first.mode === 'incremental' && typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)
@@ -128,7 +134,7 @@ function append(page, ctx, rows, ids, anonymous) {
 // Order review and option settlements validate even a single response.
 // Legacy readers keep the original object, including any outstanding cursor.
 export function readBrokerEvidence(raw, name, now = Date.now(), validateSingle = false) {
-  check([OPEN, FILLED, ALL, ...TRADE].includes(name));
+  check([OPEN, FILLED, ALL, ...TRADE].includes(name) || !!pickOf(name));
   let at = Infinity, first, pendingTradePage;
   const rows = [];
   function read(file) {
@@ -145,10 +151,10 @@ export function readBrokerEvidence(raw, name, now = Date.now(), validateSingle =
     if (!files.length && !validateSingle) return { json: first, at };
     const ctx = context(name, first);
     const cursors = new Set(), ids = new Map(), anonymous = new Set();
-    const wrapped = name === FILLED || name === ALL;
+    const wrapped = name === FILLED || name === ALL || !!pickOf(name);
     if (wrapped) {
       valid(first);
-      check(same(Object.keys(first).sort(), name === ALL ? ['payload','request'] : ['createdAtGte','mode','payload']));
+      check(same(Object.keys(first).sort(), name === FILLED ? ['createdAtGte','mode','payload'] : ['payload','request']));
     }
     if (ctx.trade) pendingTradePage = first;
     const initial = pageOf(wrapped ? first.payload : first, ctx);

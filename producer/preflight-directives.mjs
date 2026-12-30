@@ -9,6 +9,7 @@
 // fundamentals for the ≤12 finalists (whole responses). The small-batch planner is the fallback.
 import { createRequire } from 'node:module';
 import { closeMinutes, etDate, etMinutes, isHoliday, isWeekday } from './market.mjs';
+import { pickOrdersFile } from './broker-pages.mjs';
 
 export const PICKS_STEPS = 'Steps: `node producer/picks-scan.mjs` prints ONE read-only Robinhood preview_scan call; make it and save the whole reply as producer/raw/scan.json. ' +
   '`node producer/picks-select.mjs` prints ≤12 finalists; get_equity_fundamentals for them (≤10 per call) → producer/raw/picks-fund-1.json, -2.json, etc. (whole responses). ' +
@@ -108,7 +109,9 @@ export const apexEvidenceDirective = (names, regular = true) => {
     `(1) get_equity_tradability { account_number: <Apex ••••0741>, symbols: ${list} } → producer/raw/apex-tradability.json. ` +
     `(2) get_earnings_calendar { symbols: ${list}, days: 14 } → producer/raw/apex-earnings.json as ` +
     `{ "request": { "symbols": ${list}, "days": 14 }, "payload": <entire response> }. ` +
-    (regular ? 'Also collect unfiltered main get_equity_orders (account_number only) in main-all-orders.json with the exact request and complete payload, including every linked page. ' : '') +
+    (regular ? 'Also save the order history of each pick, one read per ticker: get_equity_orders { account_number: <Apex ••••0741>, symbol: "<TICKER>" } ' +
+      `with no other filter → ${names.map(pickOrdersFile).join(', ')}, each as { "request": {...same two arguments...}, "payload": <entire response> }, ` +
+      'every linked page. These replies are short. Do not read the whole account\'s order history. ' : '') +
     'Fetch portfolio, positions, all required order files, tradability and quotes LAST, together, ' +
     'then build immediately. The existing five-minute expiry includes collection and publication. ' +
     'main-trades.json, agentic-trades.json and the earnings file may be saved earlier in the same run. ' +

@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import A from '../ui/apex.js';
 import {coveredTradeHistory} from './realizedpnl.mjs';
 import Entry from '../ui/apex-entry.js';
-import {readBrokerEvidence,readPositionEvidence} from './broker-pages.mjs';
+import {readBrokerEvidence,readPositionEvidence,pickOrdersFile} from './broker-pages.mjs';
 import {ALL_ORDERS,ORDER_GAPS,reconcileOrders} from './apex-order-coverage.mjs';
 
 // A file is saved after its tool result arrives. Read time is taken as the
@@ -68,16 +68,19 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   const read=io.read??(f=>JSON.parse(readFileSync(join(dir,f),'utf8')));
   const mtime=io.mtime??(f=>statSync(join(dir,f)).mtimeMs);
   const missing=[], gaps={};
-  const mark=(name,gap)=>{if(!missing.includes(name))missing.push(name);gaps[name]??=gap;};
   const saved=name=>{try{return Number.isFinite(mtime(name));}catch{return false;}};
   const sessionOrders=io.codeOnly&&symbols.length>0&&Entry.sameOpenSession(now,now);
-  const sources=sessionOrders?{...FILES,all:ALL_ORDERS}:FILES;
+  // One short order history per pick. Reports keep the one fixed name for all of them.
+  const books=sessionOrders?Object.fromEntries(symbols.map(s=>['all:'+s,pickOrdersFile(s)])):{};
+  const sources={...FILES,...books};
+  const label=name=>Object.values(books).includes(name)?ALL_ORDERS:name;
+  const mark=(name,gap)=>{name=label(name);if(!missing.includes(name))missing.push(name);gaps[name]??=gap;};
   const file=key=>{
     const name=sources[key];
     try{
       if(io.codeOnly&&key==='positions')return readPositionEvidence(dir,name,now);
-      if(io.codeOnly&&['open','filled','all','mainTrades','agenticTrades'].includes(key)){
-        const result=readBrokerEvidence(dir,name,now,['open','filled','all'].includes(key));
+      if(io.codeOnly&&(['open','filled','mainTrades','agenticTrades'].includes(key)||Object.hasOwn(books,key))){
+        const result=readBrokerEvidence(dir,name,now,['open','filled'].includes(key)||Object.hasOwn(books,key));
         if(!Number.isFinite(result.at)||!result.json){mark(name,saved(name)?'pages':'absent');return null;}
         return result;
       }
@@ -92,7 +95,7 @@ export function collect(dir,symbols,now=Date.now(),io={}){
   };
   const fresh=t=>Number.isFinite(t) && now-t<300000 && Entry.sameOpenSession(t,now);
   if(io.codeOnly){
-    for(const k of ['portfolio','positions','open','filled','tradability',...(sessionOrders?['all']:[])]){
+    for(const k of ['portfolio','positions','open','filled','tradability',...Object.keys(books)]){
       if(!fresh(readAt(f[k]))) {mark(sources[k],'old');f[k]=null;}
     }
     // A carried display quote cannot establish that the required broker read
@@ -129,11 +132,13 @@ export function collect(dir,symbols,now=Date.now(),io={}){
     // Reconcile all three broker views before using a single order. The oldest
     // page across those views sets the order clock. Trade histories stay on
     // their independent wash-ledger window.
-    const account=process.env.PF_ACCOUNT??mainHistory?.account_number??f.all?.json?.request?.account_number;
+    const account=process.env.PF_ACCOUNT??mainHistory?.account_number??
+      Object.keys(books).map(k=>f[k]?.json?.request?.account_number).find(Boolean);
     if(mainHistory&&mainHistory.account_number!==account)mark(FILES.mainTrades,'account');
-    ev.orderCoverage=reconcileOrders({account,now,all:f.all?.json,open:f.open?.json,filled:f.filled?.json});
+    ev.orderCoverage=reconcileOrders({account,now,symbols,books:Object.fromEntries(symbols.map(s=>[s,f['all:'+s]?.json])),
+      open:f.open?.json,filled:f.filled?.json});
     for(const name of ev.orderCoverage.missing)mark(name,ev.orderCoverage.gaps[name]);
-    ev.ordersAt=ev.orderCoverage.missing.length?NaN:readAt(f.open,f.filled,f.all);
+    ev.ordersAt=ev.orderCoverage.missing.length?NaN:readAt(f.open,f.filled,...Object.keys(books).map(k=>f[k]));
   }
   const pos=unwrap(f.positions?.json,x=>Array.isArray(x.positions))?.positions;
   const validPositions=Array.isArray(pos) && pos.length>0 && pos.every(p=>p && (p.account_number==null||named(p,'0741')));

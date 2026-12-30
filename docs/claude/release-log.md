@@ -1,3 +1,29 @@
+## Apex check · Each pick brings its own short order history (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, 9:52 AM ET, with the 9:35 run's report: "Fix too." That report gives the cause of every skipped check since Dec 24: `main-all-orders.json (not saved)`. The run could not save the whole-account order history (about 148,000 characters, with more pages); a scheduled session gets replies inline only.
+- The check asked for that file from Dec 16 (658f382). Its last pass was Dec 16, 2:04 AM. It was the only user of the file, and it used it for one thing: an executed buy in a picked ticker since the list.
+- Now each pick has `main-all-orders-<TICKER>.json`: `get_equity_orders { account_number, symbol }`, no other filter, every page. A ticker never traded returns an empty list. `apex-order-coverage.mjs` checks the open and filled lists against those histories for the picked tickers.
+- What is given up: the open list is no longer cross-checked against a whole-account history for tickers that are not picks. Resting buys in any ticker still count as committed cash, from the open list's own complete chain.
+- Reports still say `main-all-orders.json` for the group, and the refresh checklist names no ticker.
+Files: `producer/apex-order-coverage.mjs`, `apex-evidence.mjs`, `broker-pages.mjs`, `preflight-directives.mjs`, `refresh-plan.mjs`, `raw-intake.mjs`, six tests, `PRODUCER.md`, `REFRESH.md`, `APEX-PROACTIVE.md`, `gotchas.md`. No level, size, cap, alert or schedule change.
+Tests: all 109 producer suites, 302 node tests, validate-data. A live per-ticker reply was read once for its shape (empty, with a guide text) and is a test case.
+Not verified: a scheduled refresh using it; the refresh task's saved instructions were not re-read (they follow the printed PREFLIGHT lines). Still broken in scheduled runs: bulk price history and Analyze earnings replies are too large to save.
+
+## Apex check · A skipped check says which kind of problem stopped it (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, by tap: start on the Apex buy check. It was skipped in all 16 market-hours refreshes from Dec 24 to Dec 29 (issue #473) and passed 23 times from Dec 9 to Dec 16. Nobody outside the run can see why: the reasons sit in the run's private log and in the encrypted file.
+- `apex-ready.mjs` writes `causes` into the private audit: counts by class (`causeClass`: timing, files, coverage, account).
+- `snapshot-publish.mjs` `reviewCause` puts one line in the commit body when the check was skipped, for example `apex review cause: timing 2`. The subject, the watchdog and `reviewGaps` are unchanged. `run.mjs` passes it through.
+- Public by design: a class word and a count. No file name, symbol, order state or account detail.
+Files: `producer/apex-ready.mjs`, `snapshot-publish.mjs`, `run.mjs`, two tests, `APEX-PROACTIVE.md`. No rule, level, size, alert or schedule change.
+Leading idea for the cause, not proven: since Dec 23 (#461) saved replies keep their own fetch time, and the check needs each one under five minutes old at the build. No test joins `raw-intake.mjs` to the check.
+Not verified: a real refresh writing the line.
+
+## v348 · An expired Apex list stays on screen, marked Expired (Dec 30, 2026)
+Jack, 4:45 AM ET: "Apex picks disappeared?" The Dec 24 list had expired at midnight and the next scan runs at 7:52 AM, so the app was blank for new entries. He said yes to this fix at 4:47 AM ("Sure merge when ready").
+- The weekly box on Apex Overview, Actions, Research and Simulation keeps last week's picks with entry, stop and target, under "Expired · new picks after 7:52 AM ET". It goes away when the new list lands, or after a week.
+- Display only: an expired list still has no targets and no `top5`. The old rows sit in their own `expired` field that only `ui/apex-week.js` reads, after the full validator. Withdrawn names are left out. `ui/apex-live.js`, which the price watcher bundles, is unchanged.
+Files: `ui/apex-week.js`, `ui/experience.css`, `index.html`, `sw.js`, tests. No order, size, target, pick, alert or Apex/Agentic rule changes. Not verified: a physical iPhone Duo.
+Also `tests/company-numbers-checks.mjs`, byte for byte from Codex's draft #497: its fixed January 14 date had drifted from "21 days" and failed every app pull request.
+
 ## Data file · Written in the smaller form (Dec 27, 2026, no app change)
 Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026, about 10:40 PM ET. It went in after phones had v342 for three days.
 - `producer/emit.mjs` gzips the account data before it encrypts it and marks the file `v: 2`, `zip: "gzip"`. About a quarter of the size. Made-up data as long as the real file: 6.27 MB over the air became 1.42 MB.

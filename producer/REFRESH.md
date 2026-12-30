@@ -29,8 +29,8 @@ No trades, previews, watchlist writes, schedule changes, new senders or phone te
    from current main. Only a deployed, byte-matched frozen current Eastern-week
    v2.9 selection may supply entries. Preserve independent protections and exits.
 4. Fetch the short-lived group last together. Include main portfolio, positions,
-   open and incremental orders, unfiltered orders for active regular-session
-   selections, tradability and quotes for every active name, including unheld
+   open and incremental orders, one order history per pick for active regular-session
+   selections (never the whole account's history), tradability and quotes for every active name, including unheld
    names. Keep all order pages and advanced legs. Never infer fills from holdings.
    Only code can review. Breakouts remain watch-only. Keep the existing caps,
    sizing, wash exclusions, manual decisions and five-minute expiry.
