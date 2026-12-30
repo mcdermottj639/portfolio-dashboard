@@ -6,7 +6,7 @@
 //
 //   node producer/raw-intake.mjs <<'EOF'
 //   quotes.json /tmp/claude-tool-results/<session>/<id>.txt
-//   main-all-orders.json /tmp/claude-tool-results/<session>/<id>.txt {"account_number":"PF_ACCOUNT"}
+//   main-all-orders-<TICKER>.json /tmp/claude-tool-results/<session>/<id>.txt {"account_number":"PF_ACCOUNT","symbol":"<TICKER>"}
 //   EOF
 //
 // One line per reply: raw file, saved path, then the exact request sent for the files that record
@@ -59,6 +59,8 @@ const KINDS = [
   { file: /^main-open-orders\.json$/, rows: ['orders'], row: r => stockOrder(r) && !FINAL.has(r.state), paged: { state_group: 'open' } },
   { file: /^main-orders-incremental\.json$/, rows: ['orders'], row: r => stockOrder(r) && r.state === 'filled', paged: { states: ['filled'] }, request: 'filled' },
   { file: /^main-all-orders\.json$/, rows: ['orders'], row: stockOrder, paged: {}, request: 'all' },
+  // One pick's own order history. kindOf adds the ticker to the row test and to the page filters.
+  { file: /^main-all-orders-[A-Z][A-Z0-9.-]{0,9}\.json$/, rows: ['orders'], row: stockOrder, paged: {}, request: 'pick' },
   { file: /^quotes(?:-(?:bench|picks|picks-screen)(?:-\d{1,3})?)?\.json$/, rows: ['results'], some: true, unique: true, row: r => text(quote(r).symbol) && has(quote(r), 'last_trade_price') },
   { file: /^index-quotes\.json$/, rows: ['quotes'], some: true, row: r => text(r.symbol) },
   { file: /^hist-(?:day|month)-[a-z-]{1,20}-\d{1,3}\.json$|^hist-month-\d{1,3}\.json$/, rows: ['results'], some: true, unique: true, bars: true, row: r => text(r.symbol) },
@@ -74,6 +76,8 @@ const KINDS = [
   { file: /^option-pos-quotes\.json$/, rows: ['results', 'quotes'], some: true, row: r => has(quote(r), 'mark_price', 'adjusted_mark_price') },
   { file: /^scan\.json$/, scan: true },
 ];
+// The ticker of a per-pick order history file (same rule as broker-pages.mjs; this script stands alone).
+const pickOf = name => /^main-all-orders-([A-Z][A-Z0-9.-]{0,9})\.json$/.exec(name)?.[1] ?? null;
 const PAGE = /^(.+)-page-(\d{3})\.json$/;
 const pageName = (base, n) => base + '-page-' + String(n).padStart(3, '0') + '.json';
 
@@ -81,7 +85,9 @@ export function kindOf(name) {
   const page = PAGE.exec(name), first = page ? page[1] + '.json' : name;
   const kind = KINDS.find(k => k.file.test(first));
   need(kind && (!page || (kind.paged && +page[2] >= 2)), 'unknown raw file name');
-  return { ...kind, name: first, base: first.slice(0, -5), page: page ? +page[2] : 1 };
+  const pick = kind.request === 'pick' ? pickOf(first) : null;
+  return { ...kind, ...(pick ? { paged: { symbol: pick }, row: r => stockOrder(r) && r.symbol === pick } : {}),
+    name: first, base: first.slice(0, -5), page: page ? +page[2] : 1 };
 }
 
 // Every envelope level down to the body. An error or partial marker at any level is a refusal.
@@ -188,6 +194,10 @@ function stored(kind, reply, request, account, issued) {
   need(request.cursor == null, 'the first page has no cursor');
   if (kind.request === 'all') {
     need(only(request, ['account_number']), 'this read allows no filter');
+    return '{"request":' + JSON.stringify(request) + ',"payload":' + reply + '}';
+  }
+  if (kind.request === 'pick') {
+    need(only(request, ['account_number', 'symbol']) && request.symbol === kind.paged.symbol, 'this read takes the account and this file\'s ticker, nothing else');
     return '{"request":' + JSON.stringify(request) + ',"payload":' + reply + '}';
   }
   if (kind.request === 'earnings') {

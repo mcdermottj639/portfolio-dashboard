@@ -34,7 +34,7 @@ refresh and protective notifications running independently. No second research w
 | --- | --- | --- |
 | `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741, all linked position pages per [PRODUCER.md](PRODUCER.md) | account, buyingPower, sizing, oldest page time |
 | `main-open-orders.json`, `main-orders-incremental.json` | Every run, every linked page | allOrders, noConflict, resting buy commitments |
-| `main-all-orders.json` | Active regular-session selection only. Unfiltered main `get_equity_orders`, exact request and complete payload per [PRODUCER.md](PRODUCER.md) | older GTC and partial executions, advanced legs |
+| `main-all-orders-<TICKER>.json`, one per pick | Active regular-session selection only. `get_equity_orders { account_number: ••••0741, symbol: <TICKER> }` with no other filter, exact request and complete payload per [PRODUCER.md](PRODUCER.md). Reports name the group `main-all-orders.json` | older GTC and partial executions, advanced legs, for that ticker |
 | `quotes.json` | Existing read, with every selected name | regular trade, `ask_price`, `venue_ask_time` |
 | `apex-tradability.json` | `get_equity_tradability { account_number: ••••0741, symbols: [selected] }` | tradable, instruments |
 | `apex-earnings.json` | `get_earnings_calendar { symbols: [selected], days: 14 }` saved as `{ "request": {...same arguments...}, "payload": <entire response> }` | earnings |

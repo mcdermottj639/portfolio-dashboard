@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { readBrokerPages, readBrokerEvidence } from './broker-pages.mjs';
+import { readBrokerPages, readBrokerEvidence, pickOf, pickOrdersFile } from './broker-pages.mjs';
 import { coveredTradeHistory, retainObservedLosses } from './realizedpnl.mjs';
 import { deriveIncrementalOrders } from './order-incremental.mjs';
 
@@ -75,6 +75,34 @@ test('unfiltered request and originals are preserved, all pages count toward fre
   assert.deepEqual(json, { request: initial.request, payload: { data: { orders: [a, b] } } });
   assert.equal(readFileSync(file(1),'utf8'), JSON.stringify(initial));
   assert.equal(readFileSync(file(2),'utf8'), JSON.stringify(mid));
+});
+
+test('a pick history is one ticker with its exact request, every page and the real reply shape', t => {
+  const name = 'main-all-orders-AAA.json', request = { account_number, symbol: 'AAA' };
+  const { write, dir } = fixture(t, name), get = () => readBrokerEvidence(dir, name, now, true);
+  // What Robinhood returns for a ticker never traded: no orders, no account echo, a guide text.
+  write(1, { request, payload: { data: { orders: [] }, guide: 'For dollar-based orders describe in dollars.' } });
+  assert.deepEqual(get().json, { request, payload: { data: { orders: [] } } });
+  write(1, { request, payload: { data: { orders: [a], next_cursor: 'second' } } });
+  write(2, { request: { ...request, cursor: 'second' }, payload: { data: { orders: [b], next_cursor: null } } }, now - 65000);
+  const { json, at } = get();
+  assert.equal(at, now - 65000);
+  assert.deepEqual(json.payload.data.orders, [a, b]);
+  // A continuation that drops the ticker, or a first request with any other filter or ticker, never counts.
+  write(2, { request: { account_number, cursor: 'second' }, payload: { data: { orders: [b], next_cursor: null } } });
+  assert.equal(get().json, null);
+  for (const bad of [{ account_number }, { ...request, state_group: 'open' }, { account_number, symbol: 'BBB' }, { ...request, created_at_gte: start }]) {
+    const other = fixture(t, name);
+    other.write(1, { request: bad, payload: { data: { orders: [] } } });
+    assert.equal(readBrokerEvidence(other.dir, name, now, true).json, null, JSON.stringify(bad));
+  }
+  // A reply that says it was filtered to another ticker is refused, and so is any file name that is not a ticker.
+  const echo = fixture(t, name);
+  echo.write(1, { request, payload: { data: { orders: [], symbol: 'BBB' } } });
+  assert.equal(readBrokerEvidence(echo.dir, name, now, true).json, null);
+  assert.throws(() => readBrokerEvidence(echo.dir, 'main-all-orders-aaa.json', now, true), /Unverified broker pages/);
+  assert.equal(pickOf(name), 'AAA'); assert.equal(pickOf('main-all-orders.json'), null); assert.equal(pickOf('main-all-orders-page-002.json'), null);
+  assert.equal(pickOrdersFile('BRK.B'), 'main-all-orders-BRK.B.json'); assert.equal(pickOf('main-all-orders-BRK.B.json'), 'BRK.B');
 });
 
 test('open orders bind exact account and group across MCP responses', t => {

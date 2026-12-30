@@ -1087,7 +1087,12 @@
   state folder (`/root/.claude/projects/…/tool-results/`). MCP replies now land in
   `/tmp/claude-tool-results/<session>/`, with `_save_result_to_file: true` or when a reply is too large to
   return inline, and the tool message says to process that path with tools. Reading it was allowed in an
-  interactive auto-mode session on Dec 23. **UNVERIFIED in a scheduled run.** Why it matters: a reply typed
+  interactive auto-mode session on Dec 23. **VERIFIED NOT TO WORK in a scheduled run (Dec 30 2026, the 9:35 AM
+  refresh's own report):** there the connector ignores `_save_result_to_file`, every reply comes back inline, and a
+  reply too large for that is saved under the session's own folder, which stays off limits. So a scheduled run can
+  only use replies small enough to write out with Write. Never make a check depend on a large reply: the
+  whole-account order history (about 148,000 characters a page) stopped every Apex check from Dec 16 until each
+  pick got its own short history instead. Why it matters: a reply typed
   back out with Write costs roughly a second per 370 characters (estimate), and the first run of the day
   carries about 400,000. Three things to keep:
   (1) The raw file takes the reply's own save time. `apex-evidence.mjs` and `refresh-accounts.mjs` read

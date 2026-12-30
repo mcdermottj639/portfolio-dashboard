@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { scanIsValid, scanReportedCount, selectFinalists } from './picks.mjs';
 import { accountInputs, verifyAccounts } from './refresh-accounts.mjs';
-import { readBrokerEvidence } from './broker-pages.mjs';
+import { readBrokerEvidence, pickOrdersFile, pickOf } from './broker-pages.mjs';
 import { coveredTradeHistory } from './realizedpnl.mjs';
 
 const PLAN = 'refresh-plan-private.json';
+// One order history per pick. The checklist names them as a group, so no ticker is written there.
+const PICK_ORDERS = 'main-all-orders-*.json';
 const accounts = ['portfolio.json', 'positions.json', 'agentic-portfolio.json', 'agentic-positions.json'];
 const orders = ['main-open-orders.json', 'main-orders-incremental.json', 'main-trades.json', 'agentic-trades.json'];
 const files = {
@@ -22,9 +24,10 @@ const files = {
   'analyze-earnings': ['analyze-earnings-1.json', 'analyze-earnings-2.json'],
   'apex-recovery': [] // Authorized capability check after publication, not observable at build time.
 };
-function expected(id, line, active, regularSession) {
+function expected(id, line, symbols, regularSession) {
+  const active = symbols?.length;
   if (id === 'held-history') return [...line.matchAll(/producer\/raw\/(hist-day-held-\d+\.json)/g)].map(m => m[1]);
-  if (id === 'apex') return active ? ['quotes.json', ...(regularSession ? ['main-all-orders.json'] : []),
+  if (id === 'apex') return active ? ['quotes.json', ...(regularSession ? [PICK_ORDERS] : []),
     'apex-tradability.json', 'apex-earnings.json', 'apex-review-private.json'] : [];
   if (!Object.hasOwn(files, id)) throw new Error('unknown task');
   return files[id];
@@ -32,7 +35,7 @@ function expected(id, line, active, regularSession) {
 
 export function savePlan(raw, mode, lines, symbols, regularSession) {
   if (!['FETCH_ALL', 'FETCH_LIGHT'].includes(mode)) return;
-  const tasks = lines.map(({ id, line }) => ({ id, line, expected: expected(id, line, symbols?.length, regularSession) }));
+  const tasks = lines.map(({ id, line }) => ({ id, line, expected: expected(id, line, symbols, regularSession) }));
   if (mode === 'FETCH_ALL') tasks.push({ id: 'full-research', expected: files['full-research'] });
   writeFileSync(join(raw, PLAN), JSON.stringify({ schema: 1, mode, symbols, regularSession, tasks }), { flag: 'wx', mode: 0o600 });
 }
@@ -40,7 +43,7 @@ export function savePlan(raw, mode, lines, symbols, regularSession) {
 function read(raw, name, since) {
   const path = join(raw, name), stat = lstatSync(path);
   if (!stat.isFile() || stat.mtimeMs < since || Math.floor(stat.mtimeMs) > Date.now()) throw new Error('outside collection');
-  if (orders.includes(name) || name === 'main-all-orders.json') {
+  if (orders.includes(name) || pickOf(name)) {
     const { json, at } = readBrokerEvidence(raw, name);
     if (!Number.isFinite(at) || at < since || Math.floor(at) > Date.now()) throw new Error('page coverage incomplete');
     return { body: json, at };
@@ -114,9 +117,10 @@ function inspect(name, body, built, symbols, generated) {
       body.rows?.some(r => r.symbol === s && typeof r.status === 'string' && r.status !== 'evidence'));
   const data = unwrap(body), rows = Array.isArray(data) ? data : data.results;
   if (name.endsWith('-trades.json')) return !!coveredTradeHistory(body, name.startsWith('main') ? '0741' : '3900', built.generatedAt);
-  if (name === 'main-all-orders.json') return !!body.payload && Object.keys(body.request || {}).length === 1 &&
-    /^\d+0741$/.test(body.request.account_number) &&
-    (!process.env.PF_ACCOUNT || body.request.account_number === process.env.PF_ACCOUNT) && orderList(data);
+  if (pickOf(name)) return !!body.payload && Object.keys(body.request || {}).length === 2 &&
+    body.request.symbol === pickOf(name) && /^\d+0741$/.test(body.request.account_number) &&
+    (!process.env.PF_ACCOUNT || body.request.account_number === process.env.PF_ACCOUNT) && orderList(data) &&
+    data.orders.every(o => o.symbol === pickOf(name));
   if (name === 'main-orders-incremental.json') return body.mode === 'incremental' && /^\d{4}-\d\d-\d\d$/.test(body.createdAtGte) && orderList(data);
   if (name.endsWith('-orders.json')) return orderList(data);
   if (name === 'options-positions.json') return optionPositions(data);
@@ -163,14 +167,15 @@ export function saveObservations(raw, since, built, generated, elapsedMs) {
   const tasks = plan.tasks.map(({ id, line }) => {
     // Reconstruct safe paths from the known directive types. No supplied result
     // fields, file paths or timestamps are accepted as evidence.
-    const wanted = expected(id, line, plan.symbols?.length, plan.regularSession);
+    const wanted = expected(id, line, plan.symbols, plan.regularSession);
     const evidence = wanted.map(pattern => {
       if (['picks-fund*.json','quotes-picks.json'].includes(pattern) && generated.picks?.candidates.length === 0)
         return { file: pattern, status: 'not-required' };
       if (pattern === 'option-pos-quotes.json' && generated.options?.positions.length === 0 && generated.options.pending.length === 0)
         return { file: pattern, status: 'not-required' };
       const [start, end] = pattern.split('*');
-      const matches = end ? names.filter(f => f.startsWith(start) && f.endsWith(end)) : [pattern];
+      const matches = pattern === PICK_ORDERS ? (plan.symbols ?? []).map(pickOrdersFile)
+        : end ? names.filter(f => f.startsWith(start) && f.endsWith(end)) : [pattern];
       let status = 'missing';
       try {
         if (matches.length) status = matches.every(name => inspect(name, read(raw, name, since).body, built, plan.symbols, generated))

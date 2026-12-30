@@ -55,7 +55,7 @@ On success, handle protective alerts and private readback promptly before any sl
    ```sh
    node producer/raw-intake.mjs <<'EOF'
    quotes.json <saved path from the tool message>
-   main-all-orders.json <saved path> {"account_number":"PF_ACCOUNT"}
+   main-all-orders-<TICKER>.json <saved path> {"account_number":"PF_ACCOUNT","symbol":"<TICKER>"}
    EOF
    ```
 
@@ -89,7 +89,7 @@ On success, handle protective alerts and private readback promptly before any sl
    | `get_pnl_trade_history` | Each account separately, `span: "3month"`, every page including across year-end | `main-trades.json`, `agentic-trades.json` |
    | `get_equity_orders` | Main, `state_group: "open"`, every page, no date cutoff | `main-open-orders.json` |
    | `get_equity_orders` | Main, `states: ["filled"]`, `created_at_gte` from the plan below, every page | `main-orders-incremental.json` |
-   | `get_equity_orders` | Regular session with active Apex v2.9 selections only, main account number alone, every page, no date or state filters | `main-all-orders.json` with exact request and response |
+   | `get_equity_orders` | Regular session with active Apex v2.9 selections only. One read per pick: main account number and `symbol`, every page, no date or state filters | `main-all-orders-<TICKER>.json` for each pick, with exact request and response |
    | `get_equity_quotes` | Complete quote list below, including all selected unheld names | `quotes.json` |
    | `get_index_quotes` | VIX, `instrument_ids: ["3b912aa2-88f9-4682-8ae3-e39520bdf4db"]` | `index-quotes.json` |
    | `get_earnings_calendar` | Apex session check, selected symbols and `days: 14` | `apex-earnings.json` with exact request and response |
@@ -123,12 +123,15 @@ On success, handle protective alerts and private readback promptly before any sl
    full-window page files. Preserve earlier history and flag uncertain coverage.
 
    **Additional regular-session coverage.** In either mode with an active v2.9 selection,
-   save `main-all-orders.json` as
-   `{"request":{"account_number":"<actual main number>"},"payload":<entire response>}`.
-   This unfiltered read supplements both open and incremental orders. It never replaces
-   either file, broadens execution authority or enables a history sweep.
+   save one order history per pick as `main-all-orders-<TICKER>.json`:
+   `{"request":{"account_number":"<actual main number>","symbol":"<TICKER>"},"payload":<entire response>}`.
+   Each is a read of that ticker with no other filter. It supplements both open and incremental
+   orders for the picked tickers. It never replaces either file, broadens execution authority
+   or enables a history sweep. Do not read the whole account's order history: it is too large
+   for a scheduled session to save, and the check no longer uses it (Dec 30 2026). A ticker never
+   traded returns `{"data":{"orders":[]}}`, which is complete.
 
-   **Pagination.** Both position sets, all three main order streams and both trade histories
+   **Pagination.** Both position sets, the open and filled order streams, each pick's order history and both trade histories
    can have more pages. The intake prints `NEXT PAGE` and keeps the cursor in
    `next-page-private.json`. Follow every cursor through the last page. Page two of open
    orders goes to `main-open-orders-page-002.json`, then `-page-003.json` and so on. Its line
@@ -249,8 +252,8 @@ publication. Compare the served five-day Today Agentic result and reconstructed 
 with the private calculation. Report success once privately or name missing evidence.
 
 **Final reads immediately before step 4.** On regular-session runs in either mode,
-fetch main portfolio, positions, all required main order files including the unfiltered
-read for active selections, tradability and quotes last together. Include current
+fetch main portfolio, positions, all required main order files including each pick's
+order history, tradability and quotes last together. Include current
 Agentic portfolio and positions on both modes. Replace
 preliminary evidence only with newly returned results. Build immediately. The code
 measures times and applies all checks, whole-book sizing, caps and five-minute expiry.

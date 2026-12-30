@@ -1,3 +1,13 @@
+## Apex check · Each pick brings its own short order history (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, 9:52 AM ET, with the 9:35 run's report: "Fix too." That report gives the cause of every skipped check since Dec 24: `main-all-orders.json (not saved)`. The run could not save the whole-account order history (about 148,000 characters, with more pages); a scheduled session gets replies inline only.
+- The check asked for that file from Dec 16 (658f382). Its last pass was Dec 16, 2:04 AM. It was the only user of the file, and it used it for one thing: an executed buy in a picked ticker since the list.
+- Now each pick has `main-all-orders-<TICKER>.json`: `get_equity_orders { account_number, symbol }`, no other filter, every page. A ticker never traded returns an empty list. `apex-order-coverage.mjs` checks the open and filled lists against those histories for the picked tickers.
+- What is given up: the open list is no longer cross-checked against a whole-account history for tickers that are not picks. Resting buys in any ticker still count as committed cash, from the open list's own complete chain.
+- Reports still say `main-all-orders.json` for the group, and the refresh checklist names no ticker.
+Files: `producer/apex-order-coverage.mjs`, `apex-evidence.mjs`, `broker-pages.mjs`, `preflight-directives.mjs`, `refresh-plan.mjs`, `raw-intake.mjs`, six tests, `PRODUCER.md`, `REFRESH.md`, `APEX-PROACTIVE.md`, `gotchas.md`. No level, size, cap, alert or schedule change.
+Tests: all 109 producer suites, 302 node tests, validate-data. A live per-ticker reply was read once for its shape (empty, with a guide text) and is a test case.
+Not verified: a scheduled refresh using it; the refresh task's saved instructions were not re-read (they follow the printed PREFLIGHT lines). Still broken in scheduled runs: bulk price history and Analyze earnings replies are too large to save.
+
 ## Apex check · A skipped check says which kind of problem stopped it (Dec 30, 2026, no app change, draft)
 Jack, Dec 30, by tap: start on the Apex buy check. It was skipped in all 16 market-hours refreshes from Dec 24 to Dec 29 (issue #473) and passed 23 times from Dec 9 to Dec 16. Nobody outside the run can see why: the reasons sit in the run's private log and in the encrypted file.
 - `apex-ready.mjs` writes `causes` into the private audit: counts by class (`causeClass`: timing, files, coverage, account).
