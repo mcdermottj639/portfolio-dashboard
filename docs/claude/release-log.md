@@ -1,3 +1,11 @@
+## Producer · Typed price-history calls ask only for the missing bars (Dec 30, 2026, no app change)
+Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." The 9:35 AM run reported: "Daily price history: skipped. The plan was 61 calls, too large to write out inline."
+- A scheduled session gets replies inline only, so it types each one back out. `hist-plan.mjs --inline` asked for a 12-day window, three names a call: 62 calls and roughly 270,000 characters for 186 names.
+- An inline tail now starts on the last bar the series holds and carries up to 40 names (`HIST_TAIL_INLINE_MAX`), inside the same per-call size. 186 names one day behind are 5 calls of two bars each. `mergeBars` lets the new copy of the shared bar win, so no hole opens.
+- Saved-reply mode, full-year seeds, monthly series, pins and quotes are unchanged.
+Files: `producer/hist-plan.mjs`, its test, `gotchas.md`. Tests: hist-plan, raw-intake, build-data, refresh-start, refresh-recovery, histbars.
+Not verified: a scheduled run using it, and whether that run then fetches the history instead of skipping it. Not fixed: full-year seeds and the Analyze earnings calendar are still large replies.
+
 ## Apex check · Each pick brings its own short order history (Dec 30, 2026, no app change, draft)
 Jack, Dec 30, 9:52 AM ET, with the 9:35 run's report: "Fix too." That report gives the cause of every skipped check since Dec 24: `main-all-orders.json (not saved)`. The run could not save the whole-account order history (about 148,000 characters, with more pages); a scheduled session gets replies inline only.
 - The check asked for that file from Dec 16 (658f382). Its last pass was Dec 16, 2:04 AM. It was the only user of the file, and it used it for one thing: an executed buy in a picked ticker since the list.
