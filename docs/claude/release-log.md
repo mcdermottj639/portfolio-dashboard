@@ -1,3 +1,10 @@
+## Producer · Typed price-history calls ask only for the missing bars (Dec 30, 2026, no app change)
+Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." The 9:35 AM run reported: "Daily price history: skipped. The plan was 61 calls, too large to write out inline."
+- A scheduled session gets replies inline only, so it types each one back out. `hist-plan.mjs --inline` asked for a 12-day window, three names a call: 62 calls and roughly 270,000 characters for 186 names.
+- An inline tail now starts on the last bar the series holds and carries up to 40 names (`HIST_TAIL_INLINE_MAX`), inside the same per-call size. 186 names one day behind are 5 calls of two bars each. `mergeBars` lets the new copy of the shared bar win, so no hole opens.
+- Saved-reply mode, full-year seeds, monthly series, pins and quotes are unchanged.
+Files: `producer/hist-plan.mjs`, its test, `gotchas.md`. Tests: hist-plan, raw-intake, build-data, refresh-start, refresh-recovery, histbars.
+Not verified: a scheduled run using it, and whether that run then fetches the history instead of skipping it. Not fixed: full-year seeds and the Analyze earnings calendar are still large replies.
 ## Widget returns · Accounts and SPY start on the same day (Dec 30, 2026, no app change)
 Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." Found that morning in `data/perf-public.json`: the Dec 29 file's 1W figure started Dec 18 for both accounts and Dec 22 for SPY and QQQ, and 1M started Nov 25 against Nov 27.
 - Cause: each series took its own last reading before the window. With no account reading on Dec 21 and 22 (the refresh was down) the accounts reached back further than the index.
