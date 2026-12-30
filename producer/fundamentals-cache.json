@@ -920,12 +920,14 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-09",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm",
+    "fetchedAt": "2026-12-28",
     "revenue": 5201000000,
     "netIncome": 744000000,
-    "source": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000049/a2026q4release_ex991.htm",
-    "filingDate": "2026-11-04",
-    "form": "8-K",
-    "fetchedAt": "2026-12-10"
+    "grossProfit": 2740000000,
+    "filingCaution": "Note 22 labels the quarterly financial information unaudited."
    }
   ]
  },
