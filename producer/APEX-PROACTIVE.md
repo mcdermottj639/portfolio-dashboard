@@ -153,3 +153,8 @@ writes only that count into the snapshot commit subject. The Apex review watchdo
 Action opens an issue on a skip and closes it after a complete review. A recorded
 block is a completed review. The marker is a count: no symbol, size or account
 detail. Never edit a commit subject to clear it. Only a fresh review can.
+A skipped check also adds one line to the commit body, never the subject:
+`apex review cause: timing 2, account 1`. The four classes are timing (a reply older than five
+minutes or no recent ask), files (not saved, unreadable, incomplete history), coverage (a reply
+that does not cover every pick) and account (an order or account detail the check cannot use).
+Counts only. File names and reasons stay in the private log.
