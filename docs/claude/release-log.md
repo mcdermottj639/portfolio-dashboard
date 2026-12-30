@@ -3,6 +3,7 @@ Jack, 4:45 AM ET: "Apex picks disappeared?" The Dec 24 list had expired at midni
 - The weekly box on Apex Overview, Actions, Research and Simulation keeps last week's picks with entry, stop and target, under "Expired · new picks after 7:52 AM ET". It goes away when the new list lands, or after a week.
 - Display only: an expired list still has no targets and no `top5`. The old rows sit in their own `expired` field that only `ui/apex-week.js` reads, after the full validator. Withdrawn names are left out. `ui/apex-live.js`, which the price watcher bundles, is unchanged.
 Files: `ui/apex-week.js`, `ui/experience.css`, `index.html`, `sw.js`, tests. No order, size, target, pick, alert or Apex/Agentic rule changes. Not verified: a physical iPhone Duo.
+Also `tests/company-numbers-checks.mjs`, byte for byte from Codex's draft #497: its fixed January 14 date had drifted from "21 days" and failed every app pull request.
 
 ## Data file · Written in the smaller form (Dec 27, 2026, no app change)
 Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026, about 10:40 PM ET. It went in after phones had v342 for three days.

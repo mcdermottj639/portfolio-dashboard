@@ -9,14 +9,21 @@ const OLD={ForwardPE:'22.4',PEGRatio:'0.78',ProfitMargin:'0.99',QuarterlyRevenue
 const real=JSON.parse(fs.readFileSync(new URL('../data/company-numbers.json',import.meta.url),'utf8'));
 
 export async function runCompanyNumberChecks({browser,base,sample,stub,writes=[],shots=null}){
-  const errors=[], live=structuredClone(sample); delete live.sample; live.earnings={...(live.earnings||{}),MSFT:{date:'2027-01-14'}};
+  const clock = new Date(Date.parse(sample.generatedAt) + 60_000);
+  // Derive calendar dates from the same New York day the browser will see.
+  const day = offset => {
+    const date = new Date(clock.toLocaleDateString('en-CA',{timeZone:'America/New_York'})+'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate()+offset);
+    return date.toISOString().slice(0,10);
+  };
+  const errors=[], live=structuredClone(sample); delete live.sample; live.earnings={...(live.earnings||{}),MSFT:{date:day(21)}};
   const ov=sym=>{const k=Object.keys(live.recorded).find(k=>/COMPANY_OVERVIEW/.test(k)&&k.includes('"'+sym)||k.includes('\\"'+sym+'\\"'));assert.ok(k,sym+' overview');const r=live.recorded[k];return r.structuredContent||r;};
   Object.assign(ov('NVDA'),OLD);                                             // as today: an old service's record, no Robinhood date
   Object.assign(ov('MSFT'),OLD,{PERatio:'31.5',_rhAsOf:'2026-12-28'});        // after the next refresh
   const open=async({file=real,status=200,w=390,h=844,data=live}={})=>{
     const ctx=await browser.newContext({viewport:{width:w,height:h},timezoneId:'America/New_York',serviceWorkers:'block'}),p=await ctx.newPage();
     p.on('pageerror',e=>errors.push(e.message)); p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
-    await p.clock.setFixedTime(new Date(Date.parse(sample.generatedAt)+6e4)); if(stub)await p.addInitScript(stub);
+    await p.clock.setFixedTime(clock); if(stub)await p.addInitScript(stub);
     await p.route('https://**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await p.route(/\/data\.json(?:\?.*)?$/,r=>r.fulfill({json:data}));
     await p.route(/\/data\/company-numbers\.json/,r=>r.fulfill(status===200?{json:file}:{status,body:''}));
@@ -49,7 +56,6 @@ export async function runCompanyNumberChecks({browser,base,sample,stub,writes=[]
 
   // v345: earnings dates come from the calendar the day's first refresh saves. A name the calendar asked about and
   // found nothing for is a checked answer; a name it never asked about, or a calendar about to run out, is still a gap.
-  const day=n=>{const d=new Date(new Date(sample.generatedAt).toLocaleDateString('en-CA',{timeZone:'America/New_York'})+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
   const cal=structuredClone(live); for(const k of Object.keys(cal.recorded))if(/EARNINGS_CALENDAR/.test(k))delete cal.recorded[k];
   cal.earnings={MSFT:{date:day(21),when:'pm',eps_est:4.85,verified:false}}; cal.earningsWindow={asOf:sample.generatedAt,from:day(0),through:day(44),symbols:['MSFT','NVDA']};
   p=await open({data:cal}); r=await rows(p,'MSFT');
