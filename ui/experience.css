@@ -637,4 +637,12 @@ html.ws-on[data-ws-tab="overview"] #agentic-app>[data-sec="snapshot"][data-stack
 [data-apex-week] span+span {color:var(--ex-muted)}
 [data-apex-week] span:nth-child(4) {border-top:1px solid var(--ex-border);padding-top:7px;margin-top:4px;color:var(--ex-text);font-weight:600}
 #apexpaper-app [data-apex-week] {margin-bottom:0}
+/* Last week's list, muted, until the next one is published. */
+[data-apex-week] .apw-old {border-top:1px solid var(--ex-border);padding-top:7px;margin-top:4px;color:var(--ex-muted);min-width:0}
+[data-apex-week] .apw-old b {display:block;color:var(--ex-text);font-size:13px}
+[data-apex-week] .apw-old table {width:100%;max-width:420px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:3px 0}
+[data-apex-week] .apw-old :is(th,td) {padding:3px 0;text-align:right;font-weight:500}
+[data-apex-week] .apw-old th {font-size:11px;font-weight:700}
+[data-apex-week] .apw-old :is(th,td):first-child {text-align:left}
+[data-apex-week] .apw-old i {font-style:normal;font-size:12px}
 html.ws-on #page-picks > #plan-week {order:4;grid-column:1/-1;min-width:0}
