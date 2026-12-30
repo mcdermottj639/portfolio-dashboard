@@ -166,7 +166,12 @@ export async function runApexPaperChecks({browser,base,sample,stub,writes=[],sho
       window.dispatchEvent(new Event('pageshow'));
     });
     assert.match(await week.innerText(),/Dec 14 list expired/);
-    assert.doesNotMatch(await week.innerText(),/MSFT|QAAA/);
+    assert.doesNotMatch(await week.innerText(),/QAAA|Weekly picks/);
+    // v348: last week's rows stay readable, but only inside the block marked Expired.
+    const old=week.locator('.apw-old');
+    assert.match(await old.innerText(),/^Expired · new picks after Dec 23, 7:52 AM ET/);
+    assert.match(await old.innerText(),/MSFT\s+\$490\.00\s+\$465\.00\s+\$560\.00/);
+    assert.equal(await week.getByText('MSFT').count(),1);
     assert.equal(hits.length,1);
     await ctx.close();
   }

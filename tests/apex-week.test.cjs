@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {describe} = require('../ui/apex-week.js');
+const {describe, withExpired} = require('../ui/apex-week.js');
 const Live = require('../ui/apex-live.js');
 const mon = '2026-12-14T07:52:00-05:00', wed = '2026-12-16T09:20:00-05:00';
 const now = Date.parse(wed);
@@ -99,4 +99,26 @@ test('Wednesday, its backup days and the next week read plainly', async () => {
   v = describe(Live.build({},live,next),null,next);
   assert.equal(v.state,'stale');
   assert.match(v.detail,/Dec 24 list expired.*Dec 30 week has no list yet/);
+});
+test('an expired list stays readable, marked, and can never become an entry source', async () => {
+  const {liveFixture} = await fixtures;
+  const at = stamp => Date.parse(stamp), live = liveFixture({sym:'WEEK',asOf:'2026-12-24T07:57:00-05:00'});
+  const view = (stamp, l = live, p = null) => describe(withExpired(Live.build({},l,at(stamp)),l),p,at(stamp));
+  assert.equal(view('2026-12-29T23:59:00-05:00').old,null,'a current list has no expired copy');
+  const night = '2026-12-30T00:01:00-05:00', built = withExpired(Live.build({},live,at(night)),live);
+  assert.deepEqual([built.liveStatus,built.targets,built.top5],['stale',{},[]],'entries stay closed');
+  const v = view(night);
+  assert.equal(v.state,'stale');
+  assert.equal(v.old.title,'Expired · new picks after 7:52 AM ET');
+  assert.equal(v.old.picked,'Dec 24');
+  assert.deepEqual(v.old.rows,[{sym:'WEEK',entry:490,stop:465,tp1:560}]);
+  // The page was left open across midnight, so the list was still current when it was built.
+  assert.deepEqual(describe(Live.build({},live,at('2026-12-29T20:00:00-05:00')),null,at(night)).old,v.old);
+  assert.equal(view('2026-12-30T07:55:00-05:00').old.title,'Expired · waiting for today’s new picks');
+  const missed = {...paper,asOf:'2026-12-30T08:00:00-05:00',skipped:[{date:'2026-12-30',asOf:'2026-12-30T07:57:00-05:00'}]};
+  assert.equal(view('2026-12-30T09:00:00-05:00',live,missed).old.title,'Expired · new picks after Dec 31, 7:52 AM ET');
+  assert.equal(view(night,{...live,withdrawn:['WEEK']}).old,null,'a withdrawn name is never shown again');
+  assert.equal(view('2027-01-06T00:01:00-05:00').old,null,'only last week’s list, never an older one');
+  assert.equal(view(night,liveFixture({sym:'NEW',asOf:night})).old,null,'the new list replaces it');
+  assert.equal(view(night,{...live,top5:'junk'}).old,null,'an invalid file shows nothing');
 });
