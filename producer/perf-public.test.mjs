@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { buildPerfPublic, accountReturns, benchReturns, chainReturns, validatePerfPublic, windowStarts, PERIODS } from './perf-public.mjs';
+import { buildPerfPublic, accountReturns, benchReturns, chainReturns, validatePerfPublic, windowStarts, commonBases, PERIODS } from './perf-public.mjs';
 
 // ── The real dashboard functions, lifted out of index.html ──
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -92,5 +92,33 @@ assert.deepEqual(windowStarts('2026-12-16'), { '1W': '2026-12-09', '1M': '2026-1
   assert.throws(() => validatePerfPublic(d3), /both/);
   const d4 = structuredClone(doc); d4.bench.DIA = d4.bench.SPY;
   assert.throws(() => validatePerfPublic(d4));
+}
+// 8. One start day for everyone (Dec 30 2026). Two days with no account reading used to leave the
+// accounts starting Dec 18 and SPY Dec 22 for the same "1W".
+{
+  const bar = (d, c) => ({ begins_at: d + 'T00:00:00Z', close_price: String(c) });
+  const spy = [bar('2026-11-25', 100), bar('2026-11-27', 101), bar('2026-12-18', 104), bar('2026-12-21', 105), bar('2026-12-22', 106), bar('2026-12-23', 107), bar('2026-12-28', 108), bar('2026-12-29', 110)];
+  const pt = (d, e) => ({ t: d + 'T21:40:00Z', equity: e, cumFlow: 0 });
+  // No account reading on Nov 27 or on Dec 21 and 22.
+  const acct = { equityHistory: [pt('2026-11-25', 1000), pt('2026-12-18', 1010), pt('2026-12-23', 1020), pt('2026-12-28', 1030), pt('2026-12-29', 1040)] };
+  const doc = buildPerfPublic({ main: acct, agentic: acct, generatedAt: '2026-12-29T16:40:00-05:00', hist: { day: { SPY: spy, QQQ: spy } } });
+  for (const p of ['1W', '1M']) {
+    const froms = [doc.accounts.apex.from[p], doc.accounts.agentic.from[p], doc.bench.SPY.from[p], doc.bench.QQQ.from[p]];
+    assert.equal(new Set(froms).size, 1, p + ' starts on one day for all four: ' + froms.join(' '));
+  }
+  assert.equal(doc.bench.SPY.from['1W'], '2026-12-18'); assert.equal(doc.bench.SPY.ret['1W'], round(110 / 104));
+  assert.equal(doc.accounts.apex.ret['1W'], round(1040 / 1010));
+  assert.equal(doc.bench.SPY.from['1M'], '2026-11-25'); assert.equal(doc.bench.SPY.ret['1M'], 10);
+  assert.equal(doc.bench.SPY.from.YTD, '2026-11-25', 'YTD keeps each series\' own first reading');
+  // A series with no reading at all for a period does not blank the others, and does not join them.
+  const lone = buildPerfPublic({ main: acct, agentic: null, generatedAt: '2026-12-29T16:40:00-05:00', hist: { day: { SPY: spy } } });
+  assert.equal(lone.accounts.agentic.ret['1W'], null); assert.equal(lone.bench.QQQ.ret['1W'], null);
+  assert.equal(lone.accounts.apex.from['1W'], lone.bench.SPY.from['1W']);
+  // No day in common inside the allowed gap: blank for all, never mixed.
+  assert.deepEqual(commonBases([['2026-12-17', '2026-12-29'], ['2026-12-10', '2026-12-22', '2026-12-29']], '2026-12-29'), { '1W': null });
+  // A series too thin for a period takes no part in it.
+  assert.deepEqual(commonBases([['2026-12-01', '2026-12-29'], ['2026-12-20', '2026-12-22', '2026-12-29']], '2026-12-29'), { '1W': '2026-12-22' });
+  assert.deepEqual(commonBases([['2026-12-18', '2026-12-29'], ['2026-12-18', '2026-12-22', '2026-12-29']], '2026-12-29')['1W'], '2026-12-18');
+  function round(x) { return Math.round((x - 1) * 10000) / 100; }
 }
 console.log('perf-public: ok');

@@ -60,8 +60,13 @@ export function windowStarts(asOfDay) {
  *      partial-year figure, and `from` says when it starts).
  * Other periods: the last reading on/before the window start, no more than BASE_GAP_DAYS earlier.
  */
-function baseIndex(days, period, start) {
+function baseIndex(days, period, start, pinned) {
   const last = days.length - 1;
+  // A shared start day (see commonBases): this series must have a reading on exactly that day.
+  if (pinned !== undefined && period !== 'YTD') {
+    const i = pinned === null ? -1 : days.lastIndexOf(pinned);
+    return i < 0 || i >= last ? -1 : i;
+  }
   if (period === 'YTD') {
     const i = days.findIndex(d => d >= start);
     return i < 0 || i >= last ? -1 : i;
@@ -75,7 +80,7 @@ function baseIndex(days, period, start) {
 const empty = () => ({ ret: Object.fromEntries(PERIODS.map(p => [p, null])), from: Object.fromEntries(PERIODS.map(p => [p, null])) });
 
 /** Deposit-adjusted account returns, in percent (6.11 = +6.11%). */
-export function accountReturns(account, asOfDay) {
+export function accountReturns(account, asOfDay, bases) {
   const out = empty();
   const ch = chainReturns(account && account.equityHistory);
   if (!ch) return out;
@@ -84,7 +89,7 @@ export function accountReturns(account, asOfDay) {
   if (!ISO.test(days[last]) || daysBetween(days[last], asOfDay) > STALE_DAYS) return out;
   const starts = windowStarts(asOfDay);
   for (const p of PERIODS) {
-    const i = baseIndex(days, p, starts[p]);
+    const i = baseIndex(days, p, starts[p], bases?.[p]);
     if (i < 0) continue;
     out.ret[p] = round2((ch.mult[last] / ch.mult[i] - 1) * 100);
     out.from[p] = days[i];
@@ -93,7 +98,7 @@ export function accountReturns(account, asOfDay) {
 }
 
 /** Close-to-close benchmark returns from daily bars, same windows as the accounts. */
-export function benchReturns(bars, asOfDay) {
+export function benchReturns(bars, asOfDay, bases) {
   const out = empty();
   const closes = spyClosesFrom(Array.isArray(bars) ? bars : []);
   const days = Object.keys(closes).sort();
@@ -102,12 +107,51 @@ export function benchReturns(bars, asOfDay) {
   if (daysBetween(days[last], asOfDay) > STALE_DAYS) return out;
   const starts = windowStarts(asOfDay);
   for (const p of PERIODS) {
-    const i = baseIndex(days, p, starts[p]);
+    const i = baseIndex(days, p, starts[p], bases?.[p]);
     if (i < 0) continue;
     out.ret[p] = round2((closes[days[last]] / closes[days[i]] - 1) * 100);
     out.from[p] = days[i];
   }
   return out;
+}
+
+/**
+ * One start day per period for every series that has one (Dec 30 2026). Each series used to pick
+ * its own last reading before the window, so after two days with no account reading the accounts
+ * started Dec 18 and SPY Dec 22, and the "1W" figures were not the same week. The shared day is
+ * the latest day, on or before the window start and no more than BASE_GAP_DAYS earlier, on which
+ * every such series has a reading. With none, the period is blank for all of them, never mixed.
+ * YTD is not aligned: an account recorded from mid-year is a partial year, and `from` says so.
+ */
+export function commonBases(dayLists, asOfDay) {
+  const starts = windowStarts(asOfDay), out = {};
+  for (const p of PERIODS) {
+    if (p === 'YTD') continue;
+    // Only the series that can report this period at all take part.
+    const lists = dayLists.filter(days => baseIndex(days, p, starts[p]) >= 0);
+    if (!lists.length) continue;
+    let target = starts[p], found = null;
+    for (let n = 0; n < 16 && found === null; n++) {
+      const picks = lists.map(days => { let d = null; for (const x of days) { if (x <= target) d = x; else break; } return d; });
+      if (picks.some(d => d === null)) break;
+      const low = picks.reduce((a, b) => (a < b ? a : b));
+      if (picks.every(d => d === low)) found = low; else target = low;
+    }
+    out[p] = found !== null && daysBetween(found, starts[p]) <= BASE_GAP_DAYS ? found : null;
+  }
+  return out;
+}
+
+// Ascending day keys of a series when it is usable at all (two points, fresh), else null.
+function accountDays(account, asOfDay) {
+  const ch = chainReturns(account && account.equityHistory);
+  if (!ch) return null;
+  const days = ch.EH.map(e => dkey(e.t));
+  return ISO.test(days.at(-1)) && daysBetween(days.at(-1), asOfDay) <= STALE_DAYS ? days : null;
+}
+function benchDays(bars, asOfDay) {
+  const days = Object.keys(spyClosesFrom(Array.isArray(bars) ? bars : [])).sort();
+  return days.length >= 2 && daysBetween(days.at(-1), asOfDay) <= STALE_DAYS ? days : null;
 }
 
 /** Build the public document from the plaintext snapshot (never written anywhere private). */
@@ -116,13 +160,15 @@ export function buildPerfPublic(data) {
   if (!Number.isFinite(Date.parse(asOf))) throw new Error('perf-public: snapshot has no generatedAt');
   const asOfDay = new Date(asOf).toISOString().slice(0, 10);
   const day = (data.hist && data.hist.day) || {};
+  const bases = commonBases([accountDays(data.main, asOfDay), accountDays(data.agentic, asOfDay),
+    benchDays(day.SPY, asOfDay), benchDays(day.QQQ, asOfDay)].filter(Boolean), asOfDay);
   const doc = {
     schema: 1, asOf, periods: PERIODS.slice(),
     accounts: {
-      apex: { label: 'Apex ••0741', ...accountReturns(data.main, asOfDay) },
-      agentic: { label: 'Agentic ••3900', ...accountReturns(data.agentic, asOfDay) },
+      apex: { label: 'Apex ••0741', ...accountReturns(data.main, asOfDay, bases) },
+      agentic: { label: 'Agentic ••3900', ...accountReturns(data.agentic, asOfDay, bases) },
     },
-    bench: { SPY: benchReturns(day.SPY, asOfDay), QQQ: benchReturns(day.QQQ, asOfDay) },
+    bench: { SPY: benchReturns(day.SPY, asOfDay, bases), QQQ: benchReturns(day.QQQ, asOfDay, bases) },
   };
   validatePerfPublic(doc);
   return doc;
