@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPrivate} from './apex-ready.mjs';
 import {precheck} from './apex-precheck.mjs';
-import {reviewGaps} from './snapshot-publish.mjs';
+import {reviewGaps,reviewCause} from './snapshot-publish.mjs';
 import R from '../ui/apex-review.js';
 
 test.beforeEach(t=>{
@@ -249,13 +249,13 @@ test('an old voided or part-filled order in the full history no longer stops the
 
 test('an unfinished check records the file and one fixed reason, for the log and for the app',t=>{
   t.mock.method(Date,'now',()=>now);
-  for(const [change,file,why] of [
-    [x=>x.files['main-all-orders.json']=undefined,'main-all-orders','not saved'],
-    [x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'inactive'})],'main-all-orders','an inactive order'],
-    [x=>x.files['main-all-orders.json'].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing'],
-    [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick'],
-    [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours'],
-    [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete']
+  for(const [change,file,why,cls] of [
+    [x=>x.files['main-all-orders.json']=undefined,'main-all-orders','not saved','files'],
+    [x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'inactive'})],'main-all-orders','an inactive order','account'],
+    [x=>x.files['main-all-orders.json'].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing','files'],
+    [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick','coverage'],
+    [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours','timing'],
+    [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete','files']
   ]){
     const {x,raw,audit,ready}=run(t,change);
     assert.deepEqual(ready,[],file);
@@ -264,7 +264,21 @@ test('an unfinished check records the file and one fixed reason, for the log and
     assert.ok(x.data.main.apexDiagnostics.missing.includes(file));
     assert.deepEqual(reviewGaps(raw),audit.unusable);
     assert.doesNotMatch(JSON.stringify([audit.unusable,x.data.main.apexDiagnostics.missing]),/900000741|Z\b|18\.00/);
+    // The public line carries the class and a count, and nothing the private lines name.
+    const line=reviewCause(raw);
+    assert.match(line,/^apex review cause: (?:(?:timing|files|coverage|account) \d{1,2}(?:, )?){1,4}$/,file);
+    assert.ok(audit.causes[cls]>=1&&line.includes(cls+' '+audit.causes[cls]),file+': '+line);
+    assert.doesNotMatch(line,/json|orders|portfolio|trades|earnings|inactive|900000741|\bY\b|\bZ\b/,file);
   }
+  // A finished check, a damaged audit or an unknown class says nothing in public.
+  const fine=run(t);
+  assert.equal(fine.audit.skipped,0);assert.deepEqual(fine.audit.causes,{});assert.equal(reviewCause(fine.raw),'');
+  for(const bad of [{skipped:1},{skipped:1,causes:{timing:'2'}},{skipped:1,causes:{'main-all-orders.json':1}},{skipped:0,causes:{timing:1}},{skipped:1,causes:{account:0}}]){
+    writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify(bad));
+    assert.equal(reviewCause(fine.raw),'',JSON.stringify(bad));
+  }
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:4,causes:{account:1,timing:250,files:2,other:9}}));
+  assert.equal(reviewCause(fine.raw),'apex review cause: timing 99, files 2, account 1');
   // Only the exact printable shape reaches a log.
   const {raw}=run(t);
   writeFileSync(join(raw,'apex-review-private.json'),JSON.stringify({unusable:['quotes.json (not saved)','x.json (account 900000741)',7,'BUY 10 Y']}));

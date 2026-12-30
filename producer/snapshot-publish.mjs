@@ -31,7 +31,7 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '', perfBytes = null }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '', perfBytes = null, cause = '' }) {
   await assertEncryptedSnapshot(bytes, passphrase);
   // Optional widget file: validated before anything is written. Invalid → refuse the whole publish.
   if (perfBytes != null) validatePerfPublic(JSON.parse(Buffer.from(perfBytes).toString('utf8')));
@@ -66,7 +66,9 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
     // a hook must not silently stage unrelated files or change the encrypted payload.
     workGit(['commit', '-m', `data: snapshot ${label}` + (/^[\w ./-]{1,40}$/.test(note) ? ` · ${note}` : '') +
       (GRADES_MARKER_RE.test(grades) ? ` · ${grades}` : '') +
-      (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : '')]);
+      (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : ''),
+      // Second paragraph, never the subject: the watchdog and every subject check stay as they were.
+      ...(CAUSE_RE.test(cause) ? ['-m', cause] : [])]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]).split('\n').filter(Boolean);
     if (!paths.includes('data.json') || paths.some(p => p !== 'data.json' && !(perfBytes != null && p === PERF_PUBLIC)))
@@ -103,6 +105,21 @@ export function reviewMarker(raw){
     if (a.skipped) return 'apex review skipped '+Math.min(a.skipped,99);
     if (a.coverageIncomplete || a.researchUnavailable || a.outsideSession) return '';
     return 'apex review ok';
+  }catch{return '';}
+}
+
+// Why a skipped check stopped, as a coarse public line for the commit body: up to four fixed words
+// with counts (timing, files, coverage, account). No file name, symbol, order state or account detail.
+// Empty unless the check was skipped and build-data wrote exactly that shape.
+const CAUSES=['timing','files','coverage','account'];
+export const CAUSE_RE=/^apex review cause: (?:timing|files|coverage|account) \d{1,2}(?:, (?:timing|files|coverage|account) \d{1,2}){0,3}$/;
+export function reviewCause(raw){
+  try{
+    const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
+    if(!Number.isSafeInteger(a.skipped)||a.skipped<1||!a.causes||typeof a.causes!=='object')return '';
+    const parts=CAUSES.filter(c=>Number.isSafeInteger(a.causes[c])&&a.causes[c]>0).map(c=>c+' '+Math.min(a.causes[c],99));
+    const line='apex review cause: '+parts.join(', ');
+    return CAUSE_RE.test(line)?line:'';
   }catch{return '';}
 }
 

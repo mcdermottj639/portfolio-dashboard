@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMarketOpen, etDate } from './market.mjs';
-import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, reviewGaps, gradesMarker } from './snapshot-publish.mjs';
+import { assertEncryptedSnapshot, publishSnapshot, reviewMarker, reviewGaps, reviewCause, gradesMarker } from './snapshot-publish.mjs';
 import { resolveLabel } from './snapshot-label.mjs';
 import { picksStatusNote } from './preflight-directives.mjs';
 import { decryptEnvelope } from './emit.mjs';
@@ -192,13 +192,16 @@ log('Apex marker:', review || 'unknown', '· inspect private review for actual c
 if (review.includes('skipped')) console.error('[run] APEX REVIEW SKIPPED — verification incomplete.');
 // File names and fixed reasons only, so the run's own report can say what stopped the check.
 for (const gap of reviewGaps(RAW)) log('Apex check could not use:', gap);
+// The same reasons as classes with counts, for the public commit body (no file or account detail).
+const cause = reviewCause(RAW);
+if (cause) log('Apex marker detail:', cause);
 
 // 6. Publish from a detached worktree. Keep the caller's branch and edits intact.
 if (!publish) { log('built and validated · --no-push set (not published).'); process.exit(0); }
 const publishStarted = Date.now();
 try {
   const result = await publishSnapshot({ root: ROOT, bytes,
-    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades, perfBytes });
+    passphrase: process.env.PF_PASSPHRASE, sourceBlob, label, note: picksOutcome, review, grades, perfBytes, cause });
   log('Remote publication checked', new Date().toISOString(), Date.now() - publishStarted, 'ms');
   log('Verify served bytes separately. Read private alerts.json and agentic-triggers.json per the existing protocol.');
   log(result.published ? `PUBLISHED ${result.commit} — encrypted data.json verified on origin/main`

@@ -1,3 +1,12 @@
+## Apex check · A skipped check says which kind of problem stopped it (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, by tap: start on the Apex buy check. It was skipped in all 16 market-hours refreshes from Dec 24 to Dec 29 (issue #473) and passed 23 times from Dec 9 to Dec 16. Nobody outside the run can see why: the reasons sit in the run's private log and in the encrypted file.
+- `apex-ready.mjs` writes `causes` into the private audit: counts by class (`causeClass`: timing, files, coverage, account).
+- `snapshot-publish.mjs` `reviewCause` puts one line in the commit body when the check was skipped, for example `apex review cause: timing 2`. The subject, the watchdog and `reviewGaps` are unchanged. `run.mjs` passes it through.
+- Public by design: a class word and a count. No file name, symbol, order state or account detail.
+Files: `producer/apex-ready.mjs`, `snapshot-publish.mjs`, `run.mjs`, two tests, `APEX-PROACTIVE.md`. No rule, level, size, alert or schedule change.
+Leading idea for the cause, not proven: since Dec 23 (#461) saved replies keep their own fetch time, and the check needs each one under five minutes old at the build. No test joins `raw-intake.mjs` to the check.
+Not verified: a real refresh writing the line.
+
 ## v348 · An expired Apex list stays on screen, marked Expired (Dec 30, 2026)
 Jack, 4:45 AM ET: "Apex picks disappeared?" The Dec 24 list had expired at midnight and the next scan runs at 7:52 AM, so the app was blank for new entries. He said yes to this fix at 4:47 AM ("Sure merge when ready").
 - The weekly box on Apex Overview, Actions, Research and Simulation keeps last week's picks with entry, stop and target, under "Expired · new picks after 7:52 AM ET". It goes away when the new list lands, or after a week.
