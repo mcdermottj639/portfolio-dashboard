@@ -32,11 +32,11 @@ test('only encrypted data.json publishes; branch, staging area and worktree surv
   writeFileSync(join(root, 'code.txt'), 'staged'); git(root, ['add', 'code.txt']);
   writeFileSync(join(root, 'code.txt'), 'unstaged');
   const head = git(root, ['rev-parse', 'HEAD']), staged = git(root, ['diff', '--cached']);
-  const result = await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'synthetic test', note: 'picks current', review: 'apex review skipped 2', cause: 'apex review cause: timing 2, account 1' });
+  const result = await publishSnapshot({ root, bytes: fresh, passphrase, sourceBlob, label: 'synthetic test', note: 'picks current', review: 'apex review skipped 2', cause: 'apex review cause: timing 2, account 1', files: 'apex review files: portfolio (too old), main-open-orders (account)' });
   assert.equal(result.published, true);
   assert.equal(git(remote, ['log', '-1', '--format=%s', 'main']), 'data: snapshot synthetic test · picks current · apex review skipped 2');
   // The cause is the body, never the subject the watchdog reads.
-  assert.equal(git(remote, ['log', '-1', '--format=%b', 'main']).trim(), 'apex review cause: timing 2, account 1');
+  assert.equal(git(remote, ['log', '-1', '--format=%b', 'main']).trim(), 'apex review cause: timing 2, account 1\n\napex review files: portfolio (too old), main-open-orders (account)');
   assert.equal(git(root, ['rev-parse', 'HEAD']), head);
   assert.equal(git(root, ['branch', '--show-current']), 'test-session');
   assert.equal(git(root, ['diff', '--cached']), staged);
