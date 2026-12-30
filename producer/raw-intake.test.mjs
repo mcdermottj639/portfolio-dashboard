@@ -182,6 +182,17 @@ test('order streams keep their exact request and the builder accepts the chain',
   process.env.PF_ACCOUNT = MAIN;
   t.after(() => { if (old == null) delete process.env.PF_ACCOUNT; else process.env.PF_ACCOUNT = old; });
   const evidence = name => readBrokerEvidence(raw, name, Date.now(), true);
+  // A pick's own history: the account and that ticker, nothing else, and only that ticker's orders.
+  const pick = 'main-all-orders-AAA.json';
+  refused(put(pick, orders([order('a')])), /exact request/);
+  refused(put(pick, orders([order('a')]), { account_number }), /this file's ticker/);
+  refused(put(pick, orders([order('a')]), { account_number, symbol: 'BBB' }), /this file's ticker/);
+  refused(put(pick, orders([order('a')]), { account_number, symbol: 'AAA', state_group: 'open' }), /nothing else/);
+  refused(put(pick, orders([{ ...order('a'), symbol: 'BBB' }]), { account_number, symbol: 'AAA' }), /does not match this file/);
+  refused(put('main-all-orders-aaa.json', orders([]), { account_number, symbol: 'AAA' }), /unknown raw file name/);
+  assert.deepEqual(put(pick, orders([order('a')]), { account_number, symbol: 'AAA' }).pages, []);
+  assert.deepEqual(JSON.parse(readFileSync(join(raw, pick))).request, { account_number: MAIN, symbol: 'AAA' });
+  assert.deepEqual(evidence(pick).json.payload.data.orders.map(o => o.id), ['a']);
   refused(put('main-all-orders.json', orders([order('a')])), /exact request/);
   refused(put('main-all-orders.json', orders([order('a')]), { account_number: AGENTIC }), /another account/);
   refused(put('main-all-orders.json', orders([order('a')]), { account_number, state_group: 'open' }), /no filter/);
