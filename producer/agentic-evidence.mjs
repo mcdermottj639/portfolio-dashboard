@@ -1,4 +1,5 @@
 // Evidence checks validate traceability/coverage, not the truth of an LLM's claim.
+import { quarterStillCurrent, REPORT_RULE_MAX_DAYS } from './fundamentals-cache.mjs';
 export const RESEARCH_VERSION = 'evidence-v1';
 export const RESEARCH_SLEEVES = ['momentum', 'quality', 'growth', 'catalyst'];
 const age = (day, asOf) => (Date.parse(asOf) - Date.parse(day)) / 86400000;
@@ -11,12 +12,19 @@ const STALE_RE = /stale feed|outside (the )?(120-day )?window|older than 120 day
 export const staleFeed = x => !!x && x.status !== 'observed' && STALE_RE.test(x.note || '');
 export function assessResearch(raw, asOf) {
   const rankings = raw.ranking || [], evidence = raw.research?.evidence || {};
+  // REPORT-DATE RULE (quarterStillCurrent, fundamentals-cache.mjs): quality and growth only, judged by the dates the
+  // workflow was given and returned. reportDateRule records each name that needed it; no dates, no difference.
+  const dates = raw.reportDates || {}, reportDateRule = {};
   const rows = rankings.map(r => {
     const ticker = r.t || r.ticker, reasons = [], supported = [];
     for (const sleeve of RESEARCH_SLEEVES) {
-      const x = evidence[ticker]?.[sleeve];
-      if (x?.status === 'observed' && Number.isFinite(x.score) && x.score >= 0 && x.score <= 10
-          && validEvidence(x.evidence, asOf, sleeve === 'momentum' || sleeve === 'catalyst' ? 14 : 120)) supported.push(sleeve);
+      const x = evidence[ticker]?.[sleeve], tight = sleeve === 'momentum' || sleeve === 'catalyst';
+      if (x?.status !== 'observed' || !Number.isFinite(x.score) || x.score < 0 || x.score > 10) continue;
+      if (validEvidence(x.evidence, asOf, tight ? 14 : 120)) { supported.push(sleeve); continue; }
+      if (tight || !Array.isArray(x.evidence)) continue;
+      const own = dates[String(ticker).toUpperCase()];
+      const kept = x.evidence.find(e => validEvidence([e], asOf, REPORT_RULE_MAX_DAYS) && quarterStillCurrent(e.asOf, own, asOf));
+      if (kept) { supported.push(sleeve); reportDateRule[ticker] = { quarterEnd: kept.asOf, nextReport: own.next }; }
     }
     if (supported.length < 3 || !supported.includes('quality')) {
       reasons.push('need quality and at least three supported sleeves');
@@ -40,6 +48,7 @@ export function assessResearch(raw, asOf) {
     coverage: rows.length ? rows.filter(r => r.eligible).length / rows.length : 0,
     eligible: rows.filter(r => r.eligible).length, universe: rows.length, rows, errors,
     staleFeed: rows.filter(r => r.reasons.some(x => x.startsWith('STALE FEED'))).map(r => r.ticker),
+    ...(Object.keys(reportDateRule).length ? { reportDateRule } : {}),
     evidence, note: 'Traceable sources and coverage; not independent fact verification.' };
 }
 

@@ -173,18 +173,33 @@ const STALE_FEED_LADDER = 'STALE-FEED LADDER — RH get_financials often lags a 
 // FUNDAMENTALS CACHE (2026-12-02; SEC-only since 2026-12-03). Alpha Vantage and FMP were removed as data sources for
 // licensing reasons (owner, Dec 2 2026; "Remove from live too", Dec 3). A daily fill task banks SEC-sourced public
 // quarterly figures in producer/fundamentals-cache.json and the task passes it as args.fundamentals. A name with a
-// cached quarter INSIDE THE SAME 120-DAY WINDOW is handed to the sleeves as evidence to cite. Nothing is loosened:
+// cached quarter INSIDE THE SAME 120-DAY WINDOW (or current by the report-date rule below) is handed to the sleeves as evidence to cite. Nothing is loosened:
 // no cached in-window quarter -> the ladder runs unchanged (RH get_financials -> RH SEC tools -> STALE FEED).
 // (Logic mirrors producer/fundamentals-cache.mjs evidenceFromCache; the sandbox cannot import it.)
 const _FC = (args && args.fundamentals && typeof args.fundamentals === 'object') ? args.fundamentals : {}
 const _FC_ASOF = (args && /^\d{4}-\d{2}-\d{2}$/.test(String(args.asOf||''))) ? String(args.asOf) : new Date().toISOString().slice(0,10)
 const _dayDiff = (a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)
 const _fmtN = (n)=>Math.abs(n)>=1e9?(n/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':String(n)
+// REPORT-DATE RULE (Jack, 2026-12-24): a company's numbers count as current until its next report is due; once it has
+// reported, the 120 days apply again. The task passes args.reportDates = {SYM:{reported:[dates],next:'date'}} from
+// Robinhood get_earnings_results. Absent, malformed or unclear -> the 120-day window alone, exactly as before.
+// (Logic mirrors producer/fundamentals-cache.mjs quarterStillCurrent; the finalizer re-checks with the same dates,
+// which ride back in this workflow's return.)
+const _RD = (args && args.reportDates && typeof args.reportDates === 'object')
+  ? Object.fromEntries(Object.entries(args.reportDates).map(([k,v])=>[k.toUpperCase(),v])) : {}
+const _isIso = (s)=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s+'T00:00:00Z'))
+const _stillCurrent = (periodEnd, dates, asOf)=>{
+  const reported = Array.isArray(dates?.reported) ? dates.reported : []
+  if (![periodEnd, asOf, dates?.next, ...reported].every(_isIso) || reported.some(d=>d>asOf)) return false
+  return dates.next >= asOf && new Set(reported.filter(d=>d>periodEnd)).size === 1
+    && reported.some(d=>d<=periodEnd) && _dayDiff(periodEnd,asOf) <= 160
+}
 const CACHED = {}
 for (const k of Object.keys(_FC)) {
   const qs = (_FC[k] && Array.isArray(_FC[k].quarters)) ? _FC[k].quarters.filter(x=>x && !/^mcp:(FMP|Alpha)|alpha[-\s_]?vantage|financialmodelingprep/i.test(String(x.source||''))).slice().sort((a,b)=>a.periodEnd<b.periodEnd?1:-1) : []
   const q = qs[0]
-  if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(String(q.periodEnd)) || q.periodEnd > _FC_ASOF || _dayDiff(q.periodEnd,_FC_ASOF) > 120) continue
+  if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(String(q.periodEnd)) || q.periodEnd > _FC_ASOF
+    || (_dayDiff(q.periodEnd,_FC_ASOF) > 120 && !_stillCurrent(q.periodEnd,_RD[String(k).toUpperCase()],_FC_ASOF))) continue
   if (!Number.isFinite(q.revenue) || !Number.isFinite(q.netIncome) || !q.source) continue
   // Translate only the collector's exact Company Facts identifier. Keep
   // the accession in the claim and the original stored quarter untouched.
@@ -210,6 +225,22 @@ const CACHED_BLOCK = _cachedList.length
   ? '\nCACHED FILINGS (use these, cite their source and periodEnd as asOf; no need to re-fetch these): '+JSON.stringify(_cachedList.map(t=>({ticker:t,...CACHED[t]})))+'\nFor these tickers the cached quarter IS your in-window quarterly evidence: put {source, asOf, claim} from it in the evidence array. You may add other sources, but no statement re-fetch is needed for them.'
   : ''
 if (_cachedList.length) log('Fundamentals cache: '+_cachedList.length+' names have an in-window cached quarter (no re-fetch needed): '+_cachedList.join(','))
+// The quarter ends older than 120 days that still count today, per ticker. Empty without report dates, so every prompt
+// below is then unchanged to the byte.
+const _older = {}
+for (const t of U.map(u=>String(u.t).toUpperCase()).filter(t=>_RD[t])) {
+  const ends = []
+  for (let d=121; d<=160; d++) {
+    const end = new Date(Date.parse(_FC_ASOF+'T00:00:00Z')-d*86400000).toISOString().slice(0,10)
+    if (_stillCurrent(end,_RD[t],_FC_ASOF)) ends.push(end)
+  }
+  if (ends.length) _older[t] = {from:ends[ends.length-1], to:ends[0], nextReport:_RD[t].next}
+}
+const _olderBlock = (list)=>{ const rows = list.filter(t=>_older[t]).map(t=>({ticker:t,..._older[t]})); return rows.length
+  ? '\nREPORT-DATE RULE — a company\'s numbers count as current until its next report is due. For the tickers below ONLY, a quarter that ended between "from" and "to" IS in-window although it is more than 120 days old, because the company has not reported a newer one. The evidence check applies this same rule. Score such a name normally with status observed, cite the quarter\'s real period end as asOf, and never mark it missing or STALE FEED for its age. Every other quarter and every other ticker keeps the 120-day window. '+JSON.stringify(rows)
+  : '' }
+const OLDER_BLOCK = _olderBlock(U.map(u=>String(u.t).toUpperCase()))
+if (OLDER_BLOCK) log('Report dates: an older quarter still counts for '+Object.keys(_older).map(t=>t+' (next report '+_older[t].nextReport+')').join(', '))
 const toolHint = evidenceHint + ' Discover MCP tools with ToolSearch (e.g. "select:mcp__Robinhood__get_equity_historicals,mcp__Robinhood__get_equity_quotes" or keyword "robinhood sec filing"). Batch Robinhood calls (fundamentals/quotes take many symbols; historicals up to 3). On failure fall back to the baseline and note reduced coverage. '+NO_AV_FMP+' Report EVERY ticker; missing inputs must be explicitly missing, never an invented neutral score.'
 
 phase('Sleeves')
@@ -232,11 +263,11 @@ if (!PRE_MOM) _sleeveCalls.push(()=>agent(`Score this universe on MOMENTUM / rel
 _sleeveCalls.push(()=>agent(`Score this universe on QUALITY (0-10). Use RH get_financials (margins, ROE, leverage, FCF from operating cash flow minus capex) + RH fundamentals (PE/PB); fall back per the ladder below. ${toolHint}
 10 = high ROE, fat stable margins, strong FCF, low leverage; 0 = unprofitable / over-levered / value trap. Penalize negative earnings hard.
 ${CACHED_BLOCK}
-CITE THE MOST RECENT QUARTERLY PERIOD, NOT THE ANNUAL ONE. You may reason over annual trends, but the evidence row you return is checked against a 120-DAY window and an annual figure is routinely 240-360 days old — it is REJECTED and the name is dropped from the target even when your analysis is correct. RH get_financials returns quarterly rows; cite the newest one whose asOf is within 120 days. ${STALE_FEED_LADDER}
+CITE THE MOST RECENT QUARTERLY PERIOD, NOT THE ANNUAL ONE. You may reason over annual trends, but the evidence row you return is checked against a 120-DAY window and an annual figure is routinely 240-360 days old — it is REJECTED and the name is dropped from the target even when your analysis is correct. RH get_financials returns quarterly rows; cite the newest one whose asOf is within 120 days. ${STALE_FEED_LADDER}${OLDER_BLOCK}
 Universe: ${baseline}`, {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'quality', effort:'medium', model:'sonnet'}))
 _sleeveCalls.push(()=>agent(`Score this universe on GROWTH & ESTIMATE REVISIONS (0-10). Use RH get_financials for revenue/EPS YoY and whether the RATE is rising or fading, RH earnings results (surprise history) and RH analyst ratings (revision direction). ${toolHint}
 10 = strong/accelerating rev+EPS growth WITH upward revisions + positive surprises; 0 = shrinking with downward revisions.
-${STALE_FEED_LADDER}${CACHED_BLOCK}
+${STALE_FEED_LADDER}${CACHED_BLOCK}${OLDER_BLOCK}
 Universe: ${baseline}`, {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'growth', effort:'medium', model:'sonnet'}))
 _sleeveCalls.push(()=>agent(`Score this universe on CATALYSTS & SENTIMENT (0-10). Use RH earnings calendar/results, RH analyst ratings, RH news, and insider activity only from SEC Form 4 filings via Robinhood get_sec_filing_index when available (insider buying bullish). ${toolHint}
 10 = positive news + insider buying + favorable setup; 0 = negative sentiment / insider selling / overhang. An earnings report within ~2 weeks is a RISK for a fresh entry — nudge DOWN and flag it.
@@ -251,15 +282,16 @@ const mapOf=(r)=>{ const m={}; if(r&&Array.isArray(r.scores)) for(const s of r.s
 const M=mapOf(mom), Q=mapOf(qual), G=mapOf(growth), C=mapOf(cat)
 // ---- STALE-FEED RETRY PASS (2026-12-01; SEC-only since 2026-12-03) --------------------------------------
 // Every non-fund name whose quality or growth came back missing gets ONE focused retry agent that may use only
-// Robinhood SEC tools. Same rubric, same 120-day window — nothing is loosened; a name it still cannot source stays
-// missing and is labelled STALE FEED by agentic-evidence.mjs. (Alpha Vantage / FMP removed: owner, Dec 2 2026.)
+// Robinhood SEC tools. Same rubric, same 120-day window (and the same report-date rule) — nothing else is loosened; a
+// name it still cannot source stays missing and is labelled STALE FEED by agentic-evidence.mjs. (Alpha Vantage / FMP
+// removed: owner, Dec 2 2026.) A cached name whose quarter counts only by the report-date rule is retried too.
 const _FUNDS = new Set(['SPY','VTI','VOO','IVV','SCHD','GLDM','QQQ','DIA','IWM'])
 const _gap = (m,t)=>{ const x=m[t]; return !x || x.status!=='observed' }
-const _retryQ = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && !CACHED[t] && _gap(Q,t))
-const _retryG = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && !CACHED[t] && _gap(G,t))
+const _retryQ = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && (!CACHED[t] || _older[t]) && _gap(Q,t))
+const _retryG = U.map(u=>String(u.t).toUpperCase()).filter(t=>!_FUNDS.has(t) && (!CACHED[t] || _older[t]) && _gap(G,t))
 if (_retryQ.length || _retryG.length) {
   log(`Stale-feed retry: quality ${_retryQ.join(',')||'none'} · growth ${_retryG.join(',')||'none'}`)
-  const _retryPrompt = (sleeve, list, rubric) => `STALE-FEED RETRY for ${sleeve.toUpperCase()} — ONLY these tickers: ${list.join(', ')}. The first pass left them missing, usually because Robinhood get_financials lags the newest report. Use Robinhood SEC tools ONLY. For each ticker, one at a time: get_sec_filing_index to find the newest 10-Q, 10-K or earnings 8-K with has_content true, then get_sec_filing_facts / get_sec_filing — asOf = the period end; cite mcp:Robinhood-get_sec_filing/<accession or id>. ${NO_AV_FMP} ${rubric} ${evidenceHint} If no source within 120 days exists, status missing and a note starting "STALE FEED:" naming every source tried — never a neutral or default score. Report EVERY listed ticker.`
+  const _retryPrompt = (sleeve, list, rubric) => `STALE-FEED RETRY for ${sleeve.toUpperCase()} — ONLY these tickers: ${list.join(', ')}. The first pass left them missing, usually because Robinhood get_financials lags the newest report. Use Robinhood SEC tools ONLY. For each ticker, one at a time: get_sec_filing_index to find the newest 10-Q, 10-K or earnings 8-K with has_content true, then get_sec_filing_facts / get_sec_filing — asOf = the period end; cite mcp:Robinhood-get_sec_filing/<accession or id>. ${NO_AV_FMP} ${rubric} ${evidenceHint} If no source within 120 days exists, status missing and a note starting "STALE FEED:" naming every source tried — never a neutral or default score. Report EVERY listed ticker.${_olderBlock(list)}`
   const _rq = []
   if (_retryQ.length) _rq.push(()=>agent(_retryPrompt('quality', _retryQ, 'QUALITY 0-10: high ROE, fat stable margins, strong FCF, low leverage = 10; unprofitable / over-levered / value trap = 0. Use margins, FCF (operating cash flow minus capex) and leverage (debt vs equity) when available.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'quality-retry', effort:'medium', model:'sonnet'}))
   if (_retryG.length) _rq.push(()=>agent(_retryPrompt('growth', _retryG, 'GROWTH 0-10: strong/accelerating revenue and EPS growth YoY = 10; shrinking = 0.'), {schema:SLEEVE_SCHEMA, phase:'Sleeves', label:'growth-retry', effort:'medium', model:'sonnet'}))
@@ -431,7 +463,10 @@ INDEX CORE IS A RESIDUAL — 5-10% MAX. Include SPY only as somewhere to put wei
 // its `universe`, and WITHOUT px/hi/lo the vol gate silently cannot bind — volProxy falls back to the
 // neutral REF_RANGE, so a wide-range pharma name (LLY, 52wk range/price 0.48) counts as defensive
 // ballast and satisfies the floor with exactly the kind of position that floor exists to offset.
-return { researchVersion:'evidence-v1', research:{evidence:Object.fromEntries(U.map(u=>[u.t,{momentum:M[u.t]||null,quality:Q[u.t]||null,growth:G[u.t]||null,catalyst:C[u.t]||null}]))}, ranking: ranked.map(r=>({t:r.t,sec:r.sec,px:r.px,hi:r.hi,lo:r.lo,evidence:r.evidence||[],composite:r.composite,m:r.m,q:r.q,g:r.g,c:r.c,v:r.v,f:r.f})),
+return { researchVersion:'evidence-v1', research:{evidence:Object.fromEntries(U.map(u=>[u.t,{momentum:M[u.t]||null,quality:Q[u.t]||null,growth:G[u.t]||null,catalyst:C[u.t]||null}]))},
+  // The report dates this run judged by, so finalize-target.mjs applies the rule to the same ones. Absent when none came in.
+  ...(Object.keys(_RD).length ? {reportDates:_RD} : {}),
+  ranking: ranked.map(r=>({t:r.t,sec:r.sec,px:r.px,hi:r.hi,lo:r.lo,evidence:r.evidence||[],composite:r.composite,m:r.m,q:r.q,g:r.g,c:r.c,v:r.v,f:r.f})),
   flowWeight: FLOW_WEIGHT,
   finalists: finalists.map(f=>f.t),
   challengers,          // names that reached verify ONLY because of the reserved quota (2026-08-25)

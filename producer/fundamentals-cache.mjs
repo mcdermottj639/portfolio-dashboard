@@ -5,8 +5,10 @@
 // workflow reads the cache. OWNER DECISION 2026-12-02: Alpha Vantage and FMP are removed as data sources for
 // licensing reasons — this module plans SEC-only and no longer produces or parses AV/FMP rows. Existing cached
 // rows from those sources may remain (nothing is deleted here); they are not refreshed from those sources.
-// Nothing here loosens a window: evidence is only offered inside the same 120-day quality/growth window.
+// Evidence is only offered inside the 120-day quality/growth window, or while quarterStillCurrent below says the
+// company's next report is not out yet (needs report dates; without them the 120 days decide alone).
 export const EVIDENCE_WINDOW_DAYS = 120;   // same window the evidence checker enforces
+export const REPORT_RULE_MAX_DAYS = 160;   // ceiling for the report-date rule
 export const REFRESH_WINDOW_DAYS = 100;    // refresh BEFORE the 120d window closes
 export const SUPERSEDE_GAP_DAYS = 75;      // a report > 75d after a quarter's end covers a LATER quarter
 export const KEEP_QUARTERS = 5;
@@ -58,13 +60,33 @@ export function planFill(universe, cache, info = {}, { asOf, held = [], prior = 
   return { asOf, source: 'sec', sec };
 }
 
+// REPORT-DATE RULE (Jack, 2026-12-24): a company's numbers count as current until its next report is due. Once it has
+// reported, the 120-day limit applies again, so a late feed is still caught (NVDA, 2026-12-01: its July 26 quarter was
+// on file, its next date was Feb 24, but it had reported twice since). A future date alone is therefore not enough.
+//   dates = { reported: [every Robinhood report.date with an eps.actual], next: the earliest report.date without one }
+// Anything missing, malformed or unclear is false, which leaves the 120-day limit in charge. The list must reach back to
+// a report on or before the quarter's end: without one, "exactly one since" cannot be told from a list cut short.
+export function quarterStillCurrent(periodEnd, dates, asOf) {
+  const reported = Array.isArray(dates?.reported) ? dates.reported : [];
+  if (![periodEnd, asOf, dates?.next, ...reported].every(isIso) || reported.some((d) => d > asOf)) return false;
+  return dates.next >= asOf                                              // not due yet; due today still counts
+    && new Set(reported.filter((d) => d > periodEnd)).size === 1         // only this quarter's own report is out
+    && reported.some((d) => d <= periodEnd)
+    && daysBetween(periodEnd, asOf) <= REPORT_RULE_MAX_DAYS;
+}
+
+// The only stocks whose report dates are worth looking up: no cached quarter inside the 120-day window.
+export function reportDatesNeeded(universe, cache, asOf) {
+  return [...new Set((universe || []).map(up))].filter((t) => t && !FUND_TICKERS.has(t) && !evidenceFromCache(t, cache, asOf));
+}
+
 const fmt = (n) => (Math.abs(n) >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : String(n));
-// Evidence row for the newest quarter inside the 120-day window, else null.
-export function evidenceFromCache(ticker, cache, asOf) {
+// Evidence row for the newest quarter inside the 120-day window (or still current by its report dates), else null.
+export function evidenceFromCache(ticker, cache, asOf, reportDates = null) {
   const q = newestQuarter(cache, ticker);
   if (!q || !isIso(q.periodEnd) || q.periodEnd > asOf) return null;
   const age = daysBetween(q.periodEnd, asOf);
-  if (age > EVIDENCE_WINDOW_DAYS) return null;
+  if (age > EVIDENCE_WINDOW_DAYS && !quarterStillCurrent(q.periodEnd, reportDates?.[up(ticker)], asOf)) return null;
   // Translate only the collector's exact Company Facts identifier. Keep
   // the accession in the claim and the original stored quarter untouched.
   const match = /^sec:companyfacts\/CIK(\d{10})\/(\d{10}-\d{2}-\d{6})$/.exec(q.source);

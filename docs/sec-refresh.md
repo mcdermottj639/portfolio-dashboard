@@ -2,6 +2,8 @@
 
 The research input remains producer/fundamentals-cache.json. Preserve Robinhood priority, SEC-only
 fallback, the 120-day evidence window and the five-quarter limit. No trade or allocation authority.
+The research may also keep using an older quarter until the company's next report (report-date rule,
+`producer/AGENTIC.md`, Fundamentals cache). That rule changes nothing in this collection.
 
 ## Collection
 
@@ -24,6 +26,8 @@ Never interpret it as a rejection, no earnings, or a reason to trade. No account
 The SEC cache delivery workflow tests evidence on cache PRs. After a main push it compares the
 served bytes with that commit, allowing five attempts for Pages propagation. Its sec-delivery
 receipt distinguishes records usable within 120 days from those due for review after 100 days.
+It keeps the plain 120-day count, so from late January to early March it lists companies as missing
+that have simply not reported yet. That alone is not a fault.
 A matching delivery receipt establishes publication only. It cannot establish fresh SEC access.
 A newer concurrent deployment can supersede an older check. Verify the latest main and its receipt.
 
