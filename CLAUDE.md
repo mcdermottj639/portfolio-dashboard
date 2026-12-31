@@ -21,8 +21,8 @@ Both are ACTIVE and agree with this file.
   (`https://mcdermottj639.github.io/portfolio-dashboard/`). The repo is **public**; account data lives only in
   the encrypted `data.json` (AES-GCM, `producer/emit.mjs`), unlocked by a passphrase on the phone.
 - **Consumer** = `index.html` (large single file) + `ui/*.js|css`, service worker `sw.js`. No backend.
-- **Producer** = scheduled Claude agents (the only things that can reach the Robinhood / Alpha Vantage
-  connectors) → `node producer/preflight.mjs` → fetch into `producer/raw/` (gitignored, empty on every
+- **Producer** = scheduled Claude agents (the only things that can reach the Robinhood connector;
+  Alpha Vantage and FMP were removed Dec 3 2026) → `node producer/preflight.mjs` → fetch into `producer/raw/` (gitignored, empty on every
   fresh clone) → `node producer/run.mjs "<label>"` → encrypted `data.json` pushed to `main`.
   Steps and modes: `producer/PRODUCER.md`, `producer/SCHEDULING.md`, `docs/claude/architecture.md`.
 - **Agentic executor** (••••3900) is a separate scheduled job: `producer/agentic-exec-gate.mjs` → ticket
@@ -68,7 +68,8 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
   copy numbers into new code. Per-name cap 20% of equity; R/R ≥ 1.5 measured at the executable limit;
   earnings guard 3 trading days; −25% stop; +25% / +50% trims; tech theme cap 40% of stock outside the
   core (v224, themes-v1.1, unknown names fail closed as tech); separate 45% AI-compute cap.
-- Picks come **from research** (Monday scan → `data/apex-targets.json`), never a hand-typed list.
+- Picks come **from research** (the weekly v2.9 list → `data/apex-live-v29.json`; the legacy scan's
+  `data/apex-targets.json` supplies held plans only), never a hand-typed list.
 - **IREN is owner-managed** (v201): no screen, rule, prompt or ticket ever tells Jack to sell or trim it.
 - Jack's own stop / take-profit order prices are **never inputs** to recommendations, scoring or R/R
   (v211). Research levels only; the app alerts when price reaches the research stop or target.
@@ -76,12 +77,13 @@ Apex ••••0741 (aggressive, levered, concentrated; dials in `ui/apex.js` 
   research never liquidates a holding. Protective exits stay.
 - Every trade line shows the price to act at; a stale snapshot price is shown as "≈", never as an order
   price (v213–v214, `C.PRICE_FRESH_MIN`).
-- Weekly Apex research and "everything for Apex" run **Monday**.
+- The weekly Apex list is made **Wednesday** at 7:52 AM ET; if that scan fails, the next good scan by
+  Friday is the list (owner, Dec 23 2026, v337). Research scans still run on the other weekdays.
 - Historical comparison rules **v2.8.5** in the scan prompts (v2.8.1: an IRA holding never rejects a name;
   v2.8.2: Wide Net scan names; v2.8.3: no ••••3900 skip and no 30% combined cap; v2.8.4: missing fundamentals → dataGap, capped at 4, AV retry once; v2.8.5 (owner-approved 2026-12-03): Alpha Vantage/FMP removed (licensing), Robinhood + SEC only; trailing P/E only, so dataGap "fwd P/E unavailable" and the fwd P/E>100 veto is not applied without a forward P/E). Keep this scan for independent comparison and explicit held plans in `data/apex-targets.json`.
 - **Active rule from December 7, 2026**. Jack moved all new Apex ideas, price watches and
   manual ticket review to v2.9. Read `producer/APEX-LIVE.md`. The sole new-entry source is
-  `data/apex-live-v29.json`, frozen from the original complete Monday selection. Keep daily
+  `data/apex-live-v29.json`, frozen from the week's original complete selection (Wednesday since v337). Keep daily
   ranks and hypothetical fills in Apex Simulation. Never infer a live fill or backdate performance.
   Block new entries on missing or stale evidence. Keep held exits and owner controls independent.
   Never revive a v2.8 entry. Reconcile existing broker commitments without changing them.
@@ -229,10 +231,16 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
   same change.
 
 ## 11. CURRENT STATE and open items (dated 2026-11-18 — recheck before relying on them)
-- App/cache **v281 / pf-v281** on `main` since 2026-12-01 (v269 = the lab ship, 2026-11-29) (recheck `APP_VERSION` / `CACHE_VERSION`): the practice copy
-  (lab1–lab19) shipped as the real app. Predict and Smart $ pages, their UI files, tests, collector and the 15-minute
-  `predictions.yml` workflow are removed; `data/predictions.json` stays as a frozen file (the validator still lists it).
-  New UI modules: `ui/living.js|css` (four living cards) and `ui/cleanup.js|css` (flat look, line icons, chart axis titles).
+- App/cache **v348 / pf-v348** on `main` since 2026-12-30 (recheck `APP_VERSION` / `CACHE_VERSION`). v269 (2026-11-29) shipped
+  the practice copy as the real app. Predict and Smart $ pages are removed; `data/predictions.json` stays as a frozen file
+  (the validator still lists it). This section was last refreshed 2026-12-30; older lines below keep their own dates.
+- **A scheduled session gets broker replies inline only (verified 2026-12-30).** It ignores `_save_result_to_file`, and an
+  oversize reply lands in its own folder, which is off limits. Never make a check or a build step depend on a large reply.
+  The Apex account check reads one short order history per pick for this reason (`docs/claude/gotchas.md`). Still open:
+  full-year history seeds and the Analyze earnings calendar are too large for a scheduled run, so it skips them.
+- **Apex entry pushes are not being sent (recheck).** The handoff's sender line still read `APEX_ENTRY_OWNER GPT` on
+  2026-12-30, so the refresh stays in shadow. The phone test was confirmed Dec 7 2026. The switch protocol is in the
+  Claudex Portfolio handoff.
 - **UNVERIFIED — DXCM history correction (v252).** The fix to held-name daily history (`hist-plan.mjs`
   bar-sized calls, held-name directive in `preflight.mjs`, union of raw files and `holdings-history`
   warning in `build-data.mjs`) is merged, but ticker-level freshness is **not confirmed**: the snapshot is
