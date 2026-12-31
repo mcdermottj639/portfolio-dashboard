@@ -1,3 +1,9 @@
+## Docs · CLAUDE.md current state refreshed (Dec 30, 2026, no app change)
+Jack, Dec 30, tap: "Yes, update it" to updating the agent notes file.
+- Connector line: Robinhood only (Alpha Vantage and FMP removed Dec 3 2026).
+- Apex picks source is the weekly v2.9 list (`data/apex-live-v29.json`); the weekly list is made Wednesday 7:52 AM ET (owner Dec 23, v337). HISTORICAL wording replaced: "Monday scan", "run Monday".
+- Current state: v348 / pf-v348 (was v281). Two notes added: a scheduled session gets broker replies inline only; Apex entry pushes are not being sent (`APEX_ENTRY_OWNER GPT`).
+Files: `CLAUDE.md`. Tests: claude-docs. No rule, number, prompt or schedule changed.
 ## Producer · Typed price-history calls ask only for the missing bars (Dec 30, 2026, no app change)
 Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." The 9:35 AM run reported: "Daily price history: skipped. The plan was 61 calls, too large to write out inline."
 - A scheduled session gets replies inline only, so it types each one back out. `hist-plan.mjs --inline` asked for a 12-day window, three names a call: 62 calls and roughly 270,000 characters for 186 names.
