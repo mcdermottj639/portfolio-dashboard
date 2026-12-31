@@ -37,6 +37,7 @@ test('no clean public review marker on partial coverage, absent selection or clo
   }
 });
 test('only the active session requests complete order history for entry review',()=>{
-  assert.match(apexEvidenceDirective(['TEST'],true), /main-all-orders.json/);
-  assert.doesNotMatch(apexEvidenceDirective(['TEST'],false), /main-all-orders.json/);
+  assert.match(apexEvidenceDirective(['TEST','B.B'],true), /symbol: "<TICKER>" \} with no other filter → main-all-orders-TEST\.json, main-all-orders-B\.B\.json,/);
+  assert.doesNotMatch(apexEvidenceDirective(['TEST'],true), /unfiltered|main-all-orders\.json/);
+  assert.doesNotMatch(apexEvidenceDirective(['TEST'],false), /main-all-orders/);
 });

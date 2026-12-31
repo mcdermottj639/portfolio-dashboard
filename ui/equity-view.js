@@ -168,8 +168,15 @@
       plot.focus({preventScroll:true});
       select(rows.length-1,false);
     }
-    prev.onclick = () => pin(cursor-1);
-    next.onclick = () => pin(cursor+1);
+    function stepDate(event, step) {
+      const button = event.currentTarget;
+      pin(cursor+step);
+      // A keyboard-activated button just turned disabled at the boundary.
+      // Return to the chart's date slider so the arrow keys still work.
+      if (event.detail === 0 && button.disabled) plot.focus({preventScroll:true});
+    }
+    prev.onclick = event => stepDate(event,-1);
+    next.onclick = event => stepDate(event,1);
     reader.querySelector('.eqv-dismiss').onclick = close;
     reader.onkeydown = e => { if (e.key==='Escape') {e.stopPropagation();close();} };
     const pick = e => {

@@ -36,11 +36,11 @@ test('checklist records ordered directives, safe paths, conditional tasks and no
   assert.deepEqual(tasks.map(({ id, line }) => ({ id, line })), lines);
   assert.deepEqual(tasks[2].expected, ['hist-day-held-1.json', 'hist-day-held-2.json']);
   assert.ok(tasks[1].expected.includes('apex-tradability.json'));
-  assert.ok(tasks[1].expected.includes('main-all-orders.json'));
+  assert.ok(tasks[1].expected.includes('main-all-orders-*.json') && !tasks[1].expected.includes('main-all-orders.json'));
   for (const [symbols, regular] of [[[], true], [null, true], [['AAA'], false]]) {
     const other = fixture(t);
     savePlan(other.raw, 'FETCH_LIGHT', lines, symbols, regular);
-    assert.ok(!other.read('refresh-plan-private.json').tasks[1].expected.includes('main-all-orders.json'));
+    assert.ok(!other.read('refresh-plan-private.json').tasks[1].expected.some(f => f.startsWith('main-all-orders')));
   }
   assert.ok(tasks[3].expected.includes('quotes-picks.json'));
   assert.deepEqual(tasks[4].expected, []);
@@ -61,7 +61,7 @@ test('post-build observations do not trust file presence, supplied results or st
   write('positions.json', []);
   write('agentic-portfolio.json', { cash: 3, buying_power: 3 });
   write('agentic-positions.json', []);
-  write('main-all-orders.json', { request: { account_number: '100000741', state: 'open' }, payload: { data: { orders: [] } } });
+  write('main-all-orders-AAA.json', { request: { account_number: '100000741', symbol: 'AAA', state: 'open' }, payload: { data: { orders: [] } } });
   write('main-open-orders.json', { data: { orders: [], next: 'SECRET' } });
   write('index-quotes.json', { isError: true, message: 'SECRET' });
   write('quotes.json', { data: { results: [{ symbol: 'BBB', last_trade_price: '1' }] } });
@@ -76,7 +76,7 @@ test('post-build observations do not trust file presence, supplied results or st
   const get = file => result.tasks.flatMap(t => t.evidence).find(e => e.file === file).status;
   for (const f of ['portfolio.json', 'positions.json', 'agentic-positions.json', 'option-quotes.json', 'apex-earnings.json'])
     assert.equal(get(f), 'observed', f);
-  for (const f of ['main-all-orders.json', 'main-open-orders.json', 'index-quotes.json', 'quotes.json', 'apex-tradability.json'])
+  for (const f of ['main-all-orders-*.json', 'main-open-orders.json', 'index-quotes.json', 'quotes.json', 'apex-tradability.json'])
     assert.equal(get(f), 'unverified', f);
   assert.equal(get('main-trades.json'), 'missing');
   assert.equal(result.tasks[2].status, 'not-observed');

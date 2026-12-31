@@ -1087,11 +1087,16 @@
   state folder (`/root/.claude/projects/…/tool-results/`). MCP replies now land in
   `/tmp/claude-tool-results/<session>/`, with `_save_result_to_file: true` or when a reply is too large to
   return inline, and the tool message says to process that path with tools. Reading it was allowed in an
-  interactive auto-mode session on Dec 23. **UNVERIFIED in a scheduled run.** Why it matters: a reply typed
+  interactive auto-mode session on Dec 23. **VERIFIED NOT TO WORK in a scheduled run (Dec 30 2026, the 9:35 AM
+  refresh's own report):** there the connector ignores `_save_result_to_file`, every reply comes back inline, and a
+  reply too large for that is saved under the session's own folder, which stays off limits. So a scheduled run can
+  only use replies small enough to write out with Write. Never make a check depend on a large reply: the
+  whole-account order history (about 148,000 characters a page) stopped every Apex check from Dec 16 until each
+  pick got its own short history instead. Why it matters: a reply typed
   back out with Write costs roughly a second per 370 characters (estimate), and the first run of the day
   carries about 400,000. Three things to keep:
   (1) The raw file takes the reply's own save time. `apex-evidence.mjs` and `refresh-accounts.mjs` read
   mtime as the age of the evidence, so a plain copy would make old evidence look new.
   (2) Exact paths only. That folder is shared by every tool and agent in the session: never list or glob it.
   (3) `/root/.claude` stays off limits and a denial is final. The fallback, also when replies are saved in
-  any other folder, is `hist-plan.mjs --inline` (three names a call) with Write. A short reply (about 2,000 characters or fewer) stays inline even with the option set.
+  any other folder, is `hist-plan.mjs --inline` with Write (three names a call; since Dec 30 2026 a tail asks only for the bars after the last one held, up to 40 names a call). A short reply (about 2,000 characters or fewer) stays inline even with the option set.

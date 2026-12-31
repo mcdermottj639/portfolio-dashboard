@@ -1,7 +1,62 @@
-## v348 candidate · Keep keyboard focus in Find and the Today chart (Dec 29, 2026)
+## v349 candidate · Keep keyboard focus in Find and the Today chart (Dec 29, 2026)
 Find keeps Tab and Shift+Tab in the search dialog, even when no results match. Closing restores the Find button, and Enter still opens the first result.
 Today restores keyboard focus to the same chart control after its minute redraw so date reading can continue without retabbing.
+At the first or last recorded date, keyboard users return to the chart slider and can reverse direction immediately with an arrow key.
 Files: search dialog, Find button, Today chart and renderer, browser regressions and required shell markers. Physical Duo remains unverified.
+
+## Producer · A skipped Apex check names the saved reply (Dec 30, 2026, no app change)
+Jack, Dec 30: "Yes, name the files" (tap) and "If u see more this that need fixing fix them too." The 1:40 and 2:40 PM snapshots were skipped with `cause: coverage 1`, which three different replies can produce, so the cause could not be read from outside.
+- `apex-ready.mjs` writes `causeFiles`; `snapshot-publish.mjs` `reviewCauseFiles` adds a third commit paragraph, e.g. `apex review files: quotes (too old)`. File name plus one fixed word; an order or account reason is only `account`.
+- `apex-evidence.mjs`: a pick that is in the quote reply with a price but last traded outside the five-minute window is marked `old` (timing), not `names` (coverage). The check still does not pass; no rule or threshold changed.
+Files: `producer/apex-ready.mjs`, `apex-evidence.mjs`, `snapshot-publish.mjs`, `run.mjs`, two tests, `APEX-PROACTIVE.md`.
+Not verified: a scheduled run writing the line. Not fixed: whatever made the 1:40 and 2:40 PM checks miss; the next skipped run will name it.
+## Docs · CLAUDE.md current state refreshed (Dec 30, 2026, no app change)
+Jack, Dec 30, tap: "Yes, update it" to updating the agent notes file.
+- Connector line: Robinhood only (Alpha Vantage and FMP removed Dec 3 2026).
+- Apex picks source is the weekly v2.9 list (`data/apex-live-v29.json`); the weekly list is made Wednesday 7:52 AM ET (owner Dec 23, v337). HISTORICAL wording replaced: "Monday scan", "run Monday".
+- Current state: v348 / pf-v348 (was v281). Two notes added: a scheduled session gets broker replies inline only; Apex entry pushes are not being sent (`APEX_ENTRY_OWNER GPT`).
+Files: `CLAUDE.md`. Tests: claude-docs. No rule, number, prompt or schedule changed.
+## Producer · Typed price-history calls ask only for the missing bars (Dec 30, 2026, no app change)
+Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." The 9:35 AM run reported: "Daily price history: skipped. The plan was 61 calls, too large to write out inline."
+- A scheduled session gets replies inline only, so it types each one back out. `hist-plan.mjs --inline` asked for a 12-day window, three names a call: 62 calls and roughly 270,000 characters for 186 names.
+- An inline tail now starts on the last bar the series holds and carries up to 40 names (`HIST_TAIL_INLINE_MAX`), inside the same per-call size. 186 names one day behind are 5 calls of two bars each. `mergeBars` lets the new copy of the shared bar win, so no hole opens.
+- Saved-reply mode, full-year seeds, monthly series, pins and quotes are unchanged.
+Files: `producer/hist-plan.mjs`, its test, `gotchas.md`. Tests: hist-plan, raw-intake, build-data, refresh-start, refresh-recovery, histbars.
+Not verified: a scheduled run using it, and whether that run then fetches the history instead of skipping it. Not fixed: full-year seeds and the Analyze earnings calendar are still large replies.
+## Widget returns · Accounts and SPY start on the same day (Dec 30, 2026, no app change)
+Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." Found that morning in `data/perf-public.json`: the Dec 29 file's 1W figure started Dec 18 for both accounts and Dec 22 for SPY and QQQ, and 1M started Nov 25 against Nov 27.
+- Cause: each series took its own last reading before the window. With no account reading on Dec 21 and 22 (the refresh was down) the accounts reached back further than the index.
+- `producer/perf-public.mjs` `commonBases`: one start day per period for every series that can report it, the latest day all of them have, at most 7 days before the window. With no such day the period is blank for all, never mixed.
+- YTD is unchanged: an account recorded from mid-year is a partial year and `from` says when it starts. So Apex YTD (from Aug 20) and SPY YTD (from Jan 2) are still not the same span.
+- Same file shape and keys. The in-app tiles are not touched.
+Files: `producer/perf-public.mjs`, its test. Tests: perf-public, snapshot-publish, run, build-data.
+Not verified: a real refresh writing the file; the Home Screen widget on the phone.
+
+## Apex check · Each pick brings its own short order history (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, 9:52 AM ET, with the 9:35 run's report: "Fix too." That report gives the cause of every skipped check since Dec 24: `main-all-orders.json (not saved)`. The run could not save the whole-account order history (about 148,000 characters, with more pages); a scheduled session gets replies inline only.
+- The check asked for that file from Dec 16 (658f382). Its last pass was Dec 16, 2:04 AM. It was the only user of the file, and it used it for one thing: an executed buy in a picked ticker since the list.
+- Now each pick has `main-all-orders-<TICKER>.json`: `get_equity_orders { account_number, symbol }`, no other filter, every page. A ticker never traded returns an empty list. `apex-order-coverage.mjs` checks the open and filled lists against those histories for the picked tickers.
+- What is given up: the open list is no longer cross-checked against a whole-account history for tickers that are not picks. Resting buys in any ticker still count as committed cash, from the open list's own complete chain.
+- Reports still say `main-all-orders.json` for the group, and the refresh checklist names no ticker.
+Files: `producer/apex-order-coverage.mjs`, `apex-evidence.mjs`, `broker-pages.mjs`, `preflight-directives.mjs`, `refresh-plan.mjs`, `raw-intake.mjs`, six tests, `PRODUCER.md`, `REFRESH.md`, `APEX-PROACTIVE.md`, `gotchas.md`. No level, size, cap, alert or schedule change.
+Tests: all 109 producer suites, 302 node tests, validate-data. A live per-ticker reply was read once for its shape (empty, with a guide text) and is a test case.
+Not verified: a scheduled refresh using it; the refresh task's saved instructions were not re-read (they follow the printed PREFLIGHT lines). Still broken in scheduled runs: bulk price history and Analyze earnings replies are too large to save.
+
+## Apex check · A skipped check says which kind of problem stopped it (Dec 30, 2026, no app change, draft)
+Jack, Dec 30, by tap: start on the Apex buy check. It was skipped in all 16 market-hours refreshes from Dec 24 to Dec 29 (issue #473) and passed 23 times from Dec 9 to Dec 16. Nobody outside the run can see why: the reasons sit in the run's private log and in the encrypted file.
+- `apex-ready.mjs` writes `causes` into the private audit: counts by class (`causeClass`: timing, files, coverage, account).
+- `snapshot-publish.mjs` `reviewCause` puts one line in the commit body when the check was skipped, for example `apex review cause: timing 2`. The subject, the watchdog and `reviewGaps` are unchanged. `run.mjs` passes it through.
+- Public by design: a class word and a count. No file name, symbol, order state or account detail.
+Files: `producer/apex-ready.mjs`, `snapshot-publish.mjs`, `run.mjs`, two tests, `APEX-PROACTIVE.md`. No rule, level, size, alert or schedule change.
+Leading idea for the cause, not proven: since Dec 23 (#461) saved replies keep their own fetch time, and the check needs each one under five minutes old at the build. No test joins `raw-intake.mjs` to the check.
+Not verified: a real refresh writing the line.
+
+## v348 · An expired Apex list stays on screen, marked Expired (Dec 30, 2026)
+Jack, 4:45 AM ET: "Apex picks disappeared?" The Dec 24 list had expired at midnight and the next scan runs at 7:52 AM, so the app was blank for new entries. He said yes to this fix at 4:47 AM ("Sure merge when ready").
+- The weekly box on Apex Overview, Actions, Research and Simulation keeps last week's picks with entry, stop and target, under "Expired · new picks after 7:52 AM ET". It goes away when the new list lands, or after a week.
+- Display only: an expired list still has no targets and no `top5`. The old rows sit in their own `expired` field that only `ui/apex-week.js` reads, after the full validator. Withdrawn names are left out. `ui/apex-live.js`, which the price watcher bundles, is unchanged.
+Files: `ui/apex-week.js`, `ui/experience.css`, `index.html`, `sw.js`, tests. No order, size, target, pick, alert or Apex/Agentic rule changes. Not verified: a physical iPhone Duo.
+Also `tests/company-numbers-checks.mjs`, byte for byte from Codex's draft #497: its fixed January 14 date had drifted from "21 days" and failed every app pull request.
 
 ## Data file · Written in the smaller form (Dec 27, 2026, no app change)
 Part 2 of 2 (draft #482 at 4c9f31f). Jack said yes to both parts on Dec 24, 2026, about 10:40 PM ET. It went in after phones had v342 for three days.

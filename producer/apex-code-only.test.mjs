@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPrivate} from './apex-ready.mjs';
 import {precheck} from './apex-precheck.mjs';
-import {reviewGaps} from './snapshot-publish.mjs';
+import {reviewGaps,reviewCause,reviewCauseFiles} from './snapshot-publish.mjs';
 import R from '../ui/apex-review.js';
 
 test.beforeEach(t=>{
@@ -18,6 +18,8 @@ test.beforeEach(t=>{
 });
 
 const at='2026-12-07T16:00:00Z',now=Date.parse(at),saved=now-45000;
+// The one pick here is Y. Its own order history is the file the check reads; reports call it main-all-orders.
+const BOOK='main-all-orders-Y.json';
 const individual=[{account_type:'individual',account_type_tradability:'tradable'}];
 const world=()=>{
   const scan=selection();
@@ -32,7 +34,7 @@ const world=()=>{
     files:{
       'portfolio.json':{data:{cash:'0',buying_power:{buying_power:'5000.0000',display_currency:'USD'}}},
       'main-open-orders.json':{data:{orders:[]}},
-      'main-all-orders.json':{request:{account_number:'900000741'},payload:{data:{orders:[]}}},
+      [BOOK]:{request:{account_number:'900000741',symbol:'Y'},payload:{data:{orders:[]}}},
       'main-orders-incremental.json':{mode:'incremental',createdAtGte:'2026-11-23',payload:{data:{orders:[]}}},
       'apex-tradability.json':{data:{results:[{symbol:'Y',state:'active',tradeable:true,account_type_tradabilities:individual}]}},
       'apex-earnings.json':{request:{symbols:['Y'],days:14},payload:{data:{results:[]}}},
@@ -122,10 +124,10 @@ test('reports each unreadable, incomplete, expired or missing raw file and withh
     ['portfolio.json',x=>x.times['portfolio.json']=now-270000],
     ['main-orders-incremental.json',x=>x.files['main-orders-incremental.json'].payload.data.next='more'],
     ['main-open-orders.json',x=>x.files['main-open-orders.json']={content:[{text:'{'}]}],
-    ['main-all-orders.json',x=>delete x.files['main-all-orders.json']],
-    ['main-all-orders.json',x=>x.files['main-all-orders.json'].request.created_at_gte='2026-11-01'],
-    ['main-all-orders.json',x=>x.files['main-all-orders.json'].request.account_number='900010741'],
-    ['main-all-orders.json',x=>x.times['main-all-orders.json']=now-270000],
+    ['main-all-orders.json',x=>delete x.files[BOOK]],
+    ['main-all-orders.json',x=>x.files[BOOK].request.created_at_gte='2026-11-01'],
+    ['main-all-orders.json',x=>x.files[BOOK].request.account_number='900010741'],
+    ['main-all-orders.json',x=>x.times[BOOK]=now-270000],
     ['quotes.json',x=>x.files['quotes.json']=undefined],
     ['quotes.json',x=>x.files['quotes.json']={results:[],next:'more'}],
     ['quotes.json',x=>delete x.data.quotes.Y.venue_ask_time],
@@ -175,6 +177,7 @@ test('one missing unheld quote withholds the whole proposal and reports only the
     x.scan.targets.Z=8;
     x.files['apex-earnings.json'].request.symbols.push('Z');
     x.files['apex-tradability.json'].data.results.push({...x.files['apex-tradability.json'].data.results[0],symbol:'Z'});
+    x.files['main-all-orders-Z.json']={request:{account_number:'900000741',symbol:'Z'},payload:{data:{orders:[]}}};
   });
   assert.deepEqual(ready,[]);
   assert.deepEqual(x.data.main.apexChecks,{});
@@ -187,9 +190,9 @@ test('one missing unheld quote withholds the whole proposal and reports only the
 test('all-order page clocks bind the approval; stale or incomplete companion pages block it',t=>{
   t.mock.method(Date,'now',()=>now);
   const page=(x,age=120000,cursor='second')=>{
-    x.files['main-all-orders.json'].payload.data.next_cursor='second';
-    x.files['main-all-orders-page-002.json']={request:{account_number:'900000741',cursor},payload:{data:{orders:[]}}};
-    x.times['main-all-orders-page-002.json']=now-age;
+    x.files[BOOK].payload.data.next_cursor='second';
+    x.files[BOOK.replace('.json','-page-002.json')]={request:{account_number:'900000741',symbol:'Y',cursor},payload:{data:{orders:[]}}};
+    x.times[BOOK.replace('.json','-page-002.json')]=now-age;
   };
   const ok=run(t,x=>page(x));
   assert.equal(ok.ready.length,1);
@@ -205,7 +208,7 @@ test('all-order page clocks bind the approval; stale or incomplete companion pag
 test('old GTC partial fills conflict by execution time, not creation or terminal state',t=>{
   t.mock.method(Date,'now',()=>now);
   const cancelled=(x,timestamp)=>{
-    x.files['main-all-orders.json'].payload.data.orders.push({id:'private-gtc',symbol:'Y',side:'buy',state:'cancelled',
+    x.files[BOOK].payload.data.orders.push({id:'private-gtc',symbol:'Y',side:'buy',state:'cancelled',
       created_at:'2026-10-15T15:30:00Z',quantity:'5',cumulative_quantity:'2',executions:[{quantity:'2',timestamp}]});
   };
   const fresh=run(t,x=>cancelled(x,'2026-12-07T15:59:00Z'));
@@ -236,12 +239,12 @@ const past=(id,extra)=>({id,side:'buy',symbol:'Z',type:'limit',price:'18.00',sta
 const part={cumulative_quantity:'4',executions:[{quantity:'4',timestamp:'2026-09-18T19:05:00Z'}]};
 test('an old voided or part-filled order in the full history no longer stops the whole check',t=>{
   t.mock.method(Date,'now',()=>now);
-  const {audit,ready}=run(t,x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'voided'}),
-    past('b',{state:'partially_filled_rest_cancelled',...part}),past('c',{state:'locate_failed'})]);
+  const {audit,ready}=run(t,x=>x.files[BOOK].payload.data.orders=[past('a',{state:'voided',symbol:'Y'}),
+    past('b',{state:'partially_filled_rest_cancelled',symbol:'Y',...part}),past('c',{state:'locate_failed',symbol:'Y'})]);
   assert.equal(ready.length,1);
   assert.deepEqual([audit.missingFiles,audit.unusable,audit.skipped],[[],[],0]);
   // A fill since the pick still blocks a second buy of the same name.
-  const again=run(t,x=>x.files['main-all-orders.json'].payload.data.orders=[past('d',{state:'partially_filled_rest_cancelled',symbol:'Y',
+  const again=run(t,x=>x.files[BOOK].payload.data.orders=[past('d',{state:'partially_filled_rest_cancelled',symbol:'Y',
     price:'100.00',created_at:'2026-12-07T15:40:00Z',last_transaction_at:'2026-12-07T15:41:00Z',cumulative_quantity:'4',
     executions:[{quantity:'4',timestamp:'2026-12-07T15:41:00Z'}]})]);
   assert.deepEqual(again.ready,[]);
@@ -249,13 +252,15 @@ test('an old voided or part-filled order in the full history no longer stops the
 
 test('an unfinished check records the file and one fixed reason, for the log and for the app',t=>{
   t.mock.method(Date,'now',()=>now);
-  for(const [change,file,why] of [
-    [x=>x.files['main-all-orders.json']=undefined,'main-all-orders','not saved'],
-    [x=>x.files['main-all-orders.json'].payload.data.orders=[past('a',{state:'inactive'})],'main-all-orders','an inactive order'],
-    [x=>x.files['main-all-orders.json'].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing'],
-    [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick'],
-    [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours'],
-    [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete']
+  for(const [change,file,why,cls] of [
+    [x=>x.files[BOOK]=undefined,'main-all-orders','not saved','files'],
+    [x=>x.files[BOOK].payload.data.orders=[past('a',{state:'inactive'})],'main-all-orders','an inactive order','account'],
+    [x=>x.files[BOOK].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing','files'],
+    [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick','coverage'],
+    [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours','timing'],
+    // A pick in the quote reply whose last trade is past the window is timing, not a missing pick.
+    [x=>x.data.quotes.Y.last_trade_at=new Date(now-400000).toISOString(),'quotes','older than five minutes or outside market hours','timing'],
+    [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete','files']
   ]){
     const {x,raw,audit,ready}=run(t,change);
     assert.deepEqual(ready,[],file);
@@ -264,11 +269,59 @@ test('an unfinished check records the file and one fixed reason, for the log and
     assert.ok(x.data.main.apexDiagnostics.missing.includes(file));
     assert.deepEqual(reviewGaps(raw),audit.unusable);
     assert.doesNotMatch(JSON.stringify([audit.unusable,x.data.main.apexDiagnostics.missing]),/900000741|Z\b|18\.00/);
+    // The public line carries the class and a count, and nothing the private lines name.
+    const line=reviewCause(raw);
+    assert.match(line,/^apex review cause: (?:(?:timing|files|coverage|account) \d{1,2}(?:, )?){1,4}$/,file);
+    assert.ok(audit.causes[cls]>=1&&line.includes(cls+' '+audit.causes[cls]),file+': '+line);
+    assert.doesNotMatch(line,/json|orders|portfolio|trades|earnings|inactive|900000741|\bY\b|\bZ\b/,file);
+    // The file line names the reply with one fixed word. An order reason is only 'account'.
+    const word={files:why==='not saved'?'not saved':why.startsWith('unreadable')?'unreadable':'incomplete history',
+      coverage:'misses a pick',timing:'too old',account:'account'}[cls];
+    const named=reviewCauseFiles(raw);
+    assert.match(named,/^apex review files: /,file);
+    assert.ok(named.includes(file+' ('+word+')'),file+': '+named);
+    assert.doesNotMatch(named,/json|inactive|located|limit|900000741|\bY\b|\bZ\b|\d/,file);
   }
+  // A finished check, a damaged audit or an unknown class says nothing in public.
+  const fine=run(t);
+  assert.equal(fine.audit.skipped,0);assert.deepEqual(fine.audit.causes,{});assert.equal(reviewCause(fine.raw),'');
+  for(const bad of [{skipped:1},{skipped:1,causes:{timing:'2'}},{skipped:1,causes:{'main-all-orders.json':1}},{skipped:0,causes:{timing:1}},{skipped:1,causes:{account:0}}]){
+    writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify(bad));
+    assert.equal(reviewCause(fine.raw),'',JSON.stringify(bad));
+  }
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:4,causes:{account:1,timing:250,files:2,other:9}}));
+  assert.equal(reviewCause(fine.raw),'apex review cause: timing 99, files 2, account 1');
+  // Only exact items reach the file line, once each, and never without a cause line.
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:2,causes:{files:1},
+    causeFiles:['quotes (not saved)','quotes (not saved)','main-open-orders (an inactive order)','x (account 900000741)',7,'BUY 10 Y (not saved)','apex-earnings (misses a pick)']}));
+  assert.equal(reviewCauseFiles(fine.raw),'apex review files: quotes (not saved), apex-earnings (misses a pick)');
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:0,causes:{files:1},causeFiles:['quotes (not saved)']}));
+  assert.equal(reviewCauseFiles(fine.raw),'');
+  assert.equal(reviewCauseFiles(run(t).raw),'');
   // Only the exact printable shape reaches a log.
   const {raw}=run(t);
   writeFileSync(join(raw,'apex-review-private.json'),JSON.stringify({unusable:['quotes.json (not saved)','x.json (account 900000741)',7,'BUY 10 Y']}));
   assert.deepEqual(reviewGaps(raw),['quotes.json (not saved)']);
+});
+
+test('each pick is checked against its own short order history, never the whole account\'s',t=>{
+  t.mock.method(Date,'now',()=>now);
+  // The whole-account file alone no longer counts, and is not needed.
+  const old=run(t,x=>{x.files['main-all-orders.json']={request:{account_number:'900000741'},payload:{data:{orders:[]}}};delete x.files[BOOK];});
+  assert.deepEqual(old.ready,[]);
+  assert.deepEqual(old.audit.missingFiles,['main-all-orders.json']);
+  assert.ok(old.audit.unusable.includes('main-all-orders.json (not saved)'));
+  // An order for another ticker inside the pick's history, or a history asked for another ticker, stops it.
+  for(const change of [x=>x.files[BOOK].payload.data.orders=[past('z',{state:'cancelled'})],x=>x.files[BOOK].request.symbol='Z',
+    x=>delete x.files[BOOK].request.symbol]){
+    const {ready,audit}=run(t,change);
+    assert.deepEqual(ready,[]);
+    assert.deepEqual(audit.missingFiles,['main-all-orders.json']);
+  }
+  // The reply Robinhood gives for a ticker never traded, guide text included, is enough.
+  const empty=run(t,x=>x.files[BOOK].payload={data:{orders:[]},guide:'For dollar-based orders describe in dollars.'});
+  assert.equal(empty.ready.length,1);
+  assert.deepEqual([empty.audit.missingFiles,empty.audit.skipped],[[],0]);
 });
 
 test('the check before the build names the same files and changes nothing',t=>{
@@ -276,9 +329,10 @@ test('the check before the build names the same files and changes nothing',t=>{
   const {raw}=run(t);
   const before=readdirSync(raw).sort();
   assert.deepEqual(precheck(raw,['Y'],now),[]);
-  assert.deepEqual(precheck(raw,['Y','W'],now).map(s=>s.split(' ')[0]).sort(),['apex-earnings.json','apex-tradability.json','quotes.json']);
-  rmSync(join(raw,'main-all-orders.json'));
+  // A second pick with nothing saved also lacks its own order history.
+  assert.deepEqual(precheck(raw,['Y','W'],now).map(s=>s.split(' ')[0]).sort(),['apex-earnings.json','apex-tradability.json','main-all-orders.json','quotes.json']);
+  rmSync(join(raw,BOOK));
   assert.deepEqual(precheck(raw,['Y'],now),['main-all-orders.json (not saved)']);
   assert.ok(precheck(raw,['Y'],now+400000).includes('portfolio.json (older than five minutes or outside market hours)'));
-  assert.deepEqual(readdirSync(raw).sort(),before.filter(f=>f!=='main-all-orders.json'));
+  assert.deepEqual(readdirSync(raw).sort(),before.filter(f=>f!==BOOK));
 });

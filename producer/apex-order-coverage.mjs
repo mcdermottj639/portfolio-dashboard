@@ -1,5 +1,9 @@
 // Private, read-only reconciliation. A creation-window query cannot prove
 // absence of an older GTC fill or an execution on a subsequently cancelled leg.
+// So each pick brings its own complete order history: one read of that ticker with no other
+// filter (owner, Dec 30 2026). The whole-account history it replaces had grown past what a
+// scheduled session can save, which stopped every check from Dec 16. The open and filled
+// lists are checked against those histories for the picked tickers only.
 import {isDeepStrictEqual} from 'node:util';
 
 export const ALL_ORDERS='main-all-orders.json';
@@ -109,20 +113,22 @@ function verifyLegs(o,index){
 
 // Failure returns file names and one fixed reason each. No broker identifiers leave this
 // module except in the transient order arrays consumed by the private rule engine.
-export function reconcileOrders({all,open,filled,account,now}){
+export function reconcileOrders({books,symbols,open,filled,account,now}){
   const missing=new Set(), gaps={};
+  const picks=Array.isArray(symbols)?[...new Set(symbols)]:[];
   const stop=(name,gap)=>{missing.add(name);gaps[name]??=Object.hasOwn(ORDER_GAPS,gap)?gap:'details';};
-  function index(raw,name){
+  function index(raw,name,symbol){
     const result=new Map();
     try{
       if(name===ALL_ORDERS){
-        requireThat(typeof account==='string'&&/^\d+0741$/.test(account)&&
-          Object.keys(raw).length===2&&Object.keys(raw.request).length===1&&raw.request.account_number===account&&raw.payload,'request');
+        requireThat(typeof account==='string'&&/^\d+0741$/.test(account)&&typeof symbol==='string'&&
+          Object.keys(raw).length===2&&isDeepStrictEqual(raw.request,{account_number:account,symbol})&&raw.payload,'request');
       }
       if(name===FILLED)requireThat(Object.keys(raw).length===3&&raw.mode==='incremental'&&day(raw.createdAtGte)&&
         raw.createdAtGte<=new Date(now).toISOString().slice(0,10)&&raw.payload,'request');
       for(const o of rows(name===OPEN?raw:raw.payload,account)){
         validate(o,account,now);
+        if(name===ALL_ORDERS)requireThat(o.symbol===symbol,'mismatch');
         if(name===OPEN)requireThat(active.has(o.state),'mismatch');
         if(name===FILLED)requireThat(o.state==='filled'&&o.created_at.slice(0,10)>=raw.createdAtGte,'mismatch');
         requireThat(!result.has(o.id)||isDeepStrictEqual(o,result.get(o.id)),'mismatch');
@@ -131,10 +137,22 @@ export function reconcileOrders({all,open,filled,account,now}){
       return result;
     }catch(e){stop(name,e.gap??'request');return null;}
   }
-  const book=index(all,ALL_ORDERS),pending=index(open,OPEN),recent=index(filled,FILLED);
+  // One history per pick. Any pick without a usable one leaves no book at all.
+  let book=picks.length?new Map():null;
+  for(const s of picks){
+    const part=index(books?.[s],ALL_ORDERS,s);
+    if(!part){book=null;continue;}
+    if(book)for(const [id,o] of part){
+      if(book.has(id))stop(ALL_ORDERS,'mismatch');
+      book.set(id,o);
+    }
+  }
+  if(!picks.length)stop(ALL_ORDERS,'request');
+  const pending=index(open,OPEN),recent=index(filled,FILLED);
   function compare(subset,name,expected){
     if(!subset||!book)return;
     for(const [id,o] of subset){
+      if(!picks.includes(o.symbol))continue;
       if(!book.has(id))stop(ALL_ORDERS,'mismatch');
       else if(!isDeepStrictEqual(o,book.get(id))){stop(name,'mismatch');stop(ALL_ORDERS,'mismatch');}
     }

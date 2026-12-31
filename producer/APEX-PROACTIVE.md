@@ -34,7 +34,7 @@ refresh and protective notifications running independently. No second research w
 | --- | --- | --- |
 | `portfolio.json`, `positions.json` | Existing EVERY-RUN reads of ••••0741, all linked position pages per [PRODUCER.md](PRODUCER.md) | account, buyingPower, sizing, oldest page time |
 | `main-open-orders.json`, `main-orders-incremental.json` | Every run, every linked page | allOrders, noConflict, resting buy commitments |
-| `main-all-orders.json` | Active regular-session selection only. Unfiltered main `get_equity_orders`, exact request and complete payload per [PRODUCER.md](PRODUCER.md) | older GTC and partial executions, advanced legs |
+| `main-all-orders-<TICKER>.json`, one per pick | Active regular-session selection only. `get_equity_orders { account_number: ••••0741, symbol: <TICKER> }` with no other filter, exact request and complete payload per [PRODUCER.md](PRODUCER.md). Reports name the group `main-all-orders.json` | older GTC and partial executions, advanced legs, for that ticker |
 | `quotes.json` | Existing read, with every selected name | regular trade, `ask_price`, `venue_ask_time` |
 | `apex-tradability.json` | `get_equity_tradability { account_number: ••••0741, symbols: [selected] }` | tradable, instruments |
 | `apex-earnings.json` | `get_earnings_calendar { symbols: [selected], days: 14 }` saved as `{ "request": {...same arguments...}, "payload": <entire response> }` | earnings |
@@ -153,3 +153,11 @@ writes only that count into the snapshot commit subject. The Apex review watchdo
 Action opens an issue on a skip and closes it after a complete review. A recorded
 block is a completed review. The marker is a count: no symbol, size or account
 detail. Never edit a commit subject to clear it. Only a fresh review can.
+A skipped check also adds one line to the commit body, never the subject:
+`apex review cause: timing 2, account 1`. The four classes are timing (a reply older than five
+minutes or no recent ask), files (not saved, unreadable, incomplete history), coverage (a reply
+that does not cover every pick) and account (an order or account detail the check cannot use).
+A third line names the saved reply with one fixed word (owner, Dec 30 2026):
+`apex review files: quotes (too old), apex-earnings (misses a pick)`. File names only: no symbol,
+size or account detail, and an order or account reason is only the word `account`. A pick that is
+in the quote reply but last traded outside the window counts as timing, not coverage.

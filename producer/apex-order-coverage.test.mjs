@@ -11,8 +11,10 @@ const row=(id,extra={})=>({id,side:'buy',symbol:'Z',type:'limit',price:'18.00',s
   created_at:'2026-09-18T19:00:00Z',quantity:'10',cumulative_quantity:'0',executions:[],...extra});
 const fill=(id,extra={})=>row(id,{state:'filled',cumulative_quantity:'10',
   executions:[{quantity:'10',timestamp:at}],...extra});
+// One pick, Z. `all` is that pick's own history, kept under the old name for the cases below.
 function inputs(all=[],pending=[],recent=[]){
-  return {now,account,all:{request:{account_number:account},payload:{data:{orders:all}}},
+  const book={request:{account_number:account,symbol:'Z'},payload:{data:{orders:all}}};
+  return {now,account,symbols:['Z'],books:{Z:book},all:book,
     open:{data:{orders:pending}},filled:{mode:'incremental',createdAtGte:'2026-11-23',payload:{data:{orders:recent}}}};
 }
 function invalid(input,expected){
@@ -36,9 +38,31 @@ test('full read is independent of both filtered order feeds',()=>{
   invalid(inputs([row('open')],[row('open',{price:'200'})]),ALL_ORDERS);
 });
 
+test('each pick needs its own history, and other tickers are checked by the open list alone',()=>{
+  // An open order in a ticker that is not a pick needs no history, and still counts as committed.
+  const other=row('other',{symbol:'Q'});
+  const fine=reconcileOrders(inputs([],[other]));
+  assert.deepEqual(fine.missing,[]);
+  assert.deepEqual(fine.pending,[other]);
+  // A filled order in another ticker is not looked for in a pick's history either.
+  assert.deepEqual(reconcileOrders(inputs([],[],[fill('q',{symbol:'Q',created_at:'2026-12-04T15:46:00Z'})])).missing,[]);
+  // Two picks, one history: no check. A history holding another ticker, or asked for another one, is refused.
+  const two=inputs();two.symbols=['Z','Y'];
+  invalid(two,ALL_ORDERS);
+  two.books.Y={request:{account_number:account,symbol:'Y'},payload:{data:{orders:[fill('y',{symbol:'Y'})]}}};
+  const both=reconcileOrders(two);
+  assert.deepEqual(both.missing,[]);
+  assert.deepEqual(both.done.map(o=>o.id),['y']);
+  invalid(inputs([fill('stray',{symbol:'Q'})]),ALL_ORDERS);
+  const wrong=inputs();wrong.books.Z.request.symbol='Q';
+  invalid(wrong,ALL_ORDERS);
+  const none=inputs();none.symbols=[];
+  invalid(none,ALL_ORDERS);
+});
+
 test('reject filtered all-history requests, errors, unresolved pages and account mismatches',()=>{
   for(const change of [
-    x=>x.all.request.state='filled',x=>x.all.request.created_at_gte='2026-11-23',
+    x=>x.all.request.state='filled',x=>x.all.request.created_at_gte='2026-11-23',x=>delete x.all.request.symbol,
     x=>x.all.request.account_number='900010741',x=>x.all.payload.data.next_cursor='more',
     x=>x.all.payload.data.account_number='900010741',x=>x.all.payload.error=true,
     x=>x.all.payload.data.orders.push(fill('mismatch',{account_number:'900010741'})),

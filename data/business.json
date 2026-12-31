@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-21T13:52:01.000Z",
+  "updated": "2026-12-28T13:50:07.000Z",
   "about": "Business check — one frozen assessment per symbol: is the company doing what it promised? Read by ui/business.js for display ONLY, on both books (Apex card + Agentic plan). No stop, trim, weight, leverage, ticket or executor logic reads this file. Written weekly by the 'Business check writer' scheduled task (and by hand in Jack's chat). To change a verdict, add a NEW assessment and move the current one into history[] unchanged — never edit a past one, so forward paper tests can grade what was known at the time. Funds (SPY, VTI…) get no record.",
   "names": {
     "IREN": {
@@ -1171,6 +1171,321 @@
           "title": "Reuters on Newmont earnings and the Cadia recovery",
           "url": "https://www.reuters.com/business/newmont-beats-quarterly-profit-estimates-higher-gold-prices-2026-10-22/",
           "date": "2026-10-22"
+        }
+      ],
+      "history": []
+    },
+    "GWW": {
+      "thesis": "Grainger grows industrial supply sales while converting higher volumes into margin and cash.",
+      "status": "intact",
+      "summary": "Sales, margins and cash supported raised guidance.",
+      "asOf": "2026-11-04",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 1489.39,
+        "date": "2026-11-04",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/gww/history/"
+      },
+      "milestones": [
+        {
+          "name": "Industrial demand",
+          "state": "met",
+          "metric": "Q3 2026 sales reached $5.2B, up 11.3% year over year.",
+          "asOf": "2026-11-04"
+        },
+        {
+          "name": "Operating leverage",
+          "state": "met",
+          "metric": "Q3 2026 adjusted operating margin reached 16.1%, up 90 basis points year over year.",
+          "asOf": "2026-11-04"
+        },
+        {
+          "name": "Cash conversion",
+          "state": "met",
+          "metric": "Q3 2026 operating cash flow was $661M and free cash flow was $546M.",
+          "asOf": "2026-11-04"
+        }
+      ],
+      "changed": "Both distribution segments grew and Grainger raised its FY2026 adjusted EPS range to $47–$48. The prior-year UK exit loss makes the reported margin comparison less informative than the adjusted comparison.",
+      "invalidators": [
+        "FY2026 adjusted EPS lands below $47.",
+        "Quarterly organic daily sales and adjusted operating margin both decline year over year."
+      ],
+      "nextReview": {
+        "date": "2027-02-02",
+        "trigger": "Review in 90 days or sooner upon an earnings release or guidance change; next earnings date not confirmed."
+      },
+      "sources": [
+        {
+          "title": "GWW quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/277135/000027713526000088/gww8kex991q32026.htm",
+          "date": "2026-11-04"
+        }
+      ],
+      "history": []
+    },
+    "AVGO": {
+      "thesis": "Broadcom converts AI chip demand into recognized sales, operating earnings and free cash flow.",
+      "status": "intact",
+      "summary": "Revenue exceeded guidance and cash generation rose.",
+      "asOf": "2026-12-09",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 316.37,
+        "date": "2026-12-09",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/avgo/history/"
+      },
+      "milestones": [
+        {
+          "name": "Demand conversion",
+          "state": "met",
+          "metric": "Q4 FY2026 revenue was $35.4B against $34.8B guidance, including $22.3B of AI semiconductor revenue.",
+          "asOf": "2026-12-09"
+        },
+        {
+          "name": "Operating earnings",
+          "state": "met",
+          "metric": "Q4 FY2026 GAAP operating income was $19.4B.",
+          "asOf": "2026-12-09"
+        },
+        {
+          "name": "Free cash flow",
+          "state": "met",
+          "metric": "Q4 FY2026 free cash flow was $13.3B versus $7.5B a year earlier, rounded.",
+          "asOf": "2026-12-09"
+        }
+      ],
+      "changed": "Sales exceeded the prior forecast. Management expects $26.0B of AI chip revenue within $38.7B of total revenue next quarter.",
+      "invalidators": [
+        "Q1 FY2027 AI chip revenue falls below $22.3B, reversing growth against Q4.",
+        "Quarterly free cash flow falls to zero or below."
+      ],
+      "nextReview": {
+        "date": "2027-03-09",
+        "trigger": "Review in 90 days or sooner upon an earnings release or guidance change; next earnings date not confirmed."
+      },
+      "sources": [
+        {
+          "title": "AVGO quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+          "date": "2026-12-09"
+        },
+        {
+          "title": "Broadcom Q3 FY2026 release and Q4 forecast",
+          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-08022026x8kxex99.htm",
+          "date": "2026-09-02"
+        }
+      ],
+      "history": []
+    },
+    "VRSK": {
+      "thesis": "Verisk grows recurring insurance analytics sales and adjusted earnings while generating cash.",
+      "status": "intact",
+      "summary": "Subscription growth held, but cash conversion fell.",
+      "asOf": "2026-11-05",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 211.47,
+        "date": "2026-11-05",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/vrsk/history/"
+      },
+      "milestones": [
+        {
+          "name": "Recurring demand",
+          "state": "met",
+          "metric": "Q3 2026 subscription revenue grew 8.2% on an organic constant currency basis.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Operating earnings",
+          "state": "met",
+          "metric": "Q3 2026 adjusted EBITDA reached $459M, up 7.0% year over year.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Cash conversion",
+          "state": "late",
+          "metric": "Q3 2026 free cash flow was $200M versus $336M a year earlier.",
+          "asOf": "2026-11-05"
+        }
+      ],
+      "changed": "Verisk maintained annual guidance as subscription sales and adjusted earnings grew. Free cash flow lagged amid collection timing, interest payments and the prior-year tax refund.",
+      "invalidators": [
+        "Subscription revenue declines year over year on an organic constant currency basis.",
+        "Quarterly free cash flow turns negative while adjusted EBITDA falls year over year."
+      ],
+      "nextReview": {
+        "date": "2027-02-03",
+        "trigger": "Review in 90 days or sooner upon an earnings release or guidance change; next earnings date not confirmed."
+      },
+      "sources": [
+        {
+          "title": "VRSK quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1442145/000143774926035082/ex_1007822.htm",
+          "date": "2026-11-05"
+        }
+      ],
+      "history": []
+    },
+    "CTAS": {
+      "thesis": "Cintas grows service revenue organically and improves gross margin while translating growth into operating income.",
+      "status": "intact",
+      "summary": "Organic growth and gross margin lifted earnings.",
+      "asOf": "2026-12-17",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 225.39,
+        "date": "2026-12-17",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/ctas/history/"
+      },
+      "milestones": [
+        {
+          "name": "Organic demand",
+          "state": "met",
+          "metric": "Q2 FY2027 organic revenue grew 9.3% year over year, with total revenue of $3.07B.",
+          "asOf": "2026-12-17"
+        },
+        {
+          "name": "Gross margin",
+          "state": "met",
+          "metric": "Q2 FY2027 gross margin was 51.2% versus 50.4% a year earlier.",
+          "asOf": "2026-12-17"
+        },
+        {
+          "name": "Operating earnings",
+          "state": "met",
+          "metric": "Q2 FY2027 operating income reached $715.2M versus $655.7M a year earlier.",
+          "asOf": "2026-12-17"
+        }
+      ],
+      "changed": "Cintas raised its annual sales and adjusted EPS guidance. Reported operating margin edged down to 23.3% from 23.4%, including costs related to the proposed UniFirst deal.",
+      "invalidators": [
+        "FY2027 sales fall below the revised $12.24B guidance floor.",
+        "Organic sales and gross margin both decline year over year."
+      ],
+      "nextReview": {
+        "date": "2027-03-17",
+        "trigger": "Review in 90 days or sooner upon an earnings release or guidance change; next earnings date not confirmed."
+      },
+      "sources": [
+        {
+          "title": "CTAS quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/723254/000072325426000052/ex992026-11x30.htm",
+          "date": "2026-12-17"
+        }
+      ],
+      "history": []
+    },
+    "GMAB": {
+      "thesis": "Genmab uses growing royalties to fund development and broaden its oncology portfolio.",
+      "status": "intact",
+      "summary": "Royalties rose and pivotal trial met endpoint.",
+      "asOf": "2026-12-12",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 55.74,
+        "date": "2026-12-11",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/gmab/history/"
+      },
+      "milestones": [
+        {
+          "name": "Royalties",
+          "state": "met",
+          "metric": "Nine months ended September 2026: royalty revenue $2.699B versus $2.219B a year earlier.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Funding capacity",
+          "state": "met",
+          "metric": "Nine months ended September 2026: operating profit $986M versus $1.007B a year earlier despite higher development spending.",
+          "asOf": "2026-11-05"
+        },
+        {
+          "name": "Development milestone",
+          "state": "met",
+          "metric": "December 2026 EPCORE DLBCL-4 phase 3 readout met its primary endpoint; reported US-analysis progression-free survival hazard ratio 0.40.",
+          "asOf": "2026-12-12"
+        }
+      ],
+      "changed": "Royalties rose and the business remained profitable as spending increased. December trial results support a potential filing, with regulatory approval and future sales still uncertain.",
+      "invalidators": [
+        "Nine-month royalty revenue contracts year over year and operating profit turns negative.",
+        "A regulator rejects the epcoritamab indication supported by EPCORE DLBCL-4."
+      ],
+      "nextReview": {
+        "date": "2027-02-11",
+        "trigger": "Day after Genmab's February 10 results call per https://ir.genmab.com/financial-calendar/"
+      },
+      "sources": [
+        {
+          "title": "GMAB quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1434265/000143426526000146/genmabinterimreportq32026.htm",
+          "date": "2026-11-05"
+        },
+        {
+          "title": "Genmab and AbbVie EPCORE DLBCL-4 results",
+          "url": "https://ir.genmab.com/news-releases/news-release-details/epcoritamab-plus-lenalidomide-significantly-reduced-risk-disease",
+          "date": "2026-12-12"
+        }
+      ],
+      "history": []
+    },
+    "CART": {
+      "thesis": "Instacart converts order growth into recognized revenue and cash from its grocery marketplace.",
+      "status": "intact",
+      "summary": "Orders, revenue and cash grew. DoorDash deal pending.",
+      "asOf": "2026-12-09",
+      "frozenAt": "2026-12-28T13:50:07.000Z",
+      "assessor": "Business check writer (scheduled)",
+      "refClose": {
+        "px": 56.67,
+        "date": "2026-12-09",
+        "source": "Stock Analysis, unadjusted historical close: https://stockanalysis.com/stocks/cart/history/"
+      },
+      "milestones": [
+        {
+          "name": "Order demand",
+          "state": "met",
+          "metric": "Q3 2026 orders reached 91.4M, up 10% year over year.",
+          "asOf": "2026-10-29"
+        },
+        {
+          "name": "Monetization",
+          "state": "met",
+          "metric": "Q3 2026 recognized revenue reached $1.095B, up 17%; gross transaction value was a separate $10.528B.",
+          "asOf": "2026-10-29"
+        },
+        {
+          "name": "Cash generation",
+          "state": "met",
+          "metric": "Q3 2026 free cash flow reached $307M, up 13% year over year.",
+          "asOf": "2026-10-29"
+        }
+      ],
+      "changed": "The marketplace grew orders and free cash flow. In December the companies still expected to operate independently pending the DoorDash acquisition.",
+      "invalidators": [
+        "Quarterly orders and recognized revenue both decline year over year.",
+        "Quarterly free cash flow turns negative."
+      ],
+      "nextReview": {
+        "date": "2027-03-09",
+        "trigger": "Review in 90 days or sooner upon an earnings release or guidance change; next earnings date not confirmed."
+      },
+      "sources": [
+        {
+          "title": "CART quarterly results filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1579091/000119312526437014/d24470dex991.htm",
+          "date": "2026-10-29"
+        },
+        {
+          "title": "Maplebear acquisition update filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1579091/000119312526492022/d500061d425.htm",
+          "date": "2026-12-09"
         }
       ],
       "history": []

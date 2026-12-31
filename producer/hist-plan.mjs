@@ -69,6 +69,12 @@ export const QUOTES_BATCH = 60;        // the every-run quotes call already carr
 // batch the plan printed could not be written to raw/ at all. Measured ~173 characters per bar.
 export const HIST_CALL_BARS = 265;     // ≈46K characters: one whole-year series, or 3 names in spring
 export const HIST_FULL_CALLS = 12;     // YTD calls per run (was 10 = 30 names ÷ 3)
+// Dec 30 2026 — INLINE TAILS ASK ONLY FOR THE BARS THEY LACK. A scheduled session gets replies inline
+// only (it ignores the save option), so it must type every reply back out. Three names a call with a
+// 12-day window made 62 calls and about 270,000 characters a day, and on Dec 30 the run skipped them
+// all. An inline tail now starts ON the last bar the series holds (mergeBars lets the new copy of that
+// bar win, so no hole can open) and a call carries up to this many names inside HIST_CALL_BARS.
+export const HIST_TAIL_INLINE_MAX = 40;
 export const HIST_HELD_GAP_MAX = 6;    // held names a LIGHT run is asked to seed (preflight)
 // Dec 23 2026 — A SAVED REPLY HAS NO INLINE LIMIT. With `_save_result_to_file` the reply goes to a file
 // and raw-intake.mjs places it, so nothing is typed. At three names a call the morning needed 60+ tail
@@ -304,8 +310,20 @@ export function planCalls(plan, { universe, today, inline = false, repair = [] }
   const pins = Object.keys(pinByStart).sort().flatMap((st) => batches(pinByStart[st], perCall(st, today, inline)).map((syms) => ({ st, syms })));
   const rows = (kind, interval, list) => list.map((b, i) => ({ kind, interval, start_time: b.st, file: `${kind}-${i + 1}.json`, symbols: b.syms }));
   const from = (st, groups) => groups.map((syms) => ({ st, syms }));
+  // Typed tails: one group per last-held bar date, each starting on that date. A row that does not
+  // say what it holds keeps the old fixed window and three names.
+  const dated = (r) => /^\d{4}-\d\d-\d\d$/.test(r?.last ?? '') && r.last <= today;
+  const typedTails = () => {
+    const byLast = {};
+    for (const r of plan.tail.filter(dated)) (byLast[r.last] = byLast[r.last] || []).push(r);
+    return [
+      ...Object.keys(byLast).sort().flatMap((last) => from(`${last}T00:00:00Z`,
+        batches(byLast[last], symbolsPerCall(last, today, HIST_TAIL_INLINE_MAX)))),
+      ...from(tailStart, batches(plan.tail.filter((r) => !dated(r)), HIST_TAIL_BATCH)),
+    ];
+  };
   return [
-    ...rows('hist-day-tail', 'day', from(tailStart, batches(plan.tail, inline ? HIST_TAIL_BATCH : perCall(tailStart, today)))),
+    ...rows('hist-day-tail', 'day', inline ? typedTails() : from(tailStart, batches(plan.tail, perCall(tailStart, today)))),
     ...rows('hist-day-pick', 'day', [...pins, ...repair].map((b) => ({ st: `${b.st}T00:00:00Z`, syms: b.syms }))),
     ...rows('hist-day-full', 'day', from(fullStart, batches(plan.full, perCall(fullStart, today, inline)))),
     ...rows('hist-month', 'month', from(monthStart, batches(plan.month, inline ? HIST_MONTH_BATCH : Math.floor(SAVED_CALL_BARS / 61)))),

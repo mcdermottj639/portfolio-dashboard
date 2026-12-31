@@ -122,13 +122,32 @@ ok('typed (inline) history requests use at most three symbols', HIST_TAIL_BATCH 
     eq(`${kind}: both modes ask for the same symbols`, a.flatMap((c) => c.symbols).sort(), b.flatMap((c) => c.symbols).sort());
     ok(`${kind}: something is planned and files are numbered from 1`, a.length && a.every((c, i) => c.file === `${kind}-${i + 1}.json`));
   }
-  eq('186 tails take 3 calls, not 62', [of(saved, 'hist-day-tail').length, of(typed, 'hist-day-tail').length], [3, 62]);
-  ok('typed batches stay at three names', typed.filter((c) => c.interval).every((c) => c.symbols.length <= 3));
+  // Dec 30 2026: typed tails start on the last bar held and carry up to 40 names, so 186 names are 5 calls, not 62.
+  const { HIST_TAIL_INLINE_MAX, HIST_CALL_BARS } = await import('./hist-plan.mjs');
+  eq('186 tails take 3 saved calls and 5 typed ones', [of(saved, 'hist-day-tail').length, of(typed, 'hist-day-tail').length], [3, 5]);
+  ok('a typed tail starts on the last bar the series holds', of(typed, 'hist-day-tail').every((c) => c.start_time === '2026-12-22T00:00:00Z'));
+  ok('a typed tail stays inside the inline size', of(typed, 'hist-day-tail').every((c) =>
+    c.symbols.length <= HIST_TAIL_INLINE_MAX && c.symbols.length * estBars(c.start_time, today) <= HIST_CALL_BARS));
+  ok('other typed batches stay at three names', typed.filter((c) => c.interval && c.kind !== 'hist-day-tail').every((c) => c.symbols.length <= 3));
+  {
+    // Series that stopped on different days get their own windows, oldest first, and a week-old one carries fewer names.
+    const mixed = { day: { ...Object.fromEntries(uni.slice(0, 50).map((s) => [s, [bar('2026-12-22')]])),
+      ...Object.fromEntries(uni.slice(50, 100).map((s) => [s, [bar('2026-12-15')]])) } };
+    const calls = of(planCalls(planHistoricals(uni.slice(0, 100), mixed, today, { fullCap: 30 }), { universe: uni.slice(0, 100), today, inline: true }), 'hist-day-tail');
+    eq('one window per last-held date, oldest first', [...new Set(calls.map((c) => c.start_time))], ['2026-12-15T00:00:00Z', '2026-12-22T00:00:00Z']);
+    eq('every name is asked for once', calls.flatMap((c) => c.symbols).sort(), uni.slice(0, 100).sort());
+    ok('the older window carries fewer names a call', calls.filter((c) => c.start_time.startsWith('2026-12-15')).every((c) => c.symbols.length * estBars(c.start_time, today) <= HIST_CALL_BARS));
+    // A row with no date keeps the old fixed window, three names a call.
+    const plain = of(planCalls({ tail: ['A', 'B', 'C', 'D'], pin: [], full: [], month: [] }, { universe: [], today, inline: true }), 'hist-day-tail');
+    eq('undated rows keep three names and the 12-day window', plain.map((c) => [c.symbols.length, c.start_time]), [[3, '2026-12-11T00:00:00Z'], [1, '2026-12-11T00:00:00Z']]);
+  }
   ok('saved batches stay inside the measured size', saved.every((c) => c.interval
     ? c.symbols.length <= SAVED_SYMBOLS && c.symbols.length * (c.interval === 'day' ? estBars(c.start_time, today) : 61) <= SAVED_CALL_BARS
     : c.symbols.length <= SAVED_QUOTES));
   const windows = (calls) => [...new Set(calls.flatMap((c) => c.symbols.map((x) => `${c.kind} ${x} ${c.start_time}`)))].sort();
-  eq('every symbol keeps its own start date', windows(saved), windows(typed));
+  const notTail = (calls) => calls.filter((c) => c.kind !== 'hist-day-tail');
+  eq('every symbol keeps its own start date', windows(notTail(saved)), windows(notTail(typed)));
+  ok('a typed tail never starts before the saved window', of(typed, 'hist-day-tail').every((c) => c.start_time >= of(saved, 'hist-day-tail')[0].start_time));
   const args = (row, inline) => JSON.parse(callText(row, inline).split(' ').slice(3).join(' '));
   eq('a saved call asks for a file', args(saved[0])._save_result_to_file, true);
   eq('a typed call does not', args(typed[0], true), { symbols: typed[0].symbols, interval: 'day', start_time: typed[0].start_time });
