@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPrivate} from './apex-ready.mjs';
 import {precheck} from './apex-precheck.mjs';
-import {reviewGaps,reviewCause} from './snapshot-publish.mjs';
+import {reviewGaps,reviewCause,reviewCauseFiles} from './snapshot-publish.mjs';
 import R from '../ui/apex-review.js';
 
 test.beforeEach(t=>{
@@ -258,6 +258,8 @@ test('an unfinished check records the file and one fixed reason, for the log and
     [x=>x.files[BOOK].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing','files'],
     [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick','coverage'],
     [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours','timing'],
+    // A pick in the quote reply whose last trade is past the window is timing, not a missing pick.
+    [x=>x.data.quotes.Y.last_trade_at=new Date(now-400000).toISOString(),'quotes','older than five minutes or outside market hours','timing'],
     [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete','files']
   ]){
     const {x,raw,audit,ready}=run(t,change);
@@ -272,6 +274,13 @@ test('an unfinished check records the file and one fixed reason, for the log and
     assert.match(line,/^apex review cause: (?:(?:timing|files|coverage|account) \d{1,2}(?:, )?){1,4}$/,file);
     assert.ok(audit.causes[cls]>=1&&line.includes(cls+' '+audit.causes[cls]),file+': '+line);
     assert.doesNotMatch(line,/json|orders|portfolio|trades|earnings|inactive|900000741|\bY\b|\bZ\b/,file);
+    // The file line names the reply with one fixed word. An order reason is only 'account'.
+    const word={files:why==='not saved'?'not saved':why.startsWith('unreadable')?'unreadable':'incomplete history',
+      coverage:'misses a pick',timing:'too old',account:'account'}[cls];
+    const named=reviewCauseFiles(raw);
+    assert.match(named,/^apex review files: /,file);
+    assert.ok(named.includes(file+' ('+word+')'),file+': '+named);
+    assert.doesNotMatch(named,/json|inactive|located|limit|900000741|\bY\b|\bZ\b|\d/,file);
   }
   // A finished check, a damaged audit or an unknown class says nothing in public.
   const fine=run(t);
@@ -282,6 +291,13 @@ test('an unfinished check records the file and one fixed reason, for the log and
   }
   writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:4,causes:{account:1,timing:250,files:2,other:9}}));
   assert.equal(reviewCause(fine.raw),'apex review cause: timing 99, files 2, account 1');
+  // Only exact items reach the file line, once each, and never without a cause line.
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:2,causes:{files:1},
+    causeFiles:['quotes (not saved)','quotes (not saved)','main-open-orders (an inactive order)','x (account 900000741)',7,'BUY 10 Y (not saved)','apex-earnings (misses a pick)']}));
+  assert.equal(reviewCauseFiles(fine.raw),'apex review files: quotes (not saved), apex-earnings (misses a pick)');
+  writeFileSync(join(fine.raw,'apex-review-private.json'),JSON.stringify({skipped:0,causes:{files:1},causeFiles:['quotes (not saved)']}));
+  assert.equal(reviewCauseFiles(fine.raw),'');
+  assert.equal(reviewCauseFiles(run(t).raw),'');
   // Only the exact printable shape reaches a log.
   const {raw}=run(t);
   writeFileSync(join(raw,'apex-review-private.json'),JSON.stringify({unusable:['quotes.json (not saved)','x.json (account 900000741)',7,'BUY 10 Y']}));

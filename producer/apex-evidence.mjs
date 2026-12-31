@@ -107,13 +107,18 @@ export function collect(dir,symbols,now=Date.now(),io={}){
     }catch{}
     for(const s of symbols){
       const q=io.data?.quotes?.[s];
-      const observed=batch?.some(item=>{
+      // A pick that is in the reply with a price but whose last trade is past the window is a
+      // timing gap ('old'), not a missing pick ('names'). Either way the check does not pass.
+      const priced=batch?.filter(item=>{
         const raw=item?.quote??item;
-        return (raw?.symbol||raw?.ticker)===s&&money(raw.last_trade_price)>0&&
-          fresh(instant(raw.venue_last_trade_time??raw.last_trade_at));
+        return (raw?.symbol||raw?.ticker)===s&&money(raw.last_trade_price)>0;
+      })??[];
+      const observed=priced.some(item=>{
+        const raw=item?.quote??item;
+        return fresh(instant(raw.venue_last_trade_time??raw.last_trade_at));
       });
       if(!observed||!q||q._fetchedAt!==io.data.generatedAt||!(money(q.last_trade_price)>0)||!fresh(instant(q.last_trade_at)))
-        mark('quotes.json',saved('quotes.json')?'names':'absent');
+        mark('quotes.json',!saved('quotes.json')?'absent':priced.length&&!observed?'old':'names');
     }
   }
   const ev={accountAt:readAt(f.portfolio,f.positions),ordersAt:readAt(f.open,f.filled),

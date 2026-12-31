@@ -189,6 +189,8 @@ export function prepare({scan:manifest,legacy,data,proof,open,filled,positions,r
 // Coarse class of one gap code, for the public commit body. `old` and `ask` are clock problems,
 // order and account codes are 'account', a saved reply that does not cover every pick is 'coverage', the rest
 // (not saved, unreadable, incomplete history, bad withdrawal) is 'files'.
+export const CAUSE_WORD=Object.freeze({old:'too old',ask:'no recent ask',absent:'not saved',pages:'unreadable',
+  history:'incomplete history',withdrawal:'not a valid withdrawal',names:'misses a pick'});
 export function causeClass(code){
   if(code==='old'||code==='ask')return 'timing';
   if(code==='names')return 'coverage';
@@ -259,7 +261,14 @@ export function buildPrivate(raw,feed,data,positions,prior,{codeOnly=false,resea
   // Never a file name, symbol, order state or account detail (those stay private, above).
   const causes={};
   const cause=c=>{causes[c]=(causes[c]||0)+1;};
-  for(const f of missingFiles)cause(causeClass(f==='apex-checks.json'?'withdrawal':evidence?.gaps?.[f]??'pages'));
+  // And which saved reply it was: the file's own name with one fixed public word. An order or
+  // account reason is only ever the word 'account'. A name or code this file does not know is dropped.
+  const causeFiles=[];
+  for(const f of missingFiles){
+    const code=f==='apex-checks.json'?'withdrawal':evidence?.gaps?.[f]??'pages';
+    cause(causeClass(code));
+    if(gapLines({[f]:code}).length)causeFiles.push(f.replace(/\.json$/,'')+' ('+(CAUSE_WORD[code]??'account')+')');
+  }
   if(d&&missingFiles.length)d.missing=missingFiles.map(f=>f.replace(/\.json$/,''));
   // Sizing is for the full book. A partial batch cannot approve a subset.
   if(codeOnly&&missingFiles.length){
@@ -306,7 +315,7 @@ export function buildPrivate(raw,feed,data,positions,prior,{codeOnly=false,resea
     if(reasons.missing.stale)causes.timing=reasons.missing.stale;
     if(reasons.missing.quote)causes.coverage=reasons.missing.quote;
   }
-  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,...flags,missingFiles,unusable,causes,needsReview,skipped,reasons,rows}),{mode:0o600});
+  writeFileSync(audit,JSON.stringify({generatedAt:data.generatedAt,mode,...flags,missingFiles,unusable,causes,causeFiles,needsReview,skipped,reasons,rows}),{mode:0o600});
   if(codeOnly)console.log('[apex] code-run review · '+(researchUnavailable?'selection unavailable':coverageIncomplete?'coverage incomplete':outsideSession?'outside session':'coverage complete'));
   else if(evidence)console.log('[apex] code-run review'+(missingFiles.length?' · raw files not found: '+missingFiles.join(', '):' · all raw files read'));
   const fmt=o=>Object.entries(o).map(([k,v])=>k+' '+v).join(', ')||'none';

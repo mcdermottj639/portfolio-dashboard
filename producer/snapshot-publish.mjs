@@ -31,7 +31,7 @@ export async function assertEncryptedSnapshot(bytes, passphrase) {
   await decryptEnvelope(envelope, passphrase);
 }
 
-export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '', perfBytes = null, cause = '' }) {
+export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, label, note = '', review = '', grades = '', perfBytes = null, cause = '', files = '' }) {
   await assertEncryptedSnapshot(bytes, passphrase);
   // Optional widget file: validated before anything is written. Invalid → refuse the whole publish.
   if (perfBytes != null) validatePerfPublic(JSON.parse(Buffer.from(perfBytes).toString('utf8')));
@@ -68,7 +68,8 @@ export async function publishSnapshot({ root, bytes, passphrase, sourceBlob, lab
       (GRADES_MARKER_RE.test(grades) ? ` · ${grades}` : '') +
       (/^apex review (ok|skipped \d{1,2})$/.test(review) ? ` · ${review}` : ''),
       // Second paragraph, never the subject: the watchdog and every subject check stay as they were.
-      ...(CAUSE_RE.test(cause) ? ['-m', cause] : [])]);
+      ...(CAUSE_RE.test(cause) ? ['-m', cause] : []),
+      ...(CAUSE_RE.test(cause) && FILES_RE.test(files) ? ['-m', files] : [])]);
     const commit = workGit(['rev-parse', 'HEAD']);
     const paths = workGit(['diff', '--name-only', parent, commit]).split('\n').filter(Boolean);
     if (!paths.includes('data.json') || paths.some(p => p !== 'data.json' && !(perfBytes != null && p === PERF_PUBLIC)))
@@ -120,6 +121,22 @@ export function reviewCause(raw){
     const parts=CAUSES.filter(c=>Number.isSafeInteger(a.causes[c])&&a.causes[c]>0).map(c=>c+' '+Math.min(a.causes[c],99));
     const line='apex review cause: '+parts.join(', ');
     return CAUSE_RE.test(line)?line:'';
+  }catch{return '';}
+}
+
+// Which saved replies those were, for a third commit paragraph: the file's name and one fixed word
+// (owner, Dec 30 2026: "Yes, name the files"). An order or account reason is only the word
+// 'account'. Anything that is not exactly that shape is dropped, and at most twelve are listed.
+const FILE_ITEM='[a-z]+(?:-[a-z]+){0,4} \\((?:too old|no recent ask|not saved|unreadable|incomplete history|not a valid withdrawal|misses a pick|account)\\)';
+export const FILES_RE=new RegExp('^apex review files: '+FILE_ITEM+'(?:, '+FILE_ITEM+'){0,11}$');
+export function reviewCauseFiles(raw){
+  try{
+    const a=JSON.parse(readFileSync(join(raw,'apex-review-private.json'),'utf8'));
+    if(!reviewCause(raw)||!Array.isArray(a.causeFiles))return '';
+    const item=new RegExp('^'+FILE_ITEM+'$');
+    const names=[...new Set(a.causeFiles.filter(s=>typeof s==='string'&&item.test(s)))].slice(0,12);
+    const line='apex review files: '+names.join(', ');
+    return FILES_RE.test(line)?line:'';
   }catch{return '';}
 }
 
