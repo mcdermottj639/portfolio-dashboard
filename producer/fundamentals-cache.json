@@ -2225,6 +2225,20 @@
    }
   ]
  },
+ "RGLD": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-05",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/85535/000008553526000051/rgld-20260930.htm",
+    "fetchedAt": "2026-12-31",
+    "revenue": 464766000,
+    "netIncome": 227421000,
+    "filingCaution": "Gross profit omitted: the filing reports total segment gross profit."
+   }
+  ]
+ },
  "ROL": {
   "quarters": [
    {
@@ -2599,6 +2613,20 @@
    }
   ],
   "fmpDenied": "2026-12-02"
+ },
+ "TREX": {
+  "quarters": [
+   {
+    "periodEnd": "2026-09-30",
+    "filingDate": "2026-11-04",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/1069878/000119312526447251/trex-20260930.htm",
+    "fetchedAt": "2026-12-31",
+    "revenue": 359504000,
+    "netIncome": 52493000,
+    "grossProfit": 129473000
+   }
+  ]
  },
  "TSLA": {
   "quarters": [
