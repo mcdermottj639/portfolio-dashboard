@@ -1,3 +1,9 @@
+## Producer · A skipped Apex check names the saved reply (Dec 30, 2026, no app change)
+Jack, Dec 30: "Yes, name the files" (tap) and "If u see more this that need fixing fix them too." The 1:40 and 2:40 PM snapshots were skipped with `cause: coverage 1`, which three different replies can produce, so the cause could not be read from outside.
+- `apex-ready.mjs` writes `causeFiles`; `snapshot-publish.mjs` `reviewCauseFiles` adds a third commit paragraph, e.g. `apex review files: quotes (too old)`. File name plus one fixed word; an order or account reason is only `account`.
+- `apex-evidence.mjs`: a pick that is in the quote reply with a price but last traded outside the five-minute window is marked `old` (timing), not `names` (coverage). The check still does not pass; no rule or threshold changed.
+Files: `producer/apex-ready.mjs`, `apex-evidence.mjs`, `snapshot-publish.mjs`, `run.mjs`, two tests, `APEX-PROACTIVE.md`.
+Not verified: a scheduled run writing the line. Not fixed: whatever made the 1:40 and 2:40 PM checks miss; the next skipped run will name it.
 ## Producer · Typed price-history calls ask only for the missing bars (Dec 30, 2026, no app change)
 Jack, Dec 30, 12:07 PM ET: "We need fixes for everything", "Merge all fixes when done." The 9:35 AM run reported: "Daily price history: skipped. The plan was 61 calls, too large to write out inline."
 - A scheduled session gets replies inline only, so it types each one back out. `hist-plan.mjs --inline` asked for a 12-day window, three names a call: 62 calls and roughly 270,000 characters for 186 names.

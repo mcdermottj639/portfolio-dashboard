@@ -157,4 +157,7 @@ A skipped check also adds one line to the commit body, never the subject:
 `apex review cause: timing 2, account 1`. The four classes are timing (a reply older than five
 minutes or no recent ask), files (not saved, unreadable, incomplete history), coverage (a reply
 that does not cover every pick) and account (an order or account detail the check cannot use).
-Counts only. File names and reasons stay in the private log.
+A third line names the saved reply with one fixed word (owner, Dec 30 2026):
+`apex review files: quotes (too old), apex-earnings (misses a pick)`. File names only: no symbol,
+size or account detail, and an order or account reason is only the word `account`. A pick that is
+in the quote reply but last traded outside the window counts as timing, not coverage.

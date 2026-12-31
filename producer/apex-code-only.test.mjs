@@ -258,6 +258,8 @@ test('an unfinished check records the file and one fixed reason, for the log and
     [x=>x.files[BOOK].payload.data.next_cursor='more','main-all-orders','unreadable or a page is missing','files'],
     [x=>x.files['apex-earnings.json'].request.symbols=['Z'],'apex-earnings','does not cover every pick','coverage'],
     [x=>x.times['portfolio.json']=now-400000,'portfolio','older than five minutes or outside market hours','timing'],
+    // A pick in the quote reply whose last trade is past the window is timing, not a missing pick.
+    [x=>x.data.quotes.Y.last_trade_at=new Date(now-400000).toISOString(),'quotes','older than five minutes or outside market hours','timing'],
     [x=>x.files['main-trades.json'].data.next_cursor='page2','main-trades','the three-month history is incomplete','files']
   ]){
     const {x,raw,audit,ready}=run(t,change);
