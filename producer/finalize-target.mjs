@@ -419,7 +419,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     try { const pf = join(__dirname, 'agentic-target.json'); if (existsSync(pf)) prior = JSON.parse(readFileSync(pf, 'utf8')); } catch { prior = null; }
   }
   const heldArg = flag('held');
-  let research = assessResearch(raw, flag('asOf', etDate()));
+  let research = assessResearch(raw, flag('asOf', etDate())); // quality/growth: 120 days, or raw.reportDates (report-date rule)
+  if (research.reportDateRule) console.log('REPORT_DATE_RULE: older quarter still current until the next report —',
+    Object.entries(research.reportDateRule).map(([t, r]) => `${t} (quarter ${r.quarterEnd}, next report ${r.nextReport})`).join(', '));
   // One-time owner override of the stale-share hold only (never default on; held/prior stale names still block).
   const overrideNote = _ovIdx >= 0 ? String(args[_ovIdx + 1] || '').trim() : null;
   if (_ovIdx >= 0 && (!overrideNote || overrideNote.startsWith('--'))) { console.error('--owner-override-stale needs a non-empty note'); process.exit(1); }
