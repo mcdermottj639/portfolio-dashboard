@@ -2346,10 +2346,13 @@
   "quarters": [
    {
     "periodEnd": "2026-09-30",
+    "filingDate": "2026-10-27",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/89800/000008980026000056/shw-20260930.htm",
+    "fetchedAt": "2026-12-31",
     "revenue": 6860000000,
     "netIncome": 821000000,
-    "source": "mcp:Robinhood-get_sec_filing_facts/32c816e6-0871-47c4-b0ef-fb780e13880b",
-    "fetchedAt": "2026-12-03"
+    "grossProfit": 3277200000
    }
   ],
   "fmpDenied": "2026-12-02"
