@@ -7,7 +7,7 @@
 // THE ACCOUNT MATH IS THE DASHBOARD'S. `chainReturns` is a line-for-line port of acctPerfStats in
 // index.html (time-weighted, external flows neutralized with the producer's cumFlow, the 20%
 // legacy-jump fallback for untagged points), and YTD rebases exactly like acctYTDStats: from the
-// first recorded point on or after Jan 1. perf-public.test.mjs runs the real index.html function on
+// last recorded point before Jan 1, or the first one of the year when there is none close enough. perf-public.test.mjs runs the real index.html function on
 // the same history and asserts the two agree, so the widget can never show a different number.
 //
 // Missing, too short or stale history is null, never 0. Nothing here reads an IRA.
@@ -56,8 +56,10 @@ export function windowStarts(asOfDay) {
 
 /**
  * Pick the base index for a period over ascending day keys.
- * YTD: the first reading on/after Jan 1 (acctYTDStats; a recording that began mid-year is a
- *      partial-year figure, and `from` says when it starts).
+ * YTD: the last reading before Jan 1, no more than BASE_GAP_DAYS earlier, so the year's first session
+ *      counts; without one, the first reading of the year (acctYTDStats; a recording that began
+ *      mid-year is a partial-year figure, and `from` says when it starts). Null until the year has a
+ *      reading of its own.
  * Other periods: the last reading on/before the window start, no more than BASE_GAP_DAYS earlier.
  */
 function baseIndex(days, period, start, pinned) {
@@ -68,8 +70,10 @@ function baseIndex(days, period, start, pinned) {
     return i < 0 || i >= last ? -1 : i;
   }
   if (period === 'YTD') {
-    const i = days.findIndex(d => d >= start);
-    return i < 0 || i >= last ? -1 : i;
+    const first = days.findIndex(d => d >= start);
+    if (first < 0) return -1;
+    const i = first > 0 && daysBetween(days[first - 1], start) <= BASE_GAP_DAYS ? first - 1 : first;
+    return i >= last ? -1 : i;
   }
   let i = -1;
   for (let k = 0; k < days.length && days[k] <= start; k++) i = k;
