@@ -121,4 +121,28 @@ assert.deepEqual(windowStarts('2026-12-16'), { '1W': '2026-12-09', '1M': '2026-1
   assert.deepEqual(commonBases([['2026-12-18', '2026-12-29'], ['2026-12-18', '2026-12-22', '2026-12-29']], '2026-12-29')['1W'], '2026-12-18');
   function round(x) { return Math.round((x - 1) * 10000) / 100; }
 }
+// 9. The year turns over (Jan 1 2027). YTD starts from the last reading of the old year, so the first
+// session counts, and the widget agrees with the dashboard's own function on every date.
+{
+  const at = iso => { const now = Date.parse(iso); class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+    return runInNewContext(html.slice(start, end) + '\n({acctYTDStats})', { window: {}, Date: D }).acctYTDStats; };
+  const pt = (t, equity, cumFlow = 0) => ({ t, equity, cumFlow });
+  const both = (EH, day) => { const r = accountReturns({ equityHistory: EH }, day), y = at(day + 'T22:00:00Z')({ equityHistory: EH });
+    assert.equal(r.ret.YTD, y ? Math.round(y.ret * 100) / 100 : null, day + ': widget and dashboard agree'); return { r, y }; };
+  const old = [pt('2026-12-29', 900), pt('2026-12-30', 950), pt('2026-12-31', 1000)];
+  // No reading in the new year yet: unknown, never 0 and never last year's figure.
+  for (const day of ['2027-01-01', '2027-01-03']) { const { r, y } = both(old, day); assert.equal(y, null); assert.equal(r.from.YTD, null); }
+  // One reading is enough, and the first session is in it.
+  let x = both([...old, pt('2027-01-04', 1050)], '2027-01-04');
+  assert.equal(x.r.ret.YTD, 5); assert.equal(x.r.from.YTD, '2026-12-31'); assert.equal(x.y.pnl, 50); assert.equal(x.y.partial, false);
+  // A deposit in the first session is not a gain.
+  x = both([...old, pt('2027-01-04', 1550, 500), pt('2027-01-05', 1550, 500)], '2027-01-05');
+  assert.equal(x.r.ret.YTD, 5); assert.equal(Math.round(x.y.pnl), 50);
+  // An old reading too far back is not the year-end: start at the first reading and say so.
+  x = both([pt('2026-12-10', 800), pt('2026-12-11', 800), pt('2027-01-04', 1000), pt('2027-01-05', 1100)], '2027-01-05');
+  assert.equal(x.r.ret.YTD, 10); assert.equal(x.r.from.YTD, '2027-01-04'); assert.equal(x.y.partial, true);
+  // SPY uses the same start, so both lines cover the same span.
+  const b = benchReturns([{ begins_at: '2026-12-31T00:00:00Z', close_price: '100' }, { begins_at: '2027-01-04T00:00:00Z', close_price: '102' }], '2027-01-04');
+  assert.equal(b.ret.YTD, 2); assert.equal(b.from.YTD, '2026-12-31');
+}
 console.log('perf-public: ok');

@@ -1,3 +1,12 @@
+## Portfolio v349 · Year-to-date survives the new year (Jan 1, 2027)
+Jack, Jan 1, 12:29 PM ET: "Yes" to building and testing the year-to-date fix, then showing him before it goes live.
+- Found when journey-browser failed on 857796a on Jan 1: with no 2027 reading the Apex tile fell back to the modelled "YTD (holdings)".
+- YTD now starts at the last reading before Jan 1 (at most 7 days before), not the first of the new year, so the first session counts. One 2027 reading is enough. With no such year-end reading it starts at the first of the year and says "since {date}", as before.
+- Until the year has a reading both tiles keep their name and show "—", never 0 or a modelled figure.
+- `perf-public.mjs` has the same rule for both accounts, SPY and QQQ, so the widget matches the app.
+Files: `index.html`, `producer/perf-public.mjs`, its test, `sw.js`, `tests/journey.test.cjs`.
+Not changed: modelled holdings, index and Markets YTD, which still start at the first close of the year.
+Not verified: a real 2027 refresh; a physical iPhone Duo.
 ## Agentic research · Numbers count until the next report (Dec 31, 2026, no app change, draft)
 Jack, Dec 24, 6:18 PM ET: "Set a task for a week from now to confirm we need it and then they can build it". Checked Dec 31: the Wednesday list would be refused on Feb 3 (20 of 57 stocks over 120 days), Feb 10 (9), Feb 17 (6, one of them listed) and Mar 3 (1, listed), only because those companies have not reported yet.
 - A quarter over 120 days old counts for quality and growth while the next report is not due: the next unreported Robinhood date is the run date or later, exactly one report since the quarter ended, at most 160 days old. Anything missing or unclear: the 120 days alone.

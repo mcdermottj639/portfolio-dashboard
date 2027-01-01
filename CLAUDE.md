@@ -231,7 +231,7 @@ Code comments that cite "CLAUDE.md <topic>" (e.g. `producer/histbars.mjs`, `equi
   same change.
 
 ## 11. CURRENT STATE and open items (dated 2026-11-18 — recheck before relying on them)
-- App/cache **v348 / pf-v348** on `main` since 2026-12-30 (recheck `APP_VERSION` / `CACHE_VERSION`). v269 (2026-11-29) shipped
+- App/cache **v349 / pf-v349** on `main` since 2027-01-01 (recheck `APP_VERSION` / `CACHE_VERSION`). v269 (2026-11-29) shipped
   the practice copy as the real app. Predict and Smart $ pages are removed; `data/predictions.json` stays as a frozen file
   (the validator still lists it). This section was last refreshed 2026-12-30; older lines below keep their own dates.
 - **A scheduled session gets broker replies inline only (verified 2026-12-30).** It ignores `_save_result_to_file`, and an

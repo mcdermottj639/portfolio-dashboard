@@ -127,7 +127,7 @@
   $5,000 deposit was redeployed, while its real year was +5.51% / $252 with another $233 already
   realized. The new **YTD Return** tile carries the honest number per side: agentic reads
   **`agenticYTDStats()`** — the calendar-year slice of `agenticPerfStats()`'s chained, deposit-adjusted
-  growth (same math, rebased to the first recorded point of the year, `partial` → the sub-line says
+  growth (same math, rebased to the last recorded point before Jan 1 since v349, else the first of the year, `partial` → the sub-line says
   "since {date}" because the equity series can't be backfilled), so the tile and the 📈 Account
   Performance card can't disagree; **since v119 the self-directed side reads its OWN
   recorded series the same way** (`data.main`, via the shared `acctYTDStats`), so both tiles report the
