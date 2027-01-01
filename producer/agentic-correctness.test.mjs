@@ -221,6 +221,68 @@ test('a lagging financials feed is labelled STALE FEED, never passed off as rese
   assert.match(prompts['quality-retry'],/get_sec_filing_index/); assert.doesNotMatch(prompts['quality-retry'],/get_financials\b(?!,)[^.]*first/);
   tests++;console.log('ok fundamentals cache: cached name listed CACHED in quality prompt and skipped by the retry list');
 }
+// Report-date rule (Jack, 2026-12-24), whole path on Feb 3 2027 with synthetic figures: workflow -> evidence check -> gate ->
+// promotion. LLY and NEM have the Sep 30 quarter cached; WM is not cached and only the retry finds it. Same run, no dates: held.
+{
+  const root=dirname(fileURLToPath(import.meta.url)), asOf='2027-02-03';
+  const ev=[{source:'mcp:Robinhood-get_equity_quotes/X',asOf:'2027-02-02',claim:'synthetic quote for test'}];
+  const symbols=['LLY','MSFT','JPM','WM','UNP','XOM','NEM','CAT','WMT','SPY'];
+  const universe=symbols.map((t,i)=>({t,sec:'Sector '+i,px:100,hi:110,lo:90,pe:20,evidence:ev}));
+  const picks=universe.map(u=>({ticker:u.t,sector:u.sec,weightPct:10,dollars:100,entryZone:'95-105',stop:90,target:120,thesis:'Synthetic test',rr:'2:1'}));
+  const source=readFileSync(join(root,'../.claude/workflows/agentic-research.js'),'utf8').replace('export const meta','const meta');
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('args','agent','parallel','phase','log',source);
+  const qtr=(periodEnd)=>({quarters:[{periodEnd,revenue:1e10,netIncome:1e9,source:'mcp:Robinhood-get_sec_filing/synthetic'}]});
+  const fundamentals={LLY:qtr('2026-09-30'),NEM:qtr('2026-09-30'),WMT:qtr('2026-10-31'),...Object.fromEntries(['MSFT','JPM','UNP','XOM','CAT'].map(t=>[t,qtr('2026-12-31')]))};
+  const reportDates={LLY:{reported:['2026-08-05','2026-10-29'],next:'2027-02-03'},WM:{reported:['2026-07-28','2026-10-27'],next:'2027-02-03'},NEM:{reported:['2026-07-23','2026-10-22'],next:'2027-02-18'}};
+  const research=async (extra)=>{
+    const prompts={};
+    // A sleeve agent that follows its prompt: cached figures are cited, anything else is missing.
+    const cached=(prompt)=>Object.fromEntries(JSON.parse(/CACHED FILINGS [^\n]*?: (\[.*\])/.exec(prompt)?.[1]||'[]').map(r=>[r.ticker,r]));
+    const miss=(ticker)=>({ticker,score:null,status:'missing',note:'STALE FEED: newest quarter is outside the 120-day window',evidence:[]});
+    const seen=(ticker,evidence)=>({ticker,score:8,status:'observed',note:'Synthetic test',evidence});
+    const agent=async (prompt,opts)=>{
+      prompts[opts.label]=prompt;
+      if(opts.label==='source-inputs') return {rows:universe};
+      if(opts.label==='synthesize') return {summary:'Synthetic proposal',picks};
+      if(opts.label.startsWith('verify:')) return {verdicts:opts.label.slice(7).split('+').map(ticker=>({ticker,businessOk:true,recommendation:'buy',confidence:8,supports:true,entryQuality:6,biggestRisk:'test',entryRisk:'test',evidence:ev}))};
+      if(/^(quality|growth)-retry$/.test(opts.label)) return {scores:symbols.map(t=>new RegExp('REPORT-DATE RULE.*"ticker":"'+t+'"').test(prompt)?seen(t,[{source:'mcp:Robinhood-get_sec_filing/'+t,asOf:'2026-09-30',claim:'synthetic quarter for test'}]):miss(t))};
+      if(/^(quality|growth)$/.test(opts.label)){ const c=cached(prompt); return {scores:symbols.map(t=>t==='SPY'?seen(t,ev):c[t]?seen(t,[c[t]]):miss(t))}; }
+      return {scores:symbols.map(t=>seen(t,ev))};
+    };
+    const raw=await run({universe:universe.map(({evidence,...u})=>u),book:1000,asOf,fundamentals,...extra},agent,fs=>Promise.all(fs.map(f=>f())),()=>{},()=>{});
+    return {raw,prompts};
+  };
+  const on=await research({reportDates}), off=await research({});
+  // The rule reaches quality and growth only, names exactly the older quarters that count, and rides back in the return.
+  assert.match(on.prompts.quality,/"ticker":"LLY","source":"mcp:Robinhood-get_sec_filing\/synthetic","asOf":"2026-09-30"/);
+  for(const k of ['quality','growth']) assert.match(on.prompts[k],/REPORT-DATE RULE.*For the tickers below ONLY.*\{"ticker":"LLY","from":"2026-08-27","to":"2026-10-05","nextReport":"2027-02-03"\}/);
+  assert.match(on.prompts['quality-retry'],/ONLY these tickers: WM\..*REPORT-DATE RULE.*"ticker":"WM"/s); assert.doesNotMatch(on.prompts['quality-retry'],/LLY|NEM/);
+  for(const [k,v] of Object.entries(on.prompts)) if(!/^(quality|growth)/.test(k)) assert.doesNotMatch(v,/REPORT-DATE RULE/,k);
+  assert.deepEqual(on.raw.reportDates,reportDates);
+  const pass=assessResearch(on.raw,asOf), held=assessResearch(off.raw,asOf);
+  assert.deepEqual(pass.errors,[]); assert.deepEqual(pass.staleFeed,[]); assert.deepEqual(Object.keys(pass.reportDateRule).sort(),['LLY','NEM','WM']);
+  assert.deepEqual(held.staleFeed,['LLY','WM','NEM']); assert.equal('reportDates' in off.raw,false);
+  // Nothing supplied, nothing usable, or a next date already past: every prompt is the one the 120 days give, to the byte.
+  const past=Object.fromEntries(Object.entries(reportDates).map(([t,d])=>[t,{...d,next:'2027-02-02'}]));
+  for(const rd of [null,{},'x',{LLY:null,WM:{},NEM:{next:'2027-02-18'}},past]) assert.deepEqual((await research({reportDates:rd})).prompts,off.prompts);
+  assert.doesNotMatch(JSON.stringify(off.prompts),/REPORT-DATE RULE/);
+  const tmp=mkdtempSync(join(tmpdir(),'agentic-dates-'));
+  try {
+    cpSync(root,join(tmp,'producer'),{recursive:true,filter:p=>!p.includes('/raw')});
+    const path=join(tmp,'producer/agentic-target.json'), before=readFileSync(path,'utf8');
+    const finalize=(raw)=>{ writeFileSync(join(tmp,'candidate.json'),JSON.stringify(raw)); return spawnSync(process.execPath,[join(tmp,'producer/finalize-target.mjs'),join(tmp,'candidate.json'),'--asOf',asOf,'--held','LLY','--no-prior','--write'],{encoding:'utf8'}); };
+    const blocked=finalize(off.raw);
+    assert.equal(blocked.status,3); assert.match(blocked.stderr,/RESEARCH_INCOMPLETE: stale feed for LLY, WM, NEM \(33\.3% of universe\)/); assert.equal(readFileSync(path,'utf8'),before);
+    // The finalizer judges by the dates in the return: drop them and the same research is refused.
+    const {reportDates:_,...stripped}=on.raw, refused=finalize(stripped);
+    assert.notEqual(refused.status,0); assert.match(refused.stderr,/RESEARCH_INCOMPLETE/); assert.equal(readFileSync(path,'utf8'),before);
+    const done=finalize(on.raw);
+    assert.equal(done.status,0,done.stderr); assert.match(done.stdout,/REPORT_DATE_RULE: .*LLY \(quarter 2026-09-30, next report 2027-02-03\)/);
+    assert.deepEqual(JSON.parse(readFileSync(path,'utf8')).research.reportDateRule.LLY,{quarterEnd:'2026-09-30',nextReport:'2027-02-03'});
+  } finally {rmSync(tmp,{recursive:true,force:true});}
+  tests++;console.log('ok report dates: an older quarter counts until the next report, from prompt to promotion, and changes nothing without them');
+}
 test('Dec 1 vintage: a symbol with no closes after observation is named, pinned, then the vintage starts',()=>{
   const bars=(days,px)=>days.map(d=>({t:d+'T00:00:00Z',c:px}));
   const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08'];

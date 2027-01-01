@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { needsRefresh, planFill, evidenceFromCache, mergeQuarter, validateQuarter, daysBetween } from './fundamentals-cache.mjs';
+import { needsRefresh, planFill, evidenceFromCache, mergeQuarter, validateQuarter, daysBetween, quarterStillCurrent, reportDatesNeeded } from './fundamentals-cache.mjs';
 import { ingest } from './fundamentals-fill.mjs';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('ok', name); };
 const AS = '2026-12-02';
@@ -97,6 +97,56 @@ test('mergeQuarter: an SEC row replaces a removed-provider row for the same quar
   // SEC-on-SEC still combines fields
   const a = mergeQuarter({ X: { quarters: [q('2026-09-30', { capex: 7 })] } }, 'X', q('2026-09-30', { revenue: 2e9 })).X.quarters[0];
   assert.equal(a.capex, 7); assert.equal(a.revenue, 2e9);
+});
+
+// REPORT-DATE RULE (Jack, 2026-12-24). Dates below are the real Robinhood ones read on Dec 31 2026.
+const LLY = { reported: ['2026-04-30', '2026-08-05', '2026-10-29'], next: '2027-02-03' };
+const NVDA = { reported: ['2026-05-20', '2026-08-26', '2026-11-17'], next: '2027-02-24' };
+test('report-date rule: Lilly counts on Feb 3 (one report since Sep 30, the next one due that day)', () => {
+  assert.equal(daysBetween('2026-09-30', '2027-02-03'), 126);
+  assert.equal(quarterStillCurrent('2026-09-30', LLY, '2027-02-03'), true);
+  const cache = { LLY: { quarters: [q('2026-09-30')] } };
+  assert.equal(evidenceFromCache('LLY', cache, '2027-02-03'), null);                              // today's rule
+  assert.equal(evidenceFromCache('lly', cache, '2027-02-03', { LLY }).asOf, '2026-09-30');        // with the dates
+});
+test('report-date rule: NVIDIA on Dec 1 stays out of date (a future date alone is not enough)', () => {
+  assert.equal(quarterStillCurrent('2026-07-26', NVDA, '2026-12-01'), false);                     // reported twice since
+  assert.equal(evidenceFromCache('NVDA', { NVDA: { quarters: [q('2026-07-26')] } }, '2026-12-01', { NVDA }), null);
+});
+test('report-date rule: once the company has reported, the 120 days decide again', () => {
+  const after = { reported: [...LLY.reported, '2027-02-03'], next: '2027-04-29' };
+  assert.equal(quarterStillCurrent('2026-09-30', after, '2027-02-03'), false);                    // reported that morning
+  assert.equal(quarterStillCurrent('2026-09-30', after, '2027-02-10'), false);
+  assert.equal(quarterStillCurrent('2026-09-30', LLY, '2027-02-04'), false);                      // date passed, no result shown yet
+});
+test('report-date rule: 160 days is the ceiling', () => {
+  const late = { ...LLY, next: '2027-03-31' };
+  assert.equal(daysBetween('2026-09-30', '2027-03-09'), 160);
+  assert.equal(quarterStillCurrent('2026-09-30', late, '2027-03-09'), true);
+  assert.equal(quarterStillCurrent('2026-09-30', late, '2027-03-10'), false);
+});
+test('report-date rule: no dates, a failed lookup or anything unclear behaves like today', () => {
+  const D = '2027-02-03', cache = { LLY: { quarters: [q('2026-09-30')] } };
+  const bad = [undefined, null, {}, [], 'x', { reported: [], next: D }, { reported: LLY.reported }, { reported: LLY.reported, next: null },
+    { reported: LLY.reported, next: 'Feb 3' }, { reported: '2026-10-29', next: D }, { reported: [...LLY.reported, null], next: D },
+    { reported: [...LLY.reported, '2027-05-01'], next: '2027-05-02' },  // a "reported" date after the run date
+    { reported: ['2026-10-29'], next: D },                             // list too short to show nothing is missing
+    { reported: ['2026-08-05'], next: D },                             // no report since the quarter ended
+    { reported: LLY.reported, next: '2027-02-02' }];                   // next date already past
+  for (const d of bad) {
+    assert.equal(quarterStillCurrent('2026-09-30', d, D), false, JSON.stringify(d));
+    assert.equal(evidenceFromCache('LLY', cache, D, { LLY: d }), null);
+    // inside 120 days the dates are never consulted
+    assert.deepEqual(evidenceFromCache('LLY', cache, '2027-01-28', { LLY: d }), evidenceFromCache('LLY', cache, '2027-01-28'));
+  }
+  assert.equal(quarterStillCurrent('2026-09-30', { ...LLY, reported: [...LLY.reported, '2026-10-29'] }, D), true); // same date listed twice is one report
+  for (const rd of [undefined, null, {}, 'x']) assert.equal(evidenceFromCache('LLY', cache, D, rd), null);
+});
+test('reportDatesNeeded: only stocks with no cached quarter inside 120 days, never a fund', () => {
+  const cache = { OLD: { quarters: [q('2026-09-30')] }, NEW: { quarters: [q('2026-12-31')] }, AVONLY: { quarters: [q('2026-12-31', { source: 'mcp:FMP-x/AVONLY' })] } };
+  assert.deepEqual(reportDatesNeeded(['old', 'NEW', 'AVONLY', 'NONE', 'SPY', 'GLDM', 'OLD', ''], cache, '2027-02-03'), ['OLD', 'AVONLY', 'NONE']);
+  assert.deepEqual(reportDatesNeeded(['OLD', 'NEW'], cache, '2027-01-20'), []);
+  assert.deepEqual(reportDatesNeeded(null, cache, '2027-02-03'), []);
 });
 
 console.log(`${n} fundamentals-cache tests passed`);

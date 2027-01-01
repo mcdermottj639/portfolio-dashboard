@@ -256,6 +256,22 @@ try {
   assert.equal(await older.locator('..').evaluate(el=>el.open),false,'a closed history stays closed when quotes repaint the log');
  }
  await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
+ // Search both account logs after checking the original, unvisited log fixture.
+ for(const [width,height,mode] of [[320,690,'standard'],[466,677,'folded'],[960,676,'book'],[1280,800,'standard']]) {
+  await page.setViewportSize({width,height});await page.evaluate(m=>PFDuo.setMode(m),mode);
+  await page.waitForFunction(m=>document.documentElement.dataset.duoLayout===m,mode);
+  const trigger=page.locator('#pf-fresh .pf-find'), input=page.locator('#pf-find-i');
+  for(const [label,account,other] of [['Agentic','agentic','main'],['Apex','main','agentic']]) {
+   await page.evaluate(a=>PFExperience.navigate('today',{account:a}),other);
+   await trigger.click();await input.fill(label+' Rebalance Log');
+   assert.equal(await page.locator('.find-r[data-find-page="log"]').first().getAttribute('data-find-account'),account);
+   await input.press('Enter');await page.waitForFunction(a=>PFJourney.state.route==='log'&&PFJourney.state.account===a,account);
+   await trigger.click();await input.fill('Rebalance Log');
+   assert.equal(await page.locator('.find-r[data-find-page="log"]').first().getAttribute('data-find-account'),account);
+   await page.keyboard.press('Escape');
+   await page.locator('#pj-back').click();await page.waitForFunction(()=>PFJourney.state.route==='today');
+  }
+ }
  // A Monday scan file can carry a newer, date-only Tuesday holdings review.
  await page.clock.setFixedTime(new Date('2026-12-15T13:00:00Z'));
  const prior='2026-12-07T07:13:00-05:00';

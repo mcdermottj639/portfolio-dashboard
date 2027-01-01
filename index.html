@@ -6787,9 +6787,13 @@ window.switchTab=switchTab;
   function pageList(){
     if(!window.PFExperience)return PAGES.map(function(p){ return {t:p[2],r:p[1],k:p[1]}; }).concat([{t:'Screens',r:'screens',k:''}]);
     var out=[{t:'Today',r:'today',k:'daily brief'}];
-    [['Apex','main'],['Agentic','agentic']].forEach(function(a){
+    var accounts=[['Apex','main'],['Agentic','agentic']];
+    accounts.forEach(function(a){
       out.push({t:a[0],r:'accounts',a:a[1],k:'overview accounts portfolio'},{t:a[0]+' positions',r:'holdings',a:a[1],k:'holdings'},
                {t:a[0]+' research',r:'acctresearch',a:a[1],k:''},{t:a[0]+' actions',r:'plan',a:a[1],k:'plan picks orders'}); });
+    // An unqualified log search should prefer the account already open.
+    if(window.PFExperience.account==='agentic')accounts.reverse();
+    accounts.forEach(function(a){out.push({t:a[0]+' Rebalance Log',r:'log',a:a[1],k:'decision history'});});
     return out.concat([{t:'Markets',r:'markets',k:''},{t:'Screens',r:'screens',k:''},{t:'Analyze',r:'analyze',k:''},{t:'Options',r:'options',k:''},
                        {t:'Decision evidence',r:'decisions',k:''},{t:'Activity',r:'activity',k:''}]);
   }

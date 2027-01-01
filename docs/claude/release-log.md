@@ -2,8 +2,17 @@
 Find keeps Tab and Shift+Tab in the search dialog, even when no results match. Closing restores the Find button, and Enter still opens the first result.
 Today restores keyboard focus to the same chart control after its minute redraw so date reading can continue without retabbing.
 At the first or last recorded date, keyboard users return to the chart slider and can reverse direction immediately with an arrow key.
+Find opens either account’s Rebalance Log directly and lists the current account first for an unqualified log search.
 Files: search dialog, Find button, Today chart and renderer, browser regressions and required shell markers. Physical Duo remains unverified.
 
+## Agentic research · Numbers count until the next report (Dec 31, 2026, no app change, draft)
+Jack, Dec 24, 6:18 PM ET: "Set a task for a week from now to confirm we need it and then they can build it". Checked Dec 31: the Wednesday list would be refused on Feb 3 (20 of 57 stocks over 120 days), Feb 10 (9), Feb 17 (6, one of them listed) and Mar 3 (1, listed), only because those companies have not reported yet.
+- A quarter over 120 days old counts for quality and growth while the next report is not due: the next unreported Robinhood date is the run date or later, exactly one report since the quarter ended, at most 160 days old. Anything missing or unclear: the 120 days alone.
+- `args.reportDates` goes into the workflow and comes back in its return, so `finalize-target.mjs` judges by the same dates. `fundamentals-fill.mjs --report-dates` lists the stocks to look up.
+- With the real dates, script and gate, all seven Wednesdays from Jan 6 to Mar 3 go through. With no dates, prompts and results equal the old code's.
+- Unchanged: picks, scores, weights, caps, the 15% limit, the held-or-listed block, the 14-day and 30-day windows, Apex.
+Files: `producer/fundamentals-cache.mjs`, `agentic-evidence.mjs`, `fundamentals-fill.mjs`, `finalize-target.mjs`, `.claude/workflows/agentic-research.js`, three tests, `AGENTIC.md`, `SCHEDULING.md`, `CORRECTNESS.md`, `docs/sec-refresh.md`, `key-files.md`.
+Not verified: a live research run using it. The live Wednesday task still needs step 3c and the `reportDates` sentence from `SCHEDULING.md`.
 ## Producer · A skipped Apex check names the saved reply (Dec 30, 2026, no app change)
 Jack, Dec 30: "Yes, name the files" (tap) and "If u see more this that need fixing fix them too." The 1:40 and 2:40 PM snapshots were skipped with `cause: coverage 1`, which three different replies can produce, so the cause could not be read from outside.
 - `apex-ready.mjs` writes `causeFiles`; `snapshot-publish.mjs` `reviewCauseFiles` adds a third commit paragraph, e.g. `apex review files: quotes (too old)`. File name plus one fixed word; an order or account reason is only `account`.
