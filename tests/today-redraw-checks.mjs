@@ -57,9 +57,11 @@ async function pageKeepsPlace(browser, setup) {
 async function readerStaysOpen(browser, setup) {
   const {page,done} = await open(browser,setup,500,720);
   const reader = page.locator('.pv-chart .eqv-reader');
+  const previous = reader.locator('.eqv-prev');
   await page.locator('.pv-chart .eqv-plot').click();
   await reader.waitFor();
-  await reader.locator('.eqv-prev').click();
+  await previous.click();
+  await previous.focus();
   await settle(page);
   const read = ()=>page.evaluate(()=>({
     text:document.querySelector('.pv-chart .eqv-reader:not([hidden])')?.innerText,
@@ -68,6 +70,8 @@ async function readerStaysOpen(browser, setup) {
   const before = await read();
   await redraw(page);
   assert.deepEqual(await read(),before,'the minute redraw keeps the date being read and the page position');
+  assert.ok(await previous.evaluate(button=>button===document.activeElement),
+    'the minute redraw keeps keyboard focus on the chart date control');
   await reader.locator('.eqv-dismiss').click();
   await redraw(page);
   assert.equal(await reader.isVisible(),false,'a closed reader stays closed');

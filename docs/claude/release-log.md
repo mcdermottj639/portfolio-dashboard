@@ -1,3 +1,10 @@
+## v349 candidate · Keep keyboard focus in Find and the Today chart (Dec 29, 2026)
+Find keeps Tab and Shift+Tab in the search dialog, even when no results match. Closing restores the Find button, and Enter still opens the first result.
+Today restores keyboard focus to the same chart control after its minute redraw so date reading can continue without retabbing.
+At the first or last recorded date, keyboard users return to the chart slider and can reverse direction immediately with an arrow key.
+Find opens either account’s Rebalance Log directly and lists the current account first for an unqualified log search.
+Files: search dialog, Find button, Today chart and renderer, browser regressions and required shell markers. Physical Duo remains unverified.
+
 ## Agentic research · Numbers count until the next report (Dec 31, 2026, no app change, draft)
 Jack, Dec 24, 6:18 PM ET: "Set a task for a week from now to confirm we need it and then they can build it". Checked Dec 31: the Wednesday list would be refused on Feb 3 (20 of 57 stocks over 120 days), Feb 10 (9), Feb 17 (6, one of them listed) and Mar 3 (1, listed), only because those companies have not reported yet.
 - A quarter over 120 days old counts for quality and growth while the next report is not due: the next unreported Robinhood date is the run date or later, exactly one report since the quarter ended, at most 160 days old. Anything missing or unclear: the 120 days alone.

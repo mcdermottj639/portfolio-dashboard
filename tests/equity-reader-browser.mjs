@@ -73,10 +73,21 @@ async function check(width,height,mode) {
   assert.ok(await box.isHidden());
   await plot.press('Home');
   await plot.press('ArrowRight');
+  await box.locator('.eqv-prev').press('Enter');
+  assert.ok(await plot.evaluate(el=>el===document.activeElement),'earliest date keeps keyboard navigation on the chart');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await box.locator('time').textContent(),'Dec 2, 2026');
+  await plot.press('Home');
+  await plot.press('ArrowRight');
   assert.equal(await box.locator('time').textContent(),'Dec 2, 2026');
   await plot.press('Escape');
   assert.ok(await box.isHidden());
   await plot.press('End');
+  await plot.press('ArrowLeft');
+  await box.locator('.eqv-next').press('Enter');
+  assert.ok(await plot.evaluate(el=>el===document.activeElement),'latest date keeps keyboard navigation on the chart');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await box.locator('time').textContent(),'Dec 3, 2026');
   await panel.locator('[data-eqv-period="All"]').press('Enter');
   assert.ok(await box.isHidden(),'range changes clear the old observation');
 

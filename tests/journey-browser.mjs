@@ -26,6 +26,13 @@ try{
  const nav=(route,account)=>page.evaluate(({route,account})=>PFExperience.navigate(route,account?{account}:{}),{route,account});
  const settle=()=>page.waitForTimeout(800);
  const state=()=>page.evaluate(()=>PFJourney.state);
+ const mainSnapshotLabels=async()=>{
+  // On New Year's Day the synthetic history can still end in December.
+  const year=await page.evaluate(()=>new Date().getFullYear());
+  const recordedDays=sample.main.equityHistory.filter(point=>point.t>=year+'-01-01').length;
+  const ytd=recordedDays>=2?'Account YTD est.':'YTD (holdings)';
+  return ['Buying Power','Day Change','Unrealized',ytd,'Leverage','Portfolio Beta'];
+ };
  // Follow the ordinary navigation. The app assigns card IDs at runtime.
  await page.locator('.ex-main [data-ex-area="apex"]').click();
  await page.locator('button[data-ws-tab="actions"]:visible').click();
@@ -223,7 +230,7 @@ try{
   assert.match(await page.locator('#agentic-app .header').innerText(),/today.*Invested \$[\d,]+\.\d\d/s);
   assert.deepEqual(await page.locator('#agentic-app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Unrealized','YTD Return','Idle Cash','Portfolio Beta']);
   await nav('accounts','main');await settle();
-  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','Account YTD est.','Leverage','Portfolio Beta'],'self-directed snapshot labels');
+  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),await mainSnapshotLabels(),'self-directed snapshot labels');
   await page.evaluate(()=>{localStorage.removeItem('pf_card_fold_v1');localStorage.removeItem('pf_pins');});
  }
  // ── v236 Dashboard 2.0 Phase 3a: Options leads with what you hold and the income rankers; three secondary cards start folded (display only) ──
@@ -368,7 +375,7 @@ try{
   await restore();
   // (b) self-directed header and six tiles unchanged
   await nav('accounts','main');await settle();
-  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),['Buying Power','Day Change','Unrealized','Account YTD est.','Leverage','Portfolio Beta']);
+  assert.deepEqual(await page.locator('#app [data-sec="snapshot"] .snap-lbl').allTextContents(),await mainSnapshotLabels());
   assert.doesNotMatch(await page.locator('#app .header').first().innerText(),/Invested/);
   // (c) no horizontal overflow, clean tile layout, at the five widths (with the Duo status inset used by holdings-duo-browser)
   // v318: wide two-column Overview puts the snapshot in the left column under the value header, so it is

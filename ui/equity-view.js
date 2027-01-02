@@ -168,8 +168,15 @@
       plot.focus({preventScroll:true});
       select(rows.length-1,false);
     }
-    prev.onclick = () => pin(cursor-1);
-    next.onclick = () => pin(cursor+1);
+    function stepDate(event, step) {
+      const button = event.currentTarget;
+      pin(cursor+step);
+      // A keyboard-activated button just turned disabled at the boundary.
+      // Return to the chart's date slider so the arrow keys still work.
+      if (event.detail === 0 && button.disabled) plot.focus({preventScroll:true});
+    }
+    prev.onclick = event => stepDate(event,-1);
+    next.onclick = event => stepDate(event,1);
     reader.querySelector('.eqv-dismiss').onclick = close;
     reader.onkeydown = e => { if (e.key==='Escape') {e.stopPropagation();close();} };
     const pick = e => {
@@ -218,7 +225,7 @@
     const title = compact ? names[account]+' balance change' : 'Balance change';
     const tipId = 'eqv-readout-'+(++seq);
     const chart = enough ? `
-      <div class="eqv-plot" role="slider" tabindex="0" aria-label="${names[account]} recorded balance by date" aria-describedby="${tipId}" aria-valuemin="1" aria-valuemax="${rows.length}">
+      <div class="eqv-plot" data-eqv-focus="plot" role="slider" tabindex="0" aria-label="${names[account]} recorded balance by date" aria-describedby="${tipId}" aria-valuemin="1" aria-valuemax="${rows.length}">
         ${plot(coords)}<i class="eqv-pin"></i>
         <div class="eqv-tip" id="${tipId}" aria-live="polite" hidden><span></span><strong></strong></div>
       </div>
@@ -232,9 +239,9 @@
           </div>` : ''}
         </div>
         <div class="eqv-steps">
-          <button type="button" class="eqv-prev" aria-label="Previous recorded date">‹</button>
-          <button type="button" class="eqv-next" aria-label="Next recorded date">›</button>
-          <button type="button" class="eqv-dismiss">Done</button>
+          <button type="button" class="eqv-prev" data-eqv-focus="previous" aria-label="Previous recorded date">‹</button>
+          <button type="button" class="eqv-next" data-eqv-focus="next" aria-label="Next recorded date">›</button>
+          <button type="button" class="eqv-dismiss" data-eqv-focus="done">Done</button>
         </div>
       </div>` :
       `<div class="eqv-empty">${last ? 'One record on '+day.format(last.stamp)+'.' : 'No '+(both?'matched ':'')+'observations.'} Two ${both?'matching ':''}dates are needed for a chart.</div>`;
